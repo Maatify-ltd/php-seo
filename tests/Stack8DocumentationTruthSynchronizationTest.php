@@ -404,6 +404,10 @@ foreach ([
         "{$renderGuidePath} says that JSON-LD builders can be passed directly",
         preg_match('/builders of the package implement it, so you can\s+pass them directly/', $renderGuide) === 1,
     );
+    stack8AssertTrue(
+        "{$renderGuidePath} passes the builder to RenderSeoPageCommand",
+        preg_match('/\$productSchema = \(new ProductJsonLdBuilder\(\)\).*?schemas: \[\s*\$productSchema,?\s*[\]n]/s', $renderGuide) === 1,
+    );
     stack8AssertNotContains(
         "{$renderGuidePath} does not wrap a builder in a schema DTO",
         $renderGuide,

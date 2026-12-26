@@ -389,7 +389,7 @@ echo $headHtml;
 
 ## 5. JSON-LD Examples
 
-The library can generate structured data script tags using either raw associative arrays or the strictly typed `JsonLdSchemaDTO`.
+The library can generate structured data script tags from JSON-LD builders, raw associative arrays, or `JsonLdSchemaDTO`.
 
 ### Using JSON-LD Builders (Recommended):
 

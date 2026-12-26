@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Builder\AbstractJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderTrait;
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
@@ -64,6 +65,17 @@ builderAsSchemaAssertSame('script renderer, interface only', $renderer->render($
 builderAsSchemaAssertSame('script renderer, empty builder', '', $renderer->render([new class implements JsonLdBuilderInterface {
     use JsonLdBuilderTrait;
 }]));
+
+/** A builder that chooses its own JSON form keeps it. */
+$ownJsonForm = new class extends AbstractJsonLdBuilder {
+    public function jsonSerialize(): array
+    {
+        return ['@type' => 'Thing', 'name' => 'Own form'];
+    }
+};
+builderAsSchemaAssertSame('own JSON form', $renderer->render(['@type' => 'Thing', 'name' => 'Own form']), $renderer->render($ownJsonForm));
+builderAsSchemaAssertSame('own JSON form in a list', $renderer->render($ownJsonForm), $renderer->render([$ownJsonForm]));
+
 $meta = new MetaTagsDTO('Mug', null, null);
 $head = new SeoHeadHtmlRenderer();
 builderAsSchemaAssertSame('head renderer', $head->render($meta, [$array]), $head->render($meta, [$product]));

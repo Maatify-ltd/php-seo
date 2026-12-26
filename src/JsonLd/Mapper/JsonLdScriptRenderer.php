@@ -35,10 +35,6 @@ final readonly class JsonLdScriptRenderer
             return [];
         }
 
-        if ($schemas instanceof JsonLdBuilderInterface) {
-            return [$schemas->toArray()];
-        }
-
         if ($schemas instanceof \JsonSerializable) {
             $serialized = $schemas->jsonSerialize();
             if (is_array($serialized)) {
@@ -46,6 +42,10 @@ final readonly class JsonLdScriptRenderer
                 return [$serialized];
             }
             return [];
+        }
+
+        if ($schemas instanceof JsonLdBuilderInterface) {
+            return [$schemas->toArray()];
         }
 
         if (!is_array($schemas) || $schemas === []) {
@@ -59,10 +59,10 @@ final readonly class JsonLdScriptRenderer
 
         $normalized = [];
         foreach ($schemas as $schema) {
-            if ($schema instanceof JsonLdBuilderInterface) {
-                $schema = $schema->toArray();
-            } elseif ($schema instanceof \JsonSerializable) {
+            if ($schema instanceof \JsonSerializable) {
                 $schema = $schema->jsonSerialize();
+            } elseif ($schema instanceof JsonLdBuilderInterface) {
+                $schema = $schema->toArray();
             }
 
             if (is_array($schema)) {
