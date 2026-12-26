@@ -297,7 +297,7 @@ final class SeoPagePresetFactory
     private static function canonical(array $options): ?string
     {
         if (array_key_exists('canonicalUrl', $options)) {
-            return self::expectString($options['canonicalUrl'], 'canonicalUrl');
+            return trim(self::expectString($options['canonicalUrl'], 'canonicalUrl'));
         }
 
         if (!array_key_exists('canonicalBaseUrl', $options) && !array_key_exists('canonicalPath', $options)) {
@@ -322,7 +322,7 @@ final class SeoPagePresetFactory
             $builder->preserveQueryParams(self::normalizeStringList($options['allowedQueryParams'], 'allowedQueryParams'));
         }
 
-        return $builder->build();
+        return trim($builder->build());
     }
 
     /** @param array<string, mixed> $options */
