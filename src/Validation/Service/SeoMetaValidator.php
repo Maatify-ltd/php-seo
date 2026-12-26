@@ -288,14 +288,14 @@ final class SeoMetaValidator
     }
 
     /**
-     * Returns the array of a builder or schema DTO, and any other value as it is.
+     * Returns the content that JsonLdScriptRenderer writes for a builder or schema DTO, and any other value as it is.
      *
-     * @throws JsonLdBuildException When a builder contains itself.
+     * @throws JsonLdBuildException When a builder contains itself or has too many levels.
      */
     private static function jsonLdSchemaContent(mixed $schema): mixed
     {
         return match (true) {
-            $schema instanceof JsonLdSchemaDTO => $schema->jsonSerialize(),
+            $schema instanceof JsonLdSchemaDTO, $schema instanceof JsonLdBuilderInterface && $schema instanceof \JsonSerializable => $schema->jsonSerialize(),
             $schema instanceof JsonLdBuilderInterface => $schema->toArray(),
             default => $schema,
         };

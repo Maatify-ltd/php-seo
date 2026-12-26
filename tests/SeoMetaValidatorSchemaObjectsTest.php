@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\JsonLd\Builder\AbstractJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
@@ -49,6 +50,15 @@ foreach (['valid' => $valid, 'invalid' => $invalid] as $label => $builder) {
 schemaObjectAssertSame('a valid builder has no issue', [], schemaObjectIssues($valid));
 schemaObjectAssertSame('an invalid builder has an issue', true, schemaObjectIssues($invalid) !== []);
 schemaObjectAssertSame('the schemas of a preset', [], schemaObjectIssues(SeoPagePresetFactory::generic('Mug')->schemas));
+
+// A builder with its own JSON form is checked as the script renderer writes it.
+$ownJsonForm = new class extends AbstractJsonLdBuilder {
+    public function jsonSerialize(): array
+    {
+        return ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => 'Mug', 'offers' => 5];
+    }
+};
+schemaObjectAssertSame('own JSON form', schemaObjectIssues($invalid), schemaObjectIssues($ownJsonForm));
 
 // An enum case is checked as its value, like json_encode() writes it.
 $offerWith = static fn(mixed $availability): array => (new ProductJsonLdBuilder())->setName('Mug')->setOffers(['@type' => 'Offer', 'price' => '10', 'priceCurrency' => 'USD', 'availability' => $availability])->toArray();

@@ -23,9 +23,12 @@ final class SeoInvalidArgumentException extends InvalidArgumentMaatifyException 
         return new self("HTTP status [{$status}] is invalid for SEO redirects.", SeoErrorCode::INVALID_HTTP_STATUS);
     }
 
-    public static function invalidSchemaEntry(string $field): self
-    {
-        return new self("Field [{$field}] must be a non-empty associative JSON-LD schema array, a JsonLdSchemaDTO, or a JSON-LD builder.", SeoErrorCode::INVALID_EMPTY_FIELD);
+    /** @param string $accepted what the field accepts */
+    public static function invalidSchemaEntry(
+        string $field,
+        string $accepted = 'a non-empty associative JSON-LD schema array, a JsonLdSchemaDTO, or a JSON-LD builder',
+    ): self {
+        return new self("Field [{$field}] must be {$accepted}.", SeoErrorCode::INVALID_EMPTY_FIELD);
     }
 
     public static function invalidUrl(string $url, ?string $reason = null): self

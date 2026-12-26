@@ -46,9 +46,9 @@ final readonly class RenderSeoPageCommand
             throw SeoInvalidArgumentException::emptyField('canonicalUrl');
         }
 
-        foreach ($this->schemas as $schema) {
+        foreach ($this->schemas as $key => $schema) {
             if (!$schema instanceof \JsonSerializable) {
-                throw SeoInvalidArgumentException::emptyField('schemas');
+                throw SeoInvalidArgumentException::invalidSchemaEntry('schemas[' . $key . ']', 'a JsonSerializable schema, such as a JsonLdSchemaDTO or a builder that extends AbstractJsonLdBuilder');
             }
         }
     }
