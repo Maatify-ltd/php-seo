@@ -20,9 +20,9 @@ final readonly class SeoPagePayloadDTO implements \JsonSerializable
         public ?RedirectDecisionDTO $redirectDecision = null,
         public ?string $sitemapXml = null,
     ) {
-        foreach ($this->schemas as $schema) {
+        foreach ($this->schemas as $key => $schema) {
             if (!$schema instanceof JsonLdSchemaDTO) {
-                throw SeoInvalidArgumentException::emptyField('schemas');
+                throw SeoInvalidArgumentException::invalidSchemaEntry('schemas[' . $key . ']', 'a JsonLdSchemaDTO');
             }
         }
         if ($this->sitemapXml !== null && trim($this->sitemapXml) === '') {

@@ -1102,7 +1102,8 @@ The validator natively covers:
   validation only for `Product`, `Offer`, `AggregateOffer`, and `ProductGroup`.
   `ProductGroup` also gets the checks of `Product`, and `AggregateOffer` those of `Offer`.
   JSON-LD can be supplied through the existing `jsonLd`, `json_ld`, `schema`, or
-  `schemas` aliases.
+  `schemas` aliases, as one schema or a list. A schema is an array, a
+  `JsonLdSchemaDTO`, or a JSON-LD builder.
 
 The validator does not provide complete Schema.org semantic or lexical proof. In the
 current property-range boundaries, non-empty strings shaped as `URL`, `Date`,

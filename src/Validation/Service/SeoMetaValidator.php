@@ -7,6 +7,9 @@ namespace Maatify\Seo\Validation\Service;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
@@ -284,14 +287,36 @@ final class SeoMetaValidator
         }
     }
 
+    /**
+     * Returns the content that JsonLdScriptRenderer writes for a builder or schema DTO, and any other value as it is.
+     *
+     * @throws JsonLdBuildException When a builder contains itself or has too many levels.
+     */
+    private static function jsonLdSchemaContent(mixed $schema): mixed
+    {
+        return match (true) {
+            $schema instanceof JsonLdSchemaDTO, $schema instanceof JsonLdBuilderInterface && $schema instanceof \JsonSerializable => $schema->jsonSerialize(),
+            $schema instanceof JsonLdBuilderInterface => $schema->toArray(),
+            default => $schema,
+        };
+    }
+
     /** @param list<SeoValidationIssueDTO> $issues */
     private static function validateJsonLd(array &$issues, mixed $jsonLd): void
     {
         if ($jsonLd === null) {
             return;
         }
+
+        try {
+            $jsonLd = self::jsonLdSchemaContent($jsonLd);
+        } catch (JsonLdBuildException) {
+            $issues[] = self::unwritableJsonLdIssue('jsonLd');
+            return;
+        }
+
         if (!is_array($jsonLd) || $jsonLd === []) {
-            $issues[] = self::issue('invalid_json_ld', 'warning', 'JSON-LD schema data should be a non-empty array.', 'jsonLd');
+            $issues[] = self::issue('invalid_json_ld', 'warning', 'JSON-LD schema data should be a non-empty array, a JsonLdSchemaDTO, or a JSON-LD builder.', 'jsonLd');
             return;
         }
 
@@ -312,8 +337,15 @@ final class SeoMetaValidator
         }
 
         foreach ($jsonLd as $key => $schema) {
+            try {
+                $schema = self::jsonLdSchemaContent($schema);
+            } catch (JsonLdBuildException) {
+                $issues[] = self::unwritableJsonLdIssue('jsonLd.' . $key);
+                continue;
+            }
+
             if (!is_array($schema) || $schema === []) {
-                $issues[] = self::issue('invalid_json_ld_schema', 'warning', 'JSON-LD schema entries should be non-empty arrays.', 'jsonLd.' . $key);
+                $issues[] = self::issue('invalid_json_ld_schema', 'warning', 'JSON-LD schema entries should be non-empty arrays, JsonLdSchemaDTO objects, or JSON-LD builders.', 'jsonLd.' . $key);
                 continue;
             }
 
@@ -512,7 +544,8 @@ final class SeoMetaValidator
         // A new array, because a write to $value could reach a variable of the caller through a PHP reference.
         $result = [];
         foreach ($value as $key => $item) {
-            $result[$key] = $item;
+            // json_encode() writes the value of an enum case.
+            $result[$key] = $item instanceof \BackedEnum && !$item instanceof \JsonSerializable ? $item->value : $item;
             if (is_array($item)) {
                 $content = self::jsonLdArray($item, $read);
             } elseif (is_object($item) && self::isJsonArrayOrObject($item)) {
