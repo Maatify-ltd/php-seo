@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Builder;
 
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Adapter\Spatie\SpatieSchemaAdapter;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
@@ -57,8 +58,17 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /**
+     * Null and an empty string leave out the canonical URL.
+     *
+     * @throws SeoInvalidArgumentException When the URL is not an absolute HTTP or HTTPS URL.
+     */
     public function canonical(?string $canonicalUrl): self
     {
+        if ($canonicalUrl !== null && trim($canonicalUrl) !== '' && !HttpUrlValidator::isValid($canonicalUrl)) {
+            throw SeoInvalidArgumentException::invalidUrl($canonicalUrl, 'the canonical URL must be an absolute HTTP or HTTPS URL. CanonicalUrlBuilder can join a base URL and a path.');
+        }
+
         $this->canonicalUrl = $canonicalUrl;
 
         return $this;
