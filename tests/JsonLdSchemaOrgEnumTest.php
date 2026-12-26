@@ -7,8 +7,11 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\Exception\SeoErrorCode;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\AggregateOfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\EventJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Enum\EventAttendanceModeEnum;
+use Maatify\Seo\JsonLd\Enum\EventStatusTypeEnum;
 use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
 use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
@@ -46,13 +49,15 @@ $offerOf = static function (ProductJsonLdBuilder $product, string $key): mixed {
     return is_array($offer) ? $offer[$key] ?? null : null;
 };
 
-/** @var list<array{string, list<ItemAvailabilityEnum|OfferItemConditionEnum>, callable(string|ItemAvailabilityEnum|OfferItemConditionEnum): mixed}> $setters */
+/** @var list<array{string, list<ItemAvailabilityEnum|OfferItemConditionEnum|EventStatusTypeEnum|EventAttendanceModeEnum>, callable(string|ItemAvailabilityEnum|OfferItemConditionEnum|EventStatusTypeEnum|EventAttendanceModeEnum): mixed}> $setters */
 $setters = [
     ['Offer availability', ItemAvailabilityEnum::cases(), static fn(string|ItemAvailabilityEnum $value): mixed => (new OfferJsonLdBuilder())->setAvailability($value)->get('availability')],
     ['AggregateOffer availability', ItemAvailabilityEnum::cases(), static fn(string|ItemAvailabilityEnum $value): mixed => (new AggregateOfferJsonLdBuilder())->setAvailability($value)->get('availability')],
     ['Product availability', ItemAvailabilityEnum::cases(), static fn(string|ItemAvailabilityEnum $value): mixed => $offerOf((new ProductJsonLdBuilder())->setAvailability($value), 'availability')],
     ['Offer condition', OfferItemConditionEnum::cases(), static fn(string|OfferItemConditionEnum $value): mixed => (new OfferJsonLdBuilder())->setItemCondition($value)->get('itemCondition')],
     ['Product condition', OfferItemConditionEnum::cases(), static fn(string|OfferItemConditionEnum $value): mixed => $offerOf((new ProductJsonLdBuilder())->setCondition($value), 'itemCondition')],
+    ['Event status', EventStatusTypeEnum::cases(), static fn(string|EventStatusTypeEnum $value): mixed => (new EventJsonLdBuilder())->setEventStatus($value)->get('eventStatus')],
+    ['Event attendance mode', EventAttendanceModeEnum::cases(), static fn(string|EventAttendanceModeEnum $value): mixed => (new EventJsonLdBuilder())->setEventAttendanceMode($value)->get('eventAttendanceMode')],
 ];
 
 foreach ($setters as [$label, $cases, $set]) {
