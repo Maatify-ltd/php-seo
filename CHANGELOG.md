@@ -146,6 +146,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed (breaking):** `MerchantCenterDiagnosticsService` now rejects an account name that is not `accounts/{account}`, and a product name that is not `accounts/{account}/products/{product}`, before it calls the transport. These are the formats that Google publishes.
 - **Fixed (breaking):** `MerchantCenterDiagnosticsService` now rejects a `pageSize` above 2147483647 before it calls the transport, because Google defines it as an `int32`.
 - **Added (breaking):** JSON-LD builders can be passed directly to `FluentSeoBuilder::schema()` and `schemas()`, `JsonLdScriptRenderer`, `SeoHeadHtmlRenderer`, `RenderSeoPageCommand::$schemas`, and the `extraSchemas` option of the page presets. `toArray()` and `JsonLdSchemaDTO` still work. `AbstractJsonLdBuilder` now implements `JsonSerializable`, so a class that extends it and has its own `jsonSerialize()` must declare the return type `array`. A builder inside a plain array is now written as a schema; `json_encode()` previously wrote it as `{}`.
+- **Changed (breaking):** `FluentSeoBuilder` now fills the Open Graph and Twitter values that you do not set, from the title, description, and canonical URL of the page. It previously left these tags out. `null` now means the default, and an empty string leaves out one tag. The new `withoutSocialDefaults()` keeps the old output.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

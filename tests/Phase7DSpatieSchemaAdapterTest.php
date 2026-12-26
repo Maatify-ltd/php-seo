@@ -149,7 +149,7 @@ testPhase7DSpatieSchemaAdapterTestAssertThrowsSeoException('list array output th
 });
 
 $builderOutput = (new FluentSeoBuilder())
-    ->title('Spatie builder')
+    ->title('Spatie builder')->withoutSocialDefaults()
     ->spatieSchema(new FakeToArraySchema(), $adapter)
     ->render(new SeoHeadHtmlRenderer());
 
@@ -162,7 +162,7 @@ testPhase7DSpatieSchemaAdapterTestAssertSameValue(
 );
 
 $existingBuilderOutput = (new FluentSeoBuilder())
-    ->title('Existing schema')
+    ->title('Existing schema')->withoutSocialDefaults()
     ->schema(['@type' => 'Organization'])
     ->render(new SeoHeadHtmlRenderer());
 

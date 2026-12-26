@@ -279,7 +279,7 @@ testPhase7ESitemapXmlStringRendererTestAssertSameValue(
     . '<meta name="robots" content="index,follow">' . "\n"
     . '<script type="application/ld+json">{"@type":"WebPage"}</script>',
     (new FluentSeoBuilder())
-        ->title('Phase 7E check')
+        ->title('Phase 7E check')->withoutSocialDefaults()
         ->schema(['@type' => 'WebPage'])
         ->render(new SeoHeadHtmlRenderer()),
 );

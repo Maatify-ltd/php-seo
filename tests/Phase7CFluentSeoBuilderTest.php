@@ -89,6 +89,7 @@ $renderer = new SeoHeadHtmlRenderer();
 $schemaDto = new JsonLdSchemaDTO(['@type' => 'WebPage', 'name' => 'DTO Schema']);
 $builder = (new FluentSeoBuilder())
     ->title('Rendered Title')
+    ->withoutSocialDefaults()
     ->description('Rendered description')
     ->schema($schemaDto)
     ->schema(['@type' => 'Organization', 'name' => 'Array Schema']);
@@ -116,6 +117,7 @@ testPhase7CFluentSeoBuilderTestAssertSameValue('renderDto fullHtml matches rende
 
 $multipleSchemasOutput = (new FluentSeoBuilder())
     ->title('Multiple schemas')
+    ->withoutSocialDefaults()
     ->schemas([
         new JsonLdSchemaDTO(['@type' => 'WebPage']),
         ['@type' => 'Organization'],
@@ -133,6 +135,7 @@ testPhase7CFluentSeoBuilderTestAssertSameValue(
 
 $clearedSchemasOutput = (new FluentSeoBuilder())
     ->title('Cleared schemas')
+    ->withoutSocialDefaults()
     ->schema(['@type' => 'WebPage'])
     ->clearSchemas()
     ->render($renderer);
