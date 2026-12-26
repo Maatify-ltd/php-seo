@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\Enum;
 
 /** The Schema.org values for the condition of an offered item. */
-enum OfferItemCondition: string
+enum OfferItemConditionEnum: string
 {
     case DamagedCondition = 'https://schema.org/DamagedCondition';
     case NewCondition = 'https://schema.org/NewCondition';

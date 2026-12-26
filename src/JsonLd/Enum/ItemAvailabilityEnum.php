@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\Enum;
 
 /** The Schema.org values for the availability of an offer. */
-enum ItemAvailability: string
+enum ItemAvailabilityEnum: string
 {
     case BackOrder = 'https://schema.org/BackOrder';
     case Discontinued = 'https://schema.org/Discontinued';

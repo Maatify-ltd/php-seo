@@ -9,8 +9,8 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\AggregateOfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\JsonLd\Enum\ItemAvailability;
-use Maatify\Seo\JsonLd\Enum\OfferItemCondition;
+use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
+use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
 use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 
@@ -46,13 +46,13 @@ $offerOf = static function (ProductJsonLdBuilder $product, string $key): mixed {
     return is_array($offer) ? $offer[$key] ?? null : null;
 };
 
-/** @var list<array{string, list<ItemAvailability|OfferItemCondition>, callable(string|ItemAvailability|OfferItemCondition): mixed}> $setters */
+/** @var list<array{string, list<ItemAvailabilityEnum|OfferItemConditionEnum>, callable(string|ItemAvailabilityEnum|OfferItemConditionEnum): mixed}> $setters */
 $setters = [
-    ['Offer availability', ItemAvailability::cases(), static fn(string|ItemAvailability $value): mixed => (new OfferJsonLdBuilder())->setAvailability($value)->get('availability')],
-    ['AggregateOffer availability', ItemAvailability::cases(), static fn(string|ItemAvailability $value): mixed => (new AggregateOfferJsonLdBuilder())->setAvailability($value)->get('availability')],
-    ['Product availability', ItemAvailability::cases(), static fn(string|ItemAvailability $value): mixed => $offerOf((new ProductJsonLdBuilder())->setAvailability($value), 'availability')],
-    ['Offer condition', OfferItemCondition::cases(), static fn(string|OfferItemCondition $value): mixed => (new OfferJsonLdBuilder())->setItemCondition($value)->get('itemCondition')],
-    ['Product condition', OfferItemCondition::cases(), static fn(string|OfferItemCondition $value): mixed => $offerOf((new ProductJsonLdBuilder())->setCondition($value), 'itemCondition')],
+    ['Offer availability', ItemAvailabilityEnum::cases(), static fn(string|ItemAvailabilityEnum $value): mixed => (new OfferJsonLdBuilder())->setAvailability($value)->get('availability')],
+    ['AggregateOffer availability', ItemAvailabilityEnum::cases(), static fn(string|ItemAvailabilityEnum $value): mixed => (new AggregateOfferJsonLdBuilder())->setAvailability($value)->get('availability')],
+    ['Product availability', ItemAvailabilityEnum::cases(), static fn(string|ItemAvailabilityEnum $value): mixed => $offerOf((new ProductJsonLdBuilder())->setAvailability($value), 'availability')],
+    ['Offer condition', OfferItemConditionEnum::cases(), static fn(string|OfferItemConditionEnum $value): mixed => (new OfferJsonLdBuilder())->setItemCondition($value)->get('itemCondition')],
+    ['Product condition', OfferItemConditionEnum::cases(), static fn(string|OfferItemConditionEnum $value): mixed => $offerOf((new ProductJsonLdBuilder())->setCondition($value), 'itemCondition')],
 ];
 
 foreach ($setters as [$label, $cases, $set]) {
@@ -73,9 +73,9 @@ schemaOrgEnumAssertSame('set()', 'https://example.com/Custom', (new OfferJsonLdB
 
 // The presets take the same values.
 $preset = static fn(mixed $availability, mixed $condition): string => SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'availability' => $availability, 'condition' => $condition])->html;
-schemaOrgEnumAssertSame('product preset', $preset('https://schema.org/InStock', 'https://schema.org/NewCondition'), $preset(ItemAvailability::InStock, OfferItemCondition::NewCondition));
+schemaOrgEnumAssertSame('product preset', $preset('https://schema.org/InStock', 'https://schema.org/NewCondition'), $preset(ItemAvailabilityEnum::InStock, OfferItemConditionEnum::NewCondition));
 $offerPreset = static fn(mixed $availability): string => EcommerceSeoPresetFactory::offerLanding('Mug', null, ['availability' => $availability])->html;
-schemaOrgEnumAssertSame('offer preset', $offerPreset('https://schema.org/InStock'), $offerPreset(ItemAvailability::InStock));
+schemaOrgEnumAssertSame('offer preset', $offerPreset('https://schema.org/InStock'), $offerPreset(ItemAvailabilityEnum::InStock));
 schemaOrgEnumAssertRejected('product preset rejects a typo', 'InStock', static fn() => $preset('InStok', 'NewCondition'));
 
 echo "JSON-LD Schema.org enum tests passed\n";

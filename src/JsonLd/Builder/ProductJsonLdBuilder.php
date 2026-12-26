@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
-use Maatify\Seo\JsonLd\Enum\ItemAvailability;
-use Maatify\Seo\JsonLd\Enum\OfferItemCondition;
+use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
+use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
@@ -174,16 +175,26 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setOfferField('price', $price);
     }
 
-    /** @param string|ItemAvailability $schemaAvailability an enum case, or its Schema.org name or URL */
-    public function setAvailability(string|ItemAvailability $schemaAvailability): static
+    /**
+     * Writes the `https://schema.org/` URL of the value.
+     *
+     * @param string|ItemAvailabilityEnum $schemaAvailability an enum case, or its Schema.org name or URL
+     * @throws SeoInvalidArgumentException When the value is not one of the enum. Use set() for a value outside Schema.org.
+     */
+    public function setAvailability(string|ItemAvailabilityEnum $schemaAvailability): static
     {
-        return $this->setOfferField('availability', $this->schemaOrgEnumValue($schemaAvailability, ItemAvailability::class, 'availability'));
+        return $this->setOfferField('availability', $this->schemaOrgEnumValue($schemaAvailability, ItemAvailabilityEnum::class, 'availability'));
     }
 
-    /** @param string|OfferItemCondition $schemaCondition an enum case, or its Schema.org name or URL */
-    public function setCondition(string|OfferItemCondition $schemaCondition): static
+    /**
+     * Writes the `https://schema.org/` URL of the value.
+     *
+     * @param string|OfferItemConditionEnum $schemaCondition an enum case, or its Schema.org name or URL
+     * @throws SeoInvalidArgumentException When the value is not one of the enum. Use set() for a value outside Schema.org.
+     */
+    public function setCondition(string|OfferItemConditionEnum $schemaCondition): static
     {
-        return $this->setOfferField('itemCondition', $this->schemaOrgEnumValue($schemaCondition, OfferItemCondition::class, 'itemCondition'));
+        return $this->setOfferField('itemCondition', $this->schemaOrgEnumValue($schemaCondition, OfferItemConditionEnum::class, 'itemCondition'));
     }
 
     public function setOfferUrl(string $url): static

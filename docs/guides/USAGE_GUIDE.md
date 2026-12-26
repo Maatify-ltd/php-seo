@@ -409,8 +409,8 @@ fixture uses these Product-builder inputs and emits the following script:
 
 ```php
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\JsonLd\Enum\ItemAvailability;
-use Maatify\Seo\JsonLd\Enum\OfferItemCondition;
+use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
+use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $productBuilder = new ProductJsonLdBuilder();
@@ -424,8 +424,8 @@ $productBuilder
     ->setUrl('https://example.com/products/demo-product')
     ->setCurrency('USD')
     ->setPrice('29.99')
-    ->setAvailability(ItemAvailability::InStock)
-    ->setCondition(OfferItemCondition::NewCondition)
+    ->setAvailability(ItemAvailabilityEnum::InStock)
+    ->setCondition(OfferItemConditionEnum::NewCondition)
     ->setAggregateRating(4.9, 150);
 
 $renderer = new JsonLdScriptRenderer();
