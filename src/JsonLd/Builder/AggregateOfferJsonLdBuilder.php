@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+use Maatify\Seo\JsonLd\Enum\ItemAvailability;
 
 final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasSchemaOrgEnumValues;
     use HasTypedValueNormalization;
 
     public function __construct()
@@ -68,8 +71,9 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('offers', $offers === [] ? $offer : [...$offers, $offer]);
     }
 
-    public function setAvailability(string $availability): static
+    /** @param string|ItemAvailability $availability an enum case, or its Schema.org name or URL */
+    public function setAvailability(string|ItemAvailability $availability): static
     {
-        return $this->set('availability', $availability);
+        return $this->set('availability', $this->schemaOrgEnumValue($availability, ItemAvailability::class, 'availability'));
     }
 }

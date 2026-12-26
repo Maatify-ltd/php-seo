@@ -432,10 +432,10 @@ foreach ([
 ] as $storedLabel => $storedOffers) {
     $storedBuilder = (new ProductJsonLdBuilder())->set('offers', $storedOffers);
     $storedBefore = $storedBuilder->toArray();
-    foreach (['setPrice', 'setCurrency', 'setAvailability', 'setCondition', 'setOfferUrl'] as $offerSetter) {
+    foreach (['setPrice' => '9', 'setCurrency' => '9', 'setAvailability' => 'InStock', 'setCondition' => 'NewCondition', 'setOfferUrl' => '9'] as $offerSetter => $offerValue) {
         $storedFailure = null;
         try {
-            $storedBuilder->{$offerSetter}('9');
+            $storedBuilder->{$offerSetter}($offerValue);
         } catch (JsonLdBuildException $exception) {
             $storedFailure = $exception::class;
         }

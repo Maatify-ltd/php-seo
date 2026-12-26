@@ -20,6 +20,8 @@ if (is_file($autoload)) {
 }
 
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Enum\ItemAvailability;
+use Maatify\Seo\JsonLd\Enum\OfferItemCondition;
 use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\BreadcrumbJsonLdBuilder;
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
@@ -46,8 +48,8 @@ $productBuilder
     ->setUrl('https://example.com/products/demo-product')
     ->setCurrency('USD')
     ->setPrice('29.99')
-    ->setAvailability('https://schema.org/InStock')
-    ->setCondition('https://schema.org/NewCondition')
+    ->setAvailability(ItemAvailability::InStock)
+    ->setCondition(OfferItemCondition::NewCondition)
     ->setAggregateRating(4.9, 150);
 
 printSection('Product Schema Output (rendered via JsonLdScriptRenderer)', $renderer->render($productBuilder));

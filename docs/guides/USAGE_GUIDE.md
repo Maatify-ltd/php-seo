@@ -409,6 +409,8 @@ fixture uses these Product-builder inputs and emits the following script:
 
 ```php
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Enum\ItemAvailability;
+use Maatify\Seo\JsonLd\Enum\OfferItemCondition;
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $productBuilder = new ProductJsonLdBuilder();
@@ -422,8 +424,8 @@ $productBuilder
     ->setUrl('https://example.com/products/demo-product')
     ->setCurrency('USD')
     ->setPrice('29.99')
-    ->setAvailability('https://schema.org/InStock')
-    ->setCondition('https://schema.org/NewCondition')
+    ->setAvailability(ItemAvailability::InStock)
+    ->setCondition(OfferItemCondition::NewCondition)
     ->setAggregateRating(4.9, 150);
 
 $renderer = new JsonLdScriptRenderer();
@@ -433,6 +435,11 @@ echo $renderer->render($productBuilder);
 ```html
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Maatify Demo Product","description":"A demo product showcasing the JSON-LD Builder.","sku":"DEMO-PROD-01","brand":{"@type":"Brand","name":"Maatify"},"image":"https://example.com/images/product.jpg","category":"Software","url":"https://example.com/products/demo-product","offers":{"@type":"Offer","priceCurrency":"USD","price":"29.99","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition"},"aggregateRating":{"@type":"AggregateRating","ratingValue":4.9,"reviewCount":150}}</script>
 ```
+
+The availability and condition setters accept an enum case, the Schema.org name
+such as `InStock`, or its URL, and always write the URL. Any other value throws
+`SeoInvalidArgumentException`, so a typo does not reach the page. To write a
+value outside Schema.org, use `set()`, or pass an offer as an array.
 
 ### Shipping and loyalty policies of a store:
 

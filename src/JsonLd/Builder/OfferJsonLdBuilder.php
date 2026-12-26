@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+use Maatify\Seo\JsonLd\Enum\ItemAvailability;
+use Maatify\Seo\JsonLd\Enum\OfferItemCondition;
 
 final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasSchemaOrgEnumValues;
     use HasTypedValueNormalization;
 
     public function __construct()
@@ -28,9 +32,10 @@ final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('priceCurrency', $priceCurrency);
     }
 
-    public function setAvailability(string $availability): static
+    /** @param string|ItemAvailability $availability an enum case, or its Schema.org name or URL */
+    public function setAvailability(string|ItemAvailability $availability): static
     {
-        return $this->set('availability', $availability);
+        return $this->set('availability', $this->schemaOrgEnumValue($availability, ItemAvailability::class, 'availability'));
     }
 
     public function setUrl(string $url): static
@@ -48,9 +53,10 @@ final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('priceValidUntil', $priceValidUntil);
     }
 
-    public function setItemCondition(string $itemCondition): static
+    /** @param string|OfferItemCondition $itemCondition an enum case, or its Schema.org name or URL */
+    public function setItemCondition(string|OfferItemCondition $itemCondition): static
     {
-        return $this->set('itemCondition', $itemCondition);
+        return $this->set('itemCondition', $this->schemaOrgEnumValue($itemCondition, OfferItemCondition::class, 'itemCondition'));
     }
 
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $seller */
