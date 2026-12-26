@@ -61,12 +61,13 @@ final class FluentSeoBuilder
     /**
      * Null and an empty string leave out the canonical URL.
      *
-     * @throws SeoInvalidArgumentException When the URL is not an absolute HTTP or HTTPS URL.
+     * @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL.
      */
     public function canonical(?string $canonicalUrl): self
     {
-        if ($canonicalUrl !== null && trim($canonicalUrl) !== '' && !HttpUrlValidator::isValid($canonicalUrl)) {
-            throw SeoInvalidArgumentException::invalidUrl($canonicalUrl, 'the canonical URL must be an absolute HTTP or HTTPS URL. CanonicalUrlBuilder can join a base URL and a path.');
+        $canonicalUrl = $canonicalUrl === null ? null : trim($canonicalUrl);
+        if ($canonicalUrl !== null && $canonicalUrl !== '' && !HttpUrlValidator::isValid($canonicalUrl)) {
+            throw SeoInvalidArgumentException::invalidUrl($canonicalUrl, 'the canonical URL must be a valid absolute HTTP or HTTPS URL. CanonicalUrlBuilder can join a base URL and a path.');
         }
 
         $this->canonicalUrl = $canonicalUrl;

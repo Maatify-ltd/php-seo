@@ -47,7 +47,7 @@ final class DomainSeoPresetFactoryHelper
     public static function canonicalFromOptions(array $options): ?string
     {
         if (array_key_exists('canonicalUrl', $options)) {
-            return self::expectString($options['canonicalUrl'], 'canonicalUrl');
+            return trim(self::expectString($options['canonicalUrl'], 'canonicalUrl'));
         }
 
         if (!array_key_exists('canonicalBaseUrl', $options) && !array_key_exists('canonicalPath', $options)) {

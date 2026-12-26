@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\Exception\SeoErrorCode;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
 use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 
 function fluentCanonicalAssertSame(string $label, mixed $expected, mixed $actual): void
@@ -38,6 +39,14 @@ foreach ([null, '', ' '] as $blank) {
 
 foreach (['/mug', 'mug', '//example.com/mug', 'example.com/mug', 'ftp://example.com/mug', 'https://', 'https://exa mple.com/'] as $url) {
     fluentCanonicalAssertSame('rejects ' . $url, SeoErrorCode::INVALID_URL, fluentCanonicalErrorCode(static fn() => (new FluentSeoBuilder())->canonical($url)));
+}
+
+foreach ([' https://example.com/mug', "https://example.com/mug\n"] as $url) {
+    $meta = (new FluentSeoBuilder())->title('Mug')->canonical($url)->buildMetaTags();
+    fluentCanonicalAssertSame('removes the whitespace around a URL', ['https://example.com/mug', 'https://example.com/mug'], [$meta->canonicalUrl, $meta->openGraphUrl]);
+    foreach ([SeoPagePresetFactory::generic('Mug', null, ['canonicalUrl' => $url]), EcommerceSeoPresetFactory::offerLanding('Mug', null, [], ['canonicalUrl' => $url])] as $page) {
+        fluentCanonicalAssertSame('removes it in a preset', ['https://example.com/mug', false], [$page->canonicalUrl, preg_match('/" https:|mug(?:\\\\n|\s)/', $page->html) === 1]);
+    }
 }
 
 // The presets use the fluent builder.
