@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+use Maatify\Seo\JsonLd\Enum\EventAttendanceModeEnum;
+use Maatify\Seo\JsonLd\Enum\EventStatusTypeEnum;
 
 final class EventJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasSchemaOrgEnumValues;
     use HasTypedValueNormalization;
 
     public function __construct()
@@ -34,13 +39,25 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('endDate', $endDate);
     }
-    public function setEventStatus(string $eventStatus): static
+    /**
+     * Writes the `https://schema.org/` URL of the value.
+     *
+     * @param string|EventStatusTypeEnum $eventStatus an enum case, or its Schema.org name or URL
+     * @throws SeoInvalidArgumentException When the value is not one of the enum. Use set() for a value outside Schema.org.
+     */
+    public function setEventStatus(string|EventStatusTypeEnum $eventStatus): static
     {
-        return $this->set('eventStatus', $eventStatus);
+        return $this->set('eventStatus', $this->schemaOrgEnumValue($eventStatus, EventStatusTypeEnum::class, 'eventStatus'));
     }
-    public function setEventAttendanceMode(string $eventAttendanceMode): static
+    /**
+     * Writes the `https://schema.org/` URL of the value.
+     *
+     * @param string|EventAttendanceModeEnum $eventAttendanceMode an enum case, or its Schema.org name or URL
+     * @throws SeoInvalidArgumentException When the value is not one of the enum. Use set() for a value outside Schema.org.
+     */
+    public function setEventAttendanceMode(string|EventAttendanceModeEnum $eventAttendanceMode): static
     {
-        return $this->set('eventAttendanceMode', $eventAttendanceMode);
+        return $this->set('eventAttendanceMode', $this->schemaOrgEnumValue($eventAttendanceMode, EventAttendanceModeEnum::class, 'eventAttendanceMode'));
     }
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $location */
     public function setLocation(string|array|JsonLdBuilderInterface $location): static
