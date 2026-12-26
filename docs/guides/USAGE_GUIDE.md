@@ -336,8 +336,10 @@ from the page:
 | --- | --- |
 | `og:title`, `og:description`, `og:url` | the title, description, and canonical URL of the page |
 | `og:type` | `website` |
-| `twitter:title`, `twitter:description`, `twitter:image` | the Open Graph value that you set, or the page title and description |
-| `twitter:card` | `summary_large_image` with an image, or `summary` without one |
+| `og:image` | none; `twitterImage()` does not fill it |
+| `twitter:title`, `twitter:description` | the Open Graph value that you set, or the page title and description |
+| `twitter:image` | the Open Graph image |
+| `twitter:card` | `summary_large_image` with a Twitter image, or `summary` without one |
 
 `null` means the default. An empty string leaves out one tag. To write only the
 values that you set, for example when `SocialPreviewBuilder` writes these tags,

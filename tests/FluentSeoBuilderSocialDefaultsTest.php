@@ -63,6 +63,13 @@ fluentSocialAssertSame(
     fluentSocialValues($page()->twitterImage($image)),
 );
 
+fluentSocialAssertSame(
+    'an empty Twitter image leaves out the tag and gives the small card',
+    array_replace($defaults, ['og:image' => $image, 'twitter:image' => '']),
+    fluentSocialValues($page()->openGraphImage($image)->twitterImage('')),
+);
+fluentSocialAssertSame('an empty Open Graph image', 'summary', $page()->openGraphImage('')->buildMetaTags()->twitterCard);
+
 // 3. A value that is set wins, and Twitter follows a custom Open Graph text.
 fluentSocialAssertSame(
     'custom Open Graph text',
@@ -74,6 +81,8 @@ fluentSocialAssertSame(
     array_replace($defaults, ['twitter:card' => 'player', 'twitter:title' => 'TW', 'twitter:description' => 'TW text']),
     fluentSocialValues($page()->twitterCard('player')->twitterTitle('TW')->twitterDescription('TW text')),
 );
+
+fluentSocialAssertSame('custom Open Graph URL', array_replace($defaults, ['og:url' => 'https://example.com/share']), fluentSocialValues($page()->openGraphUrl('https://example.com/share')));
 
 // 4. null gives the default again, and an empty string leaves out that tag only.
 fluentSocialAssertSame('null', $defaults, fluentSocialValues($page()->openGraphTitle('OG')->openGraphTitle(null)->twitterCard(null)));
@@ -90,6 +99,12 @@ fluentSocialAssertSame(
     'withoutSocialDefaults()',
     array_replace(array_fill_keys(array_keys($defaults), null), ['og:title' => 'OG']),
     fluentSocialValues($page()->openGraphTitle('OG')->withoutSocialDefaults()),
+);
+
+fluentSocialAssertSame(
+    'withoutSocialDefaults() with an image',
+    array_replace(array_fill_keys(array_keys($defaults), null), ['og:image' => $image]),
+    fluentSocialValues($page()->withoutSocialDefaults()->openGraphImage($image)),
 );
 
 echo "Fluent SEO builder social defaults tests passed\n";

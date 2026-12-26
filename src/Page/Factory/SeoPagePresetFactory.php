@@ -273,6 +273,7 @@ final class SeoPagePresetFactory
             ->twitterDescription($description)
             ->twitterCard($twitterCard)
             ->twitterImage($imageUrl)
+            ->withoutSocialDefaults()
             ->buildMetaTags();
 
         $socialHtml = $social->toHtml();
