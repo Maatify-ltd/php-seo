@@ -12,6 +12,13 @@ use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoHeadHtmlDTO;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
+/**
+ * Collects the metadata of one page and renders its head tags.
+ *
+ * The Open Graph and Twitter values are optional. A value that is not set, or that is null, comes from the page:
+ * its title, description, and canonical URL. An empty string leaves the tag out, and withoutSocialDefaults() leaves out
+ * every value that you did not set.
+ */
 final class FluentSeoBuilder
 {
     private ?string $title = null;
@@ -27,6 +34,7 @@ final class FluentSeoBuilder
     private ?string $twitterTitle = null;
     private ?string $twitterDescription = null;
     private ?string $twitterImage = null;
+    private bool $useSocialDefaults = true;
 
     /** @var list<JsonLdSchemaDTO> */
     private array $schemas = [];
@@ -130,6 +138,14 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** Writes only the Open Graph and Twitter values that you set, for example when another builder writes these tags. */
+    public function withoutSocialDefaults(): self
+    {
+        $this->useSocialDefaults = false;
+
+        return $this;
+    }
+
     /**
      * Adds one schema. A builder is read here, so a later change to it has no effect on the page.
      *
@@ -172,20 +188,41 @@ final class FluentSeoBuilder
 
     public function buildMetaTags(): MetaTagsDTO
     {
+        $title = $this->requiredTitle();
+        $openGraphTitle = $this->openGraphTitle;
+        $openGraphDescription = $this->openGraphDescription;
+        $openGraphUrl = $this->openGraphUrl;
+        $openGraphType = $this->openGraphType;
+        $twitterCard = $this->twitterCard;
+        $twitterTitle = $this->twitterTitle;
+        $twitterDescription = $this->twitterDescription;
+        $twitterImage = $this->twitterImage;
+
+        if ($this->useSocialDefaults) {
+            $twitterTitle ??= self::firstFilled($openGraphTitle, $title);
+            $twitterDescription ??= self::firstFilled($openGraphDescription, $this->description);
+            $twitterImage ??= $this->openGraphImage;
+            $twitterCard ??= self::firstFilled($twitterImage) === null ? 'summary' : 'summary_large_image';
+            $openGraphTitle ??= $title;
+            $openGraphDescription ??= $this->description;
+            $openGraphUrl ??= $this->canonicalUrl;
+            $openGraphType ??= 'website';
+        }
+
         return new MetaTagsDTO(
-            title: $this->requiredTitle(),
+            title: $title,
             description: $this->description,
             canonicalUrl: $this->canonicalUrl,
             robots: $this->robots,
-            openGraphTitle: $this->openGraphTitle,
-            openGraphDescription: $this->openGraphDescription,
-            openGraphUrl: $this->openGraphUrl,
-            twitterTitle: $this->twitterTitle,
-            twitterDescription: $this->twitterDescription,
-            openGraphType: $this->openGraphType,
+            openGraphTitle: $openGraphTitle,
+            openGraphDescription: $openGraphDescription,
+            openGraphUrl: $openGraphUrl,
+            twitterTitle: $twitterTitle,
+            twitterDescription: $twitterDescription,
+            openGraphType: $openGraphType,
             openGraphImage: $this->openGraphImage,
-            twitterCard: $this->twitterCard,
-            twitterImage: $this->twitterImage,
+            twitterCard: $twitterCard,
+            twitterImage: $twitterImage,
         );
     }
 
@@ -197,6 +234,18 @@ final class FluentSeoBuilder
     public function renderDto(SeoHeadHtmlRenderer $renderer = new SeoHeadHtmlRenderer()): SeoHeadHtmlDTO
     {
         return $renderer->renderDto($this->buildMetaTags(), $this->schemas);
+    }
+
+    /** Twitter follows a custom Open Graph text, but not an Open Graph tag that is left out. */
+    private static function firstFilled(?string ...$values): ?string
+    {
+        foreach ($values as $value) {
+            if ($value !== null && trim($value) !== '') {
+                return $value;
+            }
+        }
+
+        return null;
     }
 
     private function requiredTitle(): string

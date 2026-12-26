@@ -329,6 +329,22 @@ Use `FluentSeoBuilder` when one call site owns a compact per-page chain. Use a
 `MetaTagsDTO` and individual renderers when the Host already has DTO data or
 needs to place head sections separately.
 
+You do not need to repeat the social values. A value that you do not set comes
+from the page:
+
+| Tag | Default |
+| --- | --- |
+| `og:title`, `og:description`, `og:url` | the title, description, and canonical URL of the page |
+| `og:type` | `website` |
+| `og:image` | none; `twitterImage()` does not fill it |
+| `twitter:title`, `twitter:description` | the Open Graph value that you set, or the page title and description |
+| `twitter:image` | the Open Graph image |
+| `twitter:card` | `summary_large_image` with a Twitter image, or `summary` without one |
+
+`null` means the default. An empty string leaves out one tag. To write only the
+values that you set, for example when `SocialPreviewBuilder` writes these tags,
+call `withoutSocialDefaults()`.
+
 `schema()` and `schemas()` accept a JSON-LD builder, a `JsonLdSchemaDTO`, or an array.
 They read a builder when you call them, so a later change to it has no effect on the page.
 
@@ -366,16 +382,7 @@ $homepageSeo = (new FluentSeoBuilder())
     ->title('Example Homepage')
     ->description('Discover the latest updates from Example.')
     ->canonical('https://example.com')
-    ->robots('index,follow')
-    ->openGraphTitle('Example Homepage')
-    ->openGraphDescription('Discover the latest updates from Example.')
-    ->openGraphType('website')
-    ->openGraphUrl('https://example.com')
     ->openGraphImage('https://example.com/images/homepage.jpg')
-    ->twitterCard('summary_large_image')
-    ->twitterTitle('Example Homepage')
-    ->twitterDescription('Discover the latest updates from Example.')
-    ->twitterImage('https://example.com/images/homepage.jpg')
     ->schemas([$websiteSchema, $organizationSchema]);
 
 $headHtml = $homepageSeo->render();
