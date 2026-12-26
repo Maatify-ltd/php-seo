@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
 
 final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasSchemaOrgEnumValues;
     use HasTypedValueNormalization;
 
     public function __construct()
@@ -68,8 +72,14 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('offers', $offers === [] ? $offer : [...$offers, $offer]);
     }
 
-    public function setAvailability(string $availability): static
+    /**
+     * Writes the `https://schema.org/` URL of the value.
+     *
+     * @param string|ItemAvailabilityEnum $availability an enum case, or its Schema.org name or URL
+     * @throws SeoInvalidArgumentException When the value is not one of the enum. Use set() for a value outside Schema.org.
+     */
+    public function setAvailability(string|ItemAvailabilityEnum $availability): static
     {
-        return $this->set('availability', $availability);
+        return $this->set('availability', $this->schemaOrgEnumValue($availability, ItemAvailabilityEnum::class, 'availability'));
     }
 }

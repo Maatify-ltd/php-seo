@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
+use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 
 final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasSchemaOrgEnumValues;
     use HasTypedValueNormalization;
 
     public function __construct()
@@ -28,9 +33,15 @@ final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('priceCurrency', $priceCurrency);
     }
 
-    public function setAvailability(string $availability): static
+    /**
+     * Writes the `https://schema.org/` URL of the value.
+     *
+     * @param string|ItemAvailabilityEnum $availability an enum case, or its Schema.org name or URL
+     * @throws SeoInvalidArgumentException When the value is not one of the enum. Use set() for a value outside Schema.org.
+     */
+    public function setAvailability(string|ItemAvailabilityEnum $availability): static
     {
-        return $this->set('availability', $availability);
+        return $this->set('availability', $this->schemaOrgEnumValue($availability, ItemAvailabilityEnum::class, 'availability'));
     }
 
     public function setUrl(string $url): static
@@ -48,9 +59,15 @@ final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('priceValidUntil', $priceValidUntil);
     }
 
-    public function setItemCondition(string $itemCondition): static
+    /**
+     * Writes the `https://schema.org/` URL of the value.
+     *
+     * @param string|OfferItemConditionEnum $itemCondition an enum case, or its Schema.org name or URL
+     * @throws SeoInvalidArgumentException When the value is not one of the enum. Use set() for a value outside Schema.org.
+     */
+    public function setItemCondition(string|OfferItemConditionEnum $itemCondition): static
     {
-        return $this->set('itemCondition', $itemCondition);
+        return $this->set('itemCondition', $this->schemaOrgEnumValue($itemCondition, OfferItemConditionEnum::class, 'itemCondition'));
     }
 
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $seller */

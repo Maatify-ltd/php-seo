@@ -185,6 +185,7 @@ Rendering produces strings; the Host chooses delivery and response behavior. Sit
 ### JSON-LD and Schema.org-oriented generation
 
 - **Maatify\Seo\JsonLd\DTO**: BreadcrumbItemDTO, BreadcrumbListDTO, BreadcrumbSchemaDTO, GenericSchemaDTO, JsonLdSchemaDTO, OrganizationSchemaDTO, ProductSchemaDTO, WebPageSchemaDTO, WebsiteSchemaDTO.
+- **Maatify\Seo\JsonLd\Enum**: ItemAvailabilityEnum, OfferItemConditionEnum.
 - **Maatify\Seo\JsonLd\Service**: SchemaGeneratorService.
 - **Maatify\Seo\JsonLd\Mapper**: JsonLdScriptRenderer.
 - **Maatify\Seo\JsonLd\Exception**: JsonLdBuildException.

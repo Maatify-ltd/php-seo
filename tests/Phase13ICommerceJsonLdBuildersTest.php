@@ -11,16 +11,7 @@ use Maatify\Seo\JsonLd\Builder\ServiceJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
 use RuntimeException;
 
-require_once __DIR__ . '/../src/Common/Service/JsonDepth.php';
-require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderInterface.php';
-require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderTrait.php';
-require_once __DIR__ . '/../src/JsonLd/Builder/AbstractJsonLdBuilder.php';
-require_once __DIR__ . '/../src/JsonLd/Builder/Concerns/HasTypedValueNormalization.php';
-require_once __DIR__ . '/../src/JsonLd/Builder/ReviewJsonLdBuilder.php';
-require_once __DIR__ . '/../src/JsonLd/Builder/AggregateRatingJsonLdBuilder.php';
-require_once __DIR__ . '/../src/JsonLd/Builder/OfferJsonLdBuilder.php';
-require_once __DIR__ . '/../src/JsonLd/Builder/ServiceJsonLdBuilder.php';
-require_once __DIR__ . '/../src/JsonLd/Builder/LocalBusinessJsonLdBuilder.php';
+require_once __DIR__ . '/bootstrap.php';
 
 function testPhase13ICommerceJsonLdBuildersTestAssertSameValue(mixed $expected, mixed $actual, string $message = ''): void
 {

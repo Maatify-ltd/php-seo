@@ -13,6 +13,8 @@ use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\WebPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\WebSiteJsonLdBuilder;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
+use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
@@ -74,11 +76,11 @@ final class SeoPagePresetFactory
         }
 
         if (array_key_exists('availability', $product)) {
-            $builder->setAvailability(self::expectString($product['availability'], 'product.availability'));
+            $builder->setAvailability($product['availability'] instanceof ItemAvailabilityEnum ? $product['availability'] : self::expectString($product['availability'], 'product.availability'));
         }
 
         if (array_key_exists('condition', $product)) {
-            $builder->setCondition(self::expectString($product['condition'], 'product.condition'));
+            $builder->setCondition($product['condition'] instanceof OfferItemConditionEnum ? $product['condition'] : self::expectString($product['condition'], 'product.condition'));
         }
 
         if (array_key_exists('image', $product)) {
