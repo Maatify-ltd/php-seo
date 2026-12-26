@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\Exception\SeoErrorCode;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
 use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 
@@ -29,6 +30,18 @@ function fluentCanonicalErrorCode(callable $callback): ?int
     return null;
 }
 
+/**
+ * @param array<string, string> $options
+ * @return array<string, SeoPagePresetOutputDTO>
+ */
+function fluentCanonicalPresetPages(array $options): array
+{
+    return [
+        'generic' => SeoPagePresetFactory::generic('Mug', null, $options),
+        'offerLanding' => EcommerceSeoPresetFactory::offerLanding('Mug', null, [], $options),
+    ];
+}
+
 foreach (['https://example.com/mug', 'http://example.com', 'https://example.com/كوب?color=blue', 'https://my_shop.example.com/'] as $url) {
     fluentCanonicalAssertSame('accepts ' . $url, $url, (new FluentSeoBuilder())->title('Mug')->canonical($url)->buildMetaTags()->canonicalUrl);
 }
@@ -44,8 +57,23 @@ foreach (['/mug', 'mug', '//example.com/mug', 'example.com/mug', 'ftp://example.
 foreach ([' https://example.com/mug', "https://example.com/mug\n"] as $url) {
     $meta = (new FluentSeoBuilder())->title('Mug')->canonical($url)->buildMetaTags();
     fluentCanonicalAssertSame('removes the whitespace around a URL', ['https://example.com/mug', 'https://example.com/mug'], [$meta->canonicalUrl, $meta->openGraphUrl]);
-    foreach ([SeoPagePresetFactory::generic('Mug', null, ['canonicalUrl' => $url]), EcommerceSeoPresetFactory::offerLanding('Mug', null, [], ['canonicalUrl' => $url])] as $page) {
-        fluentCanonicalAssertSame('removes it in a preset', ['https://example.com/mug', false], [$page->canonicalUrl, preg_match('/" https:|mug(?:\\\\n|\s)/', $page->html) === 1]);
+}
+
+// Every output of a preset has the same URL, whichever option has the whitespace.
+foreach ([
+    ['canonicalUrl' => ' https://example.com/mug'],
+    ['canonicalUrl' => "https://example.com/mug\n"],
+    ['canonicalBaseUrl' => 'https://example.com', 'canonicalPath' => '/mug '],
+    ['canonicalBaseUrl' => 'https://example.com', 'canonicalPath' => "/mug\n"],
+    ['canonicalBaseUrl' => ' https://example.com', 'canonicalPath' => '/mug'],
+] as $options) {
+    $cleanPages = fluentCanonicalPresetPages(['canonicalUrl' => 'https://example.com/mug']);
+    foreach (fluentCanonicalPresetPages($options) as $key => $page) {
+        fluentCanonicalAssertSame(
+            'a preset removes the whitespace of ' . json_encode($options),
+            [$cleanPages[$key]->html, 'https://example.com/mug', 'https://example.com/mug'],
+            [$page->html, $page->canonicalUrl, $page->metaTags->openGraphUrl],
+        );
     }
 }
 

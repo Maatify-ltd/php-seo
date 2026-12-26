@@ -329,10 +329,10 @@ Use `FluentSeoBuilder` when one call site owns a compact per-page chain. Use a
 `MetaTagsDTO` and individual renderers when the Host already has DTO data or
 needs to place head sections separately.
 
-`canonical()` accepts only an absolute HTTP or HTTPS URL, and throws
-`SeoInvalidArgumentException` for a path such as `/about`. Use
-`CanonicalUrlBuilder` to join a base URL and a path. The page presets follow the
-same rule.
+`canonical()` accepts only an absolute HTTP or HTTPS URL. It removes whitespace
+around the URL, and throws `SeoInvalidArgumentException` for a path such as
+`/about`. Use `CanonicalUrlBuilder` to join a base URL and a path. The page
+presets follow the same rule.
 
 You do not need to repeat the social values. A value that you do not set comes
 from the page:

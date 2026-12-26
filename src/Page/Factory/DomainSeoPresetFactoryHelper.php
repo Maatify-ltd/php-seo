@@ -72,7 +72,7 @@ final class DomainSeoPresetFactoryHelper
             $builder->preserveQueryParams(self::stringList($options['allowedQueryParams'], 'allowedQueryParams'));
         }
 
-        return $builder->build();
+        return trim($builder->build());
     }
 
     /**

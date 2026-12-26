@@ -322,7 +322,7 @@ final class SeoPagePresetFactory
             $builder->preserveQueryParams(self::normalizeStringList($options['allowedQueryParams'], 'allowedQueryParams'));
         }
 
-        return $builder->build();
+        return trim($builder->build());
     }
 
     /** @param array<string, mixed> $options */
