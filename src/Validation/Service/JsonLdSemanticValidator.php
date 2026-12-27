@@ -101,12 +101,17 @@ final class JsonLdSemanticValidator
         foreach ($node as $property => $value) {
             $isList = is_array($value) && array_is_list($value);
             foreach ($isList ? $value : [$value] as $key => $item) {
+                $itemField = $field . '.' . $property . ($isList ? '.' . $key : '');
+                if (is_float($item) && !is_finite($item)) {
+                    self::invalidProperty($issues, $itemField, 'The value is INF or NAN, which JSON cannot hold.');
+                    continue;
+                }
+
                 $text = is_string($item) || is_int($item) || is_float($item) ? trim((string) $item) : '';
                 if ($text === '') {
                     continue;
                 }
 
-                $itemField = $field . '.' . $property . ($isList ? '.' . $key : '');
                 if (in_array($property, self::PRICE_PROPERTIES, true) && (is_string($item) ? !SchemaLiteral::isPrice($text) : $item < 0)) {
                     self::invalidProperty($issues, $itemField, 'A price should be a number such as 19.99: digits with a dot, and no currency or thousands separator.');
                 } elseif ($property === 'priceCurrency' && is_string($item) && !SchemaLiteral::isCurrencyCode($text)) {
@@ -129,7 +134,8 @@ final class JsonLdSemanticValidator
         $value = $node['ratingValue'] ?? null;
         $best = $node['bestRating'] ?? 5;
         $worst = $node['worstRating'] ?? 1;
-        if (!is_string($value) && !is_int($value) && !is_float($value) || trim((string) $value) === '') {
+        // validateLiterals() reports INF and NAN.
+        if (!is_string($value) && !is_int($value) && !(is_float($value) && is_finite($value)) || trim((string) $value) === '') {
             return;
         }
 

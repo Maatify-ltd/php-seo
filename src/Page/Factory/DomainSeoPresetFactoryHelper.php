@@ -83,6 +83,10 @@ final class DomainSeoPresetFactoryHelper
             throw SeoInvalidArgumentException::emptyField($field);
         }
 
+        if (is_float($value) && !is_finite($value)) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'Expected a price such as 19.99, but the value is INF or NAN.');
+        }
+
         if (is_string($value) ? !SchemaLiteral::isPrice($value) : $value < 0) {
             throw SeoInvalidArgumentException::invalidValue($field, "[{$value}] is not a price such as 19.99: digits with a dot, and no currency or thousands separator.");
         }

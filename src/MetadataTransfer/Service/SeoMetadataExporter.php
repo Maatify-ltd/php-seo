@@ -44,13 +44,39 @@ final class SeoMetadataExporter
      * Returns the JSON that SeoMetadataImporter::importJson() reads.
      *
      * @param SeoMetadataExportDTO|array<string, mixed> $export
+     * @throws SeoInvalidArgumentException When JSON cannot hold a value, such as a text that is not valid UTF-8.
      */
     public function toJson(SeoMetadataExportDTO|array $export): string
     {
-        return json_encode(
-            $export instanceof SeoMetadataExportDTO ? $export->toArray() : $export,
-            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES,
-        );
+        $payload = $export instanceof SeoMetadataExportDTO ? $export->toArray() : $export;
+        try {
+            return json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        } catch (\JsonException $exception) {
+            throw SeoInvalidArgumentException::invalidValue(self::failingField($payload, 'export'), 'JSON cannot hold the value: ' . $exception->getMessage() . '.');
+        }
+    }
+
+    /**
+     * Returns the path of the first value that JSON cannot hold, such as `export.data.redirects.2.requested_slug`.
+     *
+     * @param array<array-key, mixed> $values
+     */
+    private static function failingField(array $values, string $field): string
+    {
+        foreach ($values as $key => $value) {
+            if (json_encode($value) === false) {
+                // An array that is too deep or contains itself has no single value to name.
+                if (in_array(json_last_error(), [JSON_ERROR_DEPTH, JSON_ERROR_RECURSION], true)) {
+                    return $field;
+                }
+
+                $path = $field . '.' . $key;
+
+                return is_array($value) ? self::failingField($value, $path) : $path;
+            }
+        }
+
+        return $field;
     }
 
     /**
