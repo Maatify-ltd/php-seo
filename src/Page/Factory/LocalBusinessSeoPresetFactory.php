@@ -10,7 +10,7 @@ use Maatify\Seo\JsonLd\Builder\ServiceJsonLdBuilder;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
-/** Page presets for a local business: home, location, service, and contact pages. */
+/** Page presets for a local business: home, location, service, and contact pages. SeoPagePresetFactory lists the options. */
 final class LocalBusinessSeoPresetFactory
 {
     /**

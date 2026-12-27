@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Factory;
 
+use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
@@ -13,6 +14,18 @@ use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
 final class DomainSeoPresetFactoryHelper
 {
     use HasSchemaOrgEnumValues;
+
+    /** The options of every page preset. The usage guide describes them. */
+    private const OPTIONS = [
+        'canonicalUrl', 'canonicalBaseUrl', 'canonicalPath', 'queryParams', 'allowedQueryParams', 'robots', 'imageUrl', 'siteName',
+        'locale', 'openGraphType', 'twitterCard', 'twitterSite', 'twitterCreator', 'breadcrumbs', 'extraSchemas',
+    ];
+
+    /** @param array<string, mixed> $options */
+    public static function requireKnownOptions(array $options): void
+    {
+        OptionNames::requireKnown($options, self::OPTIONS);
+    }
 
     /** @param array<string, mixed> $data */
     public static function requireString(array $data, string $key, string $field): string
@@ -91,6 +104,8 @@ final class DomainSeoPresetFactoryHelper
     /** @param array<string, mixed> $options */
     private static function canonicalOption(array $options): ?string
     {
+        self::requireKnownOptions($options);
+
         if (array_key_exists('canonicalUrl', $options)) {
             return trim(self::expectString($options['canonicalUrl'], 'canonicalUrl'));
         }

@@ -23,7 +23,17 @@ use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 
-/** Builds the metadata, social tags, and schemas of common pages in one call. */
+/**
+ * Builds the metadata, social tags, and schemas of common pages in one call.
+ *
+ * Every page preset reads the same `$options`, and any other name throws:
+ * - `canonicalUrl` (string), or `canonicalBaseUrl` and `canonicalPath` (strings) with `queryParams` (array) and
+ *   `allowedQueryParams` (list of names)
+ * - `robots` (string, list of strings, or MetaRobotsBuilder)
+ * - `imageUrl`, `siteName`, `locale`, `openGraphType`, `twitterCard`, `twitterSite`, `twitterCreator` (strings)
+ * - `breadcrumbs` (list of arrays with `name` and `url`)
+ * - `extraSchemas` (list of arrays, JsonLdSchemaDTO objects, or JSON-LD builders)
+ */
 final class SeoPagePresetFactory
 {
     /** @param array<string, mixed> $options */
@@ -301,6 +311,8 @@ final class SeoPagePresetFactory
     /** @param array<string, mixed> $options */
     private static function canonical(array $options): ?string
     {
+        DomainSeoPresetFactoryHelper::requireKnownOptions($options);
+
         if (array_key_exists('canonicalUrl', $options)) {
             return trim(self::expectString($options['canonicalUrl'], 'canonicalUrl'));
         }
