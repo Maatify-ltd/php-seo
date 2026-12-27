@@ -1,0 +1,43 @@
+name: Bug report
+description: The library returns a wrong result or fails.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For a security vulnerability, do not use this form. Follow the [security policy](https://github.com/Maatify/php-seo/blob/main/SECURITY.md).
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The shortest PHP code that shows the problem. Use `example.com` and invented data, without passwords or tokens.
+      render: php
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: The output or the full exception message.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: If a standard or a Google page asks for it, add the link.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      description: The output of `composer show maatify/php-seo`, such as `v1.0.0-rc.2` or `dev-main` with its commit.
+    validations:
+      required: true
+  - type: input
+    id: php
+    attributes:
+      label: PHP version
+      placeholder: "8.3"
+    validations:
+      required: true

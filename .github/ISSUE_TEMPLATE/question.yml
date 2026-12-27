@@ -1,0 +1,16 @@
+name: Question
+description: You are not sure how to do something with the library.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Say what you want to do and what you tried. A short code sample helps. Leave out passwords and tokens.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      description: The output of `composer show maatify/php-seo`.
