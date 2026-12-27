@@ -38,7 +38,7 @@ function invalidValuesAssert(string $label, array $expected, array $meta): void
 }
 
 // Robots: a typo leaves the page indexable.
-foreach (['noidex', 'index, folow', ['noindx'], 'noindex nofolow', 'noindex; nofollow'] as $robots) {
+foreach (['noidex', 'index, folow', ['noindx'], 'noindex nofolow', 'noindex; nofollow', 'max-snippet:50 noidex', 'max-image-preview: large folow'] as $robots) {
     invalidValuesAssert('robots ' . json_encode($robots), ['robots_unknown_directive robots'], ['robots' => $robots]);
 }
 foreach (['index,follow', 'NOINDEX, NoFollow', 'noindex nofollow', 'none', 'noarchive', 'max-snippet:-1, max-image-preview: large , max-video-preview:0', 'noindex, unavailable_after: Friday, 25-Aug-26 15:00:00 UTC', ['noindex', 'max-snippet:50'], '', 'indexifembedded, noindex'] as $robots) {
