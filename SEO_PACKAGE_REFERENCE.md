@@ -113,7 +113,7 @@ Provider invalid requests map to **INVALID_ARGUMENT / VALIDATION / 400 / safe**.
 ### Metadata
 
 - **Maatify\Seo\Metadata\Command**: GenerateMetaTagsCommand.
-- **Maatify\Seo\Metadata\DTO**: MetaTagsDTO.
+- **Maatify\Seo\Metadata\DTO**: MetaTagsDTO, SocialDefaultsDTO.
 - **Maatify\Seo\Metadata\Service**: MetaGeneratorService.
 - **Maatify\Seo\Metadata\Builder**: CanonicalUrlBuilder.
 - **Maatify\Seo\Metadata\Mapper**: MetaTagsHtmlRenderer, OpenGraphHtmlRenderer, TwitterCardHtmlRenderer.

@@ -38,7 +38,7 @@ Internal execution order is not part of the public contract, except for the obse
 
 ## Social-Field Copying
 
-Once the final values are resolved, `MetaGeneratorService` populates `MetaTagsDTO` as follows:
+Once the final values are resolved, `MetaGeneratorService` populates `MetaTagsDTO` as follows. `social` is the optional `GenerateMetaTagsCommand::$social`; without it, every `social` value, and `twitterCard`, is `null`:
 
 | `MetaTagsDTO` field | Value |
 | --- | --- |
@@ -51,16 +51,16 @@ Once the final values are resolved, `MetaGeneratorService` populates `MetaTagsDT
 | `openGraphUrl` | final canonical |
 | `twitterTitle` | final title |
 | `twitterDescription` | final description |
-| `openGraphType` | `null` |
-| `openGraphImage` | `null` |
-| `twitterCard` | `null` |
-| `twitterImage` | `null` |
-| `openGraphSiteName` | `null` |
-| `openGraphLocale` | `null` |
-| `openGraphImageAlt` | `null` |
-| `twitterSite` | `null` |
-| `twitterCreator` | `null` |
-| `twitterImageAlt` | `null` |
+| `openGraphType` | `social.type` |
+| `openGraphImage` | `social.imageUrl` |
+| `twitterCard` | `social.twitterCard`, or `summary_large_image` with an image and `summary` without one |
+| `twitterImage` | `social.imageUrl` |
+| `openGraphSiteName` | `social.siteName` |
+| `openGraphLocale` | `social.locale` |
+| `openGraphImageAlt` | `social.imageAlt` |
+| `twitterSite` | `social.twitterSite` |
+| `twitterCreator` | `social.twitterCreator` |
+| `twitterImageAlt` | `social.imageAlt` |
 
 ## Public DTO Shape
 
@@ -95,6 +95,6 @@ This contract does not add:
 - Scoring or companion diagnostics.
 - Network or DNS behavior.
 - Repository behavior.
-- Override fields, social fields, or `MetaTagsDTO` fields.
+- Override fields for the social values.
 - Identifier or slug normalization.
 - New exceptions.
