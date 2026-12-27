@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\Common\Service\JsonDepth;
+use Maatify\Seo\Common\Service\ListKeys;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /** The shared behavior of the JSON-LD builders: storing properties and output as an array or JSON. */
@@ -69,7 +70,7 @@ trait JsonLdBuilderTrait
      */
     protected function reindexList(array $value): array
     {
-        return array_filter(array_keys($value), is_string(...)) === [] ? array_values($value) : $value;
+        return ListKeys::reindex($value);
     }
 
     protected function resolveNode(mixed $node): mixed
