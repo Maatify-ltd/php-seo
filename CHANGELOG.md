@@ -199,6 +199,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** An [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md) from `v1.0.0-rc.2`, with the changes of each feature and what to do. The namespace migration guide no longer says that method signatures and output are the same.
 - **Fixed:** The page of the service setup guide now has a sharing image, `og:type`, and `twitter:card`. The example did not pass `social`.
 - **Added:** `FluentSeoBuilder::noIndex()` keeps a page out of search results. The page head guide now also shows `robots()`.
+- **Changed (breaking):** The product presets now throw `SeoInvalidArgumentException` for a negative `ratingValue` that is an `int` or a `float`. They already did for text.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

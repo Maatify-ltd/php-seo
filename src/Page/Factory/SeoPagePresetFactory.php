@@ -638,8 +638,8 @@ final class SeoPagePresetFactory
         }
 
         $ratingValue = $rating['ratingValue'] ?? null;
-        if (is_string($ratingValue) ? !SchemaLiteral::isPrice($ratingValue) : !is_int($ratingValue) && !(is_float($ratingValue) && is_finite($ratingValue))) {
-            throw SeoInvalidArgumentException::invalidValue('product.aggregateRating.ratingValue', 'Expected a number such as 4.5, with a dot.');
+        if (is_string($ratingValue) ? !SchemaLiteral::isPrice($ratingValue) : !(is_int($ratingValue) || (is_float($ratingValue) && is_finite($ratingValue))) || $ratingValue < 0) {
+            throw SeoInvalidArgumentException::invalidValue('product.aggregateRating.ratingValue', 'Expected a number from 0 up, such as 4.5, with a dot.');
         }
 
         return ['@type' => 'AggregateRating'] + $rating + $counts;
