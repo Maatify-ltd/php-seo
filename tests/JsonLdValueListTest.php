@@ -36,8 +36,10 @@ foreach (glob(dirname(__DIR__) . '/src/JsonLd/Builder/*JsonLdBuilder.php') ?: []
             continue;
         }
 
+        // The event status takes the values of an enum, not nodes.
+        [$a, $b] = $method->getName() === 'setEventStatus' ? ['EventMovedOnline', 'EventRescheduled'] : [['name' => 'A'], ['name' => 'B']];
         $builder = new $class();
-        $method->invoke($builder, [['name' => 'A'], ['name' => 'B']]);
+        $method->invoke($builder, [$a, $b]);
         foreach ($builder->toArray() as $property => $value) {
             if (is_array($value) && array_key_exists(0, $value)) {
                 jsonLdValueListAssertSame("{$class}::{$method->getName()} keeps {$property} a list", true, array_is_list($value));
@@ -46,12 +48,12 @@ foreach (glob(dirname(__DIR__) . '/src/JsonLd/Builder/*JsonLdBuilder.php') ?: []
         }
 
         $withGaps = new $class();
-        $method->invoke($withGaps, [2 => ['name' => 'A'], 5 => ['name' => 'B']]);
+        $method->invoke($withGaps, [2 => $a, 5 => $b]);
         jsonLdValueListAssertSame("{$class}::{$method->getName()} ignores gaps in the keys of a list", $builder->toArray(), $withGaps->toArray());
         $oneWithGap = new $class();
-        $method->invoke($oneWithGap, [3 => ['name' => 'A']]);
+        $method->invoke($oneWithGap, [3 => $a]);
         $one = new $class();
-        $method->invoke($one, [['name' => 'A']]);
+        $method->invoke($one, [$a]);
         jsonLdValueListAssertSame("{$class}::{$method->getName()} ignores the key of a single list item", $one->toArray(), $oneWithGap->toArray());
     }
 }

@@ -73,6 +73,17 @@ foreach ($setters as [$label, $cases, $set]) {
     }
 }
 
+// An event can have more than one status.
+schemaOrgEnumAssertSame('event status list', ['https://schema.org/EventMovedOnline', 'https://schema.org/EventRescheduled'], (new EventJsonLdBuilder())->setEventStatus([EventStatusTypeEnum::EventMovedOnline, 'EventRescheduled'])->get('eventStatus'));
+schemaOrgEnumAssertRejected('event status list rejects a typo', '[EventMoved]', static fn() => (new EventJsonLdBuilder())->setEventStatus(['EventRescheduled', 'EventMoved']));
+
+try {
+    (new EventJsonLdBuilder())->setEventStatus([]);
+    schemaOrgEnumAssertSame('an empty event status list is rejected', true, false);
+} catch (SeoInvalidArgumentException $exception) {
+    schemaOrgEnumAssertSame('an empty event status list', SeoErrorCode::INVALID_EMPTY_FIELD, $exception->getCode());
+}
+
 // set() stays open for another vocabulary.
 schemaOrgEnumAssertSame('set()', 'https://example.com/Custom', (new OfferJsonLdBuilder())->set('availability', 'https://example.com/Custom')->get('availability'));
 

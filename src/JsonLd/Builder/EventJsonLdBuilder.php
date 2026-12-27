@@ -41,14 +41,22 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('endDate', $endDate);
     }
     /**
-     * Writes the `https://schema.org/` URL of the value.
+     * Writes the `https://schema.org/` URL of each value.
      *
-     * @param string|EventStatusTypeEnum $eventStatus an enum case, or its Schema.org name or URL
-     * @throws SeoInvalidArgumentException When the value is not one of the enum. Use set() for a value outside Schema.org.
+     * A list is for an event with more than one status, such as moved online and rescheduled.
+     *
+     * @param string|EventStatusTypeEnum|array<int, string|EventStatusTypeEnum> $eventStatus an enum case, or its Schema.org name or URL
+     * @throws SeoInvalidArgumentException When the list is empty, or a value is not one of the enum. Use set() for a value outside Schema.org.
      */
-    public function setEventStatus(string|EventStatusTypeEnum $eventStatus): static
+    public function setEventStatus(string|array|EventStatusTypeEnum $eventStatus): static
     {
-        return $this->set('eventStatus', self::schemaOrgEnumValue($eventStatus, EventStatusTypeEnum::class, 'eventStatus'));
+        if ($eventStatus === []) {
+            throw SeoInvalidArgumentException::emptyField('eventStatus');
+        }
+
+        $url = static fn(string|EventStatusTypeEnum $value): string => self::schemaOrgEnumValue($value, EventStatusTypeEnum::class, 'eventStatus');
+
+        return $this->set('eventStatus', is_array($eventStatus) ? array_map($url, array_values($eventStatus)) : $url($eventStatus));
     }
     /**
      * Writes the `https://schema.org/` URL of the value.
