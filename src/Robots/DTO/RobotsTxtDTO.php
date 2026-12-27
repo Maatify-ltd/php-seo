@@ -6,6 +6,7 @@ namespace Maatify\Seo\Robots\DTO;
 
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Robots\Service\RobotsTxtText;
 
 /** The content of a robots.txt file: rule groups, sitemap URLs, and comments. */
 final readonly class RobotsTxtDTO
@@ -20,22 +21,25 @@ final readonly class RobotsTxtDTO
         public array $sitemaps = [],
         public array $comments = [],
     ) {
+        foreach ($this->rules as $index => $rule) {
+            self::assertRule($rule, "rule {$index}");
+        }
         foreach ($this->sitemaps as $index => $sitemapUrl) {
-            self::assertSafeValue($sitemapUrl, "sitemap {$index}");
+            RobotsTxtText::requireLine($sitemapUrl, "sitemap {$index}");
             if (!HttpUrlValidator::isValid($sitemapUrl)) {
-                throw SeoInvalidArgumentException::invalidUrl($sitemapUrl);
+                throw SeoInvalidArgumentException::invalidUrl($sitemapUrl, field: "sitemap {$index}");
             }
         }
 
         foreach ($this->comments as $index => $comment) {
-            self::assertSafeValue($comment, "comment {$index}");
+            RobotsTxtText::requireLine($comment, "comment {$index}");
         }
     }
 
-    private static function assertSafeValue(string $value, string $field): void
+    private static function assertRule(mixed $rule, string $field): void
     {
-        if (preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
-            throw SeoInvalidArgumentException::invalidValue($field, 'Control characters are not allowed.');
+        if (!$rule instanceof RobotsRuleDTO) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be a RobotsRuleDTO, ' . get_debug_type($rule) . ' given.');
         }
     }
 }

@@ -185,6 +185,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** The sitemap renderers and `SitemapGeneratorService` now throw `SeoInvalidArgumentException` for a file with more than 50,000 entries or 52,428,800 bytes, the limits of the Sitemaps protocol. They wrote a file that search engines reject. The usage guide shows how to split the URLs.
 - **Changed (breaking):** The sitemap renderers now reject an unknown key in an array entry, such as `lastMod`, with `SeoInvalidArgumentException`, and the message lists the keys. The key was ignored before, so its value was missing from the file. The usage guide lists the keys.
 - **Changed:** An error inside an entry of a sitemap list now starts with the position of the entry, such as `Entry [urls[3].images[0]]`, and an invalid URL names its field and the expected form. The exception class and codes are the same, and `SeoInvalidArgumentException::inEntry()` is new.
+- **Changed (breaking):** `RobotsRuleDTO` now rejects an `allow` or `disallow` path that starts with neither `/` nor `*`, such as `admin`, because no crawler matches it. A list value of a wrong type in `RobotsRuleDTO` or `RobotsTxtDTO` now throws `SeoInvalidArgumentException` with its position, not a `TypeError`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
