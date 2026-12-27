@@ -90,7 +90,9 @@ foreach (['offer.seller' => presetTypeOffer(['seller' => []]), 'service.areaServ
 }
 
 foreach (['', ' '] as $blank) {
-    presetTypeAssertError('a blank item name', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items.name] must not be empty.', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => 'https://example.com/mug', 'name' => $blank]]));
+    presetTypeAssertError('a blank item', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items] must not be empty.', $items(['https://example.com/mug', $blank]));
+    presetTypeAssertError('a blank item URL', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items.url] must not be empty.', $items([['url' => $blank]]));
+    presetTypeAssertError('a blank item name', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items.name] must not be empty.', $items([['url' => 'https://example.com/mug', 'name' => $blank]]));
 }
 if (str_contains(SeoPagePresetFactory::category('Mugs', null, [['url' => 'https://example.com/mug', 'name' => null]])->html, '"name":null')) {
     fwrite(STDERR, "Assertion failed: a null item name is left out\n");
