@@ -26,6 +26,7 @@ migration.
 | `canonical('/about')` was written in the page | It throws, because a canonical URL must be absolute | Pass an absolute URL, or join the base URL and the path with `CanonicalUrlBuilder` |
 | `CanonicalUrlBuilder` with the base `https://example.com/` gave `https://example.com`, and it put a path after the query of the base URL | It keeps the slash, and puts the path before the query | Compare your canonical URLs, also those of presets with `canonicalBaseUrl` |
 | `title()` and `robots()` accepted a text of spaces only, and the page had no such tag | They throw | Pass a real title. Do not call `robots()` to get the default |
+| The JSON of `MetaTagsDTO` had 13 keys, and the JSON of a page payload or preset had no language links | `MetaTagsDTO` has six more keys, such as `open_graph_site_name`. The payload and preset have `hreflang_links` | Change code that compares or stores the whole JSON |
 | A schema that JSON cannot represent threw `JsonException` | It throws `JsonLdBuildException` | Catch `JsonLdBuildException` or `SeoExceptionInterface` |
 
 ## Page presets
@@ -34,8 +35,13 @@ migration.
 | --- | --- | --- |
 | An unknown option, such as `canonical`, was ignored | It throws and lists the options | Use the correct name, such as `canonicalUrl` |
 | A price such as `19,99 $`, a wrong currency or date, or a relative image URL was written | It throws | Pass `19.99`, `EUR`, an ISO 8601 date, and an absolute URL |
+| A relative `canonicalUrl`, or a `canonicalPath` without `canonicalBaseUrl`, was written | It throws | Pass the full `canonicalUrl`, or both `canonicalBaseUrl` and `canonicalPath` |
+| Every page had `twitter:card` `summary_large_image` | A page without an image has `summary` | Set the `twitterCard` option to keep the large card |
+| `html` had no `og:site_name`, `og:locale`, `twitter:site`, or `twitter:creator` | It has the ones that you pass in the options | Remove your own copies of these tags |
+| An article had its dates and section only in the JSON-LD | It also has `article:published_time`, `article:modified_time`, and `article:section` | Remove your own copies of these tags |
+| The `condition` of an offer in `offerLanding()` was ignored | It is written as `itemCondition` | Check that it is correct |
 | The image of a product or article was only in the JSON-LD | It is also the sharing image of the page | Set `imageUrl` to use another image |
-| `gtin`, `mpn`, and `aggregateRating` of a product were ignored | They are written | Check that these values are correct |
+| `gtin`, `mpn`, and `aggregateRating` of a product were ignored | They are written, and an empty value, a blank value, or a value of a wrong type throws. A `gtin` must be a string | Check that these values are correct. Pass `(string) $gtin`, or `null` when there is no value |
 | A title, or a value such as `sku` or `brand`, that holds only spaces was written or left out | It throws | Leave the key out when the value is blank |
 | A relative URL of a breadcrumb or list item, such as `/mugs`, was written | It throws | Pass the full URL, such as `https://example.com/mugs` |
 | A list page left out an item `name` of a wrong type, and wrote a blank one | It throws | Leave the `name` out, or pass a text |
@@ -59,6 +65,8 @@ migration.
 | Creating a record again after a soft delete threw `SeoCodeAlreadyExistsException` | The old row is used again, with the same ID | Remove your workaround. A repository of your own should do the same |
 | A value longer than its column reached the database | The command throws `SeoInvalidArgumentException` | Check the length in your form |
 | `resolve()` with a path did not find a redirect that was stored under a slug | It tries the path, then the slug | Check old redirects that had no effect before |
+| An import dry run counted a row that the import rejects, such as status 308, as created | It counts the row as failed | Check the errors of the dry run |
+| An import wrote the soft-deleted rows of an export as active records | It counts them as skipped | Remove your own filter |
 | A missing service threw `SeoConflictException` with status 409 | It throws `SeoConfigurationException` with status 500 | Change code that catches it |
 | Any PDO error mode was accepted | The PDO repositories need `PDO::ERRMODE_EXCEPTION` | Remove another error mode from the connection |
 | `HostUrlGeneratorInterface` had `generateHomeUrl()` | The method is gone, and so are `HostEntityProviderInterface` and `HostSearchContextInterface` | Remove `implements` of the two interfaces. Your generator may keep its method |
@@ -72,6 +80,7 @@ migration.
 | An unknown array key, such as `lastMod`, was ignored | It throws and lists the keys | Use the correct name, such as `lastmod` |
 | `mailto:`, `ftp:`, and other URLs were accepted | Only absolute HTTP and HTTPS URLs are accepted | Remove the other URLs |
 | `priority` was rounded to one decimal | It is written as given | Round it yourself if you need to |
+| Image and news elements had another order, such as `image:title` before `image:caption` | They follow the order of Google's schemas | Change a test that compares the exact XML |
 | A robots.txt path such as `admin` was written | It throws, because no crawler matches it | Write `/admin` |
 
 ## Validation
