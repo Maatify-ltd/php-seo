@@ -65,8 +65,8 @@ transport.
 
 [`search-console-response-mapping.php`](../../../examples/search-console-response-mapping.php)
 uses a local sample transport to demonstrate request → response mapping. Its
-fixture is a **sample provider payload**, not a captured response or proof of
-the state of a real URL. This is the exact PHP array used as the fixture's
+example uses a **sample provider payload**, not a captured response or proof of
+the state of a real URL. This is the exact PHP array used as the example's
 sample provider payload:
 
 ```php
@@ -100,7 +100,7 @@ $sampleProviderPayload = [
 ];
 ```
 
-In the executed fixture, `SampleSearchConsoleTransport` returns that payload
+In the example, `SampleSearchConsoleTransport` returns that payload
 with HTTP status `200`. The request and service call producing the mapped result
 are:
 
@@ -121,7 +121,7 @@ $result = $service->inspect(new SearchConsoleInspectionRequestDTO(
 echo json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 ```
 
-The mapper returns this selected serialization for that exact fixture request:
+The mapper returns this selected serialization for that exact request:
 
 ```json
 {

@@ -40,7 +40,7 @@ echo (new JsonLdScriptRenderer())->render($product);
 ```
 
 The runnable [`advanced-product-structured-data.php`](../../../examples/advanced-product-structured-data.php)
-fixture returns this Product + Offer script for those inputs:
+example returns this Product + Offer script for those inputs:
 
 ```html
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Premium Widget","description":"A very nice widget.","gtin":"0123456789012","mpn":"PW-01","offers":{"@type":"Offer","price":"29.99","priceCurrency":"USD","availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"My Awesome Store"}}}</script>
@@ -73,7 +73,7 @@ $product = (new ProductJsonLdBuilder())
 echo (new JsonLdScriptRenderer())->render($product);
 ```
 
-The same fixture emits this AggregateOffer when given the input above:
+The same example emits this AggregateOffer when given the input above:
 
 ```html
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Widget Collection","offers":{"@type":"AggregateOffer","lowPrice":"10.00","highPrice":"50.00","priceCurrency":"USD","offerCount":15,"offers":[{"@type":"Offer","price":"29.99","priceCurrency":"USD"},{"@type":"Offer","price":"34.99","priceCurrency":"CAD"}]}}</script>
@@ -100,7 +100,7 @@ $product = (new ProductJsonLdBuilder())
 echo (new JsonLdScriptRenderer())->render($product);
 ```
 
-This exact `addOffer()` sequence in the runnable fixture returns:
+This exact `addOffer()` sequence in the runnable example returns:
 
 ```html
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"International Widget","offers":[{"@type":"Offer","price":"29.99","priceCurrency":"USD"},{"@type":"Offer","price":"34.99","priceCurrency":"CAD"},{"@type":"Offer","price":"24.99","priceCurrency":"EUR"}]}</script>
@@ -135,7 +135,7 @@ $productGroup = (new ProductGroupJsonLdBuilder())
 echo (new JsonLdScriptRenderer())->render($productGroup);
 ```
 
-The fixture renders this ProductGroup for those exact inputs:
+The example renders this ProductGroup for those exact inputs:
 
 ```html
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProductGroup","name":"Classic T-Shirt Line","productGroupID":"TSHIRT-BASE","brand":{"@type":"Brand","name":"Maatify Apparel"},"variesBy":["https://schema.org/color","https://schema.org/size"],"hasVariant":[{"@type":"Product","sku":"TS-RED-L","color":"Red","size":"L"},{"@type":"Product","sku":"TS-BLU-M","color":"Blue","size":"M"}]}</script>
@@ -166,7 +166,7 @@ That exact child-variant input returns this JSON-LD script:
 
 *Note: The builders ensure that nested `@context` tags are automatically stripped from typed builders during output, while the root builder retains its context. Raw array contexts are not touched. Builders and `SchemaGeneratorService` provide generic Schema.org generation; they are independent of Google Rich Results and Merchant eligibility. The current validation boundary is scoped structural and property-range semantic validation for selected types, not complete provider eligibility proof.*
 
-These outputs are the complete script strings printed by the runnable fixture;
+These outputs are the complete script strings printed by the runnable example;
 they are not hand-built JSON projections. See
 [`advanced-product-structured-data.php`](../../../examples/advanced-product-structured-data.php)
 for the corresponding executable scenarios.

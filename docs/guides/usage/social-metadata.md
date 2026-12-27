@@ -11,7 +11,7 @@ card acceptance.
 
 The following inputs from [`social-builders.php`](../../../examples/social-builders.php)
 produce the selected Open Graph and Twitter-compatible tags shown below. The
-console section labels and the fixture's separate `SocialPreviewBuilder`
+console section labels and the example's separate `SocialPreviewBuilder`
 output are omitted here:
 
 ```php

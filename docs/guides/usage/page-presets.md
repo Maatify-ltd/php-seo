@@ -140,7 +140,7 @@ Use `SeoPageRenderService` when a Host wants a single service call to combine `M
 
 `RenderSeoPageCommand::$schemas` accepts values that implement `JsonSerializable`. The JSON-LD builders of the package implement it, so you can pass them directly, next to schema DTOs.
 
-The executed fixture constructs `$seoPageRenderService` with an empty in-memory
+The executed example constructs `$seoPageRenderService` with an empty in-memory
 override repository, `SchemaGeneratorService`, and a Host URL generator that
 maps this page to `https://example.com/en/page/about`.
 

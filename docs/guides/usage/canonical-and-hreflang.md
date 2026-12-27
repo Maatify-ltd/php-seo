@@ -52,7 +52,7 @@ The hreflang renderer returns these links for the exact inputs above:
 values, and emits a canonical link tag with the query value HTML-escaped.
 `HreflangLinkBuilder` exposes normalized `HreflangLinkDTO` objects, and
 `HreflangLinkRenderer` renders them. `GoogleCanonicalValidator` and
-`GoogleHreflangClusterValidator` return separate companion diagnostics. The
+`GoogleHreflangClusterValidator` return their results separately from `SeoMetaValidator`. The
 hreflang profile checks its defined lexical, URL, self-reference, reciprocity,
 and alternate-set boundaries; it does not establish ISO registry membership.
 Syntactically valid tags with a three-letter language, such as `fil`, or a numeric

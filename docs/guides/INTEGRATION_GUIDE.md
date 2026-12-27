@@ -2,6 +2,8 @@
 
 This guide explains how host applications should integrate the Maatify SEO library. The library is strictly framework-neutral and decoupled from any specific routing, presentation, or DI container.
 
+The Host in these guides is your application: the code that installs the package and calls it.
+
 For the current package contract and complete runtime inventory, see the
 [canonical Package Reference](../../SEO_PACKAGE_REFERENCE.md).
 For practical choices and executed output examples, see the
@@ -133,7 +135,8 @@ $id = $commands->create(new CreateRedirectCommand(
 $redirect = $queries->getById($id);
 ```
 
-`create()` returns the inserted integer ID. `getById()` returns a `RedirectDTO` with `id`, `entityType`, `languageId`, `requestedSlug`, `targetEntityType`, `targetEntityId`, `httpStatus`, `createdAt`, and nullable `deletedAt`. The maintained real-MySQL test [`tests/Integration/MySqlPersistenceIntegrationTest.php`](../../tests/Integration/MySqlPersistenceIntegrationTest.php) verifies a positive ID and the persisted values `article`, `1`, `/old-redirect`, `article`, `post-10`, and `301`; the database generates the exact ID and timestamp. **Result shape verified by the maintained MySQL integration test.** [`examples/pdo-persistence-wiring.php`](../../examples/pdo-persistence-wiring.php) runs this chain only when a dedicated local MySQL test database and the already-installed redirects table are available.
+`create()` returns the ID of the record, and `getById()` returns a `RedirectDTO` with the stored values. **Result shape verified by the maintained MySQL integration test.**
+To run these steps yourself, give [`examples/pdo-persistence-wiring.php`](../../examples/pdo-persistence-wiring.php) a local MySQL test database that has the redirects table.
 
 The same wiring pattern applies to the other stored domains:
 
@@ -148,7 +151,23 @@ $overrideQueries = new SeoOverrideQueryService($overrideRepository);
 
 ```
 
-The override repository's `create()` returns an ID and its query services return `SeoOverrideDTO`. These repositories do not begin, commit, or roll back transactions; if the Host needs a transaction, it controls the PDO transaction boundary. A missing row returned by a repository becomes `SeoNotFoundException` in the corresponding query service. Repository `create()` takes the row of a soft-deleted record with the same identity and returns its ID. Any other SQLSTATE class `23` integrity failure on `create()` is translated to `SeoCodeAlreadyExistsException`; other PDO failures, including a missing table or unavailable database, propagate as `PDOException`. Repository update/delete calls return `bool`; command services expose `void` and throw `SeoNotFoundException` when the repository reports a missing target. `update()` returns `true` when an active row matched, even if its values were already the same, and `false` only when no active row has that ID; a Host-provided repository must follow the same rule. The only way to bring back a soft-deleted record is `create()`, which writes new values. Soft delete sets `deleted_at` only when it is currently null, so a missing or already soft-deleted row returns `false`; `hardDelete()` physically deletes by ID without checking `deleted_at`. `getById()` can still read a soft-deleted row. Redirect and override `findByEntity()` lists accept `includeDeleted: true`, and updates require `deleted_at IS NULL`.
+Both repositories follow the same rules:
+
+| Call | Result |
+| --- | --- |
+| `create()` | Returns the ID. For a soft-deleted record with the same identity, it takes the old row, writes the new values, and returns the old ID. |
+| `create()` for an active record that exists | Throws `SeoCodeAlreadyExistsException`. Every other SQLSTATE class `23` error gives the same exception. |
+| `update()` | Changes an active record only. The repository returns `true` when an active record exists, even if the values are the same, and `false` otherwise. |
+| `softDelete()` | Sets `deleted_at`. The repository returns `false` for a missing or already deleted record. |
+| `hardDelete()` | Removes the row, active or soft-deleted. |
+| `findById()` | Finds soft-deleted records too, and returns `null` when there is none. `getById()` of the query services throws `SeoNotFoundException` instead. |
+| `findByEntity()` | Lists the active records. Pass `includeDeleted: true` for all of them. |
+
+The command services return nothing for an update or a delete, and throw `SeoNotFoundException` where the repository returns `false`.
+The query services throw the same exception for a record that does not exist.
+
+Other database errors, such as a missing table, stay a `PDOException`. The repositories do not begin, commit, or roll back transactions,
+so you can wrap several calls in a transaction of your own. If you write your own repository, follow the rules of this table.
 
 The package does not read `.env` files, config files, environment variables, or framework configuration. Do not pass Laravel `Config::get()` or Symfony parameter bags into the package domain layer; resolve those in the Host and pass the configured PDO object.
 
@@ -274,7 +293,7 @@ Host URL generator boundary. `HreflangLinkBuilder` composes alternate links and
 `HreflangLinkRenderer` renders link tags. These APIs generate values; profile
 validation is a separate step.
 
-`GoogleCanonicalValidator` returns a companion diagnostic result for the
+`GoogleCanonicalValidator` returns a separate result for the
 canonical candidate. `GoogleHreflangClusterValidator` accepts a cluster input
 and checks its defined lexical and relationship boundaries, including usable
 URLs, self-references, reciprocity, and consistent alternate sets. Neither
@@ -309,7 +328,11 @@ $redirectId = $adminRedirectCommands->create(new CreateAdminRedirectCommand(
 $redirect = $adminRedirectQueries->getById($redirectId); // AdminRedirectDTO
 ```
 
-`update()` returns `void`; query it again to obtain the updated `AdminRedirectDTO`. It cannot update a soft-deleted redirect because the repository update matches only rows with `deleted_at IS NULL`, so the command service throws `SeoNotFoundException`. `listByEntity()` returns `list<AdminRedirectDTO>`. `softDelete()` and `hardDelete()` return `void`: `softDelete()` throws `SeoNotFoundException` for a missing or already soft-deleted redirect; `hardDelete()` succeeds for an active or soft-deleted redirect and throws only when the row is missing or was already hard-deleted. The Admin redirect command/query example demonstrates `softDelete()`, querying the deleted DTO, successful `hardDelete()`, and `SeoNotFoundException` on the subsequent `getById()`. `AdminSeoOverrideCommandService` and `AdminSeoOverrideQueryService` follow the same pattern around `SeoOverrideCommandService` and `SeoOverrideQueryService`, returning an integer from `create()`, `void` from `update()`, and `AdminSeoOverrideDTO` / lists from queries. Other current Admin helpers include `SerpPreviewFactory`, `SocialPreviewFactory`, `SeoMetadataImporter`, and `SeoMetadataExporter`.
+`update()`, `softDelete()`, and `hardDelete()` return nothing, and throw `SeoNotFoundException` as described in
+[Persistence Integration](#6-persistence-integration-guidance). To see the new values after an update, call `getById()`. `listByEntity()` returns a list of `AdminRedirectDTO`.
+
+`AdminSeoOverrideCommandService` and `AdminSeoOverrideQueryService` work the same way, with `AdminSeoOverrideDTO`. For the preview and import helpers, see
+[Redirects and admin tools](usage/redirects-and-admin.md).
 
 The other Admin service constructors wrap their corresponding SeoOverride services from the persistence wiring above:
 
@@ -321,7 +344,10 @@ $adminOverrideCommands = new AdminSeoOverrideCommandService($overrideCommands);
 $adminOverrideQueries = new AdminSeoOverrideQueryService($overrideQueries);
 ```
 
-`AdminSeoOverrideQueryService` manages stored override records. It does not generate page metadata: `MetaGeneratorService` later consumes the active override through `SeoOverrideQueryService` (the lower-level SeoOverride contract) when the Host requests metadata generation. Redirect services store redirect intent and status independently of entity slug changes, and the Host emits the corresponding HTTP response. The Host remains responsible for when entity URLs and slugs change and for any relationship between those changes and redirect records. The services return DTOs, identifiers, validation errors, dry-run counts, or domain decisions for the Host to use. Preview factories return preview DTOs and missing-field warnings rather than an Admin screen or provider-rendered search result.
+`AdminSeoOverrideQueryService` reads the stored records. It does not build page metadata: `MetaGeneratorService` reads the active override when you generate the page.
+
+A redirect record does not follow the slugs of your entities. When a URL changes, your application decides whether to save a redirect, and it sends the redirect
+response. `SerpPreviewFactory` and `SocialPreviewFactory` return data and warnings for your own admin screen.
 
 The Host owns Admin UI, routes/controllers, authentication, authorization,
 permissions, and application workflow. It decides who may invoke an operation,
@@ -333,8 +359,7 @@ importable rows without writing them, and applies the same row rules as the
 import, such as the accepted redirect status codes; a non-dry-run import requires the
 relevant repositories. Missing repositories are counted as skipped, while
 repository failures are returned in the result's failure count and errors.
-Maintained test `Batch2AdminPreviewsMigrationsTest` asserts the dry-run count
-and flag. Executed output is available in the [Redirect example](../../examples/redirect-management.php) and
+Executed output is available in the [Redirect example](../../examples/redirect-management.php) and
 [override example](../../examples/seo-override-meta-generation.php),
 [preview example](../../examples/admin-previews.php), and
 [import/export example](../../examples/import-export.php).
@@ -377,8 +402,8 @@ provider HTTP code such as 403 directly into an application HTTP 403; map the
 package exception according to the Host's application error policy. See
 [`SEO_PACKAGE_REFERENCE.md`](../../SEO_PACKAGE_REFERENCE.md) for the exact
 exception taxonomy.
-The [Search Console fixture](../../examples/search-console-response-mapping.php)
-and [Merchant Center fixture](../../examples/merchant-center-diagnostics.php)
+The [Search Console example](../../examples/search-console-response-mapping.php)
+and [Merchant Center example](../../examples/merchant-center-diagnostics.php)
 show sample payloads and mapped package DTOs without making network calls.
 
 ## 8. Error Handling
@@ -398,7 +423,7 @@ try {
 }
 ```
 
-Invalid command input and a duplicate stored identity have distinct catches. The duplicate case below matches the maintained MySQL integration test, which first inserts the same `(entity_type, language_id, requested_slug)` and then asserts the second create throws `SeoCodeAlreadyExistsException`:
+Invalid command input and a duplicate stored identity have distinct catches. A second active redirect with the same `(entity_type, language_id, requested_slug)` throws `SeoCodeAlreadyExistsException`:
 
 ```php
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
@@ -413,7 +438,7 @@ try {
 }
 
 try {
-    // This key already exists in the maintained Integration fixture.
+    // An active redirect with this slug already exists.
     $commands->create(new CreateRedirectCommand('article', 1, '/old-redirect', 'article', 'post-duplicate'));
 } catch (SeoCodeAlreadyExistsException $exception) {
     error_log($exception::class . ': ' . $exception->getMessage());
@@ -423,9 +448,22 @@ try {
 
 `SeoConfigurationException` reports a PDO connection without `PDO::ERRMODE_EXCEPTION`, or a missing optional service: `RedirectManagerService` throws it when it records a redirect without a `RedirectCommandService`, and `SeoPageRenderService` throws it when a method needs a service that it did not receive. The PDO duplicate path throws `SeoCodeAlreadyExistsException`. No current operation throws `SeoConflictException`; the package keeps it for conflicts that are not duplicates. Catch the concrete type the operation documents instead of assuming all conflicts share one concrete class.
 
-The inherited `MaatifyException` API on the concrete SEO exception classes exposes `getErrorCode()`, `getCategory()`, `getHttpStatus()`, `isSafe()`, `isRetryable()`, and `getMeta()`. The `SeoExceptionInterface` marker itself only extends `Throwable`; code typed only to that marker should not assume those additional methods. The maintained `ExceptionArchitectureTest.php` verifies package classifications including Not Found `404`, invalid argument `400`, and conflict `409`. Treat those as package classifications available to Host policy, not a mandate that every operation map to the same response in every application. Log internal failures as appropriate and choose the user-facing response/message in the Host; do not expose internal exception messages automatically.
+The exception classes of the package also have `getErrorCode()`, `getCategory()`, `getHttpStatus()`, `isSafe()`, `isRetryable()`, and `getMeta()`.
+The interface `SeoExceptionInterface` only extends `Throwable`, so catch a class when you need these methods.
 
-Provider failures have a separate status boundary. Search Console and Merchant Center invalid request exceptions represent package request validation (classification `400`, before a transport call); malformed provider response exceptions represent a system/mapping failure (classification `500`); transport exceptions represent a failed provider request and expose the provider's HTTP status in their public `httpStatus` property. For a Search Console `403`, `$exception->httpStatus` is `403` while the inherited `$exception->getHttpStatus()` is the package system classification `500`. A provider HTTP 403 is evidence about the provider request. It does not automatically become the Host application's HTTP 403. The Host chooses its own response policy; the executable [`provider-failure-handling.php`](../../examples/provider-failure-handling.php) uses a local transport fixture, displays provider `403` / package `500`, and selects Host `502` without contacting Google.
+`getHttpStatus()` is the class of the error: `404` for not found, `400` for a wrong argument, and `409` for a conflict. It is a suggestion, and your application
+chooses the real response. Log internal errors, and do not show their messages to users.
+
+A failed request to Google has two statuses:
+
+| Exception | `getHttpStatus()` | Google's status |
+| --- | --- | --- |
+| invalid request, thrown before the call | `400` | none |
+| malformed response | `500` | none |
+| failed transport | `500` | in the `httpStatus` property, such as `403` |
+
+A provider HTTP 403 is evidence about the provider request. It does not automatically become the Host application's HTTP 403. Your application chooses its own
+response. [`provider-failure-handling.php`](../../examples/provider-failure-handling.php) shows this without contacting Google: Google's status is `403`, the package's is `500`, and the application answers `502`.
 
 ---
 
@@ -433,7 +471,9 @@ Provider failures have a separate status boundary. Search Console and Merchant C
 
 For the mistakes that applications often make, see [Common Mistakes](USAGE_GUIDE.md#common-mistakes).
 
-For a unified view, the host application can use the `SeoValidationReportBuilder` to combine the `SeoMetaValidator` and `SeoValidationScoreCalculator` into a single, comprehensive `SeoValidationReportDTO`. If you need to validate multiple items at once (e.g. for a bulk audit or CI report), you can use `SeoValidationBatchReportBuilder::build($items, $validationOptions = [], $scoreOptions = [], $sharedContext = [])`. This builder ensures existing validation and scoring behaviors remain completely unchanged. You can also use the `SeoValidationBatchReportExporter` to export these batch reports to arrays, JSON, summary arrays, and Markdown for external dashboards, QA tools, and CI environments.
+`SeoValidationReportBuilder` runs the validator and the score calculator, and returns one `SeoValidationReportDTO`. For many pages at once, use
+`SeoValidationBatchReportBuilder::build()`. The exporters turn both reports into an array, JSON, a short summary, or Markdown.
+[Validation](usage/validation.md) has the full examples.
 
 ```php
 use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;

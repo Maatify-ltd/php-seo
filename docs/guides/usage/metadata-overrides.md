@@ -8,7 +8,7 @@ To create the tables and the services of this page, see [Set up the database ser
 
 This input is the override-present case in
 [`seo-override-meta-generation.php`](../../../examples/seo-override-meta-generation.php).
-The runnable fixture configures in-memory override services and a Host URL
+The example configures in-memory override services and a Host URL
 generator before executing it; here those configured services are represented
 by `$overrideCommandService` and `$metaGeneratorService`.
 
@@ -50,7 +50,7 @@ echo json_encode($selectedMeta, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 ```
 
 These are selected fields from the serialized `MetaTagsDTO` returned for that
-input; the fixture prints the complete DTO:
+input; the example prints the complete DTO:
 
 ```json
 {
@@ -85,7 +85,7 @@ $command = new GenerateMetaTagsCommand(
 ```
 
 The Host first loads the product through its own repository/service; the
-`$hostProduct` fixture stands in for that already-loaded record. The package
+`$hostProduct` array stands in for that already-loaded record. The package
 does not perform this entity lookup. It receives the Host's defaults and slug,
 queries the active override, and uses the explicit canonical supplied in the
 command. See the maintained [MetaGeneratorService contract](../../SEO/library/META_GENERATOR_SERVICE_CONTRACT.md)
