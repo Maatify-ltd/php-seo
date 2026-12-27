@@ -116,13 +116,13 @@ final class SeoPagePresetFactory
 
         foreach ($items as $item) {
             if (is_string($item)) {
-                $builder->addItem($item);
+                $builder->addItem(DomainSeoPresetFactoryHelper::expectText($item, 'items'));
                 continue;
             }
 
             $item = DomainSeoPresetFactoryHelper::associativeArray($item, 'items', 'a string or an associative array');
 
-            $url = self::expectString($item['url'] ?? $item['item'] ?? null, 'items.url');
+            $url = DomainSeoPresetFactoryHelper::expectText($item['url'] ?? $item['item'] ?? null, 'items.url');
             $name = isset($item['name']) ? DomainSeoPresetFactoryHelper::expectText($item['name'], 'items.name') : null;
             $builder->addItem($url, $name);
         }
