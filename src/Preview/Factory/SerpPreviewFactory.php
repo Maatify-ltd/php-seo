@@ -7,6 +7,7 @@ namespace Maatify\Seo\Preview\Factory;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Preview\DTO\SerpPreviewDTO;
+use Maatify\Seo\Preview\Service\PreviewInput;
 
 /** Builds the data of a search result preview for your admin page. */
 final class SerpPreviewFactory
@@ -29,13 +30,17 @@ final class SerpPreviewFactory
         );
     }
 
-    /** @param array<string, mixed> $input */
+    /**
+     * Reads `title`, `description`, `url` (or `canonical_url` or `canonicalUrl`), and `robots`.
+     *
+     * @param array<string, mixed> $input
+     */
     public static function fromArray(array $input): SerpPreviewDTO
     {
-        $title = isset($input['title']) && is_string($input['title']) ? $input['title'] : '';
-        $description = isset($input['description']) && is_string($input['description']) ? $input['description'] : null;
-        $url = isset($input['url']) && is_string($input['url']) ? $input['url'] : (isset($input['canonical_url']) && is_string($input['canonical_url']) ? $input['canonical_url'] : null);
-        $robots = isset($input['robots']) && is_string($input['robots']) ? $input['robots'] : 'index,follow';
+        $title = PreviewInput::text($input, 'title') ?? '';
+        $description = PreviewInput::text($input, 'description');
+        $url = PreviewInput::text($input, 'url', 'canonical_url', 'canonicalUrl');
+        $robots = PreviewInput::text($input, 'robots') ?? 'index,follow';
         $warnings = self::warnings($title, $description, $url);
 
         return new SerpPreviewDTO($title, $description, $url, self::displayUrl($url), $robots, $warnings);

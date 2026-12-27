@@ -7,6 +7,7 @@ namespace Maatify\Seo\Preview\Factory;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Preview\DTO\SocialPreviewDTO;
+use Maatify\Seo\Preview\Service\PreviewInput;
 
 /** Builds the data of a social share preview for your admin page. */
 final class SocialPreviewFactory
@@ -26,16 +27,23 @@ final class SocialPreviewFactory
         return new SocialPreviewDTO($title, $description, $imageUrl, $url, $metaTags->openGraphType ?? 'website', $siteName, $metaTags->twitterCard, self::warnings($title, $description, $imageUrl, $url));
     }
 
-    /** @param array<string, mixed> $input */
+    /**
+     * Reads `title`, `description`, `image_url`, `url`, `type`, `site_name`, and `twitter_card`.
+     *
+     * The option names of the page presets work too: `imageUrl`, `canonicalUrl`, `openGraphType`, `siteName`, and `twitterCard`.
+     * So do `canonical_url`, `open_graph_image`, and `open_graph_type`, the keys of serialized metadata.
+     *
+     * @param array<string, mixed> $input
+     */
     public static function fromArray(array $input): SocialPreviewDTO
     {
-        $title = isset($input['title']) && is_string($input['title']) ? $input['title'] : '';
-        $description = isset($input['description']) && is_string($input['description']) ? $input['description'] : null;
-        $imageUrl = isset($input['image_url']) && is_string($input['image_url']) ? $input['image_url'] : null;
-        $url = isset($input['url']) && is_string($input['url']) ? $input['url'] : null;
-        $type = isset($input['type']) && is_string($input['type']) ? $input['type'] : 'website';
-        $siteName = isset($input['site_name']) && is_string($input['site_name']) ? $input['site_name'] : null;
-        $twitterCard = isset($input['twitter_card']) && is_string($input['twitter_card']) ? $input['twitter_card'] : null;
+        $title = PreviewInput::text($input, 'title') ?? '';
+        $description = PreviewInput::text($input, 'description');
+        $imageUrl = PreviewInput::text($input, 'image_url', 'open_graph_image', 'imageUrl');
+        $url = PreviewInput::text($input, 'url', 'canonical_url', 'canonicalUrl');
+        $type = PreviewInput::text($input, 'type', 'open_graph_type', 'openGraphType') ?? 'website';
+        $siteName = PreviewInput::text($input, 'site_name', 'siteName');
+        $twitterCard = PreviewInput::text($input, 'twitter_card', 'twitterCard');
 
         return new SocialPreviewDTO($title, $description, $imageUrl, $url, $type, $siteName, $twitterCard, self::warnings($title, $description, $imageUrl, $url));
     }
