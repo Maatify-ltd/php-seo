@@ -50,7 +50,7 @@ merged class throws the same exception type with code
 | `Maatify\Seo\Shared\Command` | `Maatify\Seo\Redirect\Command` | CreateRedirectCommand, UpdateRedirectCommand |
 | `Maatify\Seo\Shared\Command\Redirect` | `Maatify\Seo\Redirect\Command` | All types |
 | `Maatify\Seo\Shared\Command\SeoOverride` | `Maatify\Seo\SeoOverride\Command` | All types |
-| `Maatify\Seo\Shared\Contract` | `Maatify\Seo\Contract` | HostEntityProviderInterface, HostSearchContextInterface, HostUrlGeneratorInterface |
+| `Maatify\Seo\Shared\Contract` | `Maatify\Seo\Contract` | HostUrlGeneratorInterface. HostEntityProviderInterface and HostSearchContextInterface were removed |
 | `Maatify\Seo\Shared\Contract` | `Maatify\Seo\Redirect\Repository` | RedirectRepositoryInterface |
 | `Maatify\Seo\Shared\Contract` | `Maatify\Seo\SeoOverride\Repository` | SeoOverrideRepositoryInterface |
 | `Maatify\Seo\Shared\DTO` | `Maatify\Seo\Metadata\DTO` | MetaTagsDTO |

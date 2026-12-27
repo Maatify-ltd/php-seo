@@ -81,7 +81,7 @@ The inventory below is organized by capability and namespace. It lists intended 
 ### Bindings, Host contracts, and exceptions
 
 - **Maatify\Seo\Factory**: SeoBindings.
-- **Maatify\Seo\Contract**: HostEntityProviderInterface, HostSearchContextInterface, HostUrlGeneratorInterface.
+- **Maatify\Seo\Contract**: HostUrlGeneratorInterface.
 - **Maatify\Seo\Exception**: SeoExceptionInterface, SeoInvalidArgumentException, SeoNotFoundException, SeoConflictException, SeoCodeAlreadyExistsException, SeoConfigurationException, SeoErrorCode.
 
 SeoExceptionInterface extends Throwable. Package exceptions use maatify/exceptions while preserving the existing numeric SEO PHP exception codes through normal getCode() behavior where a numeric SEO code is defined.

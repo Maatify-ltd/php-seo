@@ -85,13 +85,6 @@ final class ExampleHostUrlGenerator implements HostUrlGeneratorInterface
 
         return 'https://example.com/' . $language . '/' . rawurlencode($entityType) . '/' . rawurlencode($resolvedSlug);
     }
-
-    public function generateHomeUrl(int $languageId): string
-    {
-        $language = $languageId === 1 ? 'en' : 'lang-' . $languageId;
-
-        return 'https://example.com/' . $language;
-    }
 }
 
 function printSection(string $title, mixed $value): void

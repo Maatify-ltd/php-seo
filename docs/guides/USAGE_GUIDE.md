@@ -22,7 +22,7 @@ The Host owns entity URLs and slug generation, normalization, uniqueness, curren
 *   It does **not** enforce ORM patterns. The Host supplies PDO; persistence uses package-provided PDO repositories and shipped schemas.
 
 **Host Application Responsibility:**
-The host application is strictly responsible for managing all HTTP interactions (requests, responses, controllers, routes), utilizing preferred template engines, and providing implementations for the necessary host contracts (like `HostEntityProviderInterface` and `HostUrlGeneratorInterface`). You integrate the SEO library by using its builders and renderers within your existing architecture to get the SEO output, and then you send that output in your own responses.
+The host application is strictly responsible for managing all HTTP interactions (requests, responses, controllers, routes) and utilizing preferred template engines. It implements `HostUrlGeneratorInterface` only when the library should build canonical and redirect target URLs from your entities, and a transport interface only when it uses the Search Console or Merchant Center services. You integrate the SEO library by using its builders and renderers within your existing architecture to get the SEO output, and then you send that output in your own responses.
 
 ## Capability decision map
 

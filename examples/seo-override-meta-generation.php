@@ -163,13 +163,6 @@ final class ExampleMetaUrlGenerator implements HostUrlGeneratorInterface
 
         return 'https://example.com/' . $language . '/' . rawurlencode($entityType) . '/' . rawurlencode($resolvedSlug);
     }
-
-    public function generateHomeUrl(int $languageId): string
-    {
-        $language = $languageId === 1 ? 'en' : 'lang-' . $languageId;
-
-        return 'https://example.com/' . $language . '/';
-    }
 }
 
 function printOverride(string $label, SeoOverrideDTO|AdminSeoOverrideDTO $override): void
