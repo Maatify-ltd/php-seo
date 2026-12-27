@@ -19,7 +19,7 @@ use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
 final class SeoMetaValidator
 {
     /**
-     * @param array<string, mixed>|object $meta
+     * @param array<string, mixed>|object $meta a FluentSeoBuilder, a preset result, a SeoPagePayloadDTO, a MetaTagsDTO, or an array or object with the same values
      * @param array<string, mixed> $options
      */
     public static function validate(array|object $meta, array $options = []): SeoValidationResultDTO
@@ -38,6 +38,7 @@ final class SeoMetaValidator
             throw SeoInvalidArgumentException::invalidValue('description length limits', 'Expected non-negative minimum less than or equal to maximum.');
         }
 
+        $meta = PageMetadataReader::read($meta);
         $issues = [];
         $title = self::stringValue(self::value($meta, ['title', 'metaTitle']));
         if ($title === null || $title === '') {
