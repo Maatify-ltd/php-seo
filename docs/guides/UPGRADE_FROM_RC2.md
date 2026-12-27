@@ -65,6 +65,7 @@ migration.
 | Creating a record again after a soft delete threw `SeoCodeAlreadyExistsException` | The old row is used again, with the same ID | Remove your workaround. A repository of your own should do the same |
 | A value longer than its column reached the database | The command throws `SeoInvalidArgumentException` | Check the length in your form |
 | `resolve()` with a path did not find a redirect that was stored under a slug | It tries the path, then the slug | Check old redirects that had no effect before |
+| `SeoMetadataExporter::toJson()` threw `JsonException` for a value that JSON cannot hold | It throws `SeoInvalidArgumentException` with the path of the value | Catch the package exception |
 | An import dry run counted a row that the import rejects, such as status 308, as created | It counts the row as failed | Check the errors of the dry run |
 | An import wrote the soft-deleted rows of an export as active records | It counts them as skipped | Remove your own filter |
 | A missing service threw `SeoConflictException` with status 409 | It throws `SeoConfigurationException` with status 500 | Change code that catches it |
