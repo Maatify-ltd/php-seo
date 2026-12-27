@@ -136,7 +136,7 @@ php scripts/ci/release-artifact.php
 
 It fails when an archive misses a required file, contains a file outside the list of shipped paths, a credentials file, or text that looks like a secret, or differs from the committed files or from the other archive. The output has the commit, the hashes of both archives and of the release documents, and one result for each `RP-…` identifier of the Library Presentation Standard. The hash of the Git archive is the same for each run of a commit. The hash of the Composer archive changes with each run, so compare the Git one.
 
-It also fails when a level 2 heading of `CHANGELOG.md`, or a heading of another level that names a version, is not `[Unreleased]`, `[VERSION]`, or `[VERSION] - YYYY-MM-DD`.
+It also fails when a level 2 heading of `CHANGELOG.md`, or a heading of another level that names a version, is not `[Unreleased]`, `[VERSION]`, or `[VERSION] - YYYY-MM-DD`, or when a section is there twice, has no valid version, or has a date that does not exist.
 
 A prepared version is the first version section of `CHANGELOG.md` when it has no date. For such a version, the command also checks the changelog section and the version in `README.md` and `SECURITY.md`. Before a release, name the version, so that a missing section fails:
 
