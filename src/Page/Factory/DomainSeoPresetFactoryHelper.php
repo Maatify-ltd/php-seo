@@ -21,10 +21,15 @@ final class DomainSeoPresetFactoryHelper
         return self::expectString($data[$key], $field);
     }
 
-    public static function expectString(mixed $value, string $field): string
+    /** @param string $accepted what the field accepts, for the message about a value of another type */
+    public static function expectString(mixed $value, string $field, string $accepted = 'a string'): string
     {
-        if (!is_string($value) || $value === '') {
+        if ($value === null || $value === '') {
             throw SeoInvalidArgumentException::emptyField($field);
+        }
+
+        if (!is_string($value)) {
+            throw SeoInvalidArgumentException::invalidValue($field, "Expected {$accepted}, " . get_debug_type($value) . ' given.');
         }
 
         return $value;

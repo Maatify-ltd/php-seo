@@ -53,7 +53,7 @@ final class LocalBusinessSeoPresetFactory
         if (array_key_exists('areaServed', $service)) {
             $areaServed = is_array($service['areaServed'])
                 ? DomainSeoPresetFactoryHelper::associativeArray($service['areaServed'], 'service.areaServed')
-                : DomainSeoPresetFactoryHelper::expectString($service['areaServed'], 'service.areaServed');
+                : DomainSeoPresetFactoryHelper::expectString($service['areaServed'], 'service.areaServed', 'a string or an associative array');
 
             $builder->setAreaServed($areaServed);
         }
