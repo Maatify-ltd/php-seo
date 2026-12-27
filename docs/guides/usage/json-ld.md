@@ -17,6 +17,7 @@ All builders are in `Maatify\Seo\JsonLd\Builder`. Pass the builder to `schema()`
 | the path to the page | `BreadcrumbJsonLdBuilder` |
 | the home page of a site | `WebSiteJsonLdBuilder` and `OrganizationJsonLdBuilder` |
 | the return policy of a store | `MerchantReturnPolicyJsonLdBuilder` inside `OrganizationJsonLdBuilder` ([below](#return-policy-of-a-store)) |
+| the shipping options of a store | `ShippingServiceJsonLdBuilder` inside `OrganizationJsonLdBuilder` ([below](#shipping-of-a-store)) |
 | a shop, a restaurant, or another place to visit | `LocalBusinessJsonLdBuilder` |
 | a service | `ServiceJsonLdBuilder` |
 | an event | `EventJsonLdBuilder` |
@@ -132,7 +133,8 @@ echo $renderer->render($productBuilder);
 ```
 
 The setters for the availability and condition of an offer, for the status and
-attendance mode of an event, and for the fixed values of a return policy accept an enum case from
+attendance mode of an event, and for the fixed values of a return policy and
+a shipping service accept an enum case from
 `Maatify\Seo\JsonLd\Enum`, the Schema.org name such as `InStock`, or its URL,
 and always write the URL. Any other value throws `SeoInvalidArgumentException`,
 so a typo does not reach the page. To write a value outside Schema.org, use
@@ -169,23 +171,47 @@ A product with its own policy takes the same builder in `OfferJsonLdBuilder::set
 
 Google requires the countries and the category, and also the number of days for a policy with a limited time. A policy with only `setMerchantReturnLink()` is enough too. Its [return policy](https://developers.google.com/search/docs/appearance/structured-data/return-policy) page lists the properties and the enum values it reads. The package does not check them.
 
-## Shipping and loyalty policies of a store
+## Shipping of a store
 
-`OrganizationJsonLdBuilder` also holds `setHasShippingService()` and `setHasMemberProgram()`. Each accepts one policy or a list, and adds the type of the policy when it is missing. Write the `@type` of every object inside the policy:
+Build each shipping option with `ShippingServiceJsonLdBuilder`. It adds the missing types inside the conditions:
+
+```php
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ShippingServiceJsonLdBuilder;
+use Maatify\Seo\JsonLd\Enum\FulfillmentTypeEnum;
+
+$standard = (new ShippingServiceJsonLdBuilder())
+    ->setName('Standard shipping')
+    ->setFulfillmentType(FulfillmentTypeEnum::FulfillmentTypeDelivery)
+    ->setHandlingTime(['duration' => ['minValue' => 0, 'maxValue' => 1, 'unitCode' => 'DAY']])
+    ->addShippingConditions([
+        'shippingDestination' => ['addressCountry' => 'EG'],
+        'orderValue' => ['maxValue' => 999.99, 'currency' => 'EGP'],
+        'shippingRate' => ['value' => 50, 'currency' => 'EGP'],
+        'transitTime' => ['duration' => ['minValue' => 1, 'maxValue' => 3, 'unitCode' => 'DAY']],
+    ])
+    ->addShippingConditions([
+        'shippingDestination' => ['addressCountry' => 'EG'],
+        'orderValue' => ['minValue' => 1000, 'currency' => 'EGP'],
+        'shippingRate' => ['value' => 0, 'currency' => 'EGP'],
+    ]);
+
+$store = OrganizationJsonLdBuilder::onlineStore()
+    ->setName('Example Store')
+    ->setHasShippingService($standard);
+```
+
+For more than one option, pass a list of builders to `setHasShippingService()`. Google requires `shippingConditions`. Its [shipping policy](https://developers.google.com/search/docs/appearance/structured-data/shipping-policy) page lists the properties it reads. The package does not check them. The shipping of one offer is a different type, `OfferShippingDetails`, in `OfferJsonLdBuilder::setShippingDetails()`.
+
+## Loyalty program of a store
+
+`OrganizationJsonLdBuilder` also holds `setHasMemberProgram()`. It accepts one program or a list, and adds the type of the program when it is missing. Write the `@type` of every object inside the program:
 
 ```php
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 
 $store = OrganizationJsonLdBuilder::onlineStore()
     ->setName('Example Store')
-    ->setHasShippingService([
-        'name' => 'Standard shipping',
-        'shippingConditions' => [
-            '@type' => 'ShippingConditions',
-            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'EG'],
-            'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => '50', 'currency' => 'EGP'],
-        ],
-    ])
     ->setHasMemberProgram([
         'name' => 'Example Plus',
         'description' => 'Points on every order.',
@@ -199,7 +225,7 @@ $store = OrganizationJsonLdBuilder::onlineStore()
     ]);
 ```
 
-Google lists the properties it reads in its [shipping policy](https://developers.google.com/search/docs/appearance/structured-data/shipping-policy) and [loyalty program](https://developers.google.com/search/docs/appearance/structured-data/loyalty-program) pages. The package does not check them.
+Google lists the properties it reads in its [loyalty program](https://developers.google.com/search/docs/appearance/structured-data/loyalty-program) page. The package does not check them.
 
 ## Questions and answers from users
 

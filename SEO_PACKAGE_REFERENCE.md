@@ -185,7 +185,7 @@ Rendering produces strings; the Host chooses delivery and response behavior. Sit
 ### JSON-LD and Schema.org-oriented generation
 
 - **Maatify\Seo\JsonLd\DTO**: BreadcrumbItemDTO, BreadcrumbListDTO, BreadcrumbSchemaDTO, GenericSchemaDTO, JsonLdSchemaDTO, OrganizationSchemaDTO, ProductSchemaDTO, WebPageSchemaDTO, WebsiteSchemaDTO.
-- **Maatify\Seo\JsonLd\Enum**: EventAttendanceModeEnum, EventStatusTypeEnum, ItemAvailabilityEnum, MerchantReturnEnum, OfferItemConditionEnum, RefundTypeEnum, ReturnFeesEnum, ReturnLabelSourceEnum, ReturnMethodEnum.
+- **Maatify\Seo\JsonLd\Enum**: EventAttendanceModeEnum, EventStatusTypeEnum, FulfillmentTypeEnum, ItemAvailabilityEnum, MerchantReturnEnum, OfferItemConditionEnum, RefundTypeEnum, ReturnFeesEnum, ReturnLabelSourceEnum, ReturnMethodEnum.
 - **Maatify\Seo\JsonLd\Service**: SchemaGeneratorService.
 - **Maatify\Seo\JsonLd\Mapper**: JsonLdScriptRenderer.
 - **Maatify\Seo\JsonLd\Exception**: JsonLdBuildException.
@@ -193,7 +193,7 @@ Rendering produces strings; the Host chooses delivery and response behavior. Sit
 
 The **Maatify\Seo\JsonLd\Builder** namespace contains JsonLdBuilderInterface, AbstractJsonLdBuilder, and the concrete builders:
 
-AboutPageJsonLdBuilder, AggregateOfferJsonLdBuilder, AggregateRatingJsonLdBuilder, ArticleJsonLdBuilder, AudioObjectJsonLdBuilder, BookJsonLdBuilder, BreadcrumbJsonLdBuilder, CollectionPageJsonLdBuilder, ContactPageJsonLdBuilder, CourseJsonLdBuilder, DatasetJsonLdBuilder, DiscussionForumPostingJsonLdBuilder, EventJsonLdBuilder, FAQPageJsonLdBuilder, HowToJsonLdBuilder, ImageObjectJsonLdBuilder, ItemListJsonLdBuilder, JobPostingJsonLdBuilder, LocalBusinessJsonLdBuilder, MerchantReturnPolicyJsonLdBuilder, MovieJsonLdBuilder, MusicAlbumJsonLdBuilder, OfferJsonLdBuilder, OrganizationJsonLdBuilder, PersonJsonLdBuilder, ProductGroupJsonLdBuilder, ProductJsonLdBuilder, ProfilePageJsonLdBuilder, QAPageJsonLdBuilder, RecipeJsonLdBuilder, ReviewJsonLdBuilder, SearchResultsPageJsonLdBuilder, ServiceJsonLdBuilder, SoftwareApplicationJsonLdBuilder, VideoObjectJsonLdBuilder, WebPageJsonLdBuilder, and WebSiteJsonLdBuilder.
+AboutPageJsonLdBuilder, AggregateOfferJsonLdBuilder, AggregateRatingJsonLdBuilder, ArticleJsonLdBuilder, AudioObjectJsonLdBuilder, BookJsonLdBuilder, BreadcrumbJsonLdBuilder, CollectionPageJsonLdBuilder, ContactPageJsonLdBuilder, CourseJsonLdBuilder, DatasetJsonLdBuilder, DiscussionForumPostingJsonLdBuilder, EventJsonLdBuilder, FAQPageJsonLdBuilder, HowToJsonLdBuilder, ImageObjectJsonLdBuilder, ItemListJsonLdBuilder, JobPostingJsonLdBuilder, LocalBusinessJsonLdBuilder, MerchantReturnPolicyJsonLdBuilder, MovieJsonLdBuilder, MusicAlbumJsonLdBuilder, OfferJsonLdBuilder, OrganizationJsonLdBuilder, PersonJsonLdBuilder, ProductGroupJsonLdBuilder, ProductJsonLdBuilder, ProfilePageJsonLdBuilder, QAPageJsonLdBuilder, RecipeJsonLdBuilder, ReviewJsonLdBuilder, SearchResultsPageJsonLdBuilder, ServiceJsonLdBuilder, ShippingServiceJsonLdBuilder, SoftwareApplicationJsonLdBuilder, VideoObjectJsonLdBuilder, WebPageJsonLdBuilder, and WebSiteJsonLdBuilder.
 
 Builders construct Schema.org-oriented output. Generation does not establish complete Schema.org validation or Google Rich Results or Merchant eligibility.
 
