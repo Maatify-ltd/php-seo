@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maatify\Seo\Validation\Service;
+namespace Maatify\Seo\Common\Service;
 
 /** @internal */
 final class CharacterCounter

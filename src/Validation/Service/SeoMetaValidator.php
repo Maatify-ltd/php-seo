@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\CharacterCounter;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\Common\Service\OptionNames;

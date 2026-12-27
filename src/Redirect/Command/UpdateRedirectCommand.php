@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Redirect\Command;
 
+use Maatify\Seo\Common\Service\FieldLength;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** The new target and status of an existing redirect. Its requested slug does not change. */
@@ -29,5 +30,8 @@ final readonly class UpdateRedirectCommand
                 throw SeoInvalidArgumentException::emptyField('targetEntityId');
             }
         }
+
+        FieldLength::requireAtMost($this->targetEntityType, 50, 'targetEntityType');
+        FieldLength::requireAtMost($this->targetEntityId, 36, 'targetEntityId');
     }
 }
