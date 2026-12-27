@@ -14,7 +14,7 @@ The Host owns Admin UI, routes, controllers, authentication, permissions, and wo
 
 ## Admin CRUD calls and returned values
 
-The Admin services accept Admin command DTOs and return identifiers, `void`, Admin DTOs, or lists of Admin DTOs. Their repository wiring is shown in [Admin-domain integration](../INTEGRATION_GUIDE.md#124-admin-domain-integration); the calls below use those `Admin*Service` APIs directly.
+The Admin services accept Admin command DTOs and return identifiers, `void`, Admin DTOs, or lists of Admin DTOs. Their repository wiring is shown in [Admin-domain integration](../INTEGRATION_GUIDE.md#74-admin-domain-integration); the calls below use those `Admin*Service` APIs directly.
 
 ```php
 use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;

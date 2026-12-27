@@ -33,303 +33,14 @@ To keep your application decoupled and testable, follow this data flow:
 
 ---
 
-## 3. Plain PHP Integration
+## 3. Templates, Sitemaps, and robots.txt
 
-Integrating without a framework is straightforward using Composer autoloading.
-
-```php
-<?php
-// my-page.php
-require 'vendor/autoload.php';
-
-use Maatify\Seo\Page\Builder\FluentSeoBuilder;
-
-// 1. Build SEO output using the Fluent Builder
-$seoBuilder = (new FluentSeoBuilder())
-    ->title('My Awesome Page')
-    ->description('Learn more about our plain PHP integration.')
-    ->canonical('https://example.com/my-page')
-    ->schema([
-        '@context' => 'https://schema.org',
-        '@type'    => 'WebPage',
-        'name'     => 'My Awesome Page',
-    ]);
-
-// 2. Render to a plain string
-$seoHtml = $seoBuilder->render();
-
-// Note on Escaping: The SEO library renderers natively and safely escape
-// generated tags (e.g., htmlspecialchars on title and description).
-// However, the host application is still responsible for how it echoes the final string.
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <!-- 3. Output inside the plain PHP template -->
-    <?= $seoHtml ?>
-</head>
-<body>
-    <h1>Welcome to Plain PHP</h1>
-</body>
-</html>
-```
+[Templates and frameworks](usage/templates-and-frameworks.md) has the code for plain PHP, Slim, Laravel, Twig, and Blade, and the
+routes of `sitemap.xml` and `robots.txt`. The [sitemap](usage/sitemaps.md) and [robots](usage/robots.md) pages explain their input.
 
 ---
 
-## 4. Slim Integration
-
-Slim Framework integration relies on building the SEO content inside the route callback and passing the resulting payload to your view layer.
-
-```php
-use Psr\Http\Message\ResponseInterface as Response;
-use Psr\Http\Message\ServerRequestInterface as Request;
-use Maatify\Seo\Page\Builder\FluentSeoBuilder;
-
-$app->get('/products/{id}', function (Request $request, Response $response, array $args) {
-
-    // 1. Fetch product from your host application
-    $product = $this->get('ProductService')->find($args['id']);
-
-    // 2. Build SEO output
-    $seoBuilder = (new FluentSeoBuilder())
-        ->title($product->name . ' - Store')
-        ->description($product->shortDescription);
-
-    // You can pass the raw string ($seoHtml) or a structured DTO ($seoDto)
-    $seoHtml = $seoBuilder->render();
-    // $seoDto = $seoBuilder->renderDto();
-
-    // 3. Render the template
-    // IMPORTANT: The SEO library does not return PSR-7 responses. You must write it to the response.
-    return $this->get('view')->render($response, 'product.twig', [
-        'product' => $product,
-        'seoHtml' => $seoHtml
-    ]);
-});
-```
-
----
-
-## 5. Laravel Integration
-
-In Laravel, manage SEO inside Controllers, View Composers, or dedicated host-level services.
-
-```php
-namespace App\Http\Controllers;
-
-use Illuminate\Http\Request;
-use Maatify\Seo\Page\Builder\FluentSeoBuilder;
-use App\Models\Product;
-
-class ProductController extends Controller
-{
-    public function show(Request $request, $id)
-    {
-        // 1. Fetch the product
-        $product = Product::findOrFail($id);
-
-        // 2. Build SEO output
-        $builder = (new FluentSeoBuilder())
-            ->title($product->name)
-            ->description($product->description)
-            ->canonical(route('products.show', $product->id));
-
-        $seoHtml = $builder->render();
-        // Alternatively, use ->renderDto() if you want Blade to place sections individually
-
-        // 3. Pass to Blade template
-        return view('products.show', [
-            'product' => $product,
-            'seoHtml' => $seoHtml,
-        ]);
-    }
-}
-```
-
----
-
-## 6. Template Integration
-
-### Twig Example (Pre-rendered string)
-
-If you passed `$seoHtml` to Twig, use the `raw` filter to output the unescaped HTML block (since the SEO library already handled attribute escaping safely).
-
-```twig
-{# product.twig #}
-<!DOCTYPE html>
-<html>
-<head>
-    {{ seoHtml|raw }}
-</head>
-<body>
-    <h1>{{ product.name }}</h1>
-</body>
-</html>
-```
-
-### Blade Example (Pre-rendered string)
-
-In Blade, use the `{!! !!}` syntax.
-
-```blade
-{{-- product.blade.php --}}
-<!DOCTYPE html>
-<html>
-<head>
-    {!! $seoHtml !!}
-</head>
-<body>
-    <h1>{{ $product->name }}</h1>
-</body>
-</html>
-```
-
-### DTO Section Rendering Example
-
-If you used `$seoDto = $builder->renderDto();` and passed it to the template (e.g., as `$seo`), you can distribute the tags to different blocks or sections.
-
-```blade
-{{-- layout.blade.php --}}
-<head>
-    {{-- Core Meta (Title, Description, Canonical) --}}
-    {!! $seo->metaHtml !!}
-
-    {{-- Social Tags --}}
-    {!! $seo->openGraphHtml !!}
-    {!! $seo->twitterCardHtml !!}
-
-    {{-- Structured Data --}}
-    {!! $seo->jsonLdHtml !!}
-
-    {{-- Or just use the pre-combined full string --}}
-    {{-- {!! $seo->fullHtml !!} --}}
-</head>
-```
-
----
-
-## 7. Sitemap Integration
-
-Sitemaps require the host application to configure the route, set the correct HTTP headers, and echo the XML string. The library does not emit HTTP headers itself.
-
-```php
-// Example in a basic framework or plain PHP
-use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
-use Maatify\Seo\Sitemap\DTO\SitemapImageDTO;
-use Maatify\Seo\Sitemap\DTO\SitemapVideoDTO;
-use Maatify\Seo\Sitemap\DTO\SitemapNewsDTO;
-use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
-use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
-
-// 1. Host app routing handles `/sitemap.xml`
-$sitemapUrls = [
-    new SitemapUrlDTO(
-        loc: 'https://example.com/en',
-        lastmod: '2023-10-01',
-        changefreq: 'daily',
-        priority: 1.0,
-        alternates: [
-            new SitemapAlternateUrlDTO('en', 'https://example.com/en'),
-            new SitemapAlternateUrlDTO('es', 'https://example.com/es')
-        ],
-        images: [
-            new SitemapImageDTO('https://example.com/image.jpg')
-        ],
-        videos: [
-            new SitemapVideoDTO('https://example.com/thumbnail.jpg', 'Hero Video', 'A great video', 'https://example.com/video.mp4')
-        ],
-        news: [
-            new SitemapNewsDTO('Example Daily', 'en', '2023-10-01', 'Breaking News')
-        ]
-    ),
-    new SitemapUrlDTO('https://example.com/about', '2023-09-15', 'monthly', 0.8)
-];
-
-// 2. SEO library generates the XML string.
-// If any alternates, images, videos, or news data are provided, the xmlns:xhtml, xmlns:image, xmlns:video, and xmlns:news namespaces are automatically added.
-$renderer = new SitemapXmlStringRenderer();
-$xmlString = $renderer->renderUrlSet($sitemapUrls);
-
-// 3. Host app sets Content-Type and emits the response
-header('Content-Type: application/xml; charset=utf-8');
-echo $xmlString;
-exit;
-```
-
-`renderUrlSet()` and `renderIndex()` below throw `SeoInvalidArgumentException`
-for an empty list. When the site has no URLs for a Sitemap, answer its route
-with a `404`, and leave it out of the index.
-
-The Web URL renderer accepts either typed `SitemapUrlDTO` values or raw
-associative URL entries. Both forms use the same top-level contract for `loc`,
-`lastmod`, `changefreq`, and `priority`: `lastmod` accepts `YYYY-MM-DD`,
-full-seconds date-times with `Z` or a numeric offset, and fractional-seconds
-date-times with one or more digits plus `Z` or a numeric offset. An offset
-goes up to `14:00`, as in XML Schema. Invalid
-calendar dates and parser warnings are rejected, allowed frequency values are
-enforced, and priority remains within `0.0..1.0`. The output keeps up to six
-decimals of a priority.
-`SitemapNewsDTO::publicationDate` is intentionally only required to be
-non-empty and is emitted as provided; it is not subject to the shared strict
-date parser.
-
-`SitemapImageDTO` continues to accept `title`, `caption`, `geoLocation`, and
-`license` for public/output compatibility. Google-deprecates these fields, so
-current integrations should prefer `loc` only; they are not current indexing
-or search enhancements.
-
-If you need to output a `sitemapindex`:
-
-```php
-use Maatify\Seo\Sitemap\Mapper\SitemapIndexXmlStringRenderer;
-use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
-
-$indexEntries = [
-    new SitemapIndexEntryDTO('https://example.com/sitemap-products.xml', '2023-10-01'),
-    new SitemapIndexEntryDTO('https://example.com/sitemap-articles.xml', '2023-10-02')
-];
-
-$renderer = new SitemapIndexXmlStringRenderer();
-$xmlString = $renderer->renderIndex($indexEntries);
-
-header('Content-Type: application/xml; charset=utf-8');
-echo $xmlString;
-exit;
-```
-
----
-
-## 8. Robots.txt Integration
-
-Similar to sitemaps, rendering `robots.txt` files requires the host application to configure the route and output the correct headers. The library's renderer strictly returns a string and does not handle HTTP requests or responses.
-
-```php
-use Maatify\Seo\Robots\Mapper\RobotsTxtRenderer;
-use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
-use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
-
-// 1. Host app routing handles `/robots.txt`
-$txt = new RobotsTxtDTO(
-    rules: [
-        new RobotsRuleDTO('*', ['/'], ['/admin'])
-    ],
-    sitemaps: ['https://example.com/sitemap.xml']
-);
-
-// 2. SEO library generates the plain text string
-$renderer = new RobotsTxtRenderer();
-$robotsString = $renderer->render($txt);
-
-// 3. Host app sets Content-Type and emits the response
-header('Content-Type: text/plain; charset=utf-8');
-echo $robotsString;
-exit;
-```
-
----
-
-## 9. SEO Validation Helpers Integration
+## 4. SEO Validation Helpers Integration
 
 The `SeoMetaValidator` can be utilized by the host application to run audits on pages without emitting output.
 
@@ -370,7 +81,7 @@ Host frameworks (like Laravel or Slim middleware) can hook the payload to valida
 
 ---
 
-## 10. Dependency Injection Guidance
+## 5. Dependency Injection Guidance
 
 While the SEO library provides a `SeoBindings.php` file mapping interfaces to factories, it **does not require** a specific DI container like PHP-DI or Laravel's container.
 
@@ -380,7 +91,7 @@ While the SEO library provides a `SeoBindings.php` file mapping interfaces to fa
 
 ---
 
-## 11. Persistence Integration Guidance
+## 6. Persistence Integration Guidance
 
 For the steps from the SQL files to a rendered page and a sent redirect, see [Set up the database services](usage/service-setup.md). This section has the details.
 
@@ -443,7 +154,7 @@ The package does not read `.env` files, config files, environment variables, or 
 
 ---
 
-## 12. Current Page and Domain Integration
+## 7. Current Page and Domain Integration
 
 The package offers both high-level composition helpers and lower-level
 builders. Choose the smallest integration surface that fits the Host page:
@@ -462,7 +173,7 @@ application data. The render service does not create controllers or HTTP
 responses. `SeoHeadHtmlRenderer` renders a payload into an HTML string or DTO;
 the Host places and delivers that output.
 
-### 12.1 Metadata and Host URL generation
+### 7.1 Metadata and Host URL generation
 
 The Host supplies entity identity and fallback title/description to
 `MetaGeneratorService`. The service queries the active SEO override through
@@ -491,11 +202,11 @@ $metaTags = $metaGeneratorService->generate(new GenerateMetaTagsCommand(
 entity lookup, or lifecycle. For persisted overrides, use the package's
 `SeoOverrideQueryService` and configured repository; the Host supplies its PDO
 connection, while the package provides PDO adapters and schemas for its own
-tables as described in [Persistence Integration](#11-persistence-integration-guidance).
+tables as described in [Persistence Integration](#6-persistence-integration-guidance).
 The runnable [override/default example](../../examples/seo-override-meta-generation.php)
 prints the selected title, description, canonical, and serialized result.
 
-### 12.2 Presets and page rendering
+### 7.2 Presets and page rendering
 
 For a common product page, a Host can use a domain preset and render its output:
 
@@ -555,7 +266,7 @@ $payload = $seoPageRenderService->render(new RenderSeoPageCommand(
 $headHtml = (new SeoHeadHtmlRenderer())->renderPayload($payload);
 ```
 
-### 12.3 Canonical and hreflang integration
+### 7.3 Canonical and hreflang integration
 
 Use `CanonicalUrlBuilder` to assemble a canonical URL from Host-approved base,
 path, and query values, or use the metadata service's canonical input and
@@ -572,9 +283,9 @@ registry, and the Host chooses when and where to run validation.
 The [canonical/robots example](../../examples/meta-robots-canonical.php) and
 [hreflang example](../../examples/hreflang-generation.php) show emitted values.
 
-### 12.4 Admin-domain integration
+### 7.4 Admin-domain integration
 
-The Admin services are constructed around the Redirect and SeoOverride services, which use the same repository adapter described in [Persistence Integration](#11-persistence-integration-guidance). For redirects, the complete dependency chain is:
+The Admin services are constructed around the Redirect and SeoOverride services, which use the same repository adapter described in [Persistence Integration](#6-persistence-integration-guidance). For redirects, the complete dependency chain is:
 
 ```php
 use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;
@@ -628,7 +339,7 @@ and flag. Executed output is available in the [Redirect example](../../examples/
 [preview example](../../examples/admin-previews.php), and
 [import/export example](../../examples/import-export.php).
 
-### 12.5 Search Console and Merchant Center
+### 7.5 Search Console and Merchant Center
 
 For Search Console, compose `SearchConsoleInspectionService` with
 `SearchConsoleResponseMapper` and a Host implementation of
@@ -670,7 +381,7 @@ The [Search Console fixture](../../examples/search-console-response-mapping.php)
 and [Merchant Center fixture](../../examples/merchant-center-diagnostics.php)
 show sample payloads and mapped package DTOs without making network calls.
 
-## 13. Error Handling
+## 8. Error Handling
 
 The package returns validation diagnostics for content findings such as missing or short metadata. Invalid command/configuration values throw `SeoInvalidArgumentException`; missing query results throw `SeoNotFoundException`; an integrity conflict from a PDO create is reported as `SeoCodeAlreadyExistsException`. Those outcomes are different: ordinary SEO warnings do not become exceptions. The package does not send an HTTP response.
 
@@ -718,7 +429,7 @@ Provider failures have a separate status boundary. Search Console and Merchant C
 
 ---
 
-## 14. SEO Reports
+## 9. SEO Reports
 
 For the mistakes that applications often make, see [Common Mistakes](USAGE_GUIDE.md#common-mistakes).
 

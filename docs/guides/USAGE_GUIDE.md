@@ -24,6 +24,19 @@ The Host owns entity URLs and slug generation, normalization, uniqueness, curren
 **Host Application Responsibility:**
 The host application is strictly responsible for managing all HTTP interactions (requests, responses, controllers, routes) and utilizing preferred template engines. It implements `HostUrlGeneratorInterface` only when the library should build canonical and redirect target URLs from your entities, and a transport interface only when it uses the Search Console or Merchant Center services. You integrate the SEO library by using its builders and renderers within your existing architecture to get the SEO output, and then you send that output in your own responses.
 
+## Which class do I start with?
+
+For the head of a page, choose one of these. All of them give the same kind of HTML:
+
+| Your page | Start with |
+| --- | --- |
+| Any page. You have its title, URL, and image. | [`FluentSeoBuilder`](usage/page-head.md#fluentseobuilder) |
+| A common page, such as a product, a category, an article, or a business. You have its record as an array, and want the JSON-LD written for you. | [A page preset](usage/page-presets.md#page-presets) |
+| A page whose title and description your team edits in the database. | [`SeoPageRenderService`](usage/service-setup.md) |
+| A page whose values you already hold in a `MetaTagsDTO`. | [`SeoHeadHtmlRenderer`](usage/page-head.md#render-a-metatagsdto) |
+
+Start with `FluentSeoBuilder` when you are not sure. You can add any JSON-LD builder to it with `schema()`.
+
 ## Capability decision map
 
 Each topic has its own page. Use this map to find the smallest API surface for the
