@@ -180,6 +180,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** The redirect and SEO override commands now throw `SeoInvalidArgumentException` for a value that is longer than its column in `schema/`, such as a slug of more than 255 characters. It reached the database before, which threw a `PDOException` or cut the value. An import dry run reports such a row too.
 - **Removed (breaking):** `HostEntityProviderInterface`, `HostSearchContextInterface`, and `HostUrlGeneratorInterface::generateHomeUrl()`. No service of the package called them. Your URL generator may keep its `generateHomeUrl()` method.
 - **Added (breaking):** `FluentSeoBuilder` has `siteName()`, `locale()`, `openGraphImageAlt()`, `twitterSite()`, `twitterCreator()`, and `twitterImageAlt()`. `MetaTagsDTO` has the matching optional values at its end, so its JSON has six new keys.
+- **Added:** The page head can hold the hreflang links. `FluentSeoBuilder` has `hreflang()` and `hreflangLinks()`, the page presets have the `hreflang` option, and `RenderSeoPageCommand` has `hreflangLinks`. The links are part of the meta section, and `SeoPagePayloadDTO` and `SeoPagePresetOutputDTO` have a new `hreflang_links` key.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

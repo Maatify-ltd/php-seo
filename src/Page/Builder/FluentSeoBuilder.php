@@ -6,6 +6,8 @@ namespace Maatify\Seo\Page\Builder;
 
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
+use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\JsonLd\Adapter\Spatie\SpatieSchemaAdapter;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
@@ -46,6 +48,9 @@ final class FluentSeoBuilder
 
     /** @var list<JsonLdSchemaDTO> */
     private array $schemas = [];
+
+    /** @var array<string, HreflangLinkDTO> */
+    private array $hreflangLinks = [];
 
     public function title(string $title): self
     {
@@ -204,6 +209,28 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /**
+     * Adds one language version of the page, such as `ar-EG`, or `x-default` for visitors of any other language.
+     * A second URL for the same code replaces the first. Google expects the page itself among its versions.
+     */
+    public function hreflang(string $hreflang, string $url): self
+    {
+        $link = new HreflangLinkDTO($hreflang, $url);
+        $this->hreflangLinks[$link->hreflang] = $link;
+
+        return $this;
+    }
+
+    /** @param array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $links such as `['ar' => 'https://…']` */
+    public function hreflangLinks(array $links): self
+    {
+        foreach ((new HreflangLinkBuilder())->addMany($links)->all() as $link) {
+            $this->hreflangLinks[$link->hreflang] = $link;
+        }
+
+        return $this;
+    }
+
     /** Writes only the Open Graph and Twitter values that you set, for example when another builder writes these tags. */
     public function withoutSocialDefaults(): self
     {
@@ -301,20 +328,20 @@ final class FluentSeoBuilder
         );
     }
 
-    /** Returns the metadata and the schemas of the page together, without HTML. */
+    /** Returns the metadata, the schemas, and the hreflang links of the page together, without HTML. */
     public function buildPayload(): SeoPagePayloadDTO
     {
-        return new SeoPagePayloadDTO($this->buildMetaTags(), $this->schemas);
+        return new SeoPagePayloadDTO($this->buildMetaTags(), $this->schemas, hreflangLinks: array_values($this->hreflangLinks));
     }
 
     public function render(SeoHeadHtmlRenderer $renderer = new SeoHeadHtmlRenderer()): string
     {
-        return $renderer->render($this->buildMetaTags(), $this->schemas);
+        return $renderer->renderPayload($this->buildPayload());
     }
 
     public function renderDto(SeoHeadHtmlRenderer $renderer = new SeoHeadHtmlRenderer()): SeoHeadHtmlDTO
     {
-        return $renderer->renderDto($this->buildMetaTags(), $this->schemas);
+        return $renderer->renderPayloadDto($this->buildPayload());
     }
 
     /** Twitter follows a custom Open Graph text, but not an Open Graph tag that is left out. */

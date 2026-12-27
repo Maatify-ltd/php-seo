@@ -6,6 +6,8 @@ namespace Maatify\Seo\Page\Factory;
 
 use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
+use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\BreadcrumbJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ItemListJsonLdBuilder;
@@ -300,6 +302,8 @@ final class SeoPagePresetFactory
         $twitterCard = self::twitterCard($options);
         $openGraphType = self::stringOption($options, 'openGraphType') ?? $defaultOgType;
 
+        $hreflangLinks = self::hreflangLinks($options);
+
         $meta = (new FluentSeoBuilder())
             ->title($title)
             ->description($description)
@@ -322,7 +326,7 @@ final class SeoPagePresetFactory
             ->buildMetaTags();
 
         $socialHtml = $social->toHtml();
-        $head = (new SeoHeadHtmlRenderer())->renderDto($meta, $schemas);
+        $head = (new SeoHeadHtmlRenderer())->renderDto($meta, $schemas, $hreflangLinks);
         $sections = array_filter([$head->metaHtml, $socialHtml, $head->jsonLdHtml], static fn(string $section): bool => $section !== '');
 
         return new SeoPagePresetOutputDTO(
@@ -333,7 +337,23 @@ final class SeoPagePresetFactory
             socialHtml: $socialHtml,
             schemas: $schemas,
             html: implode("\n", $sections),
+            hreflangLinks: $hreflangLinks,
         );
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @return list<HreflangLinkDTO>
+     */
+    private static function hreflangLinks(array $options): array
+    {
+        $links = $options['hreflang'] ?? [];
+        if (!is_array($links)) {
+            throw SeoInvalidArgumentException::invalidValue('hreflang', "Expected an array such as ['ar' => 'https://example.com/ar'], " . get_debug_type($links) . ' given.');
+        }
+
+        /** @var array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $links */
+        return (new HreflangLinkBuilder())->addMany($links)->all();
     }
 
     /** @param array<string, mixed> $options */

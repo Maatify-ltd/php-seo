@@ -130,6 +130,34 @@ For the dates of an article (`article:published_time`), use the article presets 
 `schema()` and `schemas()` accept a JSON-LD builder, a `JsonLdSchemaDTO`, or an array.
 They read a builder when you call them, so a later change to it has no effect on the page.
 
+For a page in several languages, add each version with `hreflang()`, the page itself included. The links are written
+after the canonical and robots tags:
+
+```php
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+
+echo (new FluentSeoBuilder())
+    ->title('Running Shoes')
+    ->canonical('https://example.com/en/shoes')
+    ->hreflang('en', 'https://example.com/en/shoes')
+    ->hreflang('ar', 'https://example.com/ar/shoes')
+    ->hreflang('x-default', 'https://example.com/en/shoes')
+    ->withoutSocialDefaults()
+    ->render();
+```
+
+```html
+<title>Running Shoes</title>
+<link rel="canonical" href="https://example.com/en/shoes">
+<meta name="robots" content="index,follow">
+<link rel="alternate" hreflang="en" href="https://example.com/en/shoes">
+<link rel="alternate" hreflang="ar" href="https://example.com/ar/shoes">
+<link rel="alternate" hreflang="x-default" href="https://example.com/en/shoes">
+```
+
+`hreflangLinks()` accepts all of them in one array, such as `['en' => 'https://example.com/en/shoes']`. The page presets
+have the `hreflang` option, and `RenderSeoPageCommand` has `hreflangLinks`. Both accept the same array.
+
 The builder also exposes `renderDto()` when the Host needs individual output
 sections.
 

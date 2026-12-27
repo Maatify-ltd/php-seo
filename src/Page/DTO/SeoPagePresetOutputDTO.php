@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\DTO;
 
+use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 
@@ -13,6 +14,7 @@ final readonly class SeoPagePresetOutputDTO implements \JsonSerializable
     /**
      * @param list<array{name: string, content: string, attribute: string}> $socialTags
      * @param list<JsonLdSchemaDTO> $schemas
+     * @param list<HreflangLinkDTO> $hreflangLinks
      */
     public function __construct(
         public MetaTagsDTO $metaTags,
@@ -22,6 +24,7 @@ final readonly class SeoPagePresetOutputDTO implements \JsonSerializable
         public string $socialHtml = '',
         public array $schemas = [],
         public string $html = '',
+        public array $hreflangLinks = [],
     ) {}
 
     /** @return array<string, mixed> */
@@ -44,6 +47,7 @@ final readonly class SeoPagePresetOutputDTO implements \JsonSerializable
                 $this->schemas,
             ),
             'html' => $this->html,
+            'hreflang_links' => array_map(static fn(HreflangLinkDTO $link): array => $link->toArray(), $this->hreflangLinks),
         ];
     }
 }
