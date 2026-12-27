@@ -6,64 +6,44 @@ Title, description, canonical, robots, social tags, and JSON-LD of one page, as 
 
 ## FluentSeoBuilder
 
-The `FluentSeoBuilder` provides a convenient, chainable API for constructing your SEO data without needing to instantiate DTOs manually upfront.
+Set the values of the page, and print the result inside `<head>`:
 
 ```php
-use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\Builder\BreadcrumbJsonLdBuilder;
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 
-$schemaDto = new JsonLdSchemaDTO([
-    '@context' => 'https://schema.org',
-    '@type' => 'Organization',
-    'name' => 'Maatify SEO',
-]);
-
-$builder = (new FluentSeoBuilder())
-    ->title('Builder Output Showcase')
-    ->description('Built through FluentSeoBuilder.')
-    ->canonical('https://example.test/builder')
-    ->robots('index,follow')
-    ->openGraphTitle('Builder OG title')
-    ->openGraphDescription('Builder OG description')
-    ->openGraphType('website')
-    ->openGraphUrl('https://example.test/builder')
-    ->openGraphImage('https://cdn.example.test/builder-og.png')
-    ->twitterCard('summary_large_image')
-    ->twitterTitle('Builder Twitter title')
-    ->twitterDescription('Builder Twitter description')
-    ->twitterImage('https://cdn.example.test/builder-twitter.png');
-
-$builder->schema($schemaDto)->render();
-$fullHtml = $builder->schemas([[
-    '@context' => 'https://schema.org',
-    '@type' => 'BreadcrumbList',
-    'name' => 'Builder breadcrumbs',
-]])->render();
-
-// $fullHtml is the observable result below.
+echo (new FluentSeoBuilder())
+    ->title('Running Shoes | Example Store')
+    ->description('Light shoes for every road.')
+    ->canonical('https://example.com/shoes')
+    ->openGraphImage('https://example.com/images/shoes.jpg')
+    ->schema(
+        (new BreadcrumbJsonLdBuilder())
+            ->addItem('Home', 'https://example.com/')
+            ->addItem('Shoes', 'https://example.com/shoes'),
+    )
+    ->render();
 ```
-
-The code above uses the same metadata and schema values as the executed
-[`observable-output-showcase.php`](../../../examples/observable-output-showcase.php)
-fixture; its second render produces:
 
 ```html
-<title>Builder Output Showcase</title>
-<meta name="description" content="Built through FluentSeoBuilder.">
-<link rel="canonical" href="https://example.test/builder">
+<title>Running Shoes | Example Store</title>
+<meta name="description" content="Light shoes for every road.">
+<link rel="canonical" href="https://example.com/shoes">
 <meta name="robots" content="index,follow">
-<meta property="og:title" content="Builder OG title">
-<meta property="og:description" content="Builder OG description">
+<meta property="og:title" content="Running Shoes | Example Store">
+<meta property="og:description" content="Light shoes for every road.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://example.test/builder">
-<meta property="og:image" content="https://cdn.example.test/builder-og.png">
+<meta property="og:url" content="https://example.com/shoes">
+<meta property="og:image" content="https://example.com/images/shoes.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Builder Twitter title">
-<meta name="twitter:description" content="Builder Twitter description">
-<meta name="twitter:image" content="https://cdn.example.test/builder-twitter.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Maatify SEO"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","name":"Builder breadcrumbs"}</script>
+<meta name="twitter:title" content="Running Shoes | Example Store">
+<meta name="twitter:description" content="Light shoes for every road.">
+<meta name="twitter:image" content="https://example.com/images/shoes.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://example.com/"},{"@type":"ListItem","position":2,"name":"Shoes","item":"https://example.com/shoes"}]}</script>
 ```
+
+More setters, with their output, are in
+[`observable-output-showcase.php`](../../../examples/observable-output-showcase.php).
 
 Use `FluentSeoBuilder` when one call site owns a compact per-page chain. Use a
 `MetaTagsDTO` and individual renderers when the Host already has DTO data or

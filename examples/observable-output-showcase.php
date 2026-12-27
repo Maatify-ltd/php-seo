@@ -20,6 +20,7 @@ if (is_file($autoload)) {
 }
 
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\JsonLd\Builder\BreadcrumbJsonLdBuilder;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
@@ -144,7 +145,7 @@ $builder = (new FluentSeoBuilder())
     ->twitterImage('https://cdn.example.test/builder-twitter.png');
 
 printSection('FluentSeoBuilder::schema()', $builder->schema($schemaDto)->render());
-printSection('FluentSeoBuilder::schemas()', $builder->schemas([['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'name' => 'Builder breadcrumbs']])->render());
+printSection('FluentSeoBuilder::schemas()', $builder->schemas([(new BreadcrumbJsonLdBuilder())->addItem('Home', 'https://example.test/')->addItem('Builder', 'https://example.test/builder')])->render());
 printSection('FluentSeoBuilder::buildMetaTags()', $builder->buildMetaTags());
 printSection('FluentSeoBuilder::render()', $builder->render());
 printSection('FluentSeoBuilder::renderDto()', $builder->renderDto());
