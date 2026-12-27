@@ -3,6 +3,8 @@
 /.agents export-ignore
 /.gitattributes export-ignore
 /.github export-ignore
+/.gitignore export-ignore
+/.php-cs-fixer.php export-ignore
 /AGENTS.md export-ignore
 /consumer-harness export-ignore
 /docs/CI.md export-ignore
@@ -10,4 +12,5 @@
 /docs/php-engineering-standards export-ignore
 /docs/proposals export-ignore
 /docs/roadmap export-ignore
+/phpstan.neon export-ignore
 /scripts export-ignore
