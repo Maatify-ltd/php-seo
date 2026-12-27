@@ -93,12 +93,10 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('inProductGroupWithID', $productGroupID);
     }
 
-    public function setBrand(string $brand): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $brand the name, or a Brand or Organization */
+    public function setBrand(string|array|JsonLdBuilderInterface $brand): static
     {
-        return $this->set('brand', [
-            '@type' => 'Brand',
-            'name' => $brand,
-        ]);
+        return $this->set('brand', $this->normalizeTypedValues(is_string($brand) ? ['@type' => 'Brand', 'name' => $brand] : $brand, 'Brand'));
     }
 
     /** @param string|array<int, string>|JsonLdBuilderInterface $image */
@@ -171,6 +169,12 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setOfferField('priceCurrency', $currency);
     }
 
+    /** The same as setCurrency(), with the name that OfferJsonLdBuilder uses. */
+    public function setPriceCurrency(string $currency): static
+    {
+        return $this->setCurrency($currency);
+    }
+
     public function setPrice(int|float|string $price): static
     {
         return $this->setOfferField('price', $price);
@@ -196,6 +200,12 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     public function setCondition(string|OfferItemConditionEnum $schemaCondition): static
     {
         return $this->setOfferField('itemCondition', self::schemaOrgEnumValue($schemaCondition, OfferItemConditionEnum::class, 'itemCondition'));
+    }
+
+    /** The same as setCondition(), with the name that OfferJsonLdBuilder uses. */
+    public function setItemCondition(string|OfferItemConditionEnum $schemaCondition): static
+    {
+        return $this->setCondition($schemaCondition);
     }
 
     public function setOfferUrl(string $url): static
@@ -258,13 +268,33 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this;
     }
 
-    public function setAggregateRating(float $ratingValue, int $reviewCount): static
+    /**
+     * Takes the average and the number of reviews, or one AggregateRating as the other builders do.
+     *
+     * @param float|array<string, mixed>|JsonLdBuilderInterface $ratingValue
+     * @param int|null $reviewCount required with an average, and not used with an AggregateRating
+     */
+    public function setAggregateRating(float|array|JsonLdBuilderInterface $ratingValue, ?int $reviewCount = null): static
     {
-        return $this->set('aggregateRating', [
-            '@type' => 'AggregateRating',
-            'ratingValue' => $ratingValue,
-            'reviewCount' => $reviewCount,
-        ]);
+        if (is_float($ratingValue)) {
+            if ($reviewCount === null) {
+                throw SeoInvalidArgumentException::emptyField('reviewCount');
+            }
+
+            $ratingValue = ['@type' => 'AggregateRating', 'ratingValue' => $ratingValue, 'reviewCount' => $reviewCount];
+        }
+
+        return $this->set('aggregateRating', $this->normalizeTypedValues($ratingValue, 'AggregateRating'));
+    }
+
+    /**
+     * Replaces the reviews. addReview() adds one review from its author, rating, and text.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review
+     */
+    public function setReview(array|JsonLdBuilderInterface $review): static
+    {
+        return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
     }
 
     public function addReview(string $author, int|float $rating, string $reviewBody): static
