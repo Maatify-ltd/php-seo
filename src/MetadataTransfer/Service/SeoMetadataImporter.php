@@ -39,6 +39,8 @@ final class SeoMetadataImporter
      * Creates the records of an export. Nothing is written when a row has a wrong form. After that check, a row that fails,
      * such as a duplicate, is reported in the errors, and the other rows are still written.
      *
+     * A row with a `deleted_at` value is counted as skipped, so a deleted record does not come back.
+     *
      * @param array<string, mixed> $payload
      */
     public function importArray(array $payload, bool $dryRun = false): SeoMetadataImportResultDTO
@@ -56,7 +58,7 @@ final class SeoMetadataImporter
         $importErrors = [];
 
         foreach ($data['seo_overrides'] as $index => $row) {
-            if (!$dryRun && $this->seoOverrideRepository === null) {
+            if ($row['deleted_at'] !== null || (!$dryRun && $this->seoOverrideRepository === null)) {
                 $skipped++;
                 continue;
             }
@@ -80,7 +82,7 @@ final class SeoMetadataImporter
         }
 
         foreach ($data['redirects'] as $index => $row) {
-            if (!$dryRun && $this->redirectRepository === null) {
+            if ($row['deleted_at'] !== null || (!$dryRun && $this->redirectRepository === null)) {
                 $skipped++;
                 continue;
             }
@@ -179,7 +181,7 @@ final class SeoMetadataImporter
 
     /**
      * @param array<string, mixed> $payload
-     * @return array{seo_overrides:list<array{entity_type:string, entity_id:string, language_id:int, meta_title:?string, meta_description:?string}>, redirects:list<array{entity_type:string, language_id:int, requested_slug:string, target_entity_type:?string, target_entity_id:?string, http_status:int}>}
+     * @return array{seo_overrides:list<array{entity_type:string, entity_id:string, language_id:int, meta_title:?string, meta_description:?string, deleted_at:?string}>, redirects:list<array{entity_type:string, language_id:int, requested_slug:string, target_entity_type:?string, target_entity_id:?string, http_status:int, deleted_at:?string}>}
      */
     private function normalizeValidatedPayload(array $payload): array
     {
@@ -200,6 +202,7 @@ final class SeoMetadataImporter
                 'language_id' => $this->requirePositiveIntField($row, 'language_id'),
                 'meta_title' => $this->optionalStringField($row, 'meta_title'),
                 'meta_description' => $this->optionalStringField($row, 'meta_description'),
+                'deleted_at' => $this->optionalStringField($row, 'deleted_at'),
             ];
         }
 
@@ -213,6 +216,7 @@ final class SeoMetadataImporter
                 'target_entity_type' => $this->optionalStringField($row, 'target_entity_type'),
                 'target_entity_id' => $this->optionalStringField($row, 'target_entity_id'),
                 'http_status' => $this->requirePositiveIntField($row, 'http_status'),
+                'deleted_at' => $this->optionalStringField($row, 'deleted_at'),
             ];
         }
 
@@ -234,6 +238,7 @@ final class SeoMetadataImporter
         $this->appendRequiredPositiveIntError($errors, $row, 'language_id', 'seo_overrides', $index);
         $this->appendOptionalStringError($errors, $row, 'meta_title', 'seo_overrides', $index);
         $this->appendOptionalStringError($errors, $row, 'meta_description', 'seo_overrides', $index);
+        $this->appendOptionalStringError($errors, $row, 'deleted_at', 'seo_overrides', $index);
 
         return $errors;
     }
@@ -251,6 +256,7 @@ final class SeoMetadataImporter
         $this->appendOptionalStringError($errors, $row, 'target_entity_type', 'redirects', $index);
         $this->appendOptionalStringError($errors, $row, 'target_entity_id', 'redirects', $index);
         $this->appendRequiredPositiveIntError($errors, $row, 'http_status', 'redirects', $index);
+        $this->appendOptionalStringError($errors, $row, 'deleted_at', 'redirects', $index);
 
         return $errors;
     }
