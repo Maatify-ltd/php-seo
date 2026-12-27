@@ -6,7 +6,7 @@ To create the tables and the services of this page, see [Set up the database ser
 
 The package's Admin types are domain operations and data helpers, not an Admin application. `AdminRedirectCommandService` and `AdminRedirectQueryService` create, update, retrieve, list, and delete redirect records; `AdminSeoOverrideCommandService` and `AdminSeoOverrideQueryService` provide corresponding override operations. Redirect decisions and configured status values are domain data for the Host to apply to its HTTP response. Redirect records are independent of slug lifecycle; the Host decides when a route change should create a redirect.
 
-`SerpPreviewFactory` and `SocialPreviewFactory` can consume a preset or `MetaTagsDTO` and return preview DTOs with missing-field warnings. `SeoMetadataExporter` serializes override and redirect data; `SeoMetadataImporter` validates JSON/array payloads and supports dry runs. The executable preview and import/export walkthroughs below show the exact fixture inputs beside selected output.
+`SerpPreviewFactory` and `SocialPreviewFactory` can consume a preset or `MetaTagsDTO` and return preview DTOs with missing-field warnings. `SeoMetadataExporter` serializes override and redirect data; `SeoMetadataImporter` validates JSON/array payloads and supports dry runs. The sections below show their input beside the output.
 
 Supply the package repository implementations only when the importer is intended to write those sections; an unconfigured importer can still validate and run a dry run.
 
@@ -53,7 +53,7 @@ $adminRedirectCommands->hardDelete($redirectId); // void; physical deletion
 
 Google treats `307` like `302`, and `308` like `301` ([HTTP status codes](https://developers.google.com/crawling/docs/troubleshooting/http-status-codes)). The package rejects `303`, `308`, and every other status with `SeoInvalidArgumentException`. `RedirectManagerService` has `recordPermanentRedirect()`, `recordTemporaryRedirect()`, and `recordGoneRedirect()`.
 
-The serialized `AdminRedirectDTO` after the update has this shape; the runnable example assigns ID `2` because its deterministic in-memory fixture already created one redirect:
+The serialized `AdminRedirectDTO` after the update has this shape; the runnable example assigns ID `2` because its in-memory repository already created one redirect:
 
 ```json
 {
@@ -70,7 +70,16 @@ The serialized `AdminRedirectDTO` after the update has this shape; the runnable 
 }
 ```
 
-`listByEntity()` defaults to active rows; pass `includeDeleted: true` to include soft-deleted redirects. `getById()` can still return a soft-deleted record and reports `isDeleted: true`. Both delete calls return `void`, but their failure cases differ: `softDelete()` throws `SeoNotFoundException` for a missing or already soft-deleted redirect, while `hardDelete()` physically deletes either an active or soft-deleted redirect and throws only when the row is missing or already hard-deleted. `update()` on a soft-deleted redirect also throws `SeoNotFoundException`. After `hardDelete()`, `getById()` throws `SeoNotFoundException`. You can create a soft-deleted redirect again: `create()` takes its row, writes the new values, sets `created_at` again, and returns the same ID. An SEO override works the same way. A duplicate of an active record is a persistence conflict and, with the PDO adapter, the repository maps the database integrity error to `SeoCodeAlreadyExistsException`. The Host decides whether these outcomes become an Admin validation message, API response, or another UI state. The runnable [`redirect-management.php`](../../../examples/redirect-management.php) uses an in-memory fixture for Admin method behavior; it is not evidence of PDO persistence, which is verified separately in the integration guide.
+What the other calls do:
+
+- `listByEntity()` returns the active redirects. Pass `includeDeleted: true` for all of them.
+- `getById()` also returns a soft-deleted redirect, with `isDeleted: true`.
+- `update()` and `softDelete()` throw `SeoNotFoundException` for a missing or soft-deleted redirect.
+- `hardDelete()` removes an active or soft-deleted redirect, and throws `SeoNotFoundException` only when the row is missing.
+- `create()` for a soft-deleted redirect takes its row, writes the new values, sets `created_at` again, and returns the same ID.
+- `create()` for an active redirect that exists throws `SeoCodeAlreadyExistsException`.
+
+An SEO override follows the same rules. [`redirect-management.php`](../../../examples/redirect-management.php) runs these calls with a repository in memory, without a database.
 
 For SEO overrides, `AdminSeoOverrideCommandService::create(SeoOverride\Management\Command\CreateSeoOverrideCommand)` returns an integer ID, `AdminSeoOverrideQueryService::getActiveForEntity()` returns `AdminSeoOverrideDTO`, and `update(SeoOverride\Management\Command\UpdateSeoOverrideCommand)` returns `void`; query again to observe the updated fields:
 
@@ -155,9 +164,9 @@ The Host owns entity and route lifecycle, decides when to create a redirect reco
 ## SEO override DTO and resolution
 
 The override command/query services create and retrieve values such as this
-serialized `SeoOverrideDTO` from the runnable fixture:
+serialized `SeoOverrideDTO` from the runnable example:
 
-The fixture's in-memory repository assigns id `1` and the fixed
+The example's in-memory repository assigns id `1` and the fixed
 `2026-09-08T12:00:00+00:00` created/updated timestamps shown in the result.
 
 ```php
@@ -197,7 +206,7 @@ language and combines it with Host-supplied defaults. Its full resulting
 `SerpPreviewFactory` and `SocialPreviewFactory` take a metadata array, DTO, or
 preset and return `SerpPreviewDTO` / `SocialPreviewDTO` data. The following
 inputs are copied from the runnable [`admin-previews.php`](../../../examples/admin-previews.php)
-fixture. Its two separately printed DTOs are combined below only to place the
+example. Its two separately printed DTOs are combined below only to place the
 selected fields side by side:
 
 ```php

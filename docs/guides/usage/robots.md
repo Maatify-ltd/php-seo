@@ -85,7 +85,12 @@ $rfc = (new Rfc9309RobotsValidator())->validate($candidate);
 $google = (new GoogleRobotsTxtValidator())->validate($candidate);
 ```
 
-Both validators return `SeoCompanionValidationResultDTO`. RFC 9309 protocol outcomes and Google provider outcomes remain separate, and companion diagnostics do not enter the legacy validation result or score. `RobotsTxtDTO` accepts absolute HTTP or HTTPS Sitemap URLs, including non-ASCII ones, and keeps its generation/render compatibility behaviors; Stack 2 intentionally adds hard structured-input rejection for control-character injection. The Google profile accepts valid raw Unicode absolute `Sitemap:` URLs and rejects relative, malformed, or `data:` values. An unencoded `#` starts a comment, so a fragment is not part of the URL. `crawl-delay` remains a non-standard compatibility extension rather than RFC or Google behavior.
+Both validators return `SeoCompanionValidationResultDTO`. The RFC 9309 results and the Google results are separate, and neither changes the result or score of `SeoMetaValidator`.
+
+- `RobotsTxtDTO` accepts absolute HTTP or HTTPS sitemap URLs, non-ASCII ones too, and rejects control characters in every value.
+- The Google check accepts absolute Unicode sitemap URLs, and rejects relative, malformed, and `data:` values.
+- An unencoded `#` starts a comment, so a fragment is not part of the URL.
+- `crawl-delay` is neither in the RFC nor supported by Google.
 
 ## Meta robots directives
 
@@ -130,7 +135,7 @@ For rules that only one crawler should follow, pass its name. Google reads
 tag and does not replace it: Google applies the restrictive rules of both, so
 `noindex` in `robots` still applies when the `googlebot` tag has `index`.
 
-The same fixture also runs this distinct compatibility call:
+The same example also runs this distinct compatibility call:
 
 ```php
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;

@@ -224,7 +224,7 @@ echo $headHtml;
 ```
 
 The inputs above match [`basic-head-render.php`](../../../examples/basic-head-render.php).
-Running that fixture produces the following tags. The renderer escapes HTML
+Running that example produces the following tags. The renderer escapes HTML
 attribute/text values; line breaks and attribute ordering are not an API
 contract.
 
@@ -255,7 +255,7 @@ If you prefer to inject individual sections of the SEO markup into different par
 The complete serialized `SeoHeadHtmlDTO` has five keys: `meta_html`,
 `open_graph_html`, `twitter_card_html`, `json_ld_html`, and `full_html`. The
 JSON output below is a selected view of the four individual sections for the
-basic-head fixture; `full_html` is the concatenation shown in [Render a MetaTagsDTO](#render-a-metatagsdto).
+basic-head example; `full_html` is the concatenation shown in [Render a MetaTagsDTO](#render-a-metatagsdto).
 
 ```php
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
@@ -275,7 +275,7 @@ echo $dto->fullHtml;         // Output the concatenated complete head HTML
 
 These selected individual section values use the exact inputs from the
 preceding basic-head snippet and the runnable
-[`basic-head-render.php`](../../../examples/basic-head-render.php) fixture:
+[`basic-head-render.php`](../../../examples/basic-head-render.php) example:
 
 ```json
 {
@@ -291,7 +291,6 @@ preceding basic-head snippet and the runnable
 use `render()` when the Host wants one complete head string. The runnable
 example prints the complete field values.
 
-> **Twitter/X compatibility boundary:** Twitter Card builders and rendering remain
-> available for compatibility. The architecture audit source-verified Open Graph
-> behavior but did not source-verify Twitter/X provider conformance; this guide does
-> not make a stronger provider claim.
+> **Twitter/X:** The Open Graph tags were checked against the Open Graph protocol.
+> The Twitter Card tags were not checked against the documentation of X, so test
+> how X shows your page.

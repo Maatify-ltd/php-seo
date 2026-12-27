@@ -91,9 +91,9 @@ $name = 'accounts/123/products/' . rtrim(strtr(base64_encode($productId), '+/', 
 The product result also has this name in `base64EncodedName` when Google returns it.
 
 [`merchant-center-diagnostics.php`](../../../examples/merchant-center-diagnostics.php)
-uses a local fixture and a sample `MerchantCenterTransportInterface`. The
+uses local sample data and a sample `MerchantCenterTransportInterface`. The
 **sample provider payload** demonstrates fields the mapper accepts; it is not
-live account data. This PHP array is the fixture's sample payload:
+live account data. This PHP array is its sample payload:
 
 ```php
 $sampleProviderPayload = [
@@ -123,7 +123,7 @@ $sampleProviderPayload = [
 ];
 ```
 
-In the executed fixture, `SampleMerchantCenterTransport` returns that payload
+In the example, `SampleMerchantCenterTransport` returns that payload
 with HTTP status `200`. This exact product request is passed to the diagnostic
 service:
 

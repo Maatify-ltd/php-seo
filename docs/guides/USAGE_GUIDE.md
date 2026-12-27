@@ -2,27 +2,21 @@
 
 ## Overview
 
-The Maatify SEO library provides framework-agnostic tools for SEO metadata, schema generation (JSON-LD), redirects, and sitemaps.
+You give the package the data of a page, and it returns finished HTML, JSON-LD, or XML as a string or a DTO. It works with any framework, or without one.
 
-For the current package contract and public runtime inventory, see the
-[canonical Package Reference](../../SEO_PACKAGE_REFERENCE.md).
+In these guides, the Host is your application: the code that installs the package and calls it.
 
-The Host owns entity URLs and slug generation, normalization, uniqueness, current values, history, and old-slug lookup. SEO requires no Slug library. A Host-provided slug may be passed only as an optional URL-generation input through the SEO-owned `HostUrlGeneratorInterface`; any integration with a separate Slug library belongs to the Host or an adapter.
+| The package | Your application |
+| --- | --- |
+| builds head tags, JSON-LD, sitemaps, and `robots.txt` | puts the output in its templates and sends the responses |
+| stores SEO titles and redirects, with its own tables and PDO repositories | gives the PDO connection and creates the tables |
+| says which redirect fits a request | sends the redirect |
+| checks metadata, and maps the responses of Google | sends the requests to Google and keeps the credentials |
 
-**What it provides:**
-*   Value Objects/DTOs for SEO data structures (e.g., `MetaTagsDTO`, `JsonLdSchemaDTO`).
-*   Core logic for schema generation, resolving redirects, and generating in-memory sitemaps.
-*   Optional rendering helpers to convert DTOs into plain HTML/XML strings.
-*   Admin services and DTOs for overriding SEO metadata and managing redirects.
+Your application also owns its URLs and slugs: how they are made, kept unique, and changed. To let the package build canonical and redirect URLs,
+implement [`HostUrlGeneratorInterface`](usage/service-setup.md#3-say-how-your-urls-look).
 
-**What it does NOT provide:**
-*   It does **not** handle HTTP requests or responses.
-*   It does **not** provide framework routing, controllers, or middlewares.
-*   It does **not** couple to any specific templating engine (like Twig or Blade).
-*   It does **not** enforce ORM patterns. The Host supplies PDO; persistence uses package-provided PDO repositories and shipped schemas.
-
-**Host Application Responsibility:**
-The host application is strictly responsible for managing all HTTP interactions (requests, responses, controllers, routes) and utilizing preferred template engines. It implements `HostUrlGeneratorInterface` only when the library should build canonical and redirect target URLs from your entities, and a transport interface only when it uses the Search Console or Merchant Center services. You integrate the SEO library by using its builders and renderers within your existing architecture to get the SEO output, and then you send that output in your own responses.
+This guide shows how to do each task. The [canonical Package Reference](../../SEO_PACKAGE_REFERENCE.md) has the exact contract and the list of all public classes.
 
 ## Which class do I start with?
 
@@ -39,10 +33,7 @@ Start with `FluentSeoBuilder` when you are not sure. You can add any JSON-LD bui
 
 ## Capability decision map
 
-Each topic has its own page. Use this map to find the smallest API surface for the
-task. The links lead to a runnable example or the page that explains the returned data. The
-[canonical Package Reference](../../SEO_PACKAGE_REFERENCE.md) remains the
-package-level contract; this guide is practical usage guidance.
+Each task has a page that explains it, and a file that you can run.
 
 | If you need to… | Start here | Runnable example |
 | --- | --- | --- |
@@ -66,20 +57,16 @@ package-level contract; this guide is practical usage guidance.
 | build search-result or social preview data | [Admin previews](usage/redirects-and-admin.md#admin-previews) | [`admin-previews.php`](../../examples/admin-previews.php) |
 | import or export package metadata | [Metadata import/export](usage/redirects-and-admin.md#metadata-importexport) | [`import-export.php`](../../examples/import-export.php) |
 | validate, score, or report on metadata | [Validation](usage/validation.md) | [`seo-validation.php`](../../examples/seo-validation.php), [`product-seo-audit.php`](../../examples/product-seo-audit.php) |
-| run protocol/provider companion diagnostics | [Companion diagnostics](usage/protocol-and-provider-checks.md) | [`protocol-provider-diagnostics.php`](../../examples/protocol-provider-diagnostics.php) |
+| check a page against the rules of Google, robots.txt, sitemaps, or Open Graph | [Protocol and provider checks](usage/protocol-and-provider-checks.md) | [`protocol-provider-diagnostics.php`](../../examples/protocol-provider-diagnostics.php) |
 | map Search Console inspection evidence | [Search Console](usage/search-console.md) | [`search-console-response-mapping.php`](../../examples/search-console-response-mapping.php) |
 | map Merchant Center product diagnostics | [Merchant Center](usage/merchant-center.md) | [`merchant-center-diagnostics.php`](../../examples/merchant-center-diagnostics.php) |
 
 To place the output in plain PHP, Slim, or Laravel, see
 [Templates and frameworks](usage/templates-and-frameworks.md).
 
-The examples are self-contained illustrations. Samples returned from provider
-fixtures in these pages demonstrate mapping shape only; they are not live provider
-responses or evidence about a real site/account.
+The examples run without a network, and the Google responses in them are samples, not data of a real site.
 
-Each walkthrough identifies the consumer input and public call, shows an
-observed result, and states the package guarantee, boundary/Host next step,
-and representative failure or diagnostic behavior when that affects fit.
+Each page shows the input, the call, and the result. When a call can fail or leaves a step to your application, the page says so.
 
 ## Common Mistakes
 

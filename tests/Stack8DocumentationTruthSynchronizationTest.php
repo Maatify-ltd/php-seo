@@ -316,7 +316,7 @@ foreach ($structuredDocPaths as $path) {
 
 $usageGuide = $structuredDocContents['docs/guides/USAGE_GUIDE.md'];
 stack8AssertContains('Usage Guide presents a practical capability decision map', $usageGuide, '## Capability decision map');
-stack8AssertContains('Usage Guide states its observable-output walkthrough pattern', $usageGuide, "shows an\nobserved result");
+stack8AssertContains('Usage Guide states its observable-output walkthrough pattern', $usageGuide, 'Each page shows the input, the call, and the result.');
 stack8AssertContains('Usage Guide remains subordinate to canonical Package Reference', $usageGuide, 'canonical Package Reference');
 stack8AssertContains('Usage Guide links directly to the canonical Package Reference', $usageGuide, '](../../SEO_PACKAGE_REFERENCE.md)');
 stack8AssertContains('Usage Guide labels provider fixtures as samples, not live truth', $usageGuide, 'not a captured response or proof of');

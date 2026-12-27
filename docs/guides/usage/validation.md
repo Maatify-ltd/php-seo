@@ -221,7 +221,7 @@ $customScoreDto = SeoValidationScoreCalculator::score($result, $scoreOptions);
 
 > **Note:** Providing invalid options (like an unknown option name, a string instead of an integer penalty, or a penalty below 0) to `SeoValidationScoreCalculator::score()` will throw a `SeoInvalidArgumentException`. The score helper is strictly framework-neutral and emits no headers, responses, routes, or controllers.
 
-The [`product-seo-audit.php`](../../../examples/product-seo-audit.php) fixture
+The [`product-seo-audit.php`](../../../examples/product-seo-audit.php) example
 uses this metadata and Product JSON-LD input. The malformed `offers.price`
 value is deliberate so the scoped validator can report the bad nested shape:
 
@@ -290,8 +290,8 @@ json_ld_missing_type (error, field: jsonLd.0.offers.price.@type), deduction: -25
 ```
 
 `isValid` answers whether errors exist; warnings can coexist with a valid
-result. The score is a separate configurable calculation. [Companion/provider
-diagnostics](protocol-and-provider-checks.md) are separate again and do not mutate either value.
+result. The score is a separate configurable calculation. [Protocol and provider
+checks](protocol-and-provider-checks.md) are separate again and do not mutate either value.
 
 ## Single validation report
 
@@ -578,4 +578,4 @@ The compact `toSummaryArray()` result is:
 
 For a dashboard or CI gate, use the summary counts/status to choose the Host action and inspect `reports` for item-level details. `fail` means at least one report is invalid; `warning` means all are valid but the batch is unhealthy or has warnings; `pass` means all are valid and healthy and there are no warnings. Empty/non-list batches, missing `meta`, invalid `meta` types, or non-array context throw `SeoInvalidArgumentException`; content warnings/errors remain diagnostics inside each report. The batch builder and exporters do not send HTTP output or mutate the input.
 
-All report and batch outputs above are execution-verified by [`examples/seo-validation.php`](../../../examples/seo-validation.php) and covered by maintained report-builder and exporter tests.
+[`examples/seo-validation.php`](../../../examples/seo-validation.php) prints all the report and batch outputs above.

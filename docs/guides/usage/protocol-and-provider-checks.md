@@ -16,7 +16,7 @@ Use the matching raw-input or cluster DTO for each profile. Results identify the
 [`protocol-provider-diagnostics.php`](../../../examples/protocol-provider-diagnostics.php)
 runs representative checks and prints each diagnostic's `code`, `severity`,
 `origin`, `profile`, `field`, and `evidence_state`. These exact candidate inputs
-and selected validator calls are used by that fixture:
+and selected validator calls are used by that example:
 
 ```php
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
@@ -65,7 +65,7 @@ $results = [
 ];
 ```
 
-The table is a selected projection of those fixture results; the same fixture
+The table is a selection of those results; the same example
 also executes sitemap-protocol, image-sitemap, and hreflang checks, omitted
 from this compact view:
 
