@@ -13,6 +13,8 @@ use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 final class SeoMetadataExporter
 {
     /**
+     * Puts both kinds of records in one export. Accepts the DTOs of the query services, or arrays with the same keys.
+     *
      * @param list<SeoOverrideDTO|array<string, mixed>> $seoOverrides
      * @param list<RedirectDTO|array<string, mixed>> $redirects
      */
@@ -38,7 +40,11 @@ final class SeoMetadataExporter
         return $this->export([], $redirects);
     }
 
-    /** @param SeoMetadataExportDTO|array<string, mixed> $export */
+    /**
+     * Returns the JSON that SeoMetadataImporter::importJson() reads.
+     *
+     * @param SeoMetadataExportDTO|array<string, mixed> $export
+     */
     public function toJson(SeoMetadataExportDTO|array $export): string
     {
         return json_encode(

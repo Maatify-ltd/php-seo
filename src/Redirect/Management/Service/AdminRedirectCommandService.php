@@ -21,6 +21,8 @@ final readonly class AdminRedirectCommandService
 
         return $this->commandService->create(new CreateRedirectCommand($command->entityType, $command->languageId, $command->requestedSlug, $command->targetEntityType, $command->targetEntityId, $httpStatus));
     }
+
+    /** Saves status 410 for a page that is gone. Pass status 410 in the command, which then needs no target. */
     public function createGoneRedirect(CreateAdminRedirectCommand $command): int
     {
         return $this->commandService->create(new CreateRedirectCommand($command->entityType, $command->languageId, $command->requestedSlug, null, null, 410));
@@ -33,10 +35,14 @@ final readonly class AdminRedirectCommandService
     {
         $this->commandService->update(new UpdateRedirectCommand($command->id, $command->targetEntityType, $command->targetEntityId, $command->httpStatus));
     }
+
+    /** Hides the redirect but keeps its row. Throws SeoNotFoundException when no active row has this ID. */
     public function softDelete(int $id): void
     {
         $this->commandService->softDelete($id);
     }
+
+    /** Removes the row, active or soft-deleted. Throws SeoNotFoundException when there is no such row. */
     public function hardDelete(int $id): void
     {
         $this->commandService->hardDelete($id);

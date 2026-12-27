@@ -10,6 +10,8 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 final class SeoValidationPreset
 {
     /**
+     * Needs no canonical URL, and uses the default length limits.
+     *
      * @return array{validationOptions: array{requireCanonical: bool}, scoreOptions: array{errorPenalty: int, warningPenalty: int, infoPenalty: int, healthyMinimumScore: int}}
      */
     public static function minimal(): array
@@ -23,6 +25,8 @@ final class SeoValidationPreset
     }
 
     /**
+     * Needs a canonical URL, and uses the default length limits.
+     *
      * @return array{validationOptions: array{requireCanonical: bool, titleMinLength: int, titleMaxLength: int, descriptionMinLength: int, descriptionMaxLength: int}, scoreOptions: array{errorPenalty: int, warningPenalty: int, infoPenalty: int, healthyMinimumScore: int}}
      */
     public static function standard(): array
@@ -40,6 +44,8 @@ final class SeoValidationPreset
     }
 
     /**
+     * Needs a canonical URL, narrower lengths, and a score of 90. Each error and warning costs more points.
+     *
      * @return array{validationOptions: array{requireCanonical: bool, titleMinLength: int, titleMaxLength: int, descriptionMinLength: int, descriptionMaxLength: int}, scoreOptions: array{errorPenalty: int, warningPenalty: int, infoPenalty: int, healthyMinimumScore: int}}
      */
     public static function strict(): array
@@ -62,6 +68,8 @@ final class SeoValidationPreset
     }
 
     /**
+     * Returns a preset by its name: `minimal`, `standard`, or `strict`.
+     *
      * @return array{validationOptions: array<string, bool|int>, scoreOptions: array{errorPenalty: int, warningPenalty: int, infoPenalty: int, healthyMinimumScore: int}}
      */
     public static function for(string $preset): array

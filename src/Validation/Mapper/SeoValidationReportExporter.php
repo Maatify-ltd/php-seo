@@ -32,6 +32,8 @@ final class SeoValidationReportExporter
     }
 
     /**
+     * Returns the result and the counts without the issues.
+     *
      * @return array{isValid: bool, isHealthy: bool, score: int, grade: string, errorCount: int, warningCount: int, infoCount: int, status: string, message: string}
      */
     public static function toSummaryArray(SeoValidationReportDTO $report): array
@@ -49,6 +51,7 @@ final class SeoValidationReportExporter
         ];
     }
 
+    /** Returns a report for people, for example for a CI job. */
     public static function toMarkdown(SeoValidationReportDTO $report): string
     {
         $lines = [

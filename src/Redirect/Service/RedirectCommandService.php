@@ -26,6 +26,7 @@ final readonly class RedirectCommandService
         }
     }
 
+    /** Hides the redirect but keeps its row. Throws SeoNotFoundException when no active row has this ID. */
     public function softDelete(int $id): void
     {
         if (! $this->repository->softDelete($id)) {
@@ -33,6 +34,7 @@ final readonly class RedirectCommandService
         }
     }
 
+    /** Removes the row, active or soft-deleted. Throws SeoNotFoundException when there is no such row. */
     public function hardDelete(int $id): void
     {
         if (! $this->repository->hardDelete($id)) {

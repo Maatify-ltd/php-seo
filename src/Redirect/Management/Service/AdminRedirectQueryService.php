@@ -12,6 +12,8 @@ use Maatify\Seo\Redirect\Service\RedirectQueryService;
 final readonly class AdminRedirectQueryService
 {
     public function __construct(private RedirectQueryService $queryService) {}
+
+    /** Finds a soft-deleted redirect too. Throws SeoNotFoundException when there is none. */
     public function getById(int $id): AdminRedirectDTO
     {
         return AdminRedirectDTO::fromShared($this->queryService->getById($id));

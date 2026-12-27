@@ -14,6 +14,8 @@ use Maatify\Seo\Validation\DTO\SeoValidationScoreDTO;
 final class SeoValidationScoreCalculator
 {
     /**
+     * Starts at 100 and takes points for each issue. The page is healthy when the score reaches healthyMinimumScore.
+     *
      * @param array<string, mixed> $options errorPenalty, warningPenalty, infoPenalty, and healthyMinimumScore
      */
     public static function score(SeoValidationResultDTO $result, array $options = []): SeoValidationScoreDTO

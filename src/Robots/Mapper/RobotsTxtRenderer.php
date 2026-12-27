@@ -10,6 +10,7 @@ use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
 /** Renders a RobotsTxtDTO as the text of a robots.txt file. */
 final class RobotsTxtRenderer
 {
+    /** Returns the whole robots.txt file. */
     public function render(RobotsTxtDTO $robotsTxt): string
     {
         $lines = [];
@@ -46,6 +47,7 @@ final class RobotsTxtRenderer
         return trim(implode("\n", $lines)) . "\n";
     }
 
+    /** Returns the lines of one group alone. */
     public function renderRule(RobotsRuleDTO $rule): string
     {
         $lines = [];

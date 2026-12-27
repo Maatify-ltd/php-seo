@@ -16,6 +16,7 @@ final class HreflangLinkBuilder
     /** @var array<string, HreflangLinkDTO> */
     private array $links = [];
 
+    /** Adds the URL of one language. A language that exists already keeps its first URL. To change it, use replace(). */
     public function add(string $hreflang, string $url): self
     {
         $normalizedHreflang = HreflangLinkDTO::normalizeHreflang($hreflang);
@@ -66,11 +67,13 @@ final class HreflangLinkBuilder
         return $this;
     }
 
+    /** Sets the page for users whose language has no version. */
     public function xDefault(string $url): self
     {
         return $this->replace('x-default', $url);
     }
 
+    /** Sets the URL of a language, also when it exists already. */
     public function replace(string $hreflang, string $url): self
     {
         $link = new HreflangLinkDTO($hreflang, $url);
@@ -80,6 +83,8 @@ final class HreflangLinkBuilder
     }
 
     /**
+     * Returns the links in the order that you added them.
+     *
      * @return list<HreflangLinkDTO>
      */
     public function all(): array
@@ -98,6 +103,7 @@ final class HreflangLinkBuilder
         );
     }
 
+    /** Returns one `<link rel="alternate">` tag for each language. */
     public function render(): string
     {
         return (new HreflangLinkRenderer())->render($this->all());
@@ -123,6 +129,7 @@ final class HreflangLinkBuilder
         return implode(', ', $values);
     }
 
+    /** Writes a code in its usual form, such as `en-US` for `EN_us`. */
     public static function normalizeHreflang(string $hreflang): string
     {
         return HreflangLinkDTO::normalizeHreflang($hreflang);

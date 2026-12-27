@@ -13,6 +13,7 @@ final readonly class AdminSeoOverrideQueryService
 {
     public function __construct(private SeoOverrideQueryService $queryService) {}
 
+    /** Finds a soft-deleted override too. Throws SeoNotFoundException when there is none. */
     public function getById(int $id): AdminSeoOverrideDTO
     {
         return AdminSeoOverrideDTO::fromShared($this->queryService->getById($id));

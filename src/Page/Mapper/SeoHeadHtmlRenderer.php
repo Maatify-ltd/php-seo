@@ -26,6 +26,8 @@ final readonly class SeoHeadHtmlRenderer
     ) {}
 
     /**
+     * Returns the whole head as one string.
+     *
      * @param array<mixed> $schemas
      * @param list<HreflangLinkDTO> $hreflangLinks
      */
@@ -35,6 +37,8 @@ final readonly class SeoHeadHtmlRenderer
     }
 
     /**
+     * Returns each section of the head on its own, and all of them together in `fullHtml`.
+     *
      * @param array<mixed> $schemas
      * @param list<HreflangLinkDTO> $hreflangLinks
      */
@@ -59,11 +63,13 @@ final readonly class SeoHeadHtmlRenderer
         );
     }
 
+    /** Renders the result of SeoPageRenderService as one string. */
     public function renderPayload(SeoPagePayloadDTO $payload): string
     {
         return $this->render($payload->metaTags, $payload->schemas, $payload->hreflangLinks);
     }
 
+    /** Renders the result of SeoPageRenderService as separate sections. */
     public function renderPayloadDto(SeoPagePayloadDTO $payload): SeoHeadHtmlDTO
     {
         return $this->renderDto($payload->metaTags, $payload->schemas, $payload->hreflangLinks);

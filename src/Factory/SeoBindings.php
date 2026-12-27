@@ -44,7 +44,11 @@ use PDO;
  */
 final class SeoBindings
 {
-    /** @return BindingMap */
+    /**
+     * The repositories and services of redirects, SEO overrides, metadata, schemas, and sitemaps.
+     *
+     * @return BindingMap
+     */
     public static function shared(): array
     {
         return [
@@ -72,7 +76,11 @@ final class SeoBindings
         ];
     }
 
-    /** @return BindingMap */
+    /**
+     * The services of an admin screen. They need the services of shared().
+     *
+     * @return BindingMap
+     */
     public static function admin(): array
     {
         return [
@@ -83,7 +91,11 @@ final class SeoBindings
         ];
     }
 
-    /** @return BindingMap */
+    /**
+     * The page render service. It needs the services of shared().
+     *
+     * @return BindingMap
+     */
     public static function web(): array
     {
         return [
