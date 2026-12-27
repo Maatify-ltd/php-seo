@@ -36,6 +36,12 @@ final class FluentSeoBuilder
     private ?string $twitterTitle = null;
     private ?string $twitterDescription = null;
     private ?string $twitterImage = null;
+    private ?string $openGraphSiteName = null;
+    private ?string $openGraphLocale = null;
+    private ?string $openGraphImageAlt = null;
+    private ?string $twitterSite = null;
+    private ?string $twitterCreator = null;
+    private ?string $twitterImageAlt = null;
     private bool $useSocialDefaults = true;
 
     /** @var list<JsonLdSchemaDTO> */
@@ -150,6 +156,54 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** Writes `og:site_name`, the name of the whole site. */
+    public function siteName(?string $name): self
+    {
+        $this->openGraphSiteName = $name;
+
+        return $this;
+    }
+
+    /** Writes `og:locale`, the language and country of the page, such as `ar_EG`. */
+    public function locale(?string $locale): self
+    {
+        $this->openGraphLocale = $locale;
+
+        return $this;
+    }
+
+    /** Describes the sharing image for people who cannot see it. */
+    public function openGraphImageAlt(?string $alt): self
+    {
+        $this->openGraphImageAlt = $alt;
+
+        return $this;
+    }
+
+    /** Writes the account of the site, such as `@example`. */
+    public function twitterSite(?string $account): self
+    {
+        $this->twitterSite = $account;
+
+        return $this;
+    }
+
+    /** Writes the account of the author, such as `@example`. */
+    public function twitterCreator(?string $account): self
+    {
+        $this->twitterCreator = $account;
+
+        return $this;
+    }
+
+    /** Describes the Twitter image. Without it, the image that comes from Open Graph keeps its text. */
+    public function twitterImageAlt(?string $alt): self
+    {
+        $this->twitterImageAlt = $alt;
+
+        return $this;
+    }
+
     /** Writes only the Open Graph and Twitter values that you set, for example when another builder writes these tags. */
     public function withoutSocialDefaults(): self
     {
@@ -209,10 +263,13 @@ final class FluentSeoBuilder
         $twitterTitle = $this->twitterTitle;
         $twitterDescription = $this->twitterDescription;
         $twitterImage = $this->twitterImage;
+        $twitterImageAlt = $this->twitterImageAlt;
 
         if ($this->useSocialDefaults) {
             $twitterTitle ??= self::firstFilled($openGraphTitle, $title);
             $twitterDescription ??= self::firstFilled($openGraphDescription, $this->description);
+            // The text belongs to the Open Graph image, so another Twitter image does not take it.
+            $twitterImageAlt ??= $twitterImage === null || $twitterImage === $this->openGraphImage ? $this->openGraphImageAlt : null;
             $twitterImage ??= $this->openGraphImage;
             $twitterCard ??= self::firstFilled($twitterImage) === null ? 'summary' : 'summary_large_image';
             $openGraphTitle ??= $title;
@@ -235,6 +292,12 @@ final class FluentSeoBuilder
             openGraphImage: $this->openGraphImage,
             twitterCard: $twitterCard,
             twitterImage: $twitterImage,
+            openGraphSiteName: $this->openGraphSiteName,
+            openGraphLocale: $this->openGraphLocale,
+            openGraphImageAlt: $this->openGraphImageAlt,
+            twitterSite: $this->twitterSite,
+            twitterCreator: $this->twitterCreator,
+            twitterImageAlt: $twitterImageAlt,
         );
     }
 

@@ -80,7 +80,7 @@ testPhase7ARenderersTestAssertSameValue(
 
 testPhase7ARenderersTestAssertSameValue(
     'MetaTagsDTO JSON includes Phase 7A OpenGraph and Twitter optional fields',
-    '{"title":"A <Title> & \"Quote\"","description":"Desc <b>bold<\/b> & \"quoted\"","canonical_url":"https:\/\/example.com\/page?a=1&b=<x>","robots":"noindex,nofollow","open_graph_title":"OG <Title>","open_graph_description":"OG desc & details","open_graph_url":"https:\/\/example.com\/og?x=1&y=2","twitter_title":"Twitter <Title>","twitter_description":"Twitter desc & details","open_graph_type":"article","open_graph_image":"https:\/\/example.com\/image.jpg?name=<hero>&size=large","twitter_card":"summary_large_image","twitter_image":"https:\/\/example.com\/twitter.jpg?name=<hero>&size=large"}',
+    '{"title":"A <Title> & \"Quote\"","description":"Desc <b>bold<\/b> & \"quoted\"","canonical_url":"https:\/\/example.com\/page?a=1&b=<x>","robots":"noindex,nofollow","open_graph_title":"OG <Title>","open_graph_description":"OG desc & details","open_graph_url":"https:\/\/example.com\/og?x=1&y=2","twitter_title":"Twitter <Title>","twitter_description":"Twitter desc & details","open_graph_type":"article","open_graph_image":"https:\/\/example.com\/image.jpg?name=<hero>&size=large","twitter_card":"summary_large_image","twitter_image":"https:\/\/example.com\/twitter.jpg?name=<hero>&size=large","open_graph_site_name":null,"open_graph_locale":null,"open_graph_image_alt":null,"twitter_site":null,"twitter_creator":null,"twitter_image_alt":null}',
     json_encode($metaTags, JSON_THROW_ON_ERROR),
 );
 

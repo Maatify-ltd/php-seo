@@ -367,6 +367,12 @@ phase24RunCase('22 MetaTagsDTO constructor order and serialized keys remain publ
         'openGraphImage',
         'twitterCard',
         'twitterImage',
+        'openGraphSiteName',
+        'openGraphLocale',
+        'openGraphImageAlt',
+        'twitterSite',
+        'twitterCreator',
+        'twitterImageAlt',
     ], array_map(static fn(ReflectionParameter $parameter): string => $parameter->getName(), $constructor->getParameters()));
 
     $meta = new MetaTagsDTO('Shape title', null, null);
@@ -384,6 +390,12 @@ phase24RunCase('22 MetaTagsDTO constructor order and serialized keys remain publ
         'open_graph_image',
         'twitter_card',
         'twitter_image',
+        'open_graph_site_name',
+        'open_graph_locale',
+        'open_graph_image_alt',
+        'twitter_site',
+        'twitter_creator',
+        'twitter_image_alt',
     ], array_keys($meta->jsonSerialize()));
 });
 

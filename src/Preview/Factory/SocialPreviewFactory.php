@@ -24,7 +24,7 @@ final class SocialPreviewFactory
         $imageUrl = $metaTags->openGraphImage ?? $metaTags->twitterImage;
         $url = $metaTags->openGraphUrl ?? $metaTags->canonicalUrl;
 
-        return new SocialPreviewDTO($title, $description, $imageUrl, $url, $metaTags->openGraphType ?? 'website', $siteName, $metaTags->twitterCard, self::warnings($title, $description, $imageUrl, $url));
+        return new SocialPreviewDTO($title, $description, $imageUrl, $url, $metaTags->openGraphType ?? 'website', $siteName ?? $metaTags->openGraphSiteName, $metaTags->twitterCard, self::warnings($title, $description, $imageUrl, $url));
     }
 
     /**
@@ -42,7 +42,7 @@ final class SocialPreviewFactory
         $imageUrl = PreviewInput::text($input, 'image_url', 'open_graph_image', 'imageUrl');
         $url = PreviewInput::text($input, 'url', 'canonical_url', 'canonicalUrl');
         $type = PreviewInput::text($input, 'type', 'open_graph_type', 'openGraphType') ?? 'website';
-        $siteName = PreviewInput::text($input, 'site_name', 'siteName');
+        $siteName = PreviewInput::text($input, 'site_name', 'siteName', 'open_graph_site_name', 'openGraphSiteName');
         $twitterCard = PreviewInput::text($input, 'twitter_card', 'twitterCard');
 
         return new SocialPreviewDTO($title, $description, $imageUrl, $url, $type, $siteName, $twitterCard, self::warnings($title, $description, $imageUrl, $url));

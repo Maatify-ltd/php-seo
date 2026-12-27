@@ -13,9 +13,12 @@ final readonly class TwitterCardHtmlRenderer
     {
         $tags = [];
         $this->appendName($tags, 'twitter:card', $metaTags->twitterCard);
+        $this->appendName($tags, 'twitter:site', $metaTags->twitterSite);
+        $this->appendName($tags, 'twitter:creator', $metaTags->twitterCreator);
         $this->appendName($tags, 'twitter:title', $metaTags->twitterTitle);
         $this->appendName($tags, 'twitter:description', $metaTags->twitterDescription);
         $this->appendName($tags, 'twitter:image', $metaTags->twitterImage);
+        $this->appendName($tags, 'twitter:image:alt', $metaTags->twitterImageAlt);
 
         return implode("\n", $tags);
     }

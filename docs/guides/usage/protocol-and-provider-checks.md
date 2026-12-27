@@ -100,8 +100,8 @@ other lines can hold errors, even when the list has only warnings.
 An Open Graph image without alt text gives `missing_og_image_alt` / info. Give the
 alt text as `['url' => …, 'alt' => …]`, `og:image:alt`, or `openGraphImageAlt`.
 The last two describe one image, so several images need the first form.
-`MetaTagsDTO` has no alt text, so its image always gives this diagnostic; to
-output the tag, use `OpenGraphBuilder` with `SocialImage::setAlt()`.
+In a `MetaTagsDTO`, set `openGraphImageAlt`. In `FluentSeoBuilder`, call
+`openGraphImageAlt()`. In `OpenGraphBuilder`, use `SocialImage::setAlt()`.
 
 `GoogleRobotsMetaValidator` also checks each directive and their combination:
 

@@ -21,6 +21,12 @@ final readonly class MetaTagsDTO implements \JsonSerializable
         public ?string $openGraphImage = null,
         public ?string $twitterCard = null,
         public ?string $twitterImage = null,
+        public ?string $openGraphSiteName = null,
+        public ?string $openGraphLocale = null,
+        public ?string $openGraphImageAlt = null,
+        public ?string $twitterSite = null,
+        public ?string $twitterCreator = null,
+        public ?string $twitterImageAlt = null,
     ) {}
 
     /**
@@ -42,6 +48,12 @@ final readonly class MetaTagsDTO implements \JsonSerializable
             'open_graph_image' => $this->openGraphImage,
             'twitter_card' => $this->twitterCard,
             'twitter_image' => $this->twitterImage,
+            'open_graph_site_name' => $this->openGraphSiteName,
+            'open_graph_locale' => $this->openGraphLocale,
+            'open_graph_image_alt' => $this->openGraphImageAlt,
+            'twitter_site' => $this->twitterSite,
+            'twitter_creator' => $this->twitterCreator,
+            'twitter_image_alt' => $this->twitterImageAlt,
         ];
     }
 }

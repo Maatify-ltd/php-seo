@@ -191,7 +191,13 @@ this serialized payload for the exact command above:
     "open_graph_type": null,
     "open_graph_image": null,
     "twitter_card": null,
-    "twitter_image": null
+    "twitter_image": null,
+    "open_graph_site_name": null,
+    "open_graph_locale": null,
+    "open_graph_image_alt": null,
+    "twitter_site": null,
+    "twitter_creator": null,
+    "twitter_image_alt": null
   },
   "schemas": [
     {
