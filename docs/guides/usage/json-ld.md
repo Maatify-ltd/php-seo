@@ -31,6 +31,7 @@ All builders are in `Maatify\Seo\JsonLd\Builder`. Pass the builder to `schema()`
 | a person or an author | `ProfilePageJsonLdBuilder` and `PersonJsonLdBuilder` |
 | one question that users answer | `QAPageJsonLdBuilder` |
 | flashcards for learning | `QuizJsonLdBuilder` ([below](#flashcards)) |
+| a tool that solves math problems | `MathSolverJsonLdBuilder` ([below](#math-solvers)) |
 | a forum discussion | `DiscussionForumPostingJsonLdBuilder` |
 | the questions and answers of the site itself | `FAQPageJsonLdBuilder` |
 | about or contact details | `AboutPageJsonLdBuilder`, `ContactPageJsonLdBuilder` |
@@ -322,6 +323,23 @@ $quiz = (new QuizJsonLdBuilder())
 ```
 
 Google reads only questions of the type `Flashcard`, which `addFlashcard()` writes, and they must be visible on the page ([education Q&A](https://developers.google.com/search/docs/appearance/structured-data/education-qa)). The package does not check this. For one question with answers from users, use `QAPageJsonLdBuilder`.
+
+## Math solvers
+
+Use `MathSolverJsonLdBuilder` on the home page of a tool that solves math problems step by step. Google puts the expression of the user in the URL:
+
+```php
+use Maatify\Seo\JsonLd\Builder\MathSolverJsonLdBuilder;
+
+$solver = (new MathSolverJsonLdBuilder())
+    ->setName('Example Solver')
+    ->setUrl('https://example.com/')
+    ->setUsageInfo('https://example.com/privacy')
+    ->setInLanguage('en')
+    ->addSolveMathAction('https://example.com/solve?q={math_expression_string}', ['Polynomial Equation', 'Derivative']);
+```
+
+Google requires the URL, the privacy policy, and at least one action, and the solution must be open without a login. Its [math solver](https://developers.google.com/search/docs/appearance/structured-data/math-solvers) page lists the problem types and the forms of the expressions. The package does not check this.
 
 ## Forum discussions
 
