@@ -202,7 +202,7 @@ final class SeoMetaValidator
                 $hasDate = isset($beforeDate[1]);
                 $directive = trim($beforeDate[0]);
                 // The conflict checks above also accept spaces between the directives.
-                $words = $isKnown($directive) ? [] : (preg_split('/\s+/', $directive, -1, PREG_SPLIT_NO_EMPTY) ?: []);
+                $words = preg_split('/\s+/', $directive, -1, PREG_SPLIT_NO_EMPTY) ?: [];
                 array_push($unknown, ...array_filter($words, static fn(string $word): bool => !$isKnown($word)));
                 if ($hasDate) {
                     break;
