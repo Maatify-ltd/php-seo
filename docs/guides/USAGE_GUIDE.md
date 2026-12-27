@@ -36,7 +36,6 @@ package-level contract; this guide is practical usage guidance.
 | render a complete HTML `<head>` | [Basic head rendering](usage/page-head.md#render-a-metatagsdto) | [`basic-head-render.php`](../../examples/basic-head-render.php) |
 | keep metadata as reusable DTO data or render separate head sections | [Rendered output DTO](usage/page-head.md#render-separate-sections) | [`basic-head-render.php`](../../examples/basic-head-render.php) |
 | build metadata fluently | [Fluent builder](usage/page-head.md#fluentseobuilder) | [`observable-output-showcase.php`](../../examples/observable-output-showcase.php) |
-| place the output in plain PHP, Slim, or Laravel | [Templates and frameworks](usage/templates-and-frameworks.md) | — |
 | resolve defaults, SEO overrides, and a Host-generated canonical | [Meta generation](usage/metadata-overrides.md) | [`seo-override-meta-generation.php`](../../examples/seo-override-meta-generation.php) |
 | generate JSON-LD or Product/Offer/variant structures | [JSON-LD](usage/json-ld.md), [advanced product data](usage/product-data.md) | [`jsonld-builders.php`](../../examples/jsonld-builders.php), [`advanced-product-structured-data.php`](../../examples/advanced-product-structured-data.php) |
 | adapt optional Spatie schema objects | [Spatie adapter](usage/json-ld.md#optional-spatie-schema-adapter) | [`schema-output.php`](../../examples/schema-output.php) |
@@ -57,8 +56,11 @@ package-level contract; this guide is practical usage guidance.
 | map Search Console inspection evidence | [Search Console](usage/search-console.md) | [`search-console-response-mapping.php`](../../examples/search-console-response-mapping.php) |
 | map Merchant Center product diagnostics | [Merchant Center](usage/merchant-center.md) | [`merchant-center-diagnostics.php`](../../examples/merchant-center-diagnostics.php) |
 
+To place the output in plain PHP, Slim, or Laravel, see
+[Templates and frameworks](usage/templates-and-frameworks.md).
+
 The examples are self-contained illustrations. Samples returned from provider
-fixtures below demonstrate mapping shape only; they are not live provider
+fixtures in these pages demonstrate mapping shape only; they are not live provider
 responses or evidence about a real site/account.
 
 Each walkthrough identifies the consumer input and public call, shows an

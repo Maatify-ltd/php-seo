@@ -263,8 +263,8 @@ json_ld_missing_type (error, field: jsonLd.0.offers.price.@type), deduction: -25
 ```
 
 `isValid` answers whether errors exist; warnings can coexist with a valid
-result. The score is a separate configurable calculation. Companion/provider
-diagnostics are separate again and do not mutate either value.
+result. The score is a separate configurable calculation. [Companion/provider
+diagnostics](protocol-and-provider-checks.md) are separate again and do not mutate either value.
 
 ## Single validation report
 
