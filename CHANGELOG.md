@@ -164,6 +164,7 @@ All notable changes to this project will be documented in this file.
 - **Changed:** `blogPost()` and `newsArticle()` now name a missing or wrong `author` or `datePublished` as `article.author` or `article.datePublished`, like the other article fields. They previously used the prefix `blogPost.` or `newsArticle.`. The page presets name `breadcrumbs` when a breadcrumb before the last one has no URL. The message previously named `itemListElement`.
 - **Fixed:** `SeoMetaValidator`, the report builders, and `OpenGraphProtocolValidator` now read a `FluentSeoBuilder`, a `SeoPagePresetOutputDTO`, and a `SeoPagePayloadDTO`, with their schemas. Before, these objects were reported as pages without a title. `FluentSeoBuilder::buildPayload()` is new.
 - **Changed (breaking):** `SeoMetaValidator`, the report builders, and `OpenGraphProtocolValidator` now throw `SeoInvalidArgumentException` for a `SeoHeadHtmlDTO`, because it holds only HTML. They reported it as a page without a title before. Pass the page object instead.
+- **Changed (breaking):** An unknown option name in `SeoMetaValidator`, `OpenGraphProtocolValidator`, `SeoValidationScoreCalculator`, or the report builders now throws `SeoInvalidArgumentException` and lists the options. It was ignored before.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

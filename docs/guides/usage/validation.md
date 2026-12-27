@@ -178,7 +178,7 @@ $score = SeoValidationScoreCalculator::score(
 
 ## Validation and Score Options
 
-You can also customize the validator rules by passing an `$options` array as the second argument. Invalid configurations (e.g. non-integers for lengths) will throw a `SeoInvalidArgumentException`.
+You can also customize the validator rules by passing an `$options` array as the second argument. Invalid configurations (e.g. non-integers for lengths, or an option name that does not exist) will throw a `SeoInvalidArgumentException`.
 
 ```php
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
@@ -213,7 +213,7 @@ $scoreOptions = [
 $customScoreDto = SeoValidationScoreCalculator::score($result, $scoreOptions);
 ```
 
-> **Note:** Providing invalid options (like a string instead of an integer penalty, or a penalty below 0) to `SeoValidationScoreCalculator::score()` will throw a `SeoInvalidArgumentException`. The score helper is strictly framework-neutral and emits no headers, responses, routes, or controllers.
+> **Note:** Providing invalid options (like an unknown option name, a string instead of an integer penalty, or a penalty below 0) to `SeoValidationScoreCalculator::score()` will throw a `SeoInvalidArgumentException`. The score helper is strictly framework-neutral and emits no headers, responses, routes, or controllers.
 
 The [`product-seo-audit.php`](../../../examples/product-seo-audit.php) fixture
 uses this metadata and Product JSON-LD input. The malformed `offers.price`
