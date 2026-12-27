@@ -16,8 +16,10 @@ use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ReviewJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ShippingServiceJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\WebPageJsonLdBuilder;
+use Maatify\Seo\JsonLd\DTO\GenericSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\OrganizationSchemaDTO;
+use Maatify\Seo\JsonLd\DTO\ProductSchemaDTO;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
 
@@ -356,6 +358,11 @@ jsonLdValueListAssertSame(
 
 $organization = new OrganizationSchemaDTO(name: 'A', sameAsUrls: [1 => 'https://example.com/a ', 4 => 'https://example.com/b']);
 jsonLdValueListAssertSame('the profile URLs of OrganizationSchemaDTO stay a list', ['https://example.com/a', 'https://example.com/b'], $organization->jsonSerialize()['sameAs']);
+
+$properties = ['image' => [1 => 'https://example.com/a.jpg', 4 => 'https://example.com/b.jpg'], 'brand' => ['@type' => 'Brand', 'name' => 'B'], 'color' => 'Red'];
+$expected = ['image' => ['https://example.com/a.jpg', 'https://example.com/b.jpg']] + $properties;
+jsonLdValueListAssertSame('a list in the properties of GenericSchemaDTO stays a list', ['@context' => 'https://schema.org', '@type' => 'Thing', ...$expected], (new GenericSchemaDTO('Thing', $properties))->jsonSerialize());
+jsonLdValueListAssertSame('a list in the properties of ProductSchemaDTO stays a list', ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => 'Mug', ...$expected], (new ProductSchemaDTO('Mug', additionalProperties: $properties))->jsonSerialize());
 
 $article = new JsonLdSchemaDTO(['@type' => 'Article']);
 foreach ([

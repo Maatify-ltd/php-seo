@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Common\Service\BlankText;
+use Maatify\Seo\Common\Service\ListKeys;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A schema of any type from its type name and properties. Blank and null values are rejected. */
@@ -34,7 +35,7 @@ final readonly class GenericSchemaDTO implements \JsonSerializable
                 '@context' => 'https://schema.org',
                 '@type' => trim($this->type),
             ],
-            $this->properties,
+            array_map(static fn(mixed $value): mixed => is_array($value) ? ListKeys::reindex($value) : $value, $this->properties),
         );
     }
 
