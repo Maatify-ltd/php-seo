@@ -18,6 +18,7 @@ All builders are in `Maatify\Seo\JsonLd\Builder`. Pass the builder to `schema()`
 | the home page of a site | `WebSiteJsonLdBuilder` and `OrganizationJsonLdBuilder` |
 | the return policy of a store | `MerchantReturnPolicyJsonLdBuilder` inside `OrganizationJsonLdBuilder` ([below](#return-policy-of-a-store)) |
 | the shipping options of a store | `ShippingServiceJsonLdBuilder` inside `OrganizationJsonLdBuilder` ([below](#shipping-of-a-store)) |
+| the loyalty program of a store | `MemberProgramJsonLdBuilder` inside `OrganizationJsonLdBuilder` ([below](#loyalty-program-of-a-store)) |
 | a shop, a restaurant, or another place to visit | `LocalBusinessJsonLdBuilder` |
 | a service | `ServiceJsonLdBuilder` |
 | an event | `EventJsonLdBuilder` |
@@ -133,12 +134,12 @@ echo $renderer->render($productBuilder);
 ```
 
 The setters for the availability and condition of an offer, for the status and
-attendance mode of an event, and for the fixed values of a return policy and
-a shipping service accept an enum case from
+attendance mode of an event, and for the fixed values of a return policy,
+a shipping service, and a loyalty program tier accept an enum case from
 `Maatify\Seo\JsonLd\Enum`, the Schema.org name such as `InStock`, or its URL,
 and always write the URL. Any other value throws `SeoInvalidArgumentException`,
 so a typo does not reach the page. To write a value outside Schema.org, use
-`set()`, or pass an offer as an array.
+`set()`, or pass the offer, seasonal return policy, or loyalty tier as an array.
 
 ## Return policy of a store
 
@@ -205,27 +206,32 @@ For more than one option, pass a list of builders to `setHasShippingService()`. 
 
 ## Loyalty program of a store
 
-`OrganizationJsonLdBuilder` also holds `setHasMemberProgram()`. It accepts one program or a list, and adds the type of the program when it is missing. Write the `@type` of every object inside the program:
+Build the program with `MemberProgramJsonLdBuilder`, and add each tier with its benefits:
 
 ```php
+use Maatify\Seo\JsonLd\Builder\MemberProgramJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Enum\TierBenefitEnum;
+
+$program = (new MemberProgramJsonLdBuilder())
+    ->setName('Example Plus')
+    ->setDescription('Points on every order.')
+    ->setUrl('https://example.com/plus')
+    ->addTier('Silver', TierBenefitEnum::TierBenefitLoyaltyPoints, membershipPointsEarned: 5, id: 'https://example.com/plus#silver')
+    ->addTier(
+        'Gold',
+        [TierBenefitEnum::TierBenefitLoyaltyPoints, TierBenefitEnum::TierBenefitLoyaltyPrice],
+        membershipPointsEarned: 10,
+        hasTierRequirement: ['@type' => 'MonetaryAmount', 'value' => 5000, 'currency' => 'EGP'],
+        id: 'https://example.com/plus#gold',
+    );
 
 $store = OrganizationJsonLdBuilder::onlineStore()
     ->setName('Example Store')
-    ->setHasMemberProgram([
-        'name' => 'Example Plus',
-        'description' => 'Points on every order.',
-        'hasTiers' => [
-            '@type' => 'MemberProgramTier',
-            '@id' => '#plus',
-            'name' => 'Plus',
-            'hasTierBenefit' => 'https://schema.org/TierBenefitLoyaltyPoints',
-            'membershipPointsEarned' => 5,
-        ],
-    ]);
+    ->setHasMemberProgram($program);
 ```
 
-Google lists the properties it reads in its [loyalty program](https://developers.google.com/search/docs/appearance/structured-data/loyalty-program) page. The package does not check them.
+A shipping option for one tier refers to it by its `@id`: `$shipping->setValidForMemberTier(['@id' => 'https://example.com/plus#gold'])`. A store with such an option also needs one for everyone else. Google requires the name and description of the program, and the name and benefits of each tier. It reads only the points and price benefits. Its [loyalty program](https://developers.google.com/search/docs/appearance/structured-data/loyalty-program) page lists the properties. The package does not check them.
 
 ## Questions and answers from users
 
