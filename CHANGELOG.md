@@ -176,6 +176,7 @@ All notable changes to this project will be documented in this file.
 - **Added (breaking):** The product presets accept `gtin`, `mpn`, and `aggregateRating`. These keys were ignored before, so data that already holds them now writes them, and a value of a wrong type throws. `null`, or a rating with a count of `0`, leaves the property out.
 - **Fixed:** `SocialPreviewFactory::fromArray()` and `SerpPreviewFactory::fromArray()` also read the option names of the page presets, such as `imageUrl` and `canonicalUrl`. They reported these values as missing before.
 - **Changed (breaking):** A soft-deleted redirect or SEO override can be created again. `PdoRedirectRepository::create()` and `PdoSeoOverrideRepository::create()` take its row, write the new values, and return the same ID. They threw `SeoCodeAlreadyExistsException` before. An import does the same. A custom repository should do so too.
+- **Changed (breaking):** `RedirectManagerService::resolve()` now also looks for a redirect of `requestedSlug` when `requestedPath` has none. Before, a path in the request hid every redirect that was stored under a slug.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
