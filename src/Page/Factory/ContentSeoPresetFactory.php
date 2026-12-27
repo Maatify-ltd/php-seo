@@ -17,8 +17,6 @@ final class ContentSeoPresetFactory
      */
     public static function article(string $title, ?string $description, array $article, array $options = []): SeoPagePresetOutputDTO
     {
-        self::assertPublicationData($article, 'article');
-
         return SeoPagePresetFactory::article($title, $description, $article + ['type' => 'Article'], $options);
     }
 
@@ -28,8 +26,6 @@ final class ContentSeoPresetFactory
      */
     public static function blogPost(string $title, ?string $description, array $post, array $options = []): SeoPagePresetOutputDTO
     {
-        self::assertPublicationData($post, 'blogPost');
-
         return SeoPagePresetFactory::article($title, $description, $post + ['type' => 'BlogPosting'], $options);
     }
 
@@ -39,8 +35,6 @@ final class ContentSeoPresetFactory
      */
     public static function newsArticle(string $title, ?string $description, array $news, array $options = []): SeoPagePresetOutputDTO
     {
-        self::assertPublicationData($news, 'newsArticle');
-
         return SeoPagePresetFactory::article($title, $description, $news + ['type' => 'NewsArticle'], $options);
     }
 
@@ -79,12 +73,5 @@ final class ContentSeoPresetFactory
     public static function tagPage(string $title, ?string $description = null, array $items = [], array $options = []): SeoPagePresetOutputDTO
     {
         return SeoPagePresetFactory::category($title, $description, $items, $options);
-    }
-
-    /** @param array<string, mixed> $data */
-    private static function assertPublicationData(array $data, string $prefix): void
-    {
-        DomainSeoPresetFactoryHelper::requireString($data, 'author', $prefix . '.author');
-        DomainSeoPresetFactoryHelper::requireString($data, 'datePublished', $prefix . '.datePublished');
     }
 }

@@ -450,7 +450,8 @@ final class SeoPagePresetFactory
         }
 
         $builder = new BreadcrumbJsonLdBuilder();
-        foreach ($options['breadcrumbs'] as $item) {
+        $lastIndex = count($options['breadcrumbs']) - 1;
+        foreach ($options['breadcrumbs'] as $index => $item) {
             if (!is_array($item)) {
                 throw SeoInvalidArgumentException::invalidValue('breadcrumbs', 'Each breadcrumb must contain non-empty string name and url.');
             }
@@ -460,6 +461,10 @@ final class SeoPagePresetFactory
             $isUrlOmitted = $url === null && array_key_exists('url', $item);
             if (!is_string($name) || $name === '' || (!$isUrlOmitted && (!is_string($url) || $url === ''))) {
                 throw SeoInvalidArgumentException::invalidValue('breadcrumbs', 'Each breadcrumb must contain non-empty string name and url. The last url may be null.');
+            }
+
+            if ($isUrlOmitted && $index !== $lastIndex) {
+                throw SeoInvalidArgumentException::invalidValue('breadcrumbs', 'Only the last breadcrumb may omit its URL.');
             }
 
             $builder->addItem($name, $url);
