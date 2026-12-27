@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
 
-/** Checks the properties of Product, Offer, AggregateOffer, and ProductGroup nodes. SeoMetaValidator calls it for you. */
+/**
+ * Checks the properties of Product, Offer, AggregateOffer, and ProductGroup nodes, and the prices, currencies, ratings,
+ * and dates of every node. SeoMetaValidator calls it for you.
+ */
 final class JsonLdSemanticValidator
 {
     /**
@@ -38,6 +42,12 @@ final class JsonLdSemanticValidator
         'Thing' => [],
     ];
 
+    private const PRICE_PROPERTIES = ['price', 'lowPrice', 'highPrice', 'minPrice', 'maxPrice'];
+    private const DATE_PROPERTIES = [
+        'birthDate', 'dateCreated', 'dateModified', 'datePosted', 'datePublished', 'endDate', 'expires', 'foundingDate',
+        'previousStartDate', 'priceValidUntil', 'startDate', 'uploadDate', 'validFrom', 'validThrough',
+    ];
+
     /**
      * @param array<array-key, mixed> $node
      * @param list<SeoValidationIssueDTO> $issues
@@ -65,6 +75,12 @@ final class JsonLdSemanticValidator
             self::validateProductGroup($node, $field, $nodeIssues);
         }
 
+        self::validateLiterals($node, $field, $nodeIssues);
+        // The Rating of `contentRating` is an audience label such as PG-13, not a score.
+        if (array_intersect(['Rating', 'AggregateRating', 'EmployerAggregateRating'], $types) !== [] && preg_match('/\.contentRating(?:\.\d+)?\z/', $field) !== 1) {
+            self::validateRating($node, $field, $nodeIssues);
+        }
+
         // Two types may declare the same property, so each may find the same problem.
         $uniqueIssues = [];
         foreach ($nodeIssues as $issue) {
@@ -72,6 +88,60 @@ final class JsonLdSemanticValidator
         }
 
         array_push($issues, ...array_values($uniqueIssues));
+    }
+
+    /**
+     * A value of another PHP type belongs to the property checks, and an empty string is left to them too.
+     *
+     * @param array<array-key, mixed> $node
+     * @param list<SeoValidationIssueDTO> $issues
+     */
+    private static function validateLiterals(array $node, string $field, array &$issues): void
+    {
+        foreach ($node as $property => $value) {
+            $isList = is_array($value) && array_is_list($value);
+            foreach ($isList ? $value : [$value] as $key => $item) {
+                $text = is_string($item) || is_int($item) || is_float($item) ? trim((string) $item) : '';
+                if ($text === '') {
+                    continue;
+                }
+
+                $itemField = $field . '.' . $property . ($isList ? '.' . $key : '');
+                if (in_array($property, self::PRICE_PROPERTIES, true) && (is_string($item) ? !SchemaLiteral::isPrice($text) : $item < 0)) {
+                    self::invalidProperty($issues, $itemField, 'A price should be a number such as 19.99: digits with a dot, and no currency or thousands separator.');
+                } elseif ($property === 'priceCurrency' && is_string($item) && !SchemaLiteral::isCurrencyCode($text)) {
+                    self::invalidProperty($issues, $itemField, 'priceCurrency should be a three-letter ISO 4217 code such as USD.');
+                } elseif (in_array($property, self::DATE_PROPERTIES, true) && is_string($item) && !SchemaLiteral::isDate($text)) {
+                    self::invalidProperty($issues, $itemField, 'A date should be a calendar date in the ISO 8601 format, such as 2026-01-31 or 2026-01-31T09:00:00+02:00.');
+                }
+            }
+        }
+    }
+
+    /**
+     * Google reads a rating without bestRating and worstRating on a scale from 1 to 5, and also accepts "60%" and "6/10".
+     *
+     * @param array<array-key, mixed> $node
+     * @param list<SeoValidationIssueDTO> $issues
+     */
+    private static function validateRating(array $node, string $field, array &$issues): void
+    {
+        $value = $node['ratingValue'] ?? null;
+        $best = $node['bestRating'] ?? 5;
+        $worst = $node['worstRating'] ?? 1;
+        if (!is_string($value) && !is_int($value) && !is_float($value) || trim((string) $value) === '') {
+            return;
+        }
+
+        if (preg_match('#\A\s*([\d.]+)\s*(?:%|/\s*([\d.]+))\s*\z#', (string) $value, $parts) === 1) {
+            [$value, $best, $worst] = [$parts[1], $parts[2] ?? 100, 0];
+        }
+
+        if (!is_numeric($value)) {
+            self::invalidProperty($issues, $field . '.ratingValue', 'ratingValue should be a number such as 4.5.');
+        } elseif ((is_numeric($best) && $value > $best) || (is_numeric($worst) && $value < $worst)) {
+            self::invalidProperty($issues, $field . '.ratingValue', 'ratingValue is outside the rating scale. Without bestRating and worstRating, the scale is 1 to 5.');
+        }
     }
 
     /**

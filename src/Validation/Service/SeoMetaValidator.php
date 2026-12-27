@@ -177,6 +177,35 @@ final class SeoMetaValidator
         if (in_array('follow', $directives, true) && in_array('nofollow', $directives, true)) {
             $issues[] = self::issue('robots_follow_conflict', 'warning', 'Robots directives include conflicting follow values.', 'robots');
         }
+
+        foreach (self::unknownRobotsDirectives($robots) as $directive) {
+            $issues[] = self::issue('robots_unknown_directive', 'warning', "Google does not document the robots directive [{$directive}]. Check its spelling.", 'robots');
+        }
+    }
+
+    /** @return list<string> */
+    private static function unknownRobotsDirectives(mixed $robots): array
+    {
+        $known = [...GoogleRobotsMetaValidator::KNOWN_RULES, ...GoogleRobotsMetaValidator::UNUSED_RULES, 'max-snippet', 'max-video-preview', 'max-image-preview'];
+        $isKnown = static fn(string $directive): bool => in_array(rtrim(explode(':', strtolower($directive), 2)[0]), $known, true);
+        $unknown = [];
+        foreach (is_array($robots) ? $robots : [$robots] as $entry) {
+            foreach (is_string($entry) ? explode(',', $entry) : [] as $directive) {
+                $directive = (string) preg_replace('/\s*:\s*/', ':', trim($directive));
+                // The date may hold spaces and a comma, so the rest of the entry cannot be told apart from it.
+                $beforeDate = preg_split('/(?:\A|\s)unavailable_after:/i', $directive, 2) ?: [''];
+                $hasDate = isset($beforeDate[1]);
+                $directive = trim($beforeDate[0]);
+                // The conflict checks above also accept spaces between the directives.
+                $words = $isKnown($directive) ? [] : (preg_split('/\s+/', $directive, -1, PREG_SPLIT_NO_EMPTY) ?: []);
+                array_push($unknown, ...array_filter($words, static fn(string $word): bool => !$isKnown($word)));
+                if ($hasDate) {
+                    break;
+                }
+            }
+        }
+
+        return array_values(array_unique($unknown));
     }
 
     /**
@@ -188,6 +217,12 @@ final class SeoMetaValidator
         $og = self::value($meta, ['openGraph', 'og']);
         if (!OpenGraphValidationSupport::isActive($meta)) {
             return;
+        }
+        if (OpenGraphValidationSupport::hasInvalidUrl($meta)) {
+            $issues[] = self::issue('invalid_og_url', 'warning', 'og:url should be a valid absolute HTTP or HTTPS URL.', 'og:url');
+        }
+        if (OpenGraphValidationSupport::hasInvalidImageUrl($meta)) {
+            $issues[] = self::issue('invalid_og_image', 'warning', 'og:image should be a valid absolute HTTP or HTTPS URL.', 'og:image');
         }
         if (is_array($og) || is_object($og)) {
             /** @var array<string, mixed>|object $ogSource */
@@ -210,6 +245,12 @@ final class SeoMetaValidator
     private static function validateTwitter(array &$issues, array|object $meta): void
     {
         $twitter = self::value($meta, ['twitter']);
+        $image = is_array($twitter) || is_object($twitter)
+            ? self::value($twitter, ['image', 'twitterImage', 'twitter_image'])
+            : self::value($meta, ['twitterImage', 'twitter_image']);
+        if (is_string($image) && trim($image) !== '' && !HttpUrlValidator::isValid(trim($image))) {
+            $issues[] = self::issue('invalid_twitter_image', 'warning', 'twitter:image should be a valid absolute HTTP or HTTPS URL.', 'twitter.image');
+        }
         $hasTwitter = is_array($twitter) || is_object($twitter) || self::value($meta, ['twitterCard', 'twitter_card']) !== null || self::value($meta, ['twitterTitle', 'twitter_title']) !== null || self::value($meta, ['twitterDescription', 'twitter_description']) !== null;
         if (!$hasTwitter) {
             return;

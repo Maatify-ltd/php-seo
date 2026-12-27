@@ -29,9 +29,9 @@ The validator natively covers:
 * **Title:** Presence, minimum length, maximum length, in characters.
 * **Description:** Presence, minimum length, maximum length, in characters.
 * **Canonical:** Presence (optional), and absolute HTTP or HTTPS URL format. Non-ASCII URLs are accepted.
-* **Robots Conflicts:** Checks if both `index` and `noindex` (or `follow` and `nofollow`) are concurrently set.
-* **OpenGraph Missing Fields:** Validates `og:title`, `og:description`, and `og:image` are provided when an OpenGraph context is requested.
-* **Twitter Missing Fields:** Validates `card`, `title`, and `description` are provided when a Twitter context is requested.
+* **Robots:** Conflicts between `index` and `noindex` or between `follow` and `nofollow`, and directives that Google does not document, such as the typo `noidex`.
+* **OpenGraph Missing Fields:** Validates `og:title`, `og:description`, and `og:image` are provided when an OpenGraph context is requested, and that `og:url` and `og:image` are absolute HTTP or HTTPS URLs.
+* **Twitter Missing Fields:** Validates `card`, `title`, and `description` are provided when a Twitter context is requested, and that the image is an absolute HTTP or HTTPS URL.
 * **JSON-LD structural validation:** Checks JSON-LD nodes and numeric node lists,
   including `@graph` wrappers and recursive graph nodes, while preserving
   deterministic issue fields.
@@ -41,11 +41,17 @@ The validator natively covers:
   JSON-LD can be supplied through the existing `jsonLd`, `json_ld`, `schema`, or
   `schemas` aliases, as one schema or a list. A schema is an array, a
   `JsonLdSchemaDTO`, or a JSON-LD builder.
+* **JSON-LD values:** In every typed node, checks that prices are plain numbers such as
+  `19.99`, that `priceCurrency` is a three-letter code such as `USD`, and that dates such as
+  `datePublished`, `startDate`, and `priceValidUntil` are in the ISO 8601 format. In a rating,
+  checks that `ratingValue` is inside its scale, which is 1 to 5 by default. A `contentRating`
+  is a label such as `PG-13`, so it is not checked, and neither is a value inside `@value`.
 
-The validator does not provide complete Schema.org semantic or lexical proof. In the
-current property-range boundaries, non-empty strings shaped as `URL`, `Date`,
-`DateTime`, `ItemAvailability`, or `OfferItemCondition` remain accepted
-representations; URL/date grammar, enumeration membership, provider-vocabulary
+A score of 100 means that these checks found nothing. It does not prove that the page is
+complete or that Google will show a rich result. For example, the validator does not know
+whether a `@type` exists in Schema.org. In the current property-range boundaries, non-empty
+strings for `URL`, `ItemAvailability`, or `OfferItemCondition` remain accepted
+representations; URL grammar, enumeration membership, provider-vocabulary
 lookup, reachability, and DNS/network checks are not performed. Google
 required/recommended properties are not implemented as an eligibility profile, and
 Merchant eligibility remains a separate provider boundary.

@@ -155,7 +155,7 @@ $nestedList = SeoMetaValidator::validate(validMeta13P([
     'offers' => [
         [
             '@type' => 'Offer',
-            'price' => 'not semantically validated in WU1',
+            'price' => '19.99',
         ],
         [
             '@type' => ['https://schema.org/Offer', 'CustomOfferType'],

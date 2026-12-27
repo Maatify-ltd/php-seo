@@ -194,7 +194,7 @@ foreach ($scopedCases as $case) {
     stack7AssertSingleIssue($case['label'], $result, $case['code'], 'error', $case['field']);
 }
 
-// C. Current representation boundaries remain permissive for non-empty URL/date/enumeration strings.
+// C. Current representation boundaries remain permissive for non-empty URL/enumeration strings.
 $lexicalCases = [
     [
         'label' => 'Product URL and image representations',
@@ -205,12 +205,10 @@ $lexicalCases = [
         ],
     ],
     [
-        'label' => 'Offer URL/date/enumeration representations',
+        'label' => 'Offer URL/enumeration representations',
         'node' => [
             '@type' => 'Offer',
             'url' => '/relative/path',
-            'validFrom' => 'not-a-date',
-            'priceValidUntil' => 'still-not-a-date',
             'availability' => 'anything',
             'itemCondition' => 'anything',
         ],
@@ -317,7 +315,6 @@ stack7AssertNoIssues('Book output passes generic validation without eligibility 
 
 $bookWithoutProviderFields = SeoMetaValidator::validate(stack7ValidMeta((new BookJsonLdBuilder())
     ->setUrl('not-a-url')
-    ->setDatePublished('not-a-date')
     ->toArray()));
 stack7AssertNoIssues('missing Book provider fields and lexical-looking strings do not create eligibility findings', $bookWithoutProviderFields);
 

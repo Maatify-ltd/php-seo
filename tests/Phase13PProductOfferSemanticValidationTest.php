@@ -92,7 +92,7 @@ $validProduct = [
     'offers' => [
         [
             '@type' => 'Demand',
-            'price' => ['not semantically validated'],
+            'price' => ['19.99'],
         ],
         [
             '@type' => 'Offer',
@@ -104,15 +104,15 @@ $validProduct = [
         ],
         [
             '@type' => 'AggregateOffer',
-            'lowPrice' => ['not validated in WU2'],
+            'lowPrice' => ['19.99'],
         ],
         [
             '@type' => 'OfferForLease',
-            'price' => ['not validated in WU2'],
+            'price' => ['19.99'],
         ],
         [
             '@type' => 'OfferForPurchase',
-            'price' => ['not validated in WU2'],
+            'price' => ['19.99'],
         ],
     ],
     'aggregateRating' => [
@@ -145,8 +145,8 @@ $validOffer = [
     'priceCurrency' => 'USD',
     'availability' => 'anything',
     'url' => 'not-validated-as-a-url',
-    'validFrom' => 'not-validated-as-a-date',
-    'priceValidUntil' => 'not-validated-as-a-date',
+    'validFrom' => '2026-01-01',
+    'priceValidUntil' => '2026-12-31',
     'itemCondition' => 'anything',
     'seller' => [
         '@type' => 'Person',
@@ -339,7 +339,7 @@ $outOfScopeTargets = SeoMetaValidator::validate(validMeta13PProductOffer([
         ],
         [
             '@type' => 'AggregateOffer',
-            'lowPrice' => ['not validated in WU2'],
+            'lowPrice' => ['19.99'],
         ],
         [
             '@type' => 'OfferForLease',
@@ -347,7 +347,7 @@ $outOfScopeTargets = SeoMetaValidator::validate(validMeta13PProductOffer([
         ],
         [
             '@type' => 'OfferForPurchase',
-            'price' => ['not validated in WU2'],
+            'price' => ['19.99'],
         ],
     ],
     'isVariantOf' => [
@@ -356,7 +356,7 @@ $outOfScopeTargets = SeoMetaValidator::validate(validMeta13PProductOffer([
     ],
     'brand' => [
         '@type' => 'Organization',
-        'price' => ['not validated in WU2'],
+        'price' => ['19.99'],
     ],
 ]));
 assertNoIssues13PProductOffer('valid out-of-scope relationship targets are not deeply validated', $outOfScopeTargets);
