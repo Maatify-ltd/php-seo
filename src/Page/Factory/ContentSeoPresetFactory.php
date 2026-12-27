@@ -8,7 +8,7 @@ use Maatify\Seo\JsonLd\Builder\ProfilePageJsonLdBuilder;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
-/** Page presets for content sites: articles, blog posts, news, author pages, and tag pages. */
+/** Page presets for content sites: articles, blog posts, news, author pages, and tag pages. SeoPagePresetFactory lists the options. */
 final class ContentSeoPresetFactory
 {
     /**

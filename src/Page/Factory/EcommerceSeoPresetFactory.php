@@ -10,7 +10,7 @@ use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
 use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
-/** Page presets for stores: products, categories, search results, brands, and offers. */
+/** Page presets for stores: products, categories, search results, brands, and offers. SeoPagePresetFactory lists the options. */
 final class EcommerceSeoPresetFactory
 {
     /**
