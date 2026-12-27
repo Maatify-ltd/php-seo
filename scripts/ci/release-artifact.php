@@ -137,7 +137,8 @@ try {
 
     $document = static fn(string $path): string => $archives['git'][$path] ?? '';
     $changelog = withoutCode($document('CHANGELOG.md'));
-    preg_match_all('~^## (?!\[Unreleased\]$|\[[^\]]+\](?: - \d{4}-\d{2}-\d{2})?$).*$~m', $changelog, $wrongHeadings);
+    // Any other line that starts a level 2 heading, or a heading that names a version, would hide a prepared version.
+    preg_match_all('~^(?!## (?:\[Unreleased\]|\[[^\]]+\](?: - \d{4}-\d{2}-\d{2})?)$)[ \t]*(?:##(?=[ \t\[]|$)|#+.*(?<![0-9A-Za-z.])v?\d+\.\d+\.\d+).*$~m', $changelog, $wrongHeadings);
     foreach ($wrongHeadings[0] as $heading) {
         $problems['RP-CL-STRUCT'][] = "The heading \"{$heading}\" of CHANGELOG.md is not [Unreleased], [VERSION], or [VERSION] - YYYY-MM-DD.";
     }
