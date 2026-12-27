@@ -79,17 +79,17 @@ final class EcommerceSeoPresetFactory
         }
 
         if (array_key_exists('availability', $offer)) {
-            $builder->setAvailability($offer['availability'] instanceof ItemAvailabilityEnum ? $offer['availability'] : DomainSeoPresetFactoryHelper::expectString($offer['availability'], 'offer.availability'));
+            $builder->setAvailability($offer['availability'] instanceof ItemAvailabilityEnum ? $offer['availability'] : DomainSeoPresetFactoryHelper::expectString($offer['availability'], 'offer.availability', 'a string or an ItemAvailabilityEnum case'));
         }
 
         if (array_key_exists('condition', $offer)) {
-            $builder->setItemCondition($offer['condition'] instanceof OfferItemConditionEnum ? $offer['condition'] : DomainSeoPresetFactoryHelper::expectString($offer['condition'], 'offer.condition'));
+            $builder->setItemCondition($offer['condition'] instanceof OfferItemConditionEnum ? $offer['condition'] : DomainSeoPresetFactoryHelper::expectString($offer['condition'], 'offer.condition', 'a string or an OfferItemConditionEnum case'));
         }
 
         if (array_key_exists('seller', $offer)) {
             $seller = is_array($offer['seller'])
-                ? DomainSeoPresetFactoryHelper::associativeArray($offer['seller'], 'offer.seller')
-                : DomainSeoPresetFactoryHelper::expectString($offer['seller'], 'offer.seller');
+                ? DomainSeoPresetFactoryHelper::associativeArray($offer['seller'], 'offer.seller', 'a string or an associative array')
+                : DomainSeoPresetFactoryHelper::expectString($offer['seller'], 'offer.seller', 'a string or an associative array');
 
             $builder->setSeller($seller);
         }

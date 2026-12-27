@@ -77,11 +77,11 @@ final class SeoPagePresetFactory
         }
 
         if (array_key_exists('availability', $product)) {
-            $builder->setAvailability($product['availability'] instanceof ItemAvailabilityEnum ? $product['availability'] : self::expectString($product['availability'], 'product.availability'));
+            $builder->setAvailability($product['availability'] instanceof ItemAvailabilityEnum ? $product['availability'] : self::expectString($product['availability'], 'product.availability', 'a string or an ItemAvailabilityEnum case'));
         }
 
         if (array_key_exists('condition', $product)) {
-            $builder->setCondition($product['condition'] instanceof OfferItemConditionEnum ? $product['condition'] : self::expectString($product['condition'], 'product.condition'));
+            $builder->setCondition($product['condition'] instanceof OfferItemConditionEnum ? $product['condition'] : self::expectString($product['condition'], 'product.condition', 'a string or an OfferItemConditionEnum case'));
         }
 
         if (array_key_exists('image', $product)) {
@@ -120,11 +120,9 @@ final class SeoPagePresetFactory
                 continue;
             }
 
-            $url = $item['url'] ?? $item['item'] ?? null;
-            if (!is_string($url) || $url === '') {
-                throw SeoInvalidArgumentException::emptyField('items.url');
-            }
+            $item = DomainSeoPresetFactoryHelper::associativeArray($item, 'items', 'a string or an associative array');
 
+            $url = self::expectString($item['url'] ?? $item['item'] ?? null, 'items.url');
             $name = isset($item['name']) && is_string($item['name']) ? $item['name'] : null;
             $builder->addItem($url, $name);
         }
@@ -515,13 +513,9 @@ final class SeoPagePresetFactory
         return self::expectString($data[$key], $field);
     }
 
-    private static function expectString(mixed $value, string $field): string
+    private static function expectString(mixed $value, string $field, string $accepted = 'a string'): string
     {
-        if (!is_string($value) || $value === '') {
-            throw SeoInvalidArgumentException::emptyField($field);
-        }
-
-        return $value;
+        return DomainSeoPresetFactoryHelper::expectString($value, $field, $accepted);
     }
 
     /** @param array<string, mixed> $options */
