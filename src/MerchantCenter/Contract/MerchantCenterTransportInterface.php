@@ -8,6 +8,7 @@ use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
 
+/** Sends the Merchant API requests. Your application implements it with its HTTP client and OAuth token. */
 interface MerchantCenterTransportInterface
 {
     public function getProduct(

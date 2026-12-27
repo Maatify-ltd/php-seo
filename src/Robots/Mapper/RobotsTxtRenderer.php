@@ -7,6 +7,7 @@ namespace Maatify\Seo\Robots\Mapper;
 use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
 use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
 
+/** Renders a RobotsTxtDTO as the text of a robots.txt file. */
 final class RobotsTxtRenderer
 {
     public function render(RobotsTxtDTO $robotsTxt): string

@@ -6,6 +6,7 @@ namespace Maatify\Seo\Metadata\Mapper;
 
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 
+/** Renders the Twitter Card tags of a MetaTagsDTO. A blank value gives no tag. */
 final readonly class TwitterCardHtmlRenderer
 {
     public function render(MetaTagsDTO $metaTags): string

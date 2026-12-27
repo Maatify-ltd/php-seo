@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Mapper;
 
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 
+/** Renders builders, schema DTOs, or arrays as JSON-LD `<script>` tags that are safe inside HTML. */
 final readonly class JsonLdScriptRenderer
 {
     public function render(mixed $schemas): string

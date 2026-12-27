@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** A simple Organization schema. Use OrganizationJsonLdBuilder for more properties. */
 final readonly class OrganizationSchemaDTO implements \JsonSerializable
 {
     /**

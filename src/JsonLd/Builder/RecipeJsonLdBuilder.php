@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a Recipe, with its ingredients, steps, and times. */
 final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

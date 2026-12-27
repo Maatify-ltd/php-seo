@@ -9,6 +9,7 @@ use Maatify\Seo\MetadataTransfer\DTO\SeoMetadataExportDTO;
 use Maatify\Seo\Redirect\DTO\RedirectDTO;
 use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 
+/** Exports SEO overrides and redirects as data or JSON. It does not read the database, so pass the records to it. */
 final class SeoMetadataExporter
 {
     /**

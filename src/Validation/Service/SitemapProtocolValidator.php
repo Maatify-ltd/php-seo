@@ -11,6 +11,7 @@ use Maatify\Seo\Validation\DTO\SitemapIndexEntryValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SitemapUrlValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
 
+/** Checks a sitemap or sitemap index against the sitemaps.org protocol. */
 final class SitemapProtocolValidator
 {
     private const MAX_ENTRIES = 50000;

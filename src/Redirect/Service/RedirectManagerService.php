@@ -13,6 +13,7 @@ use Maatify\Seo\Redirect\Command\ResolveRedirectCommand;
 use Maatify\Seo\Redirect\DTO\RedirectDecisionDTO;
 use Maatify\Seo\Redirect\DTO\RedirectDTO;
 
+/** Decides whether a requested slug redirects, and records new redirects. */
 final readonly class RedirectManagerService
 {
     public function __construct(

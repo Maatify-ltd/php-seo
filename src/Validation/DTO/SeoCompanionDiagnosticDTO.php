@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** One finding of a protocol or Google validator, with the rule source and the place that it concerns. */
 final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
 {
     public string $code;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\DTO;
 
+/** The validity, score, grade, and issues of one page. */
 final readonly class SeoValidationReportDTO implements \JsonSerializable
 {
     /**

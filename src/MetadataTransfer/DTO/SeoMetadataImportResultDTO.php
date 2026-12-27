@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\MetadataTransfer\DTO;
 
+/** The counts and errors of an import. A dry run counts the valid records and does not look for existing ones. */
 final readonly class SeoMetadataImportResultDTO implements \JsonSerializable
 {
     /** @param list<string> $errors */

@@ -9,6 +9,7 @@ use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
 use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
 
+/** Creates, updates, and deletes redirects. SeoNotFoundException means that there is no record to change. */
 final readonly class RedirectCommandService
 {
     public function __construct(private RedirectRepositoryInterface $repository) {}

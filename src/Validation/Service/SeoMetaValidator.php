@@ -15,6 +15,7 @@ use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
 
+/** Checks the metadata and JSON-LD of a page. Problems in the page are returned as issues, not thrown. */
 final class SeoMetaValidator
 {
     /**

@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a Service, with its provider and the area that it serves. */
 final class ServiceJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

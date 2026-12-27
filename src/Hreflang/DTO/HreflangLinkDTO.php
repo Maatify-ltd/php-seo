@@ -8,6 +8,7 @@ use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
 
+/** One language version of a page: its hreflang code, or `x-default`, and its URL. */
 final readonly class HreflangLinkDTO implements \JsonSerializable
 {
     public string $hreflang;

@@ -8,6 +8,7 @@ use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
 use Maatify\Seo\Redirect\DTO\RedirectDTO;
 
+/** The storage of redirects. PdoRedirectRepository is the implementation of the package. */
 interface RedirectRepositoryInterface
 {
     public function create(CreateRedirectCommand $command): int;

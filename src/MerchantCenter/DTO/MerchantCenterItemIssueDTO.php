@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\MerchantCenter\DTO;
 
+/** An issue of one product, as Google reports it. */
 final readonly class MerchantCenterItemIssueDTO
 {
     /**

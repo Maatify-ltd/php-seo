@@ -12,6 +12,7 @@ use Maatify\Seo\Redirect\DTO\RedirectDTO;
 use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
 use PDO;
 
+/** Stores redirects in the `maa_seo_redirects` table. The PDO connection must throw exceptions. */
 final readonly class PdoRedirectRepository implements RedirectRepositoryInterface
 {
     /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION */

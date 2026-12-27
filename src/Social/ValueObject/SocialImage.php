@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\ValueObject;
 
+/** A social image and its optional properties, such as the size and the alt text. */
 final class SocialImage
 {
     private ?string $secureUrl = null;

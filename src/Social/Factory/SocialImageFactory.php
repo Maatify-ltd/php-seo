@@ -6,6 +6,7 @@ namespace Maatify\Seo\Social\Factory;
 
 use Maatify\Seo\Social\ValueObject\SocialImage;
 
+/** Creates social images from a URL, with the size and alt text that you pass. */
 final class SocialImageFactory
 {
     private function __construct() {}

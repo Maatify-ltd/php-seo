@@ -7,6 +7,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds an Article, BlogPosting, or NewsArticle, including paywalled content. */
 final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

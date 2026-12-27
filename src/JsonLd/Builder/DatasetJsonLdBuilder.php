@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a Dataset, with its downloads, license, and coverage. */
 final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

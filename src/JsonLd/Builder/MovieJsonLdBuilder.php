@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a Movie, with its director, actors, and rating. */
 final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

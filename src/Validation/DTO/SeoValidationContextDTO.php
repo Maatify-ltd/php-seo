@@ -7,6 +7,7 @@ namespace Maatify\Seo\Validation\DTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
 
+/** Facts that the package cannot check itself, such as image crawlability. Pass the ones that you verified. */
 final readonly class SeoValidationContextDTO
 {
     /**

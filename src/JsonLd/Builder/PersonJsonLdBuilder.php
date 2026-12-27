@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a Person, such as an author or the owner of a profile. */
 final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

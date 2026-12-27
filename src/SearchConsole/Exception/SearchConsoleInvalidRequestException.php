@@ -9,6 +9,7 @@ use Maatify\Exceptions\Contracts\ErrorCodeInterface;
 use Maatify\Exceptions\Enum\ErrorCategoryEnum;
 use Maatify\Exceptions\Enum\ErrorCodeEnum;
 
+/** A request value is not valid, so nothing was sent to Google. */
 final class SearchConsoleInvalidRequestException extends SearchConsoleException
 {
     public static function forField(string $field, string $reason): self

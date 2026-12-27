@@ -12,6 +12,7 @@ use Maatify\Seo\SearchConsole\DTO\SearchConsoleRichResultItemDTO;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleRichResultsResultDTO;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException;
 
+/** Turns a decoded URL Inspection API response into a result DTO. */
 final class SearchConsoleResponseMapper
 {
     /**

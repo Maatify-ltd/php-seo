@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a ProfilePage: a page about one person or organization, set in `mainEntity`. */
 final class ProfilePageJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

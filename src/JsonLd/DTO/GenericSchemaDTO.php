@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** A schema of any type from its type name and properties. Blank and null values are rejected. */
 final readonly class GenericSchemaDTO implements \JsonSerializable
 {
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\DTO;
 
+/** The BreadcrumbList schema of a BreadcrumbListDTO. */
 final readonly class BreadcrumbSchemaDTO implements \JsonSerializable
 {
     public function __construct(

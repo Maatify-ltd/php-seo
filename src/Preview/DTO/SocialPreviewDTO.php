@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Preview\DTO;
 
+/** The data of a social share preview. It warns when the title, description, image, or URL is missing. */
 final readonly class SocialPreviewDTO implements \JsonSerializable
 {
     /** @param list<string> $warnings */

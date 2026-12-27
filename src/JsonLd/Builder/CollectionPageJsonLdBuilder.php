@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a CollectionPage: a page that lists other pages or items, such as a category. */
 final class CollectionPageJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+/** Builds an AggregateRating: the average rating of an item and the number of ratings or reviews. */
 final class AggregateRatingJsonLdBuilder extends AbstractJsonLdBuilder
 {
     public function __construct()

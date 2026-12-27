@@ -10,6 +10,7 @@ use Maatify\Seo\Validation\DTO\SitemapNewsValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SitemapUrlValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
 
+/** Checks a news sitemap against Google's rules. */
 final class GoogleNewsSitemapValidator
 {
     public function validate(

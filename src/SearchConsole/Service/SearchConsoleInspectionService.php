@@ -15,6 +15,7 @@ use Maatify\Seo\SearchConsole\Exception\SearchConsoleInvalidRequestException;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleTransportException;
 use Maatify\Seo\SearchConsole\Mapper\SearchConsoleResponseMapper;
 
+/** Reads the Google index status of a page from Search Console through your transport. */
 final readonly class SearchConsoleInspectionService
 {
     public function __construct(

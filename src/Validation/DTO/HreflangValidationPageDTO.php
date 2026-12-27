@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** A page of an hreflang group, with the links that it contains. */
 final readonly class HreflangValidationPageDTO
 {
     /**

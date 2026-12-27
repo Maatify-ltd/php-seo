@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** A simple Product schema. Use ProductJsonLdBuilder for offers, ratings, and more properties. */
 final readonly class ProductSchemaDTO implements \JsonSerializable
 {
     /**

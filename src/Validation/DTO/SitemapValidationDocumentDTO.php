@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** A sitemap or sitemap index to check, with its optional location and size. */
 final readonly class SitemapValidationDocumentDTO
 {
     /**

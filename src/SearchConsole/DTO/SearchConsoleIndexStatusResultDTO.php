@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SearchConsole\DTO;
 
+/** The index status of the page: verdict, crawl, robots.txt, and canonical details, as Google reports them. */
 final readonly class SearchConsoleIndexStatusResultDTO implements \JsonSerializable
 {
     /**

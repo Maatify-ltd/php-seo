@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds an AboutPage: a page about the site or the organization behind it. */
 final class AboutPageJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

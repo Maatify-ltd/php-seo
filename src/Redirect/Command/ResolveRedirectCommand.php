@@ -6,6 +6,7 @@ namespace Maatify\Seo\Redirect\Command;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The request to look up. When you give `requestedPath`, it is used instead of the slug. */
 final readonly class ResolveRedirectCommand
 {
     public function __construct(

@@ -7,6 +7,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a BreadcrumbList: the path from the home page to the current page. */
 final class BreadcrumbJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

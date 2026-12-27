@@ -7,6 +7,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 use Maatify\Seo\JsonLd\Builder\Concerns\CombinesMainEntity;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a ContactPage, with its contact points in `mainEntity`. */
 final class ContactPageJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use CombinesMainEntity;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\MerchantCenter\DTO;
 
+/** The status and issues of one product, as Google reports them. It gives no overall verdict. */
 final readonly class MerchantCenterProductStatusResultDTO
 {
     /**

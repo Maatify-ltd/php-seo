@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\DTO;
 
+/** The totals and the single reports of several validated pages. */
 final readonly class SeoValidationBatchReportDTO implements \JsonSerializable
 {
     /**

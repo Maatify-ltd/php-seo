@@ -6,6 +6,7 @@ namespace Maatify\Seo\Metadata\Mapper;
 
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 
+/** Renders the Open Graph tags of a MetaTagsDTO. A blank value gives no tag. */
 final readonly class OpenGraphHtmlRenderer
 {
     public function render(MetaTagsDTO $metaTags): string

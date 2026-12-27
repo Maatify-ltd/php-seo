@@ -6,6 +6,7 @@ namespace Maatify\Seo\Exception;
 
 use Maatify\Exceptions\Exception\NotFound\ResourceNotFoundMaatifyException;
 
+/** No matching record exists. A soft-deleted record counts as missing when an active one is required. */
 final class SeoNotFoundException extends ResourceNotFoundMaatifyException implements SeoExceptionInterface
 {
     public static function withId(int|string $id): self

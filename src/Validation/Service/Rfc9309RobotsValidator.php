@@ -10,6 +10,7 @@ use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 
+/** Checks a robots.txt file against RFC 9309, the robots.txt standard. */
 final class Rfc9309RobotsValidator
 {
     public function validate(

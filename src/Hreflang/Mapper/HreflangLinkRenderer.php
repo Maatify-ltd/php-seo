@@ -7,6 +7,7 @@ namespace Maatify\Seo\Hreflang\Mapper;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 
+/** Renders hreflang links as `<link rel="alternate">` tags. */
 final readonly class HreflangLinkRenderer
 {
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+/** The base of the JSON-LD builders. Extend it to build a type that the package does not have. */
 abstract class AbstractJsonLdBuilder implements JsonLdBuilderInterface, \JsonSerializable
 {
     use JsonLdBuilderTrait;

@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a LocalBusiness: a shop or office, with its address and opening hours. */
 final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

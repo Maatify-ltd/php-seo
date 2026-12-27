@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SearchConsole\DTO;
 
+/** The rich results verdict of the page and the items that Google found. */
 final readonly class SearchConsoleRichResultsResultDTO implements \JsonSerializable
 {
     /**

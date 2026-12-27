@@ -7,6 +7,7 @@ namespace Maatify\Seo\Validation\Mapper;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Validation\DTO\SeoValidationReportDTO;
 
+/** Exports a report as an array, JSON, a short summary, or Markdown. */
 final class SeoValidationReportExporter
 {
     private const DEFAULT_JSON_FLAGS = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;

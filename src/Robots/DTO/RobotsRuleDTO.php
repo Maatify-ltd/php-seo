@@ -6,6 +6,7 @@ namespace Maatify\Seo\Robots\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The rules of one robots.txt group: its user agents and the paths that they may or may not crawl. */
 final readonly class RobotsRuleDTO
 {
     /**

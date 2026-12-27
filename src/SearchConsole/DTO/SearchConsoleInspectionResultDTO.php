@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SearchConsole\DTO;
 
+/** The result of one URL inspection. Google describes its indexed version of the page, not the live page. */
 final readonly class SearchConsoleInspectionResultDTO implements \JsonSerializable
 {
     public function __construct(

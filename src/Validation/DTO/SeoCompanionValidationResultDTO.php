@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The findings of a protocol or Google validator, kept apart from the general SEO issues. */
 final readonly class SeoCompanionValidationResultDTO implements \JsonSerializable
 {
     /** @var list<SeoCompanionDiagnosticDTO> */

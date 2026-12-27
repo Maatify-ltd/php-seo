@@ -6,6 +6,7 @@ namespace Maatify\Seo\Sitemap\Mapper;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** Renders the XML of a sitemap from SitemapUrlDTO objects or arrays. */
 final readonly class SitemapXmlStringRenderer
 {
     /**

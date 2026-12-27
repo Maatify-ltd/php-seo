@@ -14,6 +14,7 @@ use Maatify\Seo\MerchantCenter\Exception\MerchantCenterInvalidRequestException;
 use Maatify\Seo\MerchantCenter\Exception\MerchantCenterTransportException;
 use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
 
+/** Reads the status and issues of products from Google Merchant Center through your transport. */
 final readonly class MerchantCenterDiagnosticsService
 {
     public function __construct(

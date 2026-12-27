@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a VideoObject: a video on the page, with its thumbnail and dates. */
 final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

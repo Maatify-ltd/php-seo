@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\MetadataTransfer\DTO;
 
+/** An export of SEO overrides and redirects, with its schema version and date. */
 final readonly class SeoMetadataExportDTO implements \JsonSerializable
 {
     public const SCHEMA_VERSION = '2.0';

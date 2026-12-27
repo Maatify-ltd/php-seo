@@ -6,6 +6,7 @@ namespace Maatify\Seo\Redirect\Management\Command;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The new target and status of a redirect that an admin edits. */
 final readonly class UpdateAdminRedirectCommand
 {
     public function __construct(public int $id, public ?string $targetEntityType, public ?string $targetEntityId, public int $httpStatus)

@@ -8,6 +8,7 @@ use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 
+/** The storage of SEO overrides. PdoSeoOverrideRepository is the implementation of the package. */
 interface SeoOverrideRepositoryInterface
 {
     public function create(CreateSeoOverrideCommand $command): int;

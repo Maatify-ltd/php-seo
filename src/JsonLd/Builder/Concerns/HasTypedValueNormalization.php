@@ -8,6 +8,7 @@ use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
+/** Adds the default type to nested nodes that have none. */
 trait HasTypedValueNormalization
 {
     /**

@@ -6,6 +6,7 @@ namespace Maatify\Seo\Sitemap\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The news article details of a sitemap page. */
 final readonly class SitemapNewsDTO implements \JsonSerializable
 {
     public string $publicationName;

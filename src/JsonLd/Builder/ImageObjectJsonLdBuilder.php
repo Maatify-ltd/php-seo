@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds an ImageObject, with its credit and license details. */
 final class ImageObjectJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

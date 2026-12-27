@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** One breadcrumb: its name, position, and URL. The last breadcrumb may omit the URL. */
 final readonly class BreadcrumbItemDTO implements \JsonSerializable
 {
     /**

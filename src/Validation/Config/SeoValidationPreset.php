@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\Config;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** Ready-made validation and score options: minimal, standard, and strict. */
 final class SeoValidationPreset
 {
     /**

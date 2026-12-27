@@ -7,6 +7,7 @@ namespace Maatify\Seo\Sitemap\DTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 
+/** One sitemap file in a sitemap index. */
 final readonly class SitemapIndexEntryDTO implements \JsonSerializable
 {
     public function __construct(

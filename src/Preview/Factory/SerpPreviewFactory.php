@@ -8,6 +8,7 @@ use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Preview\DTO\SerpPreviewDTO;
 
+/** Builds the data of a search result preview for your admin page. */
 final class SerpPreviewFactory
 {
     public static function fromPreset(SeoPagePresetOutputDTO $preset): SerpPreviewDTO

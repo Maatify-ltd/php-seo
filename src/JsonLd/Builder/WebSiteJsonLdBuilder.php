@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a WebSite, with its name and site search. */
 final class WebSiteJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a Review: the rating and opinion of one author about one item. */
 final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

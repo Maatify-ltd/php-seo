@@ -7,6 +7,7 @@ namespace Maatify\Seo\JsonLd\Service;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 
+/** Turns a schema object into a JsonLdSchemaDTO, or joins several schemas in one `@graph`. */
 final readonly class SchemaGeneratorService
 {
     public function generate(\JsonSerializable $schema): JsonLdSchemaDTO

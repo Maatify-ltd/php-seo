@@ -6,6 +6,7 @@ namespace Maatify\Seo\Exception;
 
 use Maatify\Exceptions\Exception\Conflict\GenericConflictMaatifyException;
 
+/** A record with the same unique key exists, for example a redirect for the same slug. A soft-deleted one also counts. */
 final class SeoCodeAlreadyExistsException extends GenericConflictMaatifyException implements SeoExceptionInterface
 {
     public static function forCode(string $code): self

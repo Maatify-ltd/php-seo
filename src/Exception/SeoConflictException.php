@@ -6,6 +6,7 @@ namespace Maatify\Seo\Exception;
 
 use Maatify\Exceptions\Exception\Conflict\GenericConflictMaatifyException;
 
+/** A write conflicts with stored data. The package itself throws only SeoCodeAlreadyExistsException for this. */
 final class SeoConflictException extends GenericConflictMaatifyException implements SeoExceptionInterface
 {
     public static function dueToReason(string $reason): self

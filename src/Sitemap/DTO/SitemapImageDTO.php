@@ -7,6 +7,7 @@ namespace Maatify\Seo\Sitemap\DTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 
+/** An image of a sitemap page. */
 final readonly class SitemapImageDTO implements \JsonSerializable
 {
     public string $loc;

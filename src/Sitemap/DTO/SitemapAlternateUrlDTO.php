@@ -8,6 +8,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
 use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 
+/** A language version of a sitemap page: its hreflang code and URL. */
 final readonly class SitemapAlternateUrlDTO implements \JsonSerializable
 {
     public function __construct(

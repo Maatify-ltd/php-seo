@@ -6,6 +6,7 @@ namespace Maatify\Seo\Metadata\Mapper;
 
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 
+/** Renders the title, description, canonical, and robots tags. A blank value gives no tag. */
 final readonly class MetaTagsHtmlRenderer
 {
     public function render(MetaTagsDTO $metaTags): string

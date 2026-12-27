@@ -6,6 +6,7 @@ namespace Maatify\Seo\Redirect\Management\Command;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The data of a new redirect that an admin enters. */
 final readonly class CreateAdminRedirectCommand
 {
     public function __construct(public string $entityType, public int $languageId, public string $requestedSlug, public ?string $targetEntityType, public ?string $targetEntityId, public int $httpStatus = 301)

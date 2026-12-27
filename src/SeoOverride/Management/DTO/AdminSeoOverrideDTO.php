@@ -6,6 +6,7 @@ namespace Maatify\Seo\SeoOverride\Management\DTO;
 
 use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 
+/** A stored SEO override for admin pages, with a flag for a soft-deleted record. */
 final readonly class AdminSeoOverrideDTO implements \JsonSerializable
 {
     public function __construct(

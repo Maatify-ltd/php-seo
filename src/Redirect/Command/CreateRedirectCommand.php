@@ -6,6 +6,7 @@ namespace Maatify\Seo\Redirect\Command;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The data of a new redirect. Status 410 means that the page is gone and has no target. */
 final readonly class CreateRedirectCommand
 {
     public function __construct(

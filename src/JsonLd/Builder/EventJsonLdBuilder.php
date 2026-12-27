@@ -10,6 +10,7 @@ use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 use Maatify\Seo\JsonLd\Enum\EventAttendanceModeEnum;
 use Maatify\Seo\JsonLd\Enum\EventStatusTypeEnum;
 
+/** Builds an Event, with its dates, place, and tickets. */
 final class EventJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasSchemaOrgEnumValues;

@@ -12,6 +12,7 @@ use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 
+/** Checks robots meta directives against the rules that Google supports. */
 final class GoogleRobotsMetaValidator
 {
     private const KNOWN_RULES = ['all', 'index', 'noindex', 'follow', 'nofollow', 'none', 'nosnippet', 'indexifembedded', 'notranslate', 'noimageindex'];

@@ -7,6 +7,7 @@ namespace Maatify\Seo\Page\Command;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\DTO\BreadcrumbListDTO;
 
+/** The defaults, entity identity, schemas, and breadcrumbs of one page, for SeoPageRenderService. */
 final readonly class RenderSeoPageCommand
 {
     /**

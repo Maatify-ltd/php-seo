@@ -9,6 +9,7 @@ use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 use Maatify\Seo\Validation\DTO\SitemapUrlValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
 
+/** Checks the images of a sitemap against Google's rules. */
 final class GoogleImageSitemapValidator
 {
     public function validate(

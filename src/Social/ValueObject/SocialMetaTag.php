@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\ValueObject;
 
+/** One social meta tag. The attribute is `property` by default; pass `name` for a Twitter tag. */
 final readonly class SocialMetaTag
 {
     public function __construct(

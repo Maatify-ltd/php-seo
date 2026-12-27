@@ -10,6 +10,7 @@ use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
 use Maatify\Seo\Sitemap\Mapper\SitemapCanonicalXmlWriter;
 
+/** Generates sitemap and sitemap index XML from DTOs, and returns it with the entry count. */
 final readonly class SitemapGeneratorService
 {
     /**

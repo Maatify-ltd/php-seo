@@ -10,6 +10,7 @@ use Maatify\Seo\Validation\DTO\SitemapUrlValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
 use Maatify\Seo\Validation\DTO\SitemapVideoValidationInputDTO;
 
+/** Checks the videos of a sitemap against Google's rules. */
 final class GoogleVideoSitemapValidator
 {
     public function validate(
