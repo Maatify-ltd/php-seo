@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Factory;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Common\Service\SchemaLiteral;
@@ -42,7 +43,7 @@ final class DomainSeoPresetFactoryHelper
     /** @param string $accepted what the field accepts, for the message about a value of another type */
     public static function expectString(mixed $value, string $field, string $accepted = 'a string'): string
     {
-        if ($value === null || (is_string($value) && trim($value) === '')) {
+        if ($value === null || (is_string($value) && BlankText::isBlank($value))) {
             throw SeoInvalidArgumentException::emptyField($field);
         }
 
@@ -154,7 +155,7 @@ final class DomainSeoPresetFactoryHelper
         self::requireKnownOptions($options);
 
         if (array_key_exists('canonicalUrl', $options)) {
-            return trim(self::expectOption($options['canonicalUrl'], 'canonicalUrl'));
+            return BlankText::trimUrl(self::expectOption($options['canonicalUrl'], 'canonicalUrl'));
         }
 
         if (!array_key_exists('canonicalBaseUrl', $options) && !array_key_exists('canonicalPath', $options)) {
@@ -179,7 +180,7 @@ final class DomainSeoPresetFactoryHelper
             $builder->preserveQueryParams(self::stringList($options['allowedQueryParams'], 'allowedQueryParams'));
         }
 
-        return trim($builder->build());
+        return BlankText::trimUrl($builder->build());
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
@@ -26,11 +27,11 @@ final class BreadcrumbJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function addItem(string $name, ?string $url = null): static
     {
-        if (trim($name) === '') {
+        if (BlankText::isBlank($name)) {
             throw SeoInvalidArgumentException::emptyField('name');
         }
 
-        if ($url !== null && trim($url) === '') {
+        if ($url !== null && BlankText::isBlank($url)) {
             throw SeoInvalidArgumentException::invalidValue('url', 'Expected a URL, or null for the last breadcrumb.');
         }
 
@@ -67,7 +68,7 @@ final class BreadcrumbJsonLdBuilder extends AbstractJsonLdBuilder
         foreach ($items as $index => $item) {
             $name = is_array($item) ? $item['name'] ?? null : null;
             $url = is_array($item) ? $item['url'] ?? null : null;
-            if (!is_string($name) || trim($name) === '' || ($url !== null && (!is_string($url) || trim($url) === ''))) {
+            if (!is_string($name) || BlankText::isBlank($name) || ($url !== null && (!is_string($url) || BlankText::isBlank($url)))) {
                 throw SeoInvalidArgumentException::invalidValue('items[' . $index . ']', 'Each breadcrumb needs an array with a `name` and a `url`, both strings. The last url may be null.');
             }
 

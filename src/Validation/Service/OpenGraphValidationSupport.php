@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
@@ -293,7 +294,7 @@ final class OpenGraphValidationSupport
         }
 
         if (is_string($value) || is_numeric($value)) {
-            return trim((string) $value);
+            return BlankText::isBlank((string) $value) ? '' : trim((string) $value);
         }
 
         return null;

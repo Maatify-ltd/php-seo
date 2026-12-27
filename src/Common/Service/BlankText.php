@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maatify\Seo\Common\Service;
+
+/** @internal */
+final class BlankText
+{
+    /** Whether a text is empty or holds only spaces. trim() alone keeps a Unicode space, such as a non-breaking space. */
+    public static function isBlank(string $text): bool
+    {
+        return trim($text) === '' || preg_match('~\A[\s\x{85}\p{Z}]+\z~u', $text) === 1;
+    }
+
+    /** Removes the same spaces from both ends of a URL. A text that is not UTF-8 gets the result of trim(). */
+    public static function trimUrl(string $url): string
+    {
+        return preg_replace('~\A[\s\x{85}\p{Z}]+|[\s\x{85}\p{Z}]+\z~u', '', trim($url)) ?? trim($url);
+    }
+}

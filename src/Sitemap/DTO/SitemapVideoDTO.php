@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Sitemap\DTO;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 
@@ -66,18 +67,18 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
         array $tags = [],
     ) {
         $normalizedThumbnailLoc = trim($thumbnailLoc);
-        if ($normalizedThumbnailLoc === '') {
+        if (BlankText::isBlank($normalizedThumbnailLoc)) {
             throw SeoInvalidArgumentException::emptyField('thumbnailLoc');
         }
         SitemapUrlMapper::toSitemapUrl($normalizedThumbnailLoc, 'thumbnailLoc');
 
         $normalizedTitle = trim($title);
-        if ($normalizedTitle === '') {
+        if (BlankText::isBlank($normalizedTitle)) {
             throw SeoInvalidArgumentException::emptyField('title');
         }
 
         $normalizedDescription = trim($description);
-        if ($normalizedDescription === '') {
+        if (BlankText::isBlank($normalizedDescription)) {
             throw SeoInvalidArgumentException::emptyField('description');
         }
 
@@ -210,7 +211,7 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
     {
         $strings = [];
         foreach ($values as $value) {
-            if (!is_string($value) || trim($value) === '') {
+            if (!is_string($value) || BlankText::isBlank($value)) {
                 throw SeoInvalidArgumentException::invalidValue($field, 'must contain only non-empty strings.');
             }
             $strings[] = trim($value);
@@ -221,7 +222,7 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
 
     private static function nullableNonEmptyString(?string $value): ?string
     {
-        if ($value === null || trim($value) === '') {
+        if ($value === null || BlankText::isBlank($value)) {
             return null;
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Metadata\Mapper;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 
 /** Renders the title, description, canonical, and robots tags. A blank value gives no tag. */
@@ -23,7 +24,7 @@ final readonly class MetaTagsHtmlRenderer
     /** @param list<string> $tags */
     private function appendTag(array &$tags, string $tag, ?string $value): void
     {
-        if ($value !== null && trim($value) !== '') {
+        if ($value !== null && !BlankText::isBlank($value)) {
             $tags[] = $tag;
         }
     }

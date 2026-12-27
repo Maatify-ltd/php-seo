@@ -117,7 +117,7 @@ is 1 to 5. For another scale, add `bestRating` and `worstRating`, such as `'best
 throws. A count of `0` leaves the rating out. For reviews and other
 product details, build the schema with `ProductJsonLdBuilder`.
 
-A title, or a text directly in these arrays, that is empty or holds only spaces throws `SeoInvalidArgumentException`.
+A title, or a text directly in these arrays, that is empty or holds only spaces, also non-breaking ones, throws `SeoInvalidArgumentException`.
 Pass `null` for a missing `gtin`, `mpn`, `aggregateRating`, or item `name`, and leave any other key out.
 
 A value in a wrong format also throws: a `price` is a plain number such as `19.99`, a

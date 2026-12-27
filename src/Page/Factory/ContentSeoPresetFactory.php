@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Factory;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\JsonLd\Builder\ProfilePageJsonLdBuilder;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
@@ -56,7 +57,7 @@ final class ContentSeoPresetFactory
                 $page->setUrl($canonical);
             }
 
-            if ($description !== null && trim($description) !== '') {
+            if ($description !== null && !BlankText::isBlank($description)) {
                 $page->setDescription($description);
             }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Sitemap\DTO;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** The news article details of a sitemap page. */
@@ -29,22 +30,22 @@ final readonly class SitemapNewsDTO implements \JsonSerializable
         ?string $stockTickers = null,
     ) {
         $normalizedPublicationName = trim($publicationName);
-        if ($normalizedPublicationName === '') {
+        if (BlankText::isBlank($normalizedPublicationName)) {
             throw SeoInvalidArgumentException::emptyField('publicationName');
         }
 
         $normalizedPublicationLanguage = trim($publicationLanguage);
-        if ($normalizedPublicationLanguage === '') {
+        if (BlankText::isBlank($normalizedPublicationLanguage)) {
             throw SeoInvalidArgumentException::emptyField('publicationLanguage');
         }
 
         $normalizedPublicationDate = trim($publicationDate);
-        if ($normalizedPublicationDate === '') {
+        if (BlankText::isBlank($normalizedPublicationDate)) {
             throw SeoInvalidArgumentException::emptyField('publicationDate');
         }
 
         $normalizedTitle = trim($title);
-        if ($normalizedTitle === '') {
+        if (BlankText::isBlank($normalizedTitle)) {
             throw SeoInvalidArgumentException::emptyField('title');
         }
 
@@ -77,7 +78,7 @@ final readonly class SitemapNewsDTO implements \JsonSerializable
 
     private static function nullableNonEmptyString(?string $value): ?string
     {
-        if ($value === null || trim($value) === '') {
+        if ($value === null || BlankText::isBlank($value)) {
             return null;
         }
 

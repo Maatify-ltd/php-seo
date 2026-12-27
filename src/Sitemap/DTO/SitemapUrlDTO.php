@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Sitemap\DTO;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 
@@ -38,7 +39,7 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
         array $videos = [],
         array $news = [],
     ) {
-        if (trim($this->loc) === '') {
+        if (BlankText::isBlank($this->loc)) {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
         SitemapUrlMapper::toSitemapLoc($this->loc, 'loc');

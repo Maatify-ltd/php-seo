@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\CharacterCounter;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\JsonDepth;
@@ -143,7 +144,7 @@ final class SeoMetaValidator
             return null;
         }
         if (is_string($value) || is_numeric($value)) {
-            return trim((string) $value);
+            return BlankText::isBlank((string) $value) ? '' : trim((string) $value);
         }
         return null;
     }
@@ -196,7 +197,7 @@ final class SeoMetaValidator
         $unknown = [];
         foreach (is_array($robots) ? $robots : [$robots] as $entry) {
             foreach (is_string($entry) ? explode(',', $entry) : [] as $directive) {
-                $directive = (string) preg_replace('/\s*:\s*/', ':', trim($directive));
+                $directive = (string) preg_replace('/\s*:\s*/', ':', BlankText::isBlank($directive) ? '' : trim($directive));
                 // The date may hold spaces and a comma, so the rest of the entry cannot be told apart from it.
                 $beforeDate = preg_split('/(?:\A|\s)unavailable_after:/i', $directive, 2) ?: [''];
                 $hasDate = isset($beforeDate[1]);
@@ -253,7 +254,7 @@ final class SeoMetaValidator
         $image = is_array($twitter) || is_object($twitter)
             ? self::value($twitter, ['image', 'twitterImage', 'twitter_image'])
             : self::value($meta, ['twitterImage', 'twitter_image']);
-        if (is_string($image) && trim($image) !== '' && !HttpUrlValidator::isValid(trim($image))) {
+        if (is_string($image) && !BlankText::isBlank($image) && !HttpUrlValidator::isValid(trim($image))) {
             $issues[] = self::issue('invalid_twitter_image', 'warning', 'twitter:image should be a valid absolute HTTP or HTTPS URL.', 'twitter.image');
         }
         $hasTwitter = is_array($twitter) || is_object($twitter) || self::value($meta, ['twitterCard', 'twitter_card']) !== null || self::value($meta, ['twitterTitle', 'twitter_title']) !== null || self::value($meta, ['twitterDescription', 'twitter_description']) !== null;
@@ -546,7 +547,7 @@ final class SeoMetaValidator
 
         if (JsonLdSemanticValidator::isValueObject($value)) {
             $type = $value['@type'] ?? null;
-            if (array_key_exists('@type', $value) && (!is_string($type) || trim($type) === '')) {
+            if (array_key_exists('@type', $value) && (!is_string($type) || BlankText::isBlank($type))) {
                 $issues[] = self::issue('json_ld_invalid_type', 'error', 'The @type of a JSON-LD @value object should be one non-empty string.', $field . '.@type');
                 return;
             }
@@ -683,13 +684,13 @@ final class SeoMetaValidator
      */
     private static function isJsonLdReference(array $value): bool
     {
-        return array_keys($value) === ['@id'] && is_string($value['@id']) && trim($value['@id']) !== '';
+        return array_keys($value) === ['@id'] && is_string($value['@id']) && !BlankText::isBlank($value['@id']);
     }
 
     private static function isValidJsonLdType(mixed $type): bool
     {
         if (is_string($type)) {
-            return trim($type) !== '';
+            return !BlankText::isBlank($type);
         }
 
         if (!is_array($type) || $type === [] || !array_is_list($type)) {
@@ -697,7 +698,7 @@ final class SeoMetaValidator
         }
 
         foreach ($type as $typeValue) {
-            if (!is_string($typeValue) || trim($typeValue) === '') {
+            if (!is_string($typeValue) || BlankText::isBlank($typeValue)) {
                 return false;
             }
         }

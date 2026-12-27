@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Command;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
@@ -45,16 +46,16 @@ final readonly class RenderSeoPageCommand
         if ($this->languageId < 1) {
             throw SeoInvalidArgumentException::invalidId('languageId');
         }
-        if (trim($this->defaultTitle) === '') {
+        if (BlankText::isBlank($this->defaultTitle)) {
             throw SeoInvalidArgumentException::emptyField('defaultTitle');
         }
-        if (trim($this->robots) === '') {
+        if (BlankText::isBlank($this->robots)) {
             throw SeoInvalidArgumentException::emptyField('robots');
         }
         if ($this->slug !== null && trim($this->slug) === '') {
             throw SeoInvalidArgumentException::emptyField('slug');
         }
-        if ($this->canonicalUrl !== null && trim($this->canonicalUrl) === '') {
+        if ($this->canonicalUrl !== null && BlankText::isBlank($this->canonicalUrl)) {
             throw SeoInvalidArgumentException::emptyField('canonicalUrl');
         }
 

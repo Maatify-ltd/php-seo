@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\DTO;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A simple Product schema. Use ProductJsonLdBuilder for offers, ratings, and more properties. */
@@ -19,7 +20,7 @@ final readonly class ProductSchemaDTO implements \JsonSerializable
         public ?string $brandName = null,
         public array $additionalProperties = [],
     ) {
-        if (trim($this->name) === '') {
+        if (BlankText::isBlank($this->name)) {
             throw SeoInvalidArgumentException::emptyField('name');
         }
         $this->assertOptionalString($this->description, 'description');
@@ -27,10 +28,10 @@ final readonly class ProductSchemaDTO implements \JsonSerializable
         $this->assertOptionalString($this->brandName, 'brandName');
 
         foreach ($this->additionalProperties as $key => $value) {
-            if (trim((string) $key) === '') {
+            if (BlankText::isBlank((string) $key)) {
                 throw SeoInvalidArgumentException::emptyField('additionalProperties.key');
             }
-            if ($value === null || (is_string($value) && trim($value) === '')) {
+            if ($value === null || (is_string($value) && BlankText::isBlank($value))) {
                 throw SeoInvalidArgumentException::emptyField('additionalProperties.' . $key);
             }
         }
@@ -66,7 +67,7 @@ final readonly class ProductSchemaDTO implements \JsonSerializable
 
     private function assertOptionalString(?string $value, string $field): void
     {
-        if ($value !== null && trim($value) === '') {
+        if ($value !== null && BlankText::isBlank($value)) {
             throw SeoInvalidArgumentException::emptyField($field);
         }
     }

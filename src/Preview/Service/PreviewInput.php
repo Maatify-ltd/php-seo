@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Preview\Service;
 
+use Maatify\Seo\Common\Service\BlankText;
+
 /** @internal Reads the arrays that the preview factories accept. */
 final class PreviewInput
 {
@@ -18,7 +20,7 @@ final class PreviewInput
         foreach ($keys as $key) {
             $value = $input[$key] ?? null;
             if (is_string($value)) {
-                if (trim($value) !== '') {
+                if (!BlankText::isBlank($value)) {
                     return $value;
                 }
                 $blank = '';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\DTO;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A simple Organization schema. Use OrganizationJsonLdBuilder for more properties. */
@@ -18,14 +19,14 @@ final readonly class OrganizationSchemaDTO implements \JsonSerializable
         public ?string $logoUrl = null,
         public array $sameAsUrls = [],
     ) {
-        if (trim($this->name) === '') {
+        if (BlankText::isBlank($this->name)) {
             throw SeoInvalidArgumentException::emptyField('name');
         }
         $this->assertOptionalUrl($this->url, 'url');
         $this->assertOptionalUrl($this->logoUrl, 'logoUrl');
 
         foreach ($this->sameAsUrls as $sameAsUrl) {
-            if (trim($sameAsUrl) === '') {
+            if (BlankText::isBlank($sameAsUrl)) {
                 throw SeoInvalidArgumentException::emptyField('sameAsUrls');
             }
         }
@@ -57,7 +58,7 @@ final readonly class OrganizationSchemaDTO implements \JsonSerializable
 
     private function assertOptionalUrl(?string $url, string $field): void
     {
-        if ($url !== null && trim($url) === '') {
+        if ($url !== null && BlankText::isBlank($url)) {
             throw SeoInvalidArgumentException::emptyField($field);
         }
     }

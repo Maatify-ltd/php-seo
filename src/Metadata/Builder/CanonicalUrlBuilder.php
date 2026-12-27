@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Metadata\Builder;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlEncoder;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
@@ -97,7 +98,7 @@ final class CanonicalUrlBuilder
     public function toHtml(): string
     {
         $url = $this->build();
-        if (trim($url) === '') {
+        if (BlankText::isBlank($url)) {
             return '';
         }
 
@@ -116,7 +117,7 @@ final class CanonicalUrlBuilder
     {
         $url = $this->build();
 
-        return trim($url) === '' ? '' : HttpUrlEncoder::toLinkHeaderTarget($url) . '; rel="canonical"';
+        return BlankText::isBlank($url) ? '' : HttpUrlEncoder::toLinkHeaderTarget($url) . '; rel="canonical"';
     }
 
     private function buildUrlWithoutQueryString(): string

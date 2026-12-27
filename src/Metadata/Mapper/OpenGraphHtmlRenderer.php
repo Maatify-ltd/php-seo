@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Metadata\Mapper;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 
 /** Renders the Open Graph tags of a MetaTagsDTO. A blank value gives no tag. */
@@ -27,7 +28,7 @@ final readonly class OpenGraphHtmlRenderer
     /** @param list<string> $tags */
     private function appendProperty(array &$tags, string $property, ?string $value): void
     {
-        if ($value === null || trim($value) === '') {
+        if ($value === null || BlankText::isBlank($value)) {
             return;
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Factory;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
@@ -64,7 +65,7 @@ final class SeoPagePresetFactory
         $canonical = self::canonical($options);
         $builder = (new ProductJsonLdBuilder())->setName(self::requireString($product, 'name', 'product.name'));
 
-        if ($description !== null && trim($description) !== '') {
+        if ($description !== null && !BlankText::isBlank($description)) {
             $builder->setDescription($description);
         }
 
@@ -143,7 +144,7 @@ final class SeoPagePresetFactory
         $canonical = self::canonical($options);
         $builder = (new ItemListJsonLdBuilder())->setName($title);
 
-        if ($description !== null && trim($description) !== '') {
+        if ($description !== null && !BlankText::isBlank($description)) {
             $builder->setDescription($description);
         }
 
@@ -197,7 +198,7 @@ final class SeoPagePresetFactory
             ->setAuthor($author)
             ->setDatePublished($datePublished);
 
-        if ($description !== null && trim($description) !== '') {
+        if ($description !== null && !BlankText::isBlank($description)) {
             $builder->setDescription($description);
         }
 
@@ -242,13 +243,13 @@ final class SeoPagePresetFactory
 
         $canonical = self::canonical($options);
         $siteName = self::stringOption($options, 'siteName');
-        $builder = (new WebSiteJsonLdBuilder())->setName($siteName === null || trim($siteName) === '' ? $title : $siteName);
+        $builder = (new WebSiteJsonLdBuilder())->setName($siteName === null || BlankText::isBlank($siteName) ? $title : $siteName);
 
         if ($canonical !== null && $canonical !== '') {
             $builder->setUrl($canonical);
         }
 
-        if ($description !== null && trim($description) !== '') {
+        if ($description !== null && !BlankText::isBlank($description)) {
             $builder->setDescription($description);
         }
 
@@ -293,13 +294,13 @@ final class SeoPagePresetFactory
         $social = new SocialMetaCollection();
         foreach (self::social($title, $description, $canonical, $options, $defaultOgType, $article)->toCollection()->all() as $tag) {
             // The other head tags also leave out blank values.
-            if (trim($tag->getContent()) !== '') {
+            if (!BlankText::isBlank($tag->getContent())) {
                 $social->add($tag);
             }
         }
         $imageUrl = self::stringOption($options, 'imageUrl');
         $imageAlt = self::stringOption($options, 'imageAlt');
-        if ($imageUrl !== null && trim($imageUrl) !== '') {
+        if ($imageUrl !== null && !BlankText::isBlank($imageUrl)) {
             DomainSeoPresetFactoryHelper::expectImageUrl($imageUrl, 'imageUrl');
         } else {
             $imageAlt = null;
@@ -369,7 +370,7 @@ final class SeoPagePresetFactory
         DomainSeoPresetFactoryHelper::requireKnownOptions($options);
 
         if (array_key_exists('canonicalUrl', $options)) {
-            return trim(DomainSeoPresetFactoryHelper::expectOption($options['canonicalUrl'], 'canonicalUrl'));
+            return BlankText::trimUrl(DomainSeoPresetFactoryHelper::expectOption($options['canonicalUrl'], 'canonicalUrl'));
         }
 
         if (!array_key_exists('canonicalBaseUrl', $options) && !array_key_exists('canonicalPath', $options)) {
@@ -394,7 +395,7 @@ final class SeoPagePresetFactory
             $builder->preserveQueryParams(self::normalizeStringList($options['allowedQueryParams'], 'allowedQueryParams'));
         }
 
-        return trim($builder->build());
+        return BlankText::trimUrl($builder->build());
     }
 
     /** @param array<string, mixed> $options */
@@ -433,7 +434,7 @@ final class SeoPagePresetFactory
             ->setTitle($title)
             ->setTwitterCard(self::twitterCard($options));
 
-        if ($description !== null && trim($description) !== '') {
+        if ($description !== null && !BlankText::isBlank($description)) {
             $social->setDescription($description);
         }
 
@@ -442,7 +443,7 @@ final class SeoPagePresetFactory
         }
 
         $imageUrl = self::stringOption($options, 'imageUrl');
-        if ($imageUrl !== null && trim($imageUrl) !== '') {
+        if ($imageUrl !== null && !BlankText::isBlank($imageUrl)) {
             $imageAlt = self::stringOption($options, 'imageAlt');
             $social->setImage($imageAlt === null ? $imageUrl : SocialImageFactory::fromUrlWithAlt($imageUrl, $imageAlt));
         }
@@ -490,7 +491,7 @@ final class SeoPagePresetFactory
     private static function twitterCard(array $options): string
     {
         return self::stringOption($options, 'twitterCard')
-            ?? (trim(self::stringOption($options, 'imageUrl') ?? '') === '' ? 'summary' : 'summary_large_image');
+            ?? (BlankText::isBlank(self::stringOption($options, 'imageUrl') ?? '') ? 'summary' : 'summary_large_image');
     }
 
     /** @param array<string, mixed> $options */
@@ -498,7 +499,7 @@ final class SeoPagePresetFactory
     {
         $builder = (new WebPageJsonLdBuilder())->setName($title);
 
-        if ($description !== null && trim($description) !== '') {
+        if ($description !== null && !BlankText::isBlank($description)) {
             $builder->setDescription($description);
         }
 
@@ -507,7 +508,7 @@ final class SeoPagePresetFactory
         }
 
         $imageUrl = self::stringOption($options, 'imageUrl');
-        if ($imageUrl !== null && trim($imageUrl) !== '') {
+        if ($imageUrl !== null && !BlankText::isBlank($imageUrl)) {
             $builder->setPrimaryImageOfPage($imageUrl);
         }
 
@@ -538,7 +539,7 @@ final class SeoPagePresetFactory
             $name = $item['name'] ?? null;
             $url = $item['url'] ?? null;
             $isUrlOmitted = $url === null && array_key_exists('url', $item);
-            if (!is_string($name) || trim($name) === '' || (!$isUrlOmitted && (!is_string($url) || $url === ''))) {
+            if (!is_string($name) || BlankText::isBlank($name) || (!$isUrlOmitted && (!is_string($url) || $url === ''))) {
                 throw SeoInvalidArgumentException::invalidValue('breadcrumbs', 'Each breadcrumb must contain non-empty string name and url. The last url may be null.');
             }
 
@@ -589,7 +590,7 @@ final class SeoPagePresetFactory
 
     private static function assertTitle(string $title): void
     {
-        if (trim($title) === '') {
+        if (BlankText::isBlank($title)) {
             throw SeoInvalidArgumentException::emptyField('title');
         }
     }
@@ -692,7 +693,7 @@ final class SeoPagePresetFactory
     private static function normalizeStringOrAssociativeArray(mixed $value, string $field): string|array
     {
         if (is_string($value)) {
-            if (trim($value) === '') {
+            if (BlankText::isBlank($value)) {
                 throw SeoInvalidArgumentException::emptyField($field);
             }
 
