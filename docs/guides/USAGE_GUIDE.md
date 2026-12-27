@@ -48,6 +48,7 @@ package-level contract; this guide is practical usage guidance.
 | render Open Graph and Twitter-compatible tags | [Social metadata](usage/social-metadata.md) | [`social-builders.php`](../../examples/social-builders.php) |
 | compose common page metadata and schemas | [Page presets](usage/page-presets.md#page-presets) | [`seo-page-presets.php`](../../examples/seo-page-presets.php) |
 | compose one page payload and then render it | [Page rendering](usage/page-presets.md#page-rendering) | [`seo-page-render.php`](../../examples/seo-page-render.php) |
+| save SEO titles or redirects in the database | [Service setup](usage/service-setup.md) | [`pdo-persistence-wiring.php`](../../examples/pdo-persistence-wiring.php) |
 | manage or resolve redirects and SEO overrides | [Admin-domain utilities](usage/redirects-and-admin.md) | [`redirect-management.php`](../../examples/redirect-management.php), [`seo-override-meta-generation.php`](../../examples/seo-override-meta-generation.php) |
 | build search-result or social preview data | [Admin previews](usage/redirects-and-admin.md#admin-previews) | [`admin-previews.php`](../../examples/admin-previews.php) |
 | import or export package metadata | [Metadata import/export](usage/redirects-and-admin.md#metadata-importexport) | [`import-export.php`](../../examples/import-export.php) |

@@ -2,6 +2,8 @@
 
 [Back to the usage guide](../USAGE_GUIDE.md)
 
+To create the tables and the services of this page, see [Set up the database services](service-setup.md).
+
 `MetaGeneratorService` turns Host-supplied page defaults and the active SEO override for an entity/language into a `MetaTagsDTO`. Missing active overrides leave the defaults in place. When configured with a Host implementation of `HostUrlGeneratorInterface`, it can use the Host-generated entity URL if the command has no non-blank explicit canonical. The Host owns route and URL policy; the service contract documents exact precedence, fallback, exception, and output semantics.
 
 This input is the override-present case in

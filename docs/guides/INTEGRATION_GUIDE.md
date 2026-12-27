@@ -382,6 +382,8 @@ While the SEO library provides a `SeoBindings.php` file mapping interfaces to fa
 
 ## 11. Persistence Integration Guidance
 
+For the steps from the SQL files to a rendered page and a sent redirect, see [Set up the database services](usage/service-setup.md). This section has the details.
+
 The Host creates and configures PDO from its own configuration, then injects that object into the package repository. The connection must use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0; with another mode the repository constructor throws `SeoConfigurationException`, because a failed statement would otherwise look like a success. The constructor checks the mode once, so do not change it while the repository is in use. The package does not read `.env`, create the Host database connection, own Host configuration, or install/migrate its schema.
 
 The Host owns entity URLs and slug generation, normalization, uniqueness, current values, history, and old-slug lookup. SEO does not require a Slug library or persist slug lifecycle data. It accepts a Host-provided slug only as an optional input to its SEO-owned `HostUrlGeneratorInterface`; if the Host uses a separate Slug library, the Host or an adapter connects it to SEO.
