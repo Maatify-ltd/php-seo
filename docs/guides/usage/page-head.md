@@ -165,8 +165,7 @@ $organizationSchema = (new OrganizationJsonLdBuilder())
 
 $websiteSchema = (new WebSiteJsonLdBuilder())
     ->setName('Example Homepage')
-    ->setUrl('https://example.com')
-    ->setSearchAction('https://example.com/search?q={search_term_string}');
+    ->setUrl('https://example.com');
 
 $homepageSeo = (new FluentSeoBuilder())
     ->title('Example Homepage')

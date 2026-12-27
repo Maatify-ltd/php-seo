@@ -4,6 +4,94 @@
 
 The library can generate structured data script tags from JSON-LD builders, raw associative arrays, or `JsonLdSchemaDTO`.
 
+## Choose a builder
+
+All builders are in `Maatify\Seo\JsonLd\Builder`. Pass the builder to `schema()` of `FluentSeoBuilder`, or render it with `JsonLdScriptRenderer`.
+
+| The page shows | Builder |
+| --- | --- |
+| one product | `ProductJsonLdBuilder`, with `OfferJsonLdBuilder` for its price |
+| a product with sizes or colors | `ProductGroupJsonLdBuilder` ([product data](product-data.md)) |
+| a list of products or posts | `ItemListJsonLdBuilder`, or `CollectionPageJsonLdBuilder` for the page itself |
+| an article, a blog post, or news | `ArticleJsonLdBuilder` |
+| the path to the page | `BreadcrumbJsonLdBuilder` |
+| the home page of a site | `WebSiteJsonLdBuilder` and `OrganizationJsonLdBuilder` |
+| a shop, a restaurant, or another place to visit | `LocalBusinessJsonLdBuilder` |
+| a service | `ServiceJsonLdBuilder` |
+| an event | `EventJsonLdBuilder` |
+| a job | `JobPostingJsonLdBuilder` |
+| a recipe | `RecipeJsonLdBuilder` |
+| a video | `VideoObjectJsonLdBuilder` |
+| a course, a book, a movie, an album, a dataset, or an app | `CourseJsonLdBuilder`, `BookJsonLdBuilder`, `MovieJsonLdBuilder`, `MusicAlbumJsonLdBuilder`, `DatasetJsonLdBuilder`, `SoftwareApplicationJsonLdBuilder` |
+| a person or an author | `ProfilePageJsonLdBuilder` and `PersonJsonLdBuilder` |
+| one question that users answer | `QAPageJsonLdBuilder` |
+| a forum discussion | `DiscussionForumPostingJsonLdBuilder` |
+| the questions and answers of the site itself | `FAQPageJsonLdBuilder` |
+| about or contact details | `AboutPageJsonLdBuilder`, `ContactPageJsonLdBuilder` |
+| search results of the site | `SearchResultsPageJsonLdBuilder` |
+| how to do something, in steps | `HowToJsonLdBuilder` |
+| a part of another schema: a price range, a rating, a review, an image, or a sound | `AggregateOfferJsonLdBuilder`, `AggregateRatingJsonLdBuilder`, `ReviewJsonLdBuilder`, `ImageObjectJsonLdBuilder`, `AudioObjectJsonLdBuilder` |
+| anything else | `WebPageJsonLdBuilder`, or an array with your own `@type` |
+
+Not every type gives a rich result. Google lists the ones it uses in its [search gallery](https://developers.google.com/search/docs/appearance/structured-data/search-gallery).
+It no longer shows the rich results of FAQ pages (since [May 2026](https://developers.google.com/search/updates#deprecating-the-faq-rich-result-feature)) and
+[how-to pages](https://developers.google.com/search/blog/2023/08/howto-faq-changes), or the
+[sitelinks search box](https://developers.google.com/search/blog/2024/10/sitelinks-search-box). `FAQPageJsonLdBuilder`, `HowToJsonLdBuilder`, and
+`setSearchAction()` still write valid Schema.org data for other readers.
+
+## Article, breadcrumbs, event, and FAQ
+
+```php
+use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\BreadcrumbJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\EventJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\FAQPageJsonLdBuilder;
+use Maatify\Seo\JsonLd\Enum\EventAttendanceModeEnum;
+use Maatify\Seo\JsonLd\Enum\EventStatusTypeEnum;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+
+$article = ArticleJsonLdBuilder::blogPosting()
+    ->setHeadline('How to choose running shoes')
+    ->setImage('https://example.com/images/guide.jpg')
+    ->setAuthor(['@type' => 'Person', 'name' => 'Mary Stone', 'url' => 'https://example.com/authors/mary'])
+    ->setDatePublished('2026-03-01T08:00:00+02:00')
+    ->setDateModified('2026-03-05T10:30:00+02:00');
+
+$breadcrumbs = (new BreadcrumbJsonLdBuilder())
+    ->addItem('Home', 'https://example.com/')
+    ->addItem('Guides', 'https://example.com/guides')
+    ->addItem('Running shoes');
+
+$event = (new EventJsonLdBuilder())
+    ->setName('City Marathon')
+    ->setStartDate('2026-10-04T07:00:00+02:00')
+    ->setEndDate('2026-10-04T13:00:00+02:00')
+    ->setEventStatus(EventStatusTypeEnum::EventScheduled)
+    ->setEventAttendanceMode(EventAttendanceModeEnum::OfflineEventAttendanceMode)
+    ->setLocation([
+        '@type' => 'Place',
+        'name' => 'City Park',
+        'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Cairo', 'addressCountry' => 'EG'],
+    ]);
+
+$faq = (new FAQPageJsonLdBuilder())
+    ->addQuestion('How long does delivery take?', 'Two to four working days.')
+    ->addQuestion('Can I return a pair?', 'Yes, for 30 days.');
+
+$renderer = new JsonLdScriptRenderer();
+foreach ([$article, $breadcrumbs, $event, $faq] as $schema) {
+    echo $renderer->render($schema), "\n";
+}
+```
+
+Each line of the output is one `<script type="application/ld+json">` tag. The breadcrumbs, for example:
+
+```html
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://example.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://example.com/guides"},{"@type":"ListItem","position":3,"name":"Running shoes"}]}</script>
+```
+
+The last breadcrumb is the page itself, so it may omit its URL.
+
 ## Using JSON-LD Builders (Recommended)
 
 The library provides fluent builders for common schema types (e.g., `Article`, `Product`, `Organization`, `WebSite`).
