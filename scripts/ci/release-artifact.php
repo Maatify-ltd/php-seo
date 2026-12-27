@@ -18,6 +18,7 @@ const REQUIRED_DIRECTORIES = ['src/', 'schema/', 'examples/', 'docs/guides/'];
 // Everything that the package ships. A file at another path fails, so a new development file cannot slip in.
 const SHIPPED_PATHS = '~^(?:(?:README|SEO_PACKAGE_REFERENCE|CHANGELOG|SECURITY|CONTRIBUTING|CODE_OF_CONDUCT|docs/README)\.md|LICENSE|composer\.json|llms\.txt|src/.+\.php|tests/.+\.(?:php|json|xsd)|(?:examples|schema|docs/guides|docs/SEO/library)/.+)$~D';
 const PROHIBITED_PATHS = '~(?:^|/)(?:\.|(?:AGENTS|CLAUDE)\.md$|auth\.json$|composer\.lock$|id_[a-z0-9]+$|vendor/|node_modules/)|\.(?:pem|key|p12|pfx|log)$~i';
+const VERSION = '\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?';
 const SECRETS = '~-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{30,}|\bAKIA[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_-]{35}|\bxox[abprs]-[0-9A-Za-z-]{10,}~';
 
 /** @param list<string> $command */
@@ -71,7 +72,7 @@ function mentions(string $text, string $version): bool
 
 $root = dirname(__DIR__, 2);
 $target = $argv[1] ?? null;
-if ($target !== null && preg_match('~^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$~', $target) !== 1) {
+if ($target !== null && preg_match('~^' . VERSION . '$~D', $target) !== 1) {
     fwrite(STDERR, "[{$target}] is not a version such as 1.0.0 or 1.0.0-rc.3, without a leading v.\n");
     exit(1);
 }
@@ -143,6 +144,19 @@ try {
         $problems['RP-CL-STRUCT'][] = "The heading \"{$heading}\" of CHANGELOG.md is not [Unreleased], [VERSION], or [VERSION] - YYYY-MM-DD.";
     }
     preg_match_all('~^## \[([^\]]+)\](.*)$~m', $changelog, $sections, PREG_SET_ORDER);
+    foreach (array_count_values(array_column($sections, 1)) as $name => $count) {
+        if ($name !== 'Unreleased' && preg_match('~^' . VERSION . '$~D', (string) $name) !== 1) {
+            $problems['RP-CL-STRUCT'][] = "[{$name}] in CHANGELOG.md is not a version such as 1.0.0 or 1.0.0-rc.3.";
+        }
+        if ($count > 1) {
+            $problems['RP-CL-STRUCT'][] = "CHANGELOG.md has {$count} sections [{$name}].";
+        }
+    }
+    foreach ($sections as $section) {
+        if (preg_match('~^ - (\d{4})-(\d{2})-(\d{2})$~D', $section[2], $date) === 1 && !checkdate((int) $date[2], (int) $date[3], (int) $date[1])) {
+            $problems['RP-CL-STRUCT'][] = "The date of [{$section[1]}] in CHANGELOG.md does not exist.";
+        }
+    }
     $versions = array_values(array_filter($sections, static fn(array $section): bool => $section[1] !== 'Unreleased'));
     if ($target === null && $versions !== [] && trim($versions[0][2]) === '') {
         $target = $versions[0][1];
