@@ -65,7 +65,7 @@ foreach (['', ':', ':0', ':80', ':65535'] as $port) {
 }
 
 // A sitemap lists whole pages, so the address of a page or sitemap file has no fragment.
-$wholePages = ['sitemap loc', 'sitemap index loc', 'raw sitemap loc', 'raw sitemap index loc'];
+$wholePages = ['robots Sitemap', 'sitemap loc', 'sitemap index loc', 'raw sitemap loc', 'raw sitemap index loc'];
 
 $isCanonicalValid = static fn(string $url): bool => SeoMetaValidator::validate([
     'title' => 'A valid page title',

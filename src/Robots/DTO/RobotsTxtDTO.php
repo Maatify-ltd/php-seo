@@ -29,6 +29,10 @@ final readonly class RobotsTxtDTO
             if (!HttpUrlValidator::isValid($sitemapUrl)) {
                 throw SeoInvalidArgumentException::invalidUrl($sitemapUrl, field: "sitemap {$index}");
             }
+            // SitemapUrlMapper::toSitemapLoc() has the same rule for a sitemap file in a sitemap index.
+            if (str_contains($sitemapUrl, '#')) {
+                throw SeoInvalidArgumentException::invalidUrl($sitemapUrl, 'the address of a sitemap file has no part from # on.', "sitemap {$index}");
+            }
         }
 
         foreach ($this->comments as $index => $comment) {
