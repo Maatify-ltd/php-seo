@@ -165,6 +165,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** `SeoMetaValidator`, the report builders, and `OpenGraphProtocolValidator` now read a `FluentSeoBuilder`, a `SeoPagePresetOutputDTO`, and a `SeoPagePayloadDTO`, with their schemas. Before, these objects were reported as pages without a title. `FluentSeoBuilder::buildPayload()` is new.
 - **Changed (breaking):** `SeoMetaValidator`, the report builders, and `OpenGraphProtocolValidator` now throw `SeoInvalidArgumentException` for a `SeoHeadHtmlDTO`, because it holds only HTML. They reported it as a page without a title before. Pass the page object instead.
 - **Changed (breaking):** An unknown option name in `SeoMetaValidator`, `OpenGraphProtocolValidator`, `SeoValidationScoreCalculator`, or the report builders now throws `SeoInvalidArgumentException` and lists the options. It was ignored before.
+- **Changed (breaking):** `SeoMetaValidator` now reports values that are present but wrong: a robots directive that Google does not document, such as `noidex`; a relative `og:url`, `og:image`, or `twitter:image`; and in JSON-LD a price such as `19,99 $`, a currency that is not a three-letter code, a date that is not in the ISO 8601 format, and a rating outside its scale. A page with such values got a score of 100 before. The JSON-LD problems are errors, so `isValid` becomes `false`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

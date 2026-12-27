@@ -15,8 +15,10 @@ use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 /** Checks robots meta directives against the rules that Google supports. */
 final class GoogleRobotsMetaValidator
 {
-    private const KNOWN_RULES = ['all', 'index', 'noindex', 'follow', 'nofollow', 'none', 'nosnippet', 'indexifembedded', 'notranslate', 'noimageindex'];
-    private const UNUSED_RULES = ['noarchive', 'nocache', 'nositelinkssearchbox'];
+    /** @internal */
+    public const KNOWN_RULES = ['all', 'index', 'noindex', 'follow', 'nofollow', 'none', 'nosnippet', 'indexifembedded', 'notranslate', 'noimageindex'];
+    /** @internal */
+    public const UNUSED_RULES = ['noarchive', 'nocache', 'nositelinkssearchbox'];
 
     public function validate(
         RobotsMetaValidationInputDTO $input,

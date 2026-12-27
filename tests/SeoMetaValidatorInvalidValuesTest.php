@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/bootstrap.php';
+
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+
+/*
+ * A value that is present but wrong is reported, and the forms that Google accepts are not.
+ */
+
+/**
+ * @param array<string, mixed> $meta
+ * @return list<string>
+ */
+function invalidValuesIssues(array $meta): array
+{
+    $issues = [];
+    foreach (SeoMetaValidator::validate($meta + ['title' => 'A page title of a good length', 'description' => str_repeat('A clear description. ', 4)])->issues as $issue) {
+        $issues[] = $issue->code . ' ' . $issue->field;
+    }
+
+    return $issues;
+}
+
+/**
+ * @param list<string> $expected
+ * @param array<string, mixed> $meta
+ */
+function invalidValuesAssert(string $label, array $expected, array $meta): void
+{
+    $actual = invalidValuesIssues($meta);
+    if ($expected !== $actual) {
+        fwrite(STDERR, "Assertion failed: {$label}\nExpected:\n" . var_export($expected, true) . "\nActual:\n" . var_export($actual, true) . "\n");
+        exit(1);
+    }
+}
+
+// Robots: a typo leaves the page indexable.
+foreach (['noidex', 'index, folow', ['noindx'], 'noindex nofolow', 'noindex; nofollow'] as $robots) {
+    invalidValuesAssert('robots ' . json_encode($robots), ['robots_unknown_directive robots'], ['robots' => $robots]);
+}
+foreach (['index,follow', 'NOINDEX, NoFollow', 'noindex nofollow', 'none', 'noarchive', 'max-snippet:-1, max-image-preview: large , max-video-preview:0', 'noindex, unavailable_after: Friday, 25-Aug-26 15:00:00 UTC', ['noindex', 'max-snippet:50'], '', 'indexifembedded, noindex'] as $robots) {
+    invalidValuesAssert('robots ' . json_encode($robots), [], ['robots' => $robots]);
+}
+
+// Social URLs must be absolute.
+$og = ['title' => 'T', 'description' => 'D', 'image' => 'https://example.com/a.jpg'];
+invalidValuesAssert('good Open Graph', [], ['openGraph' => $og]);
+invalidValuesAssert('relative Open Graph image', ['invalid_og_image og:image'], ['openGraph' => ['image' => '/a.jpg'] + $og]);
+invalidValuesAssert('one relative image in a list', ['invalid_og_image og:image'], ['openGraph' => ['image' => ['https://example.com/a.jpg', ['url' => 'b.jpg']]] + $og]);
+invalidValuesAssert('relative Open Graph URL', ['invalid_og_url og:url'], ['openGraph' => $og + ['url' => '/a']]);
+$twitter = ['card' => 'summary', 'title' => 'T', 'description' => 'D'];
+invalidValuesAssert('good Twitter image', [], ['twitter' => $twitter + ['image' => 'https://example.com/a.jpg']]);
+invalidValuesAssert('relative Twitter image', ['invalid_twitter_image twitter.image'], ['twitter' => $twitter + ['image' => 'a.jpg']]);
+
+foreach (['noindex unavailable_after: 25 Jun 2026 15:00:00 PST', 'unavailable_after : Friday, 25-Jun-26', 'noindex max-snippet: 50, follow', 'max-snippet : -1'] as $robots) {
+    invalidValuesAssert($robots, [], ['robots' => $robots]);
+}
+invalidValuesAssert('a typo before a date', ['robots_unknown_directive robots'], ['robots' => 'noidex unavailable_after: 25 Jun 2026']);
+
+// JSON-LD literals.
+$issue = static fn(string $field): array => ['json_ld_invalid_property jsonLd.' . $field];
+$check = static function (string $type, string $property, mixed $value, bool $isValid) use ($issue): void {
+    $node = ['@type' => $type, $property => $value];
+    invalidValuesAssert("{$type}.{$property} " . json_encode($value), $isValid ? [] : $issue($property), ['jsonLd' => $node]);
+};
+foreach (['19,99 $', '1,234.56', '-5', -5, 'free', '19.'] as $price) {
+    $check('Offer', 'price', $price, false);
+}
+foreach ([0, '0', 19.99, '19.99', '1200'] as $price) {
+    $check('Offer', 'price', $price, true);
+}
+$check('AggregateOffer', 'lowPrice', '10 USD', false);
+$check('UnitPriceSpecification', 'price', '10 USD', false);
+foreach (['dollar', 'usd', '$', 'ج.م'] as $currency) {
+    $check('Offer', 'priceCurrency', $currency, false);
+}
+$check('Offer', 'priceCurrency', 'EGP', true);
+foreach (['yesterday', '01/02/2026', '2026-02-30', '2026-13-01', '2026-01-31 09:00:00', '2026-01-31T25:00'] as $date) {
+    $check('Article', 'datePublished', $date, false);
+}
+foreach (['2026', '2026-01', '2026-01-31', '20260131', '2026-01-31T09:00', '2026-01-31T09:00:00Z', '2026-01-31T09:00:00.123+02:00', '20260131T090000Z', '2026-01-31T09:00:00+0200'] as $date) {
+    $check('Article', 'datePublished', $date, true);
+}
+$check('Event', 'startDate', 'tomorrow', false);
+$check('Offer', 'priceValidUntil', '31-12-2026', false);
+foreach ([11, '11', 0, 'good', '4,5', '150%', '6/5'] as $rating) {
+    $check('AggregateRating', 'ratingValue', $rating, false);
+}
+foreach ([5, '4.4', 1, '88%', '6/10', '6 / 10'] as $rating) {
+    $check('AggregateRating', 'ratingValue', $rating, true);
+}
+invalidValuesAssert('an audience label', [], ['jsonLd' => ['@type' => 'Movie', 'contentRating' => ['@type' => 'Rating', 'ratingValue' => 'PG-13']]]);
+invalidValuesAssert('a list of audience labels', [], ['jsonLd' => ['@type' => 'Movie', 'contentRating' => [['@type' => 'Rating', 'ratingValue' => 'PG-13']]]]);
+invalidValuesAssert('a wider scale', [], ['jsonLd' => ['@type' => 'Rating', 'ratingValue' => 11, 'bestRating' => '20']]);
+invalidValuesAssert('a scale from zero', [], ['jsonLd' => ['@type' => 'Rating', 'ratingValue' => 0, 'worstRating' => 0]]);
+
+// Nested nodes and lists are reported at their own path.
+invalidValuesAssert('nested values', ['json_ld_invalid_property jsonLd.offers.1.price', 'json_ld_invalid_property jsonLd.aggregateRating.ratingValue'], ['jsonLd' => [
+    '@type' => 'Product',
+    'name' => 'Mug',
+    'offers' => [['@type' => 'Offer', 'price' => '5'], ['@type' => 'Offer', 'price' => '5 $']],
+    'aggregateRating' => ['@type' => 'AggregateRating', 'ratingValue' => 6],
+]]);
+
+echo "SEO meta validator invalid value tests passed\n";

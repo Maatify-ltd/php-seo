@@ -91,8 +91,7 @@ final class OpenGraphValidationSupport
             );
         }
 
-        $url = self::openGraphValue($meta, ['og:url', 'url', 'openGraphUrl', 'open_graph_url']);
-        if (!self::isMissing($url) && !HttpUrlValidator::isValid((string) self::stringValue($url))) {
+        if (self::hasInvalidUrl($meta)) {
             $diagnostics[] = new SeoCompanionDiagnosticDTO(
                 code: 'invalid_og_url',
                 severity: 'warning',
@@ -104,8 +103,7 @@ final class OpenGraphValidationSupport
             );
         }
 
-        $invalidImageUrls = array_filter(self::imageUrls($meta, false), static fn(string $imageUrl): bool => !HttpUrlValidator::isValid($imageUrl));
-        if ($invalidImageUrls !== []) {
+        if (self::hasInvalidImageUrl($meta)) {
             $diagnostics[] = new SeoCompanionDiagnosticDTO(
                 code: 'invalid_og_image',
                 severity: 'warning',
@@ -155,6 +153,26 @@ final class OpenGraphValidationSupport
             || self::value($meta, ['openGraphImage', 'open_graph_image']) !== null
             || self::value($meta, ['openGraphType', 'open_graph_type']) !== null
             || self::value($meta, ['openGraphUrl', 'open_graph_url']) !== null;
+    }
+
+    /**
+     * @internal
+     * @param array<string, mixed>|object $meta
+     */
+    public static function hasInvalidUrl(array|object $meta): bool
+    {
+        $url = self::openGraphValue($meta, ['og:url', 'url', 'openGraphUrl', 'open_graph_url']);
+
+        return !self::isMissing($url) && !HttpUrlValidator::isValid((string) self::stringValue($url));
+    }
+
+    /**
+     * @internal
+     * @param array<string, mixed>|object $meta
+     */
+    public static function hasInvalidImageUrl(array|object $meta): bool
+    {
+        return array_filter(self::imageUrls($meta, false), static fn(string $url): bool => !HttpUrlValidator::isValid($url)) !== [];
     }
 
     /**
