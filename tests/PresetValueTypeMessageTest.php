@@ -70,6 +70,7 @@ $wrongTypes = [
     ['items', 'a string or an associative array, ' . ProductJsonLdBuilder::class . ' given', $items([new ProductJsonLdBuilder()])],
     ['author.name', 'a string, array given', static fn() => ContentSeoPresetFactory::authorPage('Sara', null, ['name' => []])],
     ['items.url', 'a string, int given', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => 5]])],
+    ['items.name', 'a string, int given', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => 'https://example.com/mug', 'name' => 5]])],
     ['robots', 'a string, a list of strings, or a MetaRobotsBuilder, int given', static fn() => SeoPagePresetFactory::generic('Mug', null, ['robots' => 5])],
     ['robots', 'a string, a list of strings, or a MetaRobotsBuilder, bool given', static fn() => EcommerceSeoPresetFactory::searchResults('Mugs', null, [], ['robots' => false])],
     ['canonicalUrl', 'a string, int given', static fn() => SeoPagePresetFactory::generic('Mug', null, ['canonicalUrl' => 5])],
@@ -86,6 +87,14 @@ foreach (['', null] as $empty) {
 
 foreach (['offer.seller' => presetTypeOffer(['seller' => []]), 'service.areaServed' => $service([]), 'business.address' => $address(null)] as $field => $callback) {
     presetTypeAssertError('an empty ' . $field, SeoErrorCode::INVALID_EMPTY_FIELD, "Field [{$field}] must not be empty.", $callback);
+}
+
+foreach (['', ' '] as $blank) {
+    presetTypeAssertError('a blank item name', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items.name] must not be empty.', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => 'https://example.com/mug', 'name' => $blank]]));
+}
+if (str_contains(SeoPagePresetFactory::category('Mugs', null, [['url' => 'https://example.com/mug', 'name' => null]])->html, '"name":null')) {
+    fwrite(STDERR, "Assertion failed: a null item name is left out\n");
+    exit(1);
 }
 
 // The default allows indexing, so an empty robots value must not give it.
