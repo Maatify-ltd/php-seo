@@ -8,6 +8,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\JsonLd\DTO\BreadcrumbListDTO;
+use Maatify\Seo\Metadata\DTO\SocialDefaultsDTO;
 
 /** The defaults, entity identity, schemas, breadcrumbs, and hreflang links of one page, for SeoPageRenderService. */
 final readonly class RenderSeoPageCommand
@@ -31,6 +32,7 @@ final readonly class RenderSeoPageCommand
         public array $schemas = [],
         public ?BreadcrumbListDTO $breadcrumbs = null,
         array $hreflangLinks = [],
+        public ?SocialDefaultsDTO $social = null,
     ) {
         $this->hreflangLinks = (new HreflangLinkBuilder())->addMany($hreflangLinks)->all();
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Metadata\Command;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Metadata\DTO\SocialDefaultsDTO;
 
 /** The page defaults and entity identity that MetaGeneratorService needs. */
 final readonly class GenerateMetaTagsCommand
@@ -18,6 +19,7 @@ final readonly class GenerateMetaTagsCommand
         public ?string $slug = null,
         public ?string $canonicalUrl = null,
         public string $robots = 'index,follow',
+        public ?SocialDefaultsDTO $social = null,
     ) {
         if (trim($this->entityType) === '') {
             throw SeoInvalidArgumentException::emptyField('entityType');

@@ -61,6 +61,27 @@ input; the fixture prints the complete DTO:
 }
 ```
 
+For a sharing image, `og:type`, `twitter:card`, and the site name, pass `social` too. The same argument exists in
+`RenderSeoPageCommand`. Without it, the page has no sharing image, `og:type`, or `twitter:card`:
+
+```php
+use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
+use Maatify\Seo\Metadata\DTO\SocialDefaultsDTO;
+
+$command = new GenerateMetaTagsCommand(
+    entityType: 'product',
+    entityId: '42',
+    languageId: 1,
+    defaultTitle: 'Super Widget Pro',
+    defaultDescription: 'A widget for every job.',
+    social: new SocialDefaultsDTO(
+        imageUrl: 'https://example.com/widget.jpg',
+        imageAlt: 'The widget on a desk',
+        siteName: 'Example Store',
+    ),
+);
+```
+
 The Host first loads the product through its own repository/service; the
 `$hostProduct` fixture stands in for that already-loaded record. The package
 does not perform this entity lookup. It receives the Host's defaults and slug,

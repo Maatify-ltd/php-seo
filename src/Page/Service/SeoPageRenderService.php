@@ -105,6 +105,7 @@ final readonly class SeoPageRenderService
             $command->slug,
             $command->canonicalUrl,
             $command->robots,
+            $command->social,
         );
     }
 

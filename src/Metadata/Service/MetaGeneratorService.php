@@ -50,6 +50,7 @@ final readonly class MetaGeneratorService
         }
 
         $canonicalUrl = $this->resolveCanonicalUrl($command);
+        $social = $command->social;
 
         return new MetaTagsDTO(
             title: $title,
@@ -61,6 +62,16 @@ final readonly class MetaGeneratorService
             openGraphUrl: $canonicalUrl,
             twitterTitle: $title,
             twitterDescription: $description,
+            openGraphType: $social?->type,
+            openGraphImage: $social?->imageUrl,
+            twitterCard: $social === null ? null : $social->twitterCard ?? ($social->imageUrl === null ? 'summary' : 'summary_large_image'),
+            twitterImage: $social?->imageUrl,
+            openGraphSiteName: $social?->siteName,
+            openGraphLocale: $social?->locale,
+            openGraphImageAlt: $social?->imageAlt,
+            twitterSite: $social?->twitterSite,
+            twitterCreator: $social?->twitterCreator,
+            twitterImageAlt: $social?->imageAlt,
         );
     }
 
