@@ -126,6 +126,17 @@ final class DomainSeoPresetFactoryHelper
         return $url;
     }
 
+    /** The link of a breadcrumb or list item. Search engines read these links outside the page, so they need the full URL. */
+    public static function expectPageUrl(mixed $value, string $field, string $accepted = 'a string'): string
+    {
+        $url = self::expectText($value, $field, $accepted);
+        if (!HttpUrlValidator::isValid($url)) {
+            throw SeoInvalidArgumentException::invalidValue($field, "[{$url}] is not an absolute HTTP or HTTPS URL.");
+        }
+
+        return $url;
+    }
+
     /**
      * Returns null when the options give no URL or a blank one, so that a schema leaves out its `url`.
      *

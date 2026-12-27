@@ -35,6 +35,7 @@ migration.
 | A price such as `19,99 $`, a wrong currency or date, or a relative image URL was written | It throws | Pass `19.99`, `EUR`, an ISO 8601 date, and an absolute URL |
 | The image of a product or article was only in the JSON-LD | It is also the sharing image of the page | Set `imageUrl` to use another image |
 | `gtin`, `mpn`, and `aggregateRating` of a product were ignored | They are written | Check that these values are correct |
+| A relative URL of a breadcrumb or list item, such as `/mugs`, was written | It throws | Pass the full URL, such as `https://example.com/mugs` |
 | A list page left out an item `name` of a wrong type, and wrote a blank one | It throws | Leave the `name` out, or pass a text |
 | `authorPage()` checked the `name` of the author and did not write it | It adds a `ProfilePage` schema | Remove your own `ProfilePage` from `extraSchemas` |
 | An empty or `null` `robots` option, or one of a wrong type, gave `index, follow`. One with only spaces left out the tag | It throws | Leave the option out to get the default |

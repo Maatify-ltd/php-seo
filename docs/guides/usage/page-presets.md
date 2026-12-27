@@ -91,7 +91,7 @@ Every preset accepts these options. All of them are optional, and any other name
 | `twitterCard` | `summary` or `summary_large_image` | `summary_large_image` with an image, or `summary` without one |
 | `twitterSite`, `twitterCreator` | the accounts of the site and the author, such as `@example` | left out |
 | `hreflang` | the language versions of the page, such as `['ar' => 'https://example.com/ar']`, the page itself included | no hreflang links |
-| `breadcrumbs` | a list of arrays with `name` and `url` | no `BreadcrumbList` schema |
+| `breadcrumbs` | a list of arrays with `name` and the full `url` | no `BreadcrumbList` schema |
 | `extraSchemas` | a list of schema arrays, `JsonLdSchemaDTO` objects, or JSON-LD builders | — |
 
 The last breadcrumb may have a `null` `url`, which omits its `item`; Google then uses the URL of the page.
@@ -110,15 +110,15 @@ description of the page come from the `$title` and `$description` parameters, no
 | service | `name` | `serviceType`, `areaServed` |
 | contact | — | `contactType` |
 
-An item of a list page can also be a URL string. The `aggregateRating` of a product is an array with `ratingValue`, and
+An item of a list page can also be a full URL string. The `aggregateRating` of a product is an array with `ratingValue`, and
 `reviewCount` or `ratingCount`, for example `['ratingValue' => 4.5, 'reviewCount' => 12]`. A count of
 `0` leaves the rating out. For reviews and other
 product details, build the schema with `ProductJsonLdBuilder`.
 
 A value in a wrong format throws `SeoInvalidArgumentException`: a `price` is a plain number such as `19.99`, a
 `currency` is a three-letter code such as `USD`, `datePublished` and `dateModified` are ISO 8601 dates such as
-`2026-01-31` or `2026-01-31T09:00:00+02:00`, and an `image` or `logo` is a full HTTP or HTTPS URL. In PHP,
-`$date->format(DATE_ATOM)` gives the right format.
+`2026-01-31` or `2026-01-31T09:00:00+02:00`, and an `image`, a `logo`, and the URL of a
+breadcrumb or list item are full HTTP or HTTPS URLs. In PHP, `$date->format(DATE_ATOM)` gives the right date format.
 
 The `type` of an article preset is `Article`, `BlogPosting`, or `NewsArticle`, and any other
 type throws `SeoInvalidArgumentException`. For another type, such as `TechArticle`, use
