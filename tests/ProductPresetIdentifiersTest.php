@@ -6,6 +6,8 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
+use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
 
 /*
  * The product preset writes the global identifiers and the average rating.
@@ -42,6 +44,14 @@ foreach ([['ratingValue' => null, 'reviewCount' => 0], ['ratingValue' => 0, 'rev
 $numeric = EcommerceSeoPresetFactory::productDetail('Mug', null, ['name' => 'Mug', 'aggregateRating' => ['ratingValue' => '4.5000', 'bestRating' => 10, 'reviewCount' => 0, 'ratingCount' => '12']])->schemas[0]->jsonSerialize();
 productPresetIdentifiersAssertSame('numeric strings, and a count of zero', ['@type' => 'AggregateRating', 'ratingValue' => '4.5000', 'bestRating' => 10, 'ratingCount' => '12'], $numeric['aggregateRating'] ?? null);
 
+// Every rating that the preset accepts also passes the validator of the package.
+foreach ([['ratingValue' => 1], ['ratingValue' => 5.0], ['ratingValue' => 87, 'bestRating' => 100], ['ratingValue' => '87', 'bestRating' => '100'], ['ratingValue' => 0, 'worstRating' => 0]] as $rating) {
+    $page = EcommerceSeoPresetFactory::productDetail('Mug', null, ['name' => 'Mug', 'aggregateRating' => $rating + ['reviewCount' => 3]]);
+    $codes = array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->code, SeoMetaValidator::validate($page)->issues);
+    productPresetIdentifiersAssertSame('a rating in its scale ' . json_encode($rating), false, in_array('json_ld_invalid_property', $codes, true));
+}
+
+$scaleMessage = static fn(string $value): string => "Field [product.aggregateRating.ratingValue] is invalid: [{$value}] is outside the rating scale. Without bestRating and worstRating, the scale is 1 to 5. Pass the scale of your rating, such as bestRating 100 and worstRating 0.";
 $valueMessage = 'Field [product.aggregateRating.ratingValue] is invalid: Expected a number from 0 up, such as 4.5, with a dot.';
 $countMessage = 'Field [product.aggregateRating.reviewCount] is invalid: Expected a whole number such as 12.';
 $ratingMessage = 'Field [product.aggregateRating] is invalid: Expected ratingValue, and reviewCount or ratingCount.';
@@ -57,6 +67,10 @@ foreach ([
     ['aggregateRating', ['ratingValue' => '4,5', 'reviewCount' => 5], $valueMessage],
     ['aggregateRating', ['ratingValue' => -1, 'reviewCount' => 5], $valueMessage],
     ['aggregateRating', ['ratingValue' => -4.5, 'reviewCount' => 5], $valueMessage],
+    ['aggregateRating', ['ratingValue' => 87, 'reviewCount' => 5], $scaleMessage('87')],
+    ['aggregateRating', ['ratingValue' => '5.1', 'reviewCount' => 5], $scaleMessage('5.1')],
+    ['aggregateRating', ['ratingValue' => 0, 'reviewCount' => 5], $scaleMessage('0')],
+    ['aggregateRating', ['ratingValue' => 11, 'bestRating' => 10, 'reviewCount' => 5], $scaleMessage('11')],
     ['aggregateRating', ['ratingValue' => 4, 'reviewCount' => ''], $countMessage],
     ['aggregateRating', ['ratingValue' => 4, 'reviewCount' => 'many'], $countMessage],
     ['aggregateRating', ['ratingValue' => 4, 'reviewCount' => []], $countMessage],

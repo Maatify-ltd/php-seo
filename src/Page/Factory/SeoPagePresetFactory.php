@@ -642,6 +642,13 @@ final class SeoPagePresetFactory
             throw SeoInvalidArgumentException::invalidValue('product.aggregateRating.ratingValue', 'Expected a number from 0 up, such as 4.5, with a dot.');
         }
 
+        // The scale that Google and JsonLdSemanticValidator use without these two keys.
+        $best = $rating['bestRating'] ?? 5;
+        $worst = $rating['worstRating'] ?? 1;
+        if ((is_numeric($best) && $ratingValue > $best) || (is_numeric($worst) && $ratingValue < $worst)) {
+            throw SeoInvalidArgumentException::invalidValue('product.aggregateRating.ratingValue', "[{$ratingValue}] is outside the rating scale. Without bestRating and worstRating, the scale is 1 to 5. Pass the scale of your rating, such as bestRating 100 and worstRating 0.");
+        }
+
         return ['@type' => 'AggregateRating'] + $rating + $counts;
     }
 
