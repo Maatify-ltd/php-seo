@@ -38,6 +38,17 @@ final class DomainSeoPresetFactoryHelper
         return $value;
     }
 
+    /** Like expectString(), but also rejects a value of whitespace only. */
+    public static function expectText(mixed $value, string $field, string $accepted = 'a string'): string
+    {
+        $text = self::expectString($value, $field, $accepted);
+        if (trim($text) === '') {
+            throw SeoInvalidArgumentException::emptyField($field);
+        }
+
+        return $text;
+    }
+
     /**
      * Returns the Schema.org URL of an enum value, and names the preset field when the value is wrong.
      *

@@ -158,6 +158,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `EventJsonLdBuilder::setEventStatus()` also accepts a list, for an event with more than one status, such as moved online and rescheduled.
 - **Changed (breaking):** `offerLanding()` and the local business presets now leave `url` out of the JSON-LD when the canonical URL is blank. They previously wrote `"url":""`. A local business with only a blank URL, and no address, telephone, or email, now throws `SeoInvalidArgumentException`.
 - **Changed (breaking):** The page presets now throw `SeoInvalidArgumentException` for a `robots` option of a wrong type, a blank string, or `null`. They previously wrote `index, follow` for it, also on search result pages, or a blank value. Leave the option out to get the default.
+- **Changed (breaking):** The list presets, such as `category()` and `tagPage()`, now throw `SeoInvalidArgumentException` for an item `name` that is blank or not a string. They previously left out a name of a wrong type, and wrote a blank one. A missing or `null` name is still left out.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

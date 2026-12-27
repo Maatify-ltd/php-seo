@@ -123,7 +123,7 @@ final class SeoPagePresetFactory
             $item = DomainSeoPresetFactoryHelper::associativeArray($item, 'items', 'a string or an associative array');
 
             $url = self::expectString($item['url'] ?? $item['item'] ?? null, 'items.url');
-            $name = isset($item['name']) && is_string($item['name']) ? $item['name'] : null;
+            $name = isset($item['name']) ? DomainSeoPresetFactoryHelper::expectText($item['name'], 'items.name') : null;
             $builder->addItem($url, $name);
         }
 
@@ -353,12 +353,7 @@ final class SeoPagePresetFactory
             return $builder->build();
         }
 
-        $robots = self::expectString($robots, 'robots', 'a string, a list of strings, or a MetaRobotsBuilder');
-        if (trim($robots) === '') {
-            throw SeoInvalidArgumentException::emptyField('robots');
-        }
-
-        return $robots;
+        return DomainSeoPresetFactoryHelper::expectText($robots, 'robots', 'a string, a list of strings, or a MetaRobotsBuilder');
     }
 
     /**
@@ -525,9 +520,9 @@ final class SeoPagePresetFactory
         return self::expectString($data[$key], $field);
     }
 
-    private static function expectString(mixed $value, string $field, string $accepted = 'a string'): string
+    private static function expectString(mixed $value, string $field): string
     {
-        return DomainSeoPresetFactoryHelper::expectString($value, $field, $accepted);
+        return DomainSeoPresetFactoryHelper::expectString($value, $field);
     }
 
     /** @param array<string, mixed> $options */
