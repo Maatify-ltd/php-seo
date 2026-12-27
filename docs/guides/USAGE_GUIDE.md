@@ -69,10 +69,13 @@ and representative failure or diagnostic behavior when that affects fit.
 
 ## Common Mistakes
 
-When implementing the Maatify SEO library, ensure you adhere strictly to the following guidelines:
-
-*   **Do not output HTTP responses directly from the library.** All SEO services and helpers return strings or DTOs. The host application must format the final HTTP response (e.g., managing the `Content-Type: application/xml` header for sitemaps).
-*   **Do not embed routing or controller logic.** Route mapping belongs exclusively within the host app.
-*   **Do not hardcode framework dependencies.** Do not attempt to use `Illuminate\Support` or `Symfony\Component\HttpFoundation` inside the core library. Ensure integration points use standard PHP functionality or provided contracts.
-*   **Do not commit `composer.lock`.** As a library package, `composer.lock` should not be tracked to allow proper dependency resolution in host environments.
-*   **Do not rely on the `spatie/schema-org` package unless installed.** The library does not enforce this package as a required dependency. The provided adapter checks for class existence before relying on the object methods, allowing the host application to opt-in independently.
+| Mistake | What happens | Do this |
+| --- | --- | --- |
+| Escaping the rendered head again in the template | The page shows the tags as text. | The output is already escaped. Print it as it is: `{!! $seoHtml !!}` in Blade, `{{ seoHtml\|raw }}` in Twig, `<?= $seoHtml ?>` in PHP. |
+| Passing escaped text, such as `Tom &amp; Jerry` | The title shows `&amp;`. | Pass plain text. The package escapes it. |
+| Passing a path to `canonical()` | It throws `SeoInvalidArgumentException`. | Pass an absolute URL, or join the parts with [`CanonicalUrlBuilder`](usage/canonical-and-hreflang.md). |
+| Writing a second `<title>` or description in the template | Search engines read two values. | Let the package write them, and remove the ones of the template. |
+| Sending a sitemap or `robots.txt` without its content type | Crawlers may not read the file. | Send `Content-Type: application/xml` for a sitemap and `text/plain` for `robots.txt`. The package returns only the string. |
+| Blocking a page in `robots.txt` to remove it from search results | A crawler that cannot open the page never reads its `noindex`. | Allow the page, and set `noindex` in its [robots meta tag](usage/robots.md#meta-robots-directives). |
+| Reading "valid" as "ranks" or "gets a rich result" | The checks cover the data only. | Test the live page in the tools of the search engine too. |
+| Using `SpatieSchemaAdapter` without the package | The adapter has no Spatie objects to convert. | Install `spatie/schema-org`. It is optional. |
