@@ -38,6 +38,7 @@ final class OpenGraphValidationSupport
         ?SeoValidationContextDTO $context = null,
     ): SeoCompanionValidationResultDTO {
         unset($context);
+        $meta = PageMetadataReader::read($meta);
 
         /** @var list<SeoCompanionDiagnosticDTO> $diagnostics */
         $diagnostics = [];

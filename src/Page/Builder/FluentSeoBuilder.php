@@ -11,6 +11,7 @@ use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoHeadHtmlDTO;
+use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
 /**
@@ -235,6 +236,12 @@ final class FluentSeoBuilder
             twitterCard: $twitterCard,
             twitterImage: $twitterImage,
         );
+    }
+
+    /** Returns the metadata and the schemas of the page together, without HTML. */
+    public function buildPayload(): SeoPagePayloadDTO
+    {
+        return new SeoPagePayloadDTO($this->buildMetaTags(), $this->schemas);
     }
 
     public function render(SeoHeadHtmlRenderer $renderer = new SeoHeadHtmlRenderer()): string

@@ -2,7 +2,28 @@
 
 [Back to the usage guide](../USAGE_GUIDE.md)
 
-The `SeoMetaValidator` allows you to audit generated SEO metadata (arrays or objects) to verify that essential tags and formats are correctly configured. It does not output HTML or throw exceptions for bad SEO data; instead, it returns an aggregated `SeoValidationResultDTO`. This is extremely useful for pre-flight checks, automated tests, or admin dashboard warnings.
+The `SeoMetaValidator` allows you to audit generated SEO metadata to verify that essential tags and formats are correctly configured. Pass it a `FluentSeoBuilder`, the result of a page preset, the payload of `SeoPageRenderService`, a `MetaTagsDTO`, or an array with the same values. The schemas of the page are checked too:
+
+```php
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+
+$page = (new FluentSeoBuilder())->title('Shoes')->canonical('https://example.com/shoes');
+
+foreach (SeoMetaValidator::validate($page)->issues as $issue) {
+    echo "{$issue->severity}: {$issue->message}\n";
+}
+```
+
+```text
+warning: Title is shorter than the recommended length.
+warning: Meta description is recommended.
+warning: og:description is recommended when OpenGraph data is provided.
+warning: og:image is recommended when OpenGraph data is provided.
+warning: Twitter description is recommended when Twitter data is provided.
+```
+
+It does not output HTML or throw exceptions for bad SEO data; instead, it returns an aggregated `SeoValidationResultDTO`. This is extremely useful for pre-flight checks, automated tests, or admin dashboard warnings.
 
 The validator natively covers:
 * **Title:** Presence, minimum length, maximum length, in characters.
@@ -29,7 +50,7 @@ lookup, reachability, and DNS/network checks are not performed. Google
 required/recommended properties are not implemented as an eligibility profile, and
 Merchant eligibility remains a separate provider boundary.
 
-> **Note:** The validator expects data in an array or object format, typically generated before final HTML string rendering. Invalid `$options` configuration (such as passing a string where an integer is expected) will throw a `SeoInvalidArgumentException`. Normal SEO warnings and errors *do not* throw exceptions.
+> **Note:** The validator expects data in an array or object format, typically generated before final HTML string rendering. A `SeoHeadHtmlDTO` holds only HTML, so it is rejected. Invalid `$options` configuration (such as passing a string where an integer is expected) will throw a `SeoInvalidArgumentException`. Normal SEO warnings and errors *do not* throw exceptions.
 
 ## Basic Validation
 
