@@ -22,10 +22,21 @@ interface SeoOverrideRepositoryInterface
      * and false only when no active row has the given ID.
      */
     public function update(UpdateSeoOverrideCommand $command): bool;
+
+    /** Finds a soft-deleted override too. */
     public function findById(int $id): ?SeoOverrideDTO;
     public function findActiveForEntity(string $entityType, string $entityId, int $languageId): ?SeoOverrideDTO;
-    /** @return list<SeoOverrideDTO> */
+
+    /**
+     * Returns the active overrides of an entity, or all of them with $includeDeleted.
+     *
+     * @return list<SeoOverrideDTO>
+     */
     public function findByEntity(string $entityType, string $entityId, ?int $languageId = null, bool $includeDeleted = false): array;
+
+    /** Hides the override but keeps its row. Returns false when no active row has this ID. */
     public function softDelete(int $id): bool;
+
+    /** Removes the row, active or soft-deleted. Returns false when there is no such row. */
     public function hardDelete(int $id): bool;
 }

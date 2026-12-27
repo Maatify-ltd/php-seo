@@ -28,6 +28,7 @@ final readonly class SeoPageRenderService
         private ?SitemapGeneratorService $sitemapGeneratorService = null,
     ) {}
 
+    /** Builds the meta tags and schemas of a page. An active SEO override replaces the default title and description. */
     public function render(RenderSeoPageCommand $command): SeoPagePayloadDTO
     {
         return new SeoPagePayloadDTO(
@@ -37,6 +38,10 @@ final readonly class SeoPageRenderService
         );
     }
 
+    /**
+     * Does the same as render(), and also looks for a redirect of the request. Your application sends the redirect.
+     * Needs a RedirectManagerService in the constructor.
+     */
     public function renderWithRedirectDecision(
         RenderSeoPageCommand $command,
         string $requestedSlug,
@@ -51,6 +56,8 @@ final readonly class SeoPageRenderService
     }
 
     /**
+     * Builds a sitemap from SitemapUrlDTO objects. Needs a SitemapGeneratorService in the constructor.
+     *
      * @param array<mixed> $urls
      */
     public function generateUrlSitemap(array $urls): SitemapGenerationResultDTO
@@ -59,6 +66,8 @@ final readonly class SeoPageRenderService
     }
 
     /**
+     * Builds a sitemap index from SitemapIndexEntryDTO objects. Needs a SitemapGeneratorService in the constructor.
+     *
      * @param array<mixed> $entries
      */
     public function generateSitemapIndex(array $entries): SitemapGenerationResultDTO
@@ -66,6 +75,7 @@ final readonly class SeoPageRenderService
         return $this->requireSitemapGenerator()->generateSitemapIndex($entries);
     }
 
+    /** Does the same as render(), and carries a sitemap that you built before in the same payload. */
     public function withSitemapXml(RenderSeoPageCommand $command, string $sitemapXml): SeoPagePayloadDTO
     {
         return new SeoPagePayloadDTO(

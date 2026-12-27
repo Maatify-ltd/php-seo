@@ -195,6 +195,7 @@ All notable changes to this project will be documented in this file.
 - **Changed:** The usage guide starts with a table that compares the four ways to build a page head. The framework, sitemap, and robots.txt examples are now on one page each, not in two guides, so the sections of the integration guide have new numbers.
 - **Changed:** The guides use plain words instead of internal project terms, and their longest paragraphs are now lists and tables.
 - **Changed:** Files for the development of the package, such as the roadmap, the CI guide, and scripts, are no longer in the installed package. The documentation links to them on GitHub.
+- **Added:** The public methods whose name does not say enough, such as `softDelete()`, `importArray()`, and `renderPayload()`, now have a description in the source.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

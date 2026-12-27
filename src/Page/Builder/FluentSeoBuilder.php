@@ -251,6 +251,7 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** Adds a schema object of the optional `spatie/schema-org` package. */
     public function spatieSchema(object $schema, ?SpatieSchemaAdapter $adapter = null): self
     {
         $this->schemas[] = ($adapter ?? new SpatieSchemaAdapter())->toJsonLdSchemaDTO($schema);
@@ -258,7 +259,11 @@ final class FluentSeoBuilder
         return $this;
     }
 
-    /** @param array<mixed> $schemas a list of the values that schema() accepts */
+    /**
+     * Adds several schemas. For one schema, use schema().
+     *
+     * @param array<mixed> $schemas a list of the values that schema() accepts
+     */
     public function schemas(array $schemas): self
     {
         if (!array_is_list($schemas)) {
@@ -279,6 +284,7 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** Returns the values of the page as a DTO, with the social defaults filled in. */
     public function buildMetaTags(): MetaTagsDTO
     {
         $title = $this->requiredTitle();
@@ -334,11 +340,13 @@ final class FluentSeoBuilder
         return new SeoPagePayloadDTO($this->buildMetaTags(), $this->schemas, hreflangLinks: array_values($this->hreflangLinks));
     }
 
+    /** Returns the whole head as one string. It is already escaped, so print it as it is. */
     public function render(SeoHeadHtmlRenderer $renderer = new SeoHeadHtmlRenderer()): string
     {
         return $renderer->renderPayload($this->buildPayload());
     }
 
+    /** Returns each section of the head on its own, for a template that prints them in different places. */
     public function renderDto(SeoHeadHtmlRenderer $renderer = new SeoHeadHtmlRenderer()): SeoHeadHtmlDTO
     {
         return $renderer->renderPayloadDto($this->buildPayload());

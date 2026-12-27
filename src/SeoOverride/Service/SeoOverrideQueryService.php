@@ -13,6 +13,7 @@ final readonly class SeoOverrideQueryService
 {
     public function __construct(private SeoOverrideRepositoryInterface $repository) {}
 
+    /** Finds a soft-deleted override too. Throws SeoNotFoundException when there is none. */
     public function getById(int $id): SeoOverrideDTO
     {
         $override = $this->repository->findById($id);

@@ -19,6 +19,7 @@ final class SeoMetadataImporter
         private ?RedirectRepositoryInterface $redirectRepository = null,
     ) {}
 
+    /** Reads the JSON of SeoMetadataExporter::toJson(). Text that is not valid JSON gives a result with an error, not an exception. */
     public function importJson(string $json, bool $dryRun = false): SeoMetadataImportResultDTO
     {
         try {
@@ -34,7 +35,12 @@ final class SeoMetadataImporter
         return $this->importArray($this->normalizeStringKeyArray($decoded), $dryRun);
     }
 
-    /** @param array<string, mixed> $payload */
+    /**
+     * Creates the records of an export. Nothing is written when a row has a wrong form. After that check, a row that fails,
+     * such as a duplicate, is reported in the errors, and the other rows are still written.
+     *
+     * @param array<string, mixed> $payload
+     */
     public function importArray(array $payload, bool $dryRun = false): SeoMetadataImportResultDTO
     {
         $errors = $this->validate($payload);
@@ -103,6 +109,8 @@ final class SeoMetadataImporter
     }
 
     /**
+     * Returns the problems in the form of an export, or an empty list. It does not look for duplicates in the database.
+     *
      * @param array<string, mixed> $payload
      * @return list<string>
      */

@@ -67,6 +67,8 @@ final class CanonicalUrlBuilder
     }
 
     /**
+     * Removes every query parameter that is not in the list.
+     *
      * @param list<string> $allowedKeys
      */
     public function preserveQueryParams(array $allowedKeys): static
@@ -82,6 +84,7 @@ final class CanonicalUrlBuilder
         return $this;
     }
 
+    /** Returns the URL, or an empty string when no part is set. A null parameter is left out. */
     public function build(): string
     {
         $url = $this->buildUrlWithoutQueryString();

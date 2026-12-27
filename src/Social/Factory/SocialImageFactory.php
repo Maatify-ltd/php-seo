@@ -46,6 +46,7 @@ final class SocialImageFactory
         return self::typedImage($url, 'image/webp', $width, $height, $alt);
     }
 
+    /** Creates an image whose type is not known, with its size in pixels. */
     public static function withDimensions(string $url, int $width, int $height, ?string $alt = null): SocialImage
     {
         return self::withOptionalAlt(
@@ -56,6 +57,7 @@ final class SocialImageFactory
         );
     }
 
+    /** Creates an image that has another URL for HTTPS pages. */
     public static function withSecureUrl(string $url, string $secureUrl, ?string $alt = null): SocialImage
     {
         return self::withOptionalAlt(

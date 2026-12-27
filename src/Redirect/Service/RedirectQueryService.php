@@ -13,6 +13,7 @@ final readonly class RedirectQueryService
 {
     public function __construct(private RedirectRepositoryInterface $repository) {}
 
+    /** Finds a soft-deleted redirect too. Throws SeoNotFoundException when there is none. */
     public function getById(int $id): RedirectDTO
     {
         $redirect = $this->repository->findById($id);

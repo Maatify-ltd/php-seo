@@ -10,6 +10,7 @@ use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 /** Converts `spatie/schema-org` objects to schema DTOs. That package is optional. */
 final class SpatieSchemaAdapter
 {
+    /** Tells whether the object can be read as a schema. */
     public function supports(object $schema): bool
     {
         try {
@@ -20,6 +21,7 @@ final class SpatieSchemaAdapter
         }
     }
 
+    /** Converts one object. An object that cannot be read as a schema throws SeoInvalidArgumentException. */
     public function toJsonLdSchemaDTO(object $schema): JsonLdSchemaDTO
     {
         return new JsonLdSchemaDTO($this->extractSchemaArray($schema));

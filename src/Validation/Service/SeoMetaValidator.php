@@ -21,6 +21,8 @@ use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
 final class SeoMetaValidator
 {
     /**
+     * Checks the values of one page. The defaults are a title of 10 to 60 characters and a description of 50 to 160.
+     *
      * @param array<string, mixed>|object $meta a FluentSeoBuilder, a preset result, a SeoPagePayloadDTO, a MetaTagsDTO, or an array or object with the same values
      * @param array<string, mixed> $options titleMinLength, titleMaxLength, descriptionMinLength, descriptionMaxLength, and requireCanonical
      */
@@ -75,6 +77,8 @@ final class SeoMetaValidator
     }
 
     /**
+     * Does the same as validate(), and also returns the title, description, and Open Graph findings with their source.
+     *
      * @param array<string, mixed>|object $meta
      * @param array<string, mixed> $options
      */

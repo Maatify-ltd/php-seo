@@ -10,6 +10,7 @@ use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 /** Turns a schema object into a JsonLdSchemaDTO, or joins several schemas in one `@graph`. */
 final readonly class SchemaGeneratorService
 {
+    /** Copies the data of a schema object, such as a JSON-LD builder, into a DTO. */
     public function generate(\JsonSerializable $schema): JsonLdSchemaDTO
     {
         $serialized = $schema->jsonSerialize();

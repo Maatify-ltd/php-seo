@@ -33,6 +33,8 @@ final class SeoValidationBatchReportExporter
     }
 
     /**
+     * Returns the counts and scores without the reports of the items.
+     *
      * @return array{isValid: bool, isHealthy: bool, totalCount: int, validCount: int, invalidCount: int, healthyCount: int, unhealthyCount: int, errorCount: int, warningCount: int, infoCount: int, averageScore: float, minScore: int, maxScore: int, status: string, message: string}
      */
     public static function toSummaryArray(SeoValidationBatchReportDTO $batch): array
@@ -56,6 +58,7 @@ final class SeoValidationBatchReportExporter
         ];
     }
 
+    /** Returns a report for people, for example for a CI job. */
     public static function toMarkdown(SeoValidationBatchReportDTO $batch): string
     {
         $lines = [

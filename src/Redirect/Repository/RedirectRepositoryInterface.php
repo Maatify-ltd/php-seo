@@ -22,10 +22,21 @@ interface RedirectRepositoryInterface
      * and false only when no active row has the given ID.
      */
     public function update(UpdateRedirectCommand $command): bool;
+
+    /** Finds a soft-deleted redirect too. */
     public function findById(int $id): ?RedirectDTO;
     public function findActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): ?RedirectDTO;
-    /** @return list<RedirectDTO> */
+
+    /**
+     * Returns the active redirects of an entity type, or all of them with $includeDeleted.
+     *
+     * @return list<RedirectDTO>
+     */
     public function findByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array;
+
+    /** Hides the redirect but keeps its row. Returns false when no active row has this ID. */
     public function softDelete(int $id): bool;
+
+    /** Removes the row, active or soft-deleted. Returns false when there is no such row. */
     public function hardDelete(int $id): bool;
 }

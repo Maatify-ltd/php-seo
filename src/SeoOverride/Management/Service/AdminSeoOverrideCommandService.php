@@ -25,11 +25,13 @@ final readonly class AdminSeoOverrideCommandService
         $this->commandService->update(new UpdateSeoOverrideCommand($command->id, $command->metaTitle, $command->metaDescription));
     }
 
+    /** Hides the override but keeps its row. Throws SeoNotFoundException when no active row has this ID. */
     public function softDelete(int $id): void
     {
         $this->commandService->softDelete($id);
     }
 
+    /** Removes the row, active or soft-deleted. Throws SeoNotFoundException when there is no such row. */
     public function hardDelete(int $id): void
     {
         $this->commandService->hardDelete($id);
