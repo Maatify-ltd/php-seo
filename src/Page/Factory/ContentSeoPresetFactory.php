@@ -49,7 +49,7 @@ final class ContentSeoPresetFactory
         if (array_key_exists('name', $author)) {
             $page = (new ProfilePageJsonLdBuilder())
                 ->setName($title)
-                ->setMainEntity(['name' => DomainSeoPresetFactoryHelper::expectText($author['name'], 'author.name')]);
+                ->setMainEntity(['name' => DomainSeoPresetFactoryHelper::expectString($author['name'], 'author.name')]);
             $canonical = DomainSeoPresetFactoryHelper::canonicalFromOptions($options);
 
             if ($canonical !== null) {

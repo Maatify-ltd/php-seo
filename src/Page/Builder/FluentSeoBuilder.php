@@ -54,7 +54,7 @@ final class FluentSeoBuilder
 
     public function title(string $title): self
     {
-        if ($title === '') {
+        if (trim($title) === '') {
             throw SeoInvalidArgumentException::emptyField('title');
         }
 
@@ -89,7 +89,7 @@ final class FluentSeoBuilder
 
     public function robots(string $robots): self
     {
-        if ($robots === '') {
+        if (trim($robots) === '') {
             throw SeoInvalidArgumentException::emptyField('robots');
         }
 

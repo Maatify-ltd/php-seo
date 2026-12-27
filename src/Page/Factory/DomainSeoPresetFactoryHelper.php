@@ -42,7 +42,7 @@ final class DomainSeoPresetFactoryHelper
     /** @param string $accepted what the field accepts, for the message about a value of another type */
     public static function expectString(mixed $value, string $field, string $accepted = 'a string'): string
     {
-        if ($value === null || $value === '') {
+        if ($value === null || (is_string($value) && trim($value) === '')) {
             throw SeoInvalidArgumentException::emptyField($field);
         }
 
@@ -53,15 +53,10 @@ final class DomainSeoPresetFactoryHelper
         return $value;
     }
 
-    /** Like expectString(), but also rejects a value of whitespace only. */
-    public static function expectText(mixed $value, string $field, string $accepted = 'a string'): string
+    /** Reads a page option. An option of whitespace only is left out of the page, so the caller must handle it. */
+    public static function expectOption(mixed $value, string $field): string
     {
-        $text = self::expectString($value, $field, $accepted);
-        if (trim($text) === '') {
-            throw SeoInvalidArgumentException::emptyField($field);
-        }
-
-        return $text;
+        return is_string($value) && $value !== '' ? $value : self::expectString($value, $field);
     }
 
     /**
@@ -129,7 +124,7 @@ final class DomainSeoPresetFactoryHelper
     /** The link of a breadcrumb or list item. Search engines read these links outside the page, so they need the full URL. */
     public static function expectPageUrl(mixed $value, string $field, string $accepted = 'a string'): string
     {
-        $url = self::expectText($value, $field, $accepted);
+        $url = self::expectString($value, $field, $accepted);
         if (!HttpUrlValidator::isValid($url)) {
             throw SeoInvalidArgumentException::invalidValue($field, "[{$url}] is not an absolute HTTP or HTTPS URL.");
         }
@@ -155,7 +150,7 @@ final class DomainSeoPresetFactoryHelper
         self::requireKnownOptions($options);
 
         if (array_key_exists('canonicalUrl', $options)) {
-            return trim(self::expectString($options['canonicalUrl'], 'canonicalUrl'));
+            return trim(self::expectOption($options['canonicalUrl'], 'canonicalUrl'));
         }
 
         if (!array_key_exists('canonicalBaseUrl', $options) && !array_key_exists('canonicalPath', $options)) {
@@ -163,13 +158,13 @@ final class DomainSeoPresetFactoryHelper
         }
 
         $baseUrl = array_key_exists('canonicalBaseUrl', $options)
-            ? self::expectString($options['canonicalBaseUrl'], 'canonicalBaseUrl')
+            ? self::expectOption($options['canonicalBaseUrl'], 'canonicalBaseUrl')
             : null;
 
         $builder = new CanonicalUrlBuilder($baseUrl);
 
         if (array_key_exists('canonicalPath', $options)) {
-            $builder->setPath(self::expectString($options['canonicalPath'], 'canonicalPath'));
+            $builder->setPath(self::expectOption($options['canonicalPath'], 'canonicalPath'));
         }
 
         if (array_key_exists('queryParams', $options)) {

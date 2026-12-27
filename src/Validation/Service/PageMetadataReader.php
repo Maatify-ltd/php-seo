@@ -14,6 +14,9 @@ use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 /** @internal Reads the metadata and schemas out of the page objects of the package. */
 final class PageMetadataReader
 {
+    /** A zero-width space, which no page uses as its title. */
+    private const NO_TITLE = "\u{200B}";
+
     /**
      * Returns any other array or object as it is.
      *
@@ -30,8 +33,8 @@ final class PageMetadataReader
             try {
                 $meta = $meta->buildPayload();
             } catch (SeoInvalidArgumentException) {
-                // Only a missing title stops the builder. A blank one lets the validator report it with the other issues.
-                $meta = (clone $meta)->title(' ')->buildPayload();
+                // Only a missing title stops the builder. The mark lets the validator report it with the other issues.
+                $meta = (clone $meta)->title(self::NO_TITLE)->buildPayload();
             }
         }
 
@@ -40,7 +43,7 @@ final class PageMetadataReader
         }
 
         /** @var array<string, mixed> $values */
-        $values = get_object_vars($meta->metaTags);
+        $values = array_map(static fn(mixed $value): mixed => $value === self::NO_TITLE ? '' : $value, get_object_vars($meta->metaTags));
         /** @var list<JsonLdSchemaDTO> $schemas */
         $schemas = array_values($meta->schemas);
 
