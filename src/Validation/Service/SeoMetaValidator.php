@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\Service;
 
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\JsonDepth;
+use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
@@ -20,10 +21,11 @@ final class SeoMetaValidator
 {
     /**
      * @param array<string, mixed>|object $meta a FluentSeoBuilder, a preset result, a SeoPagePayloadDTO, a MetaTagsDTO, or an array or object with the same values
-     * @param array<string, mixed> $options
+     * @param array<string, mixed> $options titleMinLength, titleMaxLength, descriptionMinLength, descriptionMaxLength, and requireCanonical
      */
     public static function validate(array|object $meta, array $options = []): SeoValidationResultDTO
     {
+        OptionNames::requireKnown($options, ['titleMinLength', 'titleMaxLength', 'descriptionMinLength', 'descriptionMaxLength', 'requireCanonical']);
         $titleMinLength = self::intOption($options, 'titleMinLength', 10);
         $titleMaxLength = self::intOption($options, 'titleMaxLength', 60);
         $descriptionMinLength = self::intOption($options, 'descriptionMinLength', 50);

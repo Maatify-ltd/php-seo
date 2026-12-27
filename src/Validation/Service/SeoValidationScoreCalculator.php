@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
@@ -13,10 +14,11 @@ use Maatify\Seo\Validation\DTO\SeoValidationScoreDTO;
 final class SeoValidationScoreCalculator
 {
     /**
-     * @param array<string, mixed> $options
+     * @param array<string, mixed> $options errorPenalty, warningPenalty, infoPenalty, and healthyMinimumScore
      */
     public static function score(SeoValidationResultDTO $result, array $options = []): SeoValidationScoreDTO
     {
+        OptionNames::requireKnown($options, ['errorPenalty', 'warningPenalty', 'infoPenalty', 'healthyMinimumScore']);
         $errorPenalty = self::penaltyOption($options, 'errorPenalty', 25);
         $warningPenalty = self::penaltyOption($options, 'warningPenalty', 5);
         $infoPenalty = self::penaltyOption($options, 'infoPenalty', 0);
