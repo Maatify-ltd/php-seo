@@ -35,7 +35,6 @@ $productPreset = EcommerceSeoPresetFactory::productDetail(
     [
         'name' => 'Super Cool T-Shirt',
         'image' => ['https://example.com/tshirt.png'],
-        'description' => 'A very nice t-shirt.',
         'sku' => 'TSHIRT-001',
         'price' => '19.99',
         'currency' => 'USD',

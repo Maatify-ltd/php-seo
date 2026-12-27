@@ -17,7 +17,6 @@ $preset = EcommerceSeoPresetFactory::productDetail(
     [
         'name' => 'Super Cool T-Shirt',
         'image' => ['https://example.com/tshirt.png'],
-        'description' => 'A very nice t-shirt.',
         'sku' => 'TSHIRT-001',
         'price' => '19.99',
         'currency' => 'USD',
@@ -78,7 +77,21 @@ pages. Presets accept package options for canonical, robots, social metadata,
 breadcrumbs, and extra schemas. The last breadcrumb may have a `null` `url`, which
 omits its `item`; Google then uses the URL of the page.
 
-The offer of `offerLanding()` accepts `price`, `currency`, `availability`, `condition`, and `seller`.
+The data arrays accept these keys. A preset ignores any other key, so check the spelling. The title and
+description of the page come from the `$title` and `$description` parameters, not from these arrays.
+
+| Data | Required keys | Optional keys |
+|---|---|---|
+| product | `name` | `sku`, `brand`, `category`, `price`, `currency`, `availability`, `condition`, `image` |
+| offer | — | `price`, `currency`, `availability`, `condition`, `seller` |
+| article, blog post, news article | `author`, `datePublished` | `type`, `publisher`, `dateModified`, `image`, `section` |
+| author | — | `name` |
+| item of a list page | `url` (or `item`) | `name` |
+| business | `name`, and one of `address`, `telephone`, `email`, or a canonical URL in the options | `logo`, `priceRange` |
+| service | `name` | `serviceType`, `areaServed` |
+| contact | — | `contactType` |
+
+An item of a list page can also be a URL string.
 
 The `type` of an article preset is `Article`, `BlogPosting`, or `NewsArticle`, and any other
 type throws `SeoInvalidArgumentException`. For another type, such as `TechArticle`, use
