@@ -182,6 +182,7 @@ All notable changes to this project will be documented in this file.
 - **Added (breaking):** `FluentSeoBuilder` has `siteName()`, `locale()`, `openGraphImageAlt()`, `twitterSite()`, `twitterCreator()`, and `twitterImageAlt()`. `MetaTagsDTO` has the matching optional values at its end, so its JSON has six new keys.
 - **Added:** The page head can hold the hreflang links. `FluentSeoBuilder` has `hreflang()` and `hreflangLinks()`, the page presets have the `hreflang` option, and `RenderSeoPageCommand` has `hreflangLinks`. The links are part of the meta section, and `SeoPagePayloadDTO` and `SeoPagePresetOutputDTO` have a new `hreflang_links` key.
 - **Added:** `GenerateMetaTagsCommand` and `RenderSeoPageCommand` accept `social`, a `SocialDefaultsDTO` with the sharing image and its text, `og:type`, the Twitter card, the site name, the locale, and the Twitter accounts. Before, a page of `MetaGeneratorService` or `SeoPageRenderService` could not have them.
+- **Changed (breaking):** The sitemap renderers and `SitemapGeneratorService` now throw `SeoInvalidArgumentException` for a file with more than 50,000 entries or 52,428,800 bytes, the limits of the Sitemaps protocol. They wrote a file that search engines reject. The usage guide shows how to split the URLs.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

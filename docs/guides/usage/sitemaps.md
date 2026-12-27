@@ -135,6 +135,31 @@ result; the two separate `renderEntry()` results are omitted:
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://example.com/sitemap-pages.xml</loc><lastmod>2026-07-01</lastmod></sitemap><sitemap><loc>https://example.com/sitemap-news.xml</loc><lastmod>2026-07-02</lastmod></sitemap></sitemapindex>
 ```
 
+### More than 50,000 URLs
+
+The [Sitemaps protocol](https://www.sitemaps.org/protocol.html#index) allows at most 50,000 URLs and 50 MB
+(52,428,800 bytes) in one file. The library throws `SeoInvalidArgumentException` above these limits, so split the URLs
+into several files and list the files in an index:
+
+```php
+use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
+use Maatify\Seo\Sitemap\Mapper\SitemapIndexXmlStringRenderer;
+use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
+
+$files = [];
+foreach (array_chunk($urls, 50000) as $index => $chunk) {
+    $name = 'sitemap-' . ($index + 1) . '.xml';
+    file_put_contents($publicPath . '/' . $name, (new SitemapXmlStringRenderer())->renderUrlSet($chunk));
+    $files[] = new SitemapIndexEntryDTO('https://example.com/' . $name);
+}
+
+file_put_contents($publicPath . '/sitemap.xml', (new SitemapIndexXmlStringRenderer())->renderIndex($files));
+```
+
+`$urls` is your list of `SitemapUrlDTO` objects or arrays, and `$publicPath` is the folder that your site serves. For a
+very large site, load each part from the database when you write its file. Search engines need only `sitemap.xml`, for
+example in the `Sitemap` line of `robots.txt`.
+
 The renderer serializes the entries it receives. It does not fetch the files,
 publish the index, or confirm that any search engine has processed it.
 
