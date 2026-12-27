@@ -120,6 +120,8 @@ final class SeoPagePresetFactory
                 continue;
             }
 
+            $item = DomainSeoPresetFactoryHelper::associativeArray($item, 'items', 'a string or an associative array');
+
             $url = self::expectString($item['url'] ?? $item['item'] ?? null, 'items.url');
             $name = isset($item['name']) && is_string($item['name']) ? $item['name'] : null;
             $builder->addItem($url, $name);

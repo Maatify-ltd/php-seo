@@ -88,7 +88,7 @@ final class EcommerceSeoPresetFactory
 
         if (array_key_exists('seller', $offer)) {
             $seller = is_array($offer['seller'])
-                ? DomainSeoPresetFactoryHelper::associativeArray($offer['seller'], 'offer.seller')
+                ? DomainSeoPresetFactoryHelper::associativeArray($offer['seller'], 'offer.seller', 'a string or an associative array')
                 : DomainSeoPresetFactoryHelper::expectString($offer['seller'], 'offer.seller', 'a string or an associative array');
 
             $builder->setSeller($seller);

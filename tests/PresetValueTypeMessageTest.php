@@ -6,6 +6,7 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoErrorCode;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
 use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 use Maatify\Seo\Page\Factory\ContentSeoPresetFactory;
@@ -46,6 +47,8 @@ function presetTypeOffer(array $offer): callable
 }
 
 $service = static fn(mixed $areaServed): callable => static fn() => LocalBusinessSeoPresetFactory::servicePage('Repair', null, ['name' => 'Repair', 'areaServed' => $areaServed], ['name' => 'Shop', 'email' => 'shop@example.com']);
+$address = static fn(mixed $address): callable => static fn() => LocalBusinessSeoPresetFactory::locationPage('Shop', null, ['name' => 'Shop', 'address' => $address]);
+$items = static fn(mixed $items): callable => static fn() => (new ReflectionMethod(SeoPagePresetFactory::class, 'category'))->invoke(null, 'Mugs', null, $items);
 
 $wrongTypes = [
     ['product.name', 'a string, int given', presetTypeProduct(['name' => 5])],
@@ -56,6 +59,13 @@ $wrongTypes = [
     ['offer.condition', 'a string or an OfferItemConditionEnum case, int given', presetTypeOffer(['condition' => 1])],
     ['offer.seller', 'a string or an associative array, int given', presetTypeOffer(['seller' => 7])],
     ['service.areaServed', 'a string or an associative array, int given', $service(7)],
+    ['offer.seller', 'a string or an associative array, list given', presetTypeOffer(['seller' => ['x']])],
+    ['service.areaServed', 'a string or an associative array, list given', $service(['x'])],
+    ['business.address', 'an associative array, string given', $address('Cairo')],
+    ['business.address', 'an associative array, list given', $address(['Cairo'])],
+    ['items', 'a string or an associative array, int given', $items([5])],
+    ['items', 'a string or an associative array, list given', $items([['https://example.com/mug']])],
+    ['items', 'a string or an associative array, ' . ProductJsonLdBuilder::class . ' given', $items([new ProductJsonLdBuilder()])],
     ['author.name', 'a string, array given', static fn() => ContentSeoPresetFactory::authorPage('Sara', null, ['name' => []])],
     ['items.url', 'a string, int given', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => 5]])],
     ['canonicalUrl', 'a string, int given', static fn() => SeoPagePresetFactory::generic('Mug', null, ['canonicalUrl' => 5])],
@@ -68,6 +78,10 @@ foreach ($wrongTypes as [$field, $reason, $callback]) {
 foreach (['', null] as $empty) {
     presetTypeAssertError('an empty value', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [product.name] must not be empty.', presetTypeProduct(['name' => $empty]));
     presetTypeAssertError('an empty item URL', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items.url] must not be empty.', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => $empty]]));
+}
+
+foreach (['offer.seller' => presetTypeOffer(['seller' => []]), 'service.areaServed' => $service([]), 'business.address' => $address(null)] as $field => $callback) {
+    presetTypeAssertError('an empty ' . $field, SeoErrorCode::INVALID_EMPTY_FIELD, "Field [{$field}] must not be empty.", $callback);
 }
 
 echo "Preset value type message tests passed\n";

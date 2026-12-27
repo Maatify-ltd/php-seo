@@ -108,11 +108,18 @@ final class DomainSeoPresetFactoryHelper
         return self::expectString($data[$key], $field);
     }
 
-    /** @return array<string, mixed> */
-    public static function associativeArray(mixed $value, string $field): array
+    /**
+     * @param string $accepted what the field accepts, for the message about a value of another type
+     * @return array<string, mixed>
+     */
+    public static function associativeArray(mixed $value, string $field, string $accepted = 'an associative array'): array
     {
-        if (!is_array($value) || $value === [] || array_is_list($value)) {
-            throw SeoInvalidArgumentException::invalidSchemaEntry($field);
+        if ($value === null || $value === '' || $value === []) {
+            throw SeoInvalidArgumentException::emptyField($field);
+        }
+
+        if (!is_array($value) || array_is_list($value)) {
+            throw SeoInvalidArgumentException::invalidValue($field, "Expected {$accepted}, " . (is_array($value) ? 'list' : get_debug_type($value)) . ' given.');
         }
 
         $normalized = [];
