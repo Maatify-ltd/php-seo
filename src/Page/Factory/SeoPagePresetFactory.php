@@ -24,6 +24,7 @@ use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
+use Maatify\Seo\Social\Factory\SocialImageFactory;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 
 /**
@@ -34,6 +35,7 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
  *   `allowedQueryParams` (list of names)
  * - `robots` (string, list of strings, or MetaRobotsBuilder)
  * - `imageUrl` (string), the sharing image; without it, a product or an article uses its own first image
+ * - `imageAlt` (string), the text of the sharing image for people who cannot see it
  * - `siteName`, `locale`, `openGraphType`, `twitterCard`, `twitterSite`, `twitterCreator` (strings)
  * - `breadcrumbs` (list of arrays with `name` and the full `url`)
  * - `extraSchemas` (list of arrays, JsonLdSchemaDTO objects, or JSON-LD builders)
@@ -296,8 +298,11 @@ final class SeoPagePresetFactory
             }
         }
         $imageUrl = self::stringOption($options, 'imageUrl');
+        $imageAlt = self::stringOption($options, 'imageAlt');
         if ($imageUrl !== null && trim($imageUrl) !== '') {
             DomainSeoPresetFactoryHelper::expectImageUrl($imageUrl, 'imageUrl');
+        } else {
+            $imageAlt = null;
         }
         $twitterCard = self::twitterCard($options);
         $openGraphType = self::stringOption($options, 'openGraphType') ?? $defaultOgType;
@@ -314,10 +319,12 @@ final class SeoPagePresetFactory
             ->openGraphUrl($canonical)
             ->openGraphType($openGraphType)
             ->openGraphImage($imageUrl)
+            ->openGraphImageAlt($imageAlt)
             ->twitterTitle($title)
             ->twitterDescription($description)
             ->twitterCard($twitterCard)
             ->twitterImage($imageUrl)
+            ->twitterImageAlt($imageAlt)
             ->siteName(self::stringOption($options, 'siteName'))
             ->locale(self::stringOption($options, 'locale'))
             ->twitterSite(self::stringOption($options, 'twitterSite'))
@@ -435,8 +442,9 @@ final class SeoPagePresetFactory
         }
 
         $imageUrl = self::stringOption($options, 'imageUrl');
-        if ($imageUrl !== null) {
-            $social->setImage($imageUrl);
+        if ($imageUrl !== null && trim($imageUrl) !== '') {
+            $imageAlt = self::stringOption($options, 'imageAlt');
+            $social->setImage($imageAlt === null ? $imageUrl : SocialImageFactory::fromUrlWithAlt($imageUrl, $imageAlt));
         }
 
         $siteName = self::stringOption($options, 'siteName');

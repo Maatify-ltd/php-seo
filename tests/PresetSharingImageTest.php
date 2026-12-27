@@ -8,6 +8,8 @@ use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Page\Factory\ContentSeoPresetFactory;
 use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
 use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
+use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
+use Maatify\Seo\Validation\Service\OpenGraphProtocolValidator;
 
 /*
  * A product or an article shares its own image, and a page without an image does not ask for a large image card.
@@ -47,5 +49,23 @@ presetSharingImageAssert('the card option wins', [$a, 'summary'], SeoPagePresetF
 presetSharingImageAssert('product without an image', [null, 'summary'], SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug']));
 presetSharingImageAssert('page without an image', [null, 'summary'], SeoPagePresetFactory::generic('Page'));
 presetSharingImageAssert('home with an image', [$a, 'summary_large_image'], SeoPagePresetFactory::home('Page', null, ['imageUrl' => $a]));
+
+$withAlt = SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'image' => $a], ['imageAlt' => 'A "red" mug']);
+$withoutImage = SeoPagePresetFactory::generic('Page', null, ['imageAlt' => 'A red mug']);
+$tags = array_column($withAlt->socialTags, 'content', 'name');
+foreach ([
+    'alt of both images' => [['A "red" mug', 'A "red" mug'], [$tags['og:image:alt'] ?? null, $tags['twitter:image:alt'] ?? null]],
+    'alt in the meta tags' => [['A "red" mug', 'A "red" mug'], [$withAlt->metaTags->openGraphImageAlt, $withAlt->metaTags->twitterImageAlt]],
+    'alt in the html, once each' => [2, substr_count($withAlt->html, 'content="A &quot;red&quot; mug"')],
+    'an alt gives no info about a missing one' => [[], array_filter((new OpenGraphProtocolValidator())->validate($withAlt)->diagnostics, static fn(SeoCompanionDiagnosticDTO $diagnostic): bool => $diagnostic->code === 'missing_og_image_alt')],
+    'an alt without an image' => [[SeoPagePresetFactory::generic('Page')->html, null], [$withoutImage->html, $withoutImage->metaTags->openGraphImageAlt]],
+    'an alt with a blank image' => [SeoPagePresetFactory::generic('Page')->html, SeoPagePresetFactory::generic('Page', null, ['imageUrl' => ' ', 'imageAlt' => 'A red mug'])->html],
+    'a blank alt' => [SeoPagePresetFactory::generic('Page', null, ['imageUrl' => $a])->html, SeoPagePresetFactory::generic('Page', null, ['imageUrl' => $a, 'imageAlt' => ' '])->html],
+] as $label => [$expected, $actual]) {
+    if ($expected !== $actual) {
+        fwrite(STDERR, "Assertion failed: {$label}\nExpected: " . json_encode($expected) . "\nActual: " . json_encode($actual) . "\n");
+        exit(1);
+    }
+}
 
 echo "Preset sharing image tests passed\n";
