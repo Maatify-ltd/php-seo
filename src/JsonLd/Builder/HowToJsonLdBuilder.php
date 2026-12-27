@@ -64,7 +64,7 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
             $step['url'] = $url;
         }
         if ($image !== null) {
-            $step['image'] = $image;
+            $step['image'] = is_array($image) ? $this->reindexList($image) : $image;
         }
 
         $normalizedSteps = array_map($this->normalizeStep(...), $this->existingValues('step'));
