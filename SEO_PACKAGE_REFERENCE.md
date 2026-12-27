@@ -42,7 +42,7 @@ Each capability is a directory under `src/`, divided by responsibility: for exam
 | SeoOverride | Stored per-entity overrides | — |
 | MetadataTransfer | Import and export of overrides and redirects | SeoOverride, Redirect |
 | Redirect | Stored redirects and redirect decisions | — |
-| Page | Page presets, the fluent builder, head rendering, and the page payload | Metadata, JsonLd, Redirect, Robots, Sitemap, Social |
+| Page | Page presets, the fluent builder, head rendering, and the page payload | Metadata, Hreflang, JsonLd, Redirect, Robots, Sitemap, Social |
 | Preview | Search-result and social previews | Metadata, Page |
 | Social | Open Graph and Twitter Card builders | — |
 | Hreflang | Hreflang links and tag normalization | — |

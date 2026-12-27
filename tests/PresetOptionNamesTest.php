@@ -17,7 +17,7 @@ use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 /** @param callable(array<string, mixed>): mixed $call */
 function presetOptionNamesAssert(string $label, callable $call): void
 {
-    $call(['canonicalUrl' => 'https://example.com/a', 'robots' => 'noindex', 'imageUrl' => 'https://example.com/a.jpg', 'siteName' => 'Site', 'locale' => 'ar_EG', 'openGraphType' => 'website', 'twitterCard' => 'summary', 'twitterSite' => '@site', 'twitterCreator' => '@me', 'breadcrumbs' => [['name' => 'Home', 'url' => 'https://example.com']], 'extraSchemas' => []]);
+    $call(['canonicalUrl' => 'https://example.com/a', 'robots' => 'noindex', 'imageUrl' => 'https://example.com/a.jpg', 'siteName' => 'Site', 'locale' => 'ar_EG', 'openGraphType' => 'website', 'twitterCard' => 'summary', 'twitterSite' => '@site', 'twitterCreator' => '@me', 'breadcrumbs' => [['name' => 'Home', 'url' => 'https://example.com']], 'extraSchemas' => [], 'hreflang' => ['ar' => 'https://example.com/ar']]);
     $call(['canonicalBaseUrl' => 'https://example.com', 'canonicalPath' => 'a', 'queryParams' => ['page' => 2], 'allowedQueryParams' => ['page']]);
 
     foreach ([['canonicalURL' => 'https://example.com/a'], ['canonical' => 'https://example.com/a', 'robots' => 'noindex'], ['canonicalUrl' => 'https://example.com/a', 'image' => 'a.jpg']] as $options) {

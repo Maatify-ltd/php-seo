@@ -35,7 +35,7 @@ $headHtml = $preset->html;
 ```
 
 `SeoPagePresetOutputDTO` serializes these top-level fields: `meta_tags`,
-`canonical_url`, `robots`, `social_tags`, `social_html`, `schemas`, and `html`.
+`canonical_url`, `robots`, `social_tags`, `social_html`, `schemas`, `html`, and `hreflang_links`.
 The following selected serialized values are flattened from the exact input
 above; the runnable example prints the full nested DTO:
 
@@ -90,6 +90,7 @@ Every preset accepts these options. All of them are optional, and any other name
 | `openGraphType` | `og:type` | `website`, `product`, or `article` |
 | `twitterCard` | `summary` or `summary_large_image` | `summary_large_image` with an image, or `summary` without one |
 | `twitterSite`, `twitterCreator` | the accounts of the site and the author, such as `@example` | left out |
+| `hreflang` | the language versions of the page, such as `['ar' => 'https://example.com/ar']`, the page itself included | no hreflang links |
 | `breadcrumbs` | a list of arrays with `name` and `url` | no `BreadcrumbList` schema |
 | `extraSchemas` | a list of schema arrays, `JsonLdSchemaDTO` objects, or JSON-LD builders | — |
 
@@ -209,7 +210,8 @@ this serialized payload for the exact command above:
     }
   ],
   "redirect_decision": null,
-  "sitemap_xml": null
+  "sitemap_xml": null,
+  "hreflang_links": []
 }
 ```
 

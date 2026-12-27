@@ -33,6 +33,7 @@ final readonly class SeoPageRenderService
         return new SeoPagePayloadDTO(
             metaTags: $this->metaGeneratorService->generate($this->createMetaCommand($command)),
             schemas: $this->generateSchemas($command),
+            hreflangLinks: $command->hreflangLinks,
         );
     }
 
@@ -44,6 +45,7 @@ final readonly class SeoPageRenderService
         return new SeoPagePayloadDTO(
             metaTags: $this->metaGeneratorService->generate($this->createMetaCommand($command)),
             schemas: $this->generateSchemas($command),
+            hreflangLinks: $command->hreflangLinks,
             redirectDecision: $this->resolveRedirect($command->entityType, $command->languageId, $requestedSlug, $requestedPath),
         );
     }
@@ -69,6 +71,7 @@ final readonly class SeoPageRenderService
         return new SeoPagePayloadDTO(
             metaTags: $this->metaGeneratorService->generate($this->createMetaCommand($command)),
             schemas: $this->generateSchemas($command),
+            hreflangLinks: $command->hreflangLinks,
             sitemapXml: $sitemapXml,
         );
     }

@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace Maatify\Seo\Page\Command;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
+use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\JsonLd\DTO\BreadcrumbListDTO;
 
-/** The defaults, entity identity, schemas, and breadcrumbs of one page, for SeoPageRenderService. */
+/** The defaults, entity identity, schemas, breadcrumbs, and hreflang links of one page, for SeoPageRenderService. */
 final readonly class RenderSeoPageCommand
 {
+    /** @var list<HreflangLinkDTO> */
+    public array $hreflangLinks;
+
     /**
      * @param array<mixed> $schemas
+     * @param array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $hreflangLinks the language versions of the page, such as `['ar' => 'https://…']`
      */
     public function __construct(
         public string $entityType,
@@ -24,7 +30,10 @@ final readonly class RenderSeoPageCommand
         public string $robots = 'index,follow',
         public array $schemas = [],
         public ?BreadcrumbListDTO $breadcrumbs = null,
+        array $hreflangLinks = [],
     ) {
+        $this->hreflangLinks = (new HreflangLinkBuilder())->addMany($hreflangLinks)->all();
+
         if (trim($this->entityType) === '') {
             throw SeoInvalidArgumentException::emptyField('entityType');
         }
