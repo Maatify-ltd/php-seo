@@ -56,7 +56,7 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
                 }
             }
 
-            if (!is_array($item) || $bounds === [] || array_intersect(['@value', '@list', '@set'], array_keys($item)) !== []) {
+            if (!is_array($item) || ($item !== [] && array_is_list($this->reindexList($item))) || $bounds === [] || array_intersect(['@value', '@list', '@set'], array_keys($item)) !== []) {
                 return $item;
             }
 
@@ -186,8 +186,8 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
             return $this->defaultTypedValue($statement, 'ListItem');
         }
 
-        // A value that is not a node, such as a number or an object with `@value`, stays as given.
-        if (!is_array($statement) || $statement === [] || array_intersect(['@value', '@list', '@set'], array_keys($statement)) !== []) {
+        // A value that is not a node, such as a number, a list, or an object with `@value`, stays as given.
+        if (!is_array($statement) || array_is_list($this->reindexList($statement)) || array_intersect(['@value', '@list', '@set'], array_keys($statement)) !== []) {
             return $statement;
         }
 

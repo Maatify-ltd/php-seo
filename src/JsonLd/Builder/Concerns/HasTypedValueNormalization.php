@@ -109,6 +109,7 @@ trait HasTypedValueNormalization
 
     /**
      * An empty value describes nothing, and a node with only an `@id` refers to a node that has its own type.
+     * A list is not a node, so a list inside a list stays as given.
      * An object with `@value`, `@list`, or `@set` is not a node, so it cannot have an entity type. The nodes inside
      * `@list` and `@set` get the type instead, and text inside them stays as given.
      *
@@ -124,7 +125,7 @@ trait HasTypedValueNormalization
             });
         }
 
-        if (is_array($value) && $value !== [] && array_keys($value) !== ['@id'] && !isset($value['@type']) && array_intersect(['@value', '@list', '@set'], array_keys($value)) === []) {
+        if (is_array($value) && !array_is_list($this->reindexList($value)) && array_keys($value) !== ['@id'] && !isset($value['@type']) && array_intersect(['@value', '@list', '@set'], array_keys($value)) === []) {
             $value['@type'] = $type;
         }
 

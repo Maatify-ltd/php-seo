@@ -14,6 +14,7 @@ use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ReviewJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ShippingServiceJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\WebPageJsonLdBuilder;
 
 function jsonLdValueListAssertSame(string $label, mixed $expected, mixed $actual): void
@@ -212,6 +213,51 @@ foreach (glob(dirname(__DIR__) . '/src/JsonLd/Builder/*JsonLdBuilder.php') ?: []
 if ($references < 100) {
     throw new RuntimeException("Expected to check at least 100 references, checked {$references}.");
 }
+
+// A list directly inside a list is not a node, so it stays a list, whichever builder gets it.
+$checkedNestedLists = 0;
+foreach (glob(dirname(__DIR__) . '/src/JsonLd/Builder/*JsonLdBuilder.php') ?: [] as $file) {
+    $class = 'Maatify\\Seo\\JsonLd\\Builder\\' . basename($file, '.php');
+    if (!is_subclass_of($class, AbstractJsonLdBuilder::class)) {
+        continue;
+    }
+
+    foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+        $takesValues = preg_match('/^(set|add)./', $method->getName()) === 1
+            && $method->getNumberOfRequiredParameters() === 1
+            && str_contains((string) $method->getParameters()[0]->getType(), 'array');
+        // These methods take the values of an enum, or items with a required name.
+        if (!$takesValues || in_array($method->getName(), ['setEventStatus', 'setItemCondition', 'setRefundType', 'setReturnMethod', 'addItems'], true)) {
+            continue;
+        }
+
+        $builder = new $class();
+        $method->invoke($builder, [[['name' => 'A']], [2 => ['name' => 'B']]]);
+        jsonLdValueListAssertSame("{$class}::{$method->getName()} does not turn a nested list into a node", 0, preg_match('/"0":|"@type":"[^"]+","2":|"2":[^]]*"@type"/', $builder->toJson()));
+        ++$checkedNestedLists;
+    }
+}
+if ($checkedNestedLists < 100) {
+    throw new RuntimeException("Expected to check at least 100 methods, checked {$checkedNestedLists}.");
+}
+jsonLdValueListAssertSame(
+    'a nested list next to a node',
+    [[['name' => 'A']], ['name' => 'B', '@type' => 'Place']],
+    (new JobPostingJsonLdBuilder())->setJobLocation([[['name' => 'A']], ['name' => 'B']])->toArray()['jobLocation'],
+);
+$nestedConditions = [[['shippingRate' => ['value' => 1]]]];
+jsonLdValueListAssertSame('the nodes in a nested list stay as given', $nestedConditions, (new ShippingServiceJsonLdBuilder())->setShippingConditions($nestedConditions)->toArray()['shippingConditions']);
+jsonLdValueListAssertSame('an empty rating still gets the bounds', [['bestRating' => 5.0, '@type' => 'Rating']], (new ReviewJsonLdBuilder())->setReviewRating([[]], 5.0)->toArray()['reviewRating']);
+jsonLdValueListAssertSame(
+    'rating bounds skip a nested list',
+    [[['ratingValue' => 4]], ['@type' => 'Rating', 'ratingValue' => 3, 'bestRating' => 5.0]],
+    (new ReviewJsonLdBuilder())->setReviewRating([[['ratingValue' => 4]], 3], 5.0)->toArray()['reviewRating'],
+);
+jsonLdValueListAssertSame(
+    'a nested list in the notes of a review stays as given',
+    ['@type' => 'ItemList', 'itemListElement' => [[['name' => 'A']], ['@type' => 'ListItem', 'name' => 'B', 'position' => 2]]],
+    (new ReviewJsonLdBuilder())->setPositiveNotes([[['name' => 'A']], 'B'])->toArray()['positiveNotes'],
+);
 jsonLdValueListAssertSame(
     'a reference that gets rating bounds is a node and gets the type',
     ['@id' => '#r', 'bestRating' => 5.0, '@type' => 'Rating'],
