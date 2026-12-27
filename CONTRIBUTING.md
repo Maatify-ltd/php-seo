@@ -62,7 +62,7 @@ bash scripts/ci/mysql-persistence-integration.sh
 bash scripts/ci/consumer-verification.sh
 ```
 
-Both scripts fail when the required local database configuration or service is unavailable. The Integration script repeats its test and checks cleanup; the Consumer Verification Harness installs the package through Composer from a separate consumer root and uses the package's production autoload. SQLite, mocks, and fakes are not substitutes for these real persistence gates. See [docs/CI.md](docs/CI.md) for database setup, matrix details, and complete local/CI parity requirements.
+Both scripts fail when the required local database configuration or service is unavailable. The Integration script repeats its test and checks cleanup; the Consumer Verification Harness installs the package through Composer from a separate consumer root and uses the package's production autoload. SQLite, mocks, and fakes are not substitutes for these real persistence gates. See [docs/CI.md](https://github.com/Maatify/php-seo/blob/main/docs/CI.md) for database setup, matrix details, and complete local/CI parity requirements.
 
 ## Pull Requests and Public Contracts
 

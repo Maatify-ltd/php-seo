@@ -1,9 +1,13 @@
-# Repository-development governance assets stay in Git but are not shipped in
+# Files for the development of the package stay in Git but are not shipped in
 # distributed package archives.
 /.agents export-ignore
 /.gitattributes export-ignore
-/.github/ISSUE_TEMPLATE export-ignore
-/.github/PULL_REQUEST_TEMPLATE.md export-ignore
+/.github export-ignore
 /AGENTS.md export-ignore
+/consumer-harness export-ignore
+/docs/CI.md export-ignore
 /docs/decisions export-ignore
 /docs/php-engineering-standards export-ignore
+/docs/proposals export-ignore
+/docs/roadmap export-ignore
+/scripts export-ignore

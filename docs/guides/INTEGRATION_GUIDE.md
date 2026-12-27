@@ -113,7 +113,6 @@ use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
 use Maatify\Seo\Redirect\Service\RedirectCommandService;
 use Maatify\Seo\Redirect\Service\RedirectQueryService;
-use PDO;
 
 // The Host owns these connection values and PDO lifecycle.
 $pdo = new PDO($hostDsn, $hostUser, $hostPassword, [

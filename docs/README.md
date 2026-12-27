@@ -44,9 +44,9 @@ Governance (repository only, not included in package archives)
   [namespace migration guide](guides/NAMESPACE_MIGRATION.md).
 - Use the [SEO library handbook](SEO/library/README.md) and its architecture
   contracts for detailed current behavior.
-- See [CI operations](CI.md) for local verification commands and configured
+- See [CI operations](https://github.com/Maatify/php-seo/blob/main/docs/CI.md) for local verification commands and configured
   checks.
-- Review the [roadmap](roadmap/ROADMAP.md) for the accepted future work and its
+- Review the [roadmap](https://github.com/Maatify/php-seo/blob/main/docs/roadmap/ROADMAP.md) for the accepted future work and its
   link to the active admin control-layer proposal.
 
 When a claim concerns current package behavior, check the executable truth and
