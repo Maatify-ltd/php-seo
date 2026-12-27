@@ -50,13 +50,7 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setEventStatus(string|array|EventStatusTypeEnum $eventStatus): static
     {
-        if ($eventStatus === []) {
-            throw SeoInvalidArgumentException::emptyField('eventStatus');
-        }
-
-        $url = static fn(string|EventStatusTypeEnum $value): string => self::schemaOrgEnumValue($value, EventStatusTypeEnum::class, 'eventStatus');
-
-        return $this->set('eventStatus', is_array($eventStatus) ? array_map($url, array_values($eventStatus)) : $url($eventStatus));
+        return $this->set('eventStatus', self::schemaOrgEnumValues($eventStatus, EventStatusTypeEnum::class, 'eventStatus'));
     }
     /**
      * Writes the `https://schema.org/` URL of the value.

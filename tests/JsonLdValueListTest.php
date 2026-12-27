@@ -36,8 +36,14 @@ foreach (glob(dirname(__DIR__) . '/src/JsonLd/Builder/*JsonLdBuilder.php') ?: []
             continue;
         }
 
-        // The event status takes the values of an enum, not nodes.
-        [$a, $b] = $method->getName() === 'setEventStatus' ? ['EventMovedOnline', 'EventRescheduled'] : [['name' => 'A'], ['name' => 'B']];
+        // These setters take the values of an enum, not nodes.
+        [$a, $b] = match ($method->getName()) {
+            'setEventStatus' => ['EventMovedOnline', 'EventRescheduled'],
+            'setItemCondition' => ['NewCondition', 'UsedCondition'],
+            'setRefundType' => ['ExchangeRefund', 'FullRefund'],
+            'setReturnMethod' => ['ReturnByMail', 'ReturnInStore'],
+            default => [['name' => 'A'], ['name' => 'B']],
+        };
         $builder = new $class();
         $method->invoke($builder, [$a, $b]);
         foreach ($builder->toArray() as $property => $value) {
@@ -236,7 +242,13 @@ foreach (glob(dirname(__DIR__) . '/src/JsonLd/Builder/*JsonLdBuilder.php') ?: []
         $arguments = [];
         foreach (array_slice($method->getParameters(), 0, $method->getNumberOfRequiredParameters()) as $parameter) {
             $type = (string) $parameter->getType();
-            $arguments[] = str_contains($type, 'array') ? ['name' => 'New'] : (str_contains($type, 'int') ? 5 : 'New');
+            $arguments[] = match (true) {
+                // The values of an enum.
+                $parameter->getName() === 'returnPolicyCategory' => 'MerchantReturnNotPermitted',
+                str_contains($type, 'array') => ['name' => 'New'],
+                str_contains($type, 'int') => 5,
+                default => 'New',
+            };
         }
         $add = static function (array $stored) use ($class, $method, $arguments): array {
             $builder = new $class();
