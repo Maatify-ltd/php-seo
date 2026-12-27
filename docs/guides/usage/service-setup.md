@@ -75,9 +75,11 @@ $pageRenderer = new SeoPageRenderService($metaGenerator, new SchemaGeneratorServ
 
 ## 5. Render a page
 
-The title and description of your team, when they exist, replace the defaults:
+The title and description of your team, when they exist, replace the defaults. `social` holds the sharing image, `og:type`,
+and the site name. Without it, the page has no sharing image, `og:type`, or `twitter:card`:
 
 ```php
+use Maatify\Seo\Metadata\DTO\SocialDefaultsDTO;
 use Maatify\Seo\Page\Command\RenderSeoPageCommand;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
@@ -88,6 +90,11 @@ $payload = $pageRenderer->render(new RenderSeoPageCommand(
     defaultTitle: 'Running Shoes',
     defaultDescription: 'Light shoes for every road.',
     slug: 'running-shoes',
+    social: new SocialDefaultsDTO(
+        imageUrl: 'https://example.com/shoes.jpg',
+        type: 'product',
+        siteName: 'Example Store',
+    ),
 ));
 
 echo (new SeoHeadHtmlRenderer())->renderPayload($payload);
