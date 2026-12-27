@@ -196,6 +196,7 @@ All notable changes to this project will be documented in this file.
 - **Changed:** The guides use plain words instead of internal project terms, and their longest paragraphs are now lists and tables.
 - **Changed:** Files for the development of the package, such as the roadmap, the CI guide, and scripts, are no longer in the installed package. The documentation links to them on GitHub.
 - **Added:** The public methods whose name does not say enough, such as `softDelete()`, `importArray()`, and `renderPayload()`, now have a description in the source.
+- **Added:** An [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md) from `v1.0.0-rc.2`, with the changes of each feature and what to do. The namespace migration guide no longer says that method signatures and output are the same.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
