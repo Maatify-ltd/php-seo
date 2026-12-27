@@ -211,6 +211,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** The usage guide now leads from its task table to `FluentSeoBuilder::noIndex()`. It led to `MetaRobotsBuilder` only, whose tag next to the builder gave the page two robots tags.
 - **Added:** `scripts/ci/release-artifact.php` checks the package archives and the documents of a prepared version, and CI runs it. It is a repository tool and is not part of the package.
 - **Changed (breaking):** The product presets throw `SeoInvalidArgumentException` for a `ratingValue` outside its scale, such as `87` without `bestRating`. They wrote it before, and `SeoMetaValidator` then reported it.
+- **Changed (breaking):** A sitemap `loc` with a fragment, such as `https://example.com/a#b`, throws `SeoInvalidArgumentException`, in the DTOs and in raw arrays. It was written before, and `SitemapProtocolValidator` reported it as an error. The URLs of images, videos, and language versions may still have one.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

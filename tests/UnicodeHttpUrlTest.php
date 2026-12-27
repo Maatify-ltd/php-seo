@@ -64,6 +64,9 @@ foreach (['', ':', ':0', ':80', ':65535'] as $port) {
     }
 }
 
+// A sitemap lists whole pages, so the address of a page or sitemap file has no fragment.
+$wholePages = ['sitemap loc', 'sitemap index loc', 'raw sitemap loc', 'raw sitemap index loc'];
+
 $isCanonicalValid = static fn(string $url): bool => SeoMetaValidator::validate([
     'title' => 'A valid page title',
     'description' => 'A description that is long enough to stay above the default lower limit.',
@@ -72,6 +75,7 @@ $isCanonicalValid = static fn(string $url): bool => SeoMetaValidator::validate([
 
 $accepted = [
     'https://example.com/ar/منتج?لون=أحمر#وصف',
+    'https://example.com/ar/منتج?لون=أحمر',
     'https://my_host.example.com/',
     'HTTP://example.com:8080/?filter[color]=red',
     'https://user:pass@example.com/',
@@ -96,7 +100,8 @@ $rejected = [
 ];
 foreach ([...$htmlAndRobots, ...$sitemap] as $name => $surface) {
     foreach ($accepted as $url) {
-        unicodeUrlAssertSame($name . ' accepts ' . $url, null, unicodeUrlErrorCode($surface, $url));
+        $expected = in_array($name, $wholePages, true) && str_contains($url, '#') ? SeoErrorCode::INVALID_URL : null;
+        unicodeUrlAssertSame($name . ' with ' . $url, $expected, unicodeUrlErrorCode($surface, $url));
     }
     foreach ($rejected as $url) {
         unicodeUrlAssertSame($name . ' rejects ' . json_encode($url, JSON_INVALID_UTF8_SUBSTITUTE), SeoErrorCode::INVALID_URL, unicodeUrlErrorCode($surface, $url));

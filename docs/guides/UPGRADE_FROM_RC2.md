@@ -79,6 +79,7 @@ migration.
 | A sitemap file with more than 50,000 entries or 52,428,800 bytes was written | It throws | [Split the URLs](usage/sitemaps.md#more-than-50000-urls) |
 | An unknown array key, such as `lastMod`, was ignored | It throws and lists the keys | Use the correct name, such as `lastmod` |
 | `mailto:`, `ftp:`, and other URLs were accepted | Only absolute HTTP and HTTPS URLs are accepted | Remove the other URLs |
+| The `loc` of a page or sitemap file with a fragment, such as `/shoes#size`, was written | It throws | List the page once, without the fragment |
 | `priority` was rounded to one decimal | It is written as given | Round it yourself if you need to |
 | Image and news elements had another order, such as `image:title` before `image:caption` | They follow the order of Google's schemas | Change a test that compares the exact XML |
 | A robots.txt path such as `admin` was written | It throws, because no crawler matches it | Write `/admin` |

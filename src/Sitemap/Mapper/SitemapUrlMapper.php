@@ -19,4 +19,19 @@ final class SitemapUrlMapper
     {
         return HttpUrlEncoder::toAscii($url, $field);
     }
+
+    /**
+     * Returns the address of a page or sitemap file. A part after `#` is not a page of its own, so it is rejected.
+     *
+     * @throws SeoInvalidArgumentException when the URL is invalid, has a fragment, or its host is not ASCII
+     */
+    public static function toSitemapLoc(string $url, ?string $field = null): string
+    {
+        $loc = self::toSitemapUrl($url, $field);
+        if (str_contains($loc, '#')) {
+            throw SeoInvalidArgumentException::invalidUrl($url, 'a sitemap lists whole pages, so leave out the part from # on.', $field);
+        }
+
+        return $loc;
+    }
 }

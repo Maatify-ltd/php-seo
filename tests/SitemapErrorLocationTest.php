@@ -32,6 +32,7 @@ $cases = [
     'news' => [static fn() => $urls($good + ['news' => [['title' => 'Title']]]), 'Entry [urls[2].news[0]]: Field [publicationName] must not be empty.', SeoErrorCode::INVALID_EMPTY_FIELD],
     'a named entry' => [static fn() => (new SitemapXmlStringRenderer())->renderUrlSet(['home' => ['loc' => '/a']]), "Entry [urls[home]]: Field [loc]: URL [/a] is invalid: {$needsUrl}", SeoErrorCode::INVALID_URL],
     'an index entry' => [static fn() => $index(['loc' => '/a.xml']), "Entry [sitemaps[1]]: Field [loc]: URL [/a.xml] is invalid: {$needsUrl}", SeoErrorCode::INVALID_URL],
+    'a fragment' => [static fn() => $urls(['loc' => 'https://example.com/a#b']), 'Entry [urls[2]]: Field [loc]: URL [https://example.com/a#b] is invalid: a sitemap lists whole pages, so leave out the part from # on.', SeoErrorCode::INVALID_URL],
     'a DTO' => [static fn() => new SitemapUrlDTO('/a'), "Field [loc]: URL [/a] is invalid: {$needsUrl}", SeoErrorCode::INVALID_URL],
     'the generator' => [static fn() => (new SitemapGeneratorService())->generateUrlSitemap([new SitemapUrlDTO('https://example.com/a'), $good]), 'Field [urls[1]] is invalid: must be a SitemapUrlDTO.', SeoErrorCode::INVALID_VALUE],
 ];
