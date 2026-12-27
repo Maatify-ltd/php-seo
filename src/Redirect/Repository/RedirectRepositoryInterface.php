@@ -11,6 +11,10 @@ use Maatify\Seo\Redirect\DTO\RedirectDTO;
 /** The storage of redirects. PdoRedirectRepository is the implementation of the package. */
 interface RedirectRepositoryInterface
 {
+    /**
+     * Returns the ID. An identity that belongs to a soft-deleted record can be used again, and one that belongs to an
+     * active record throws SeoCodeAlreadyExistsException.
+     */
     public function create(CreateRedirectCommand $command): int;
 
     /**

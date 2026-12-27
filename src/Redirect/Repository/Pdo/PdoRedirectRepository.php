@@ -21,6 +21,7 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
         PdoErrorMode::requireExceptions($pdo);
     }
 
+    /** Takes the row of a soft-deleted redirect with the same identity, and keeps its ID. */
     public function create(CreateRedirectCommand $command): int
     {
         try {
@@ -34,11 +35,32 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
             $stmt->execute();
         } catch (\PDOException $e) {
             if (str_starts_with((string) $e->getCode(), '23')) {
+                $restoredId = $this->replaceSoftDeleted($command);
+                if ($restoredId !== null) {
+                    return $restoredId;
+                }
+
                 throw SeoCodeAlreadyExistsException::forUniqueKey($command->entityType . ':' . (string) $command->languageId . ':' . $command->requestedSlug);
             }
             throw $e;
         }
         return (int) $this->pdo->lastInsertId();
+    }
+
+    /** Returns null when no soft-deleted row has the identity, so an active row is never changed. */
+    private function replaceSoftDeleted(CreateRedirectCommand $command): ?int
+    {
+        $stmt = $this->pdo->prepare('UPDATE maa_seo_redirects SET requested_slug = :new_requested_slug, target_entity_type = :target_entity_type, target_entity_id = :target_entity_id, http_status = :http_status, created_at = CURRENT_TIMESTAMP, deleted_at = NULL WHERE entity_type = :entity_type AND language_id = :language_id AND requested_slug = :requested_slug AND deleted_at IS NOT NULL');
+        $stmt->bindValue('new_requested_slug', $command->requestedSlug);
+        $stmt->bindValue('target_entity_type', $command->targetEntityType);
+        $stmt->bindValue('target_entity_id', $command->targetEntityId);
+        $stmt->bindValue('http_status', $command->httpStatus, PDO::PARAM_INT);
+        $stmt->bindValue('entity_type', $command->entityType);
+        $stmt->bindValue('language_id', $command->languageId, PDO::PARAM_INT);
+        $stmt->bindValue('requested_slug', $command->requestedSlug);
+        $stmt->execute();
+
+        return $stmt->rowCount() === 0 ? null : $this->findActiveByRequestedSlug($command->entityType, $command->languageId, $command->requestedSlug)?->id;
     }
 
     public function update(UpdateRedirectCommand $command): bool
@@ -49,7 +71,9 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
         $stmt->bindValue('http_status', $command->httpStatus, PDO::PARAM_INT);
         $stmt->bindValue('id', $command->id, PDO::PARAM_INT);
         $stmt->execute();
-        return $stmt->rowCount() > 0 || $this->activeRowExists($command->id);
+        // No changed row means equal values, or no active row. create() can bring the row back between the two statements,
+        // so the update runs again when the row is there.
+        return $stmt->rowCount() > 0 || ($this->activeRowExists($command->id) && $stmt->execute());
     }
 
     /**

@@ -4,7 +4,7 @@
 --          should redirect to a new one (301, or 302 and 307 for a temporary move), or 410 (Gone).
 -- Soft Delete Policy: deleted_at DATETIME NULL COMMENT 'NULL = active, NOT NULL = soft-deleted.'
 -- FK Policy: No foreign keys to host tables (language_id, target_entity_id).
--- Uniqueness Policy: Unique across (entity_type, language_id, requested_slug).
+-- Uniqueness Policy: Unique across (entity_type, language_id, requested_slug). create() takes the row of a soft-deleted record.
 -- Lifecycle Policy: Redirects are kept to handle legacy URLs. May be purged if
 --                   the target entity is permanently deleted or replaced.
 -- -----------------------------------------------------------------------------

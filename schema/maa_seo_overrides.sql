@@ -4,7 +4,7 @@
 --          and Description per entity without polluting the host's primary tables.
 -- Soft Delete Policy: deleted_at DATETIME NULL COMMENT 'NULL = active, NOT NULL = soft-deleted.'
 -- FK Policy: No foreign keys to host tables (entity_id, language_id).
--- Uniqueness Policy: Unique across (entity_type, entity_id, language_id).
+-- Uniqueness Policy: Unique across (entity_type, entity_id, language_id). create() takes the row of a soft-deleted record.
 -- -----------------------------------------------------------------------------
 
 CREATE TABLE `maa_seo_overrides` (
