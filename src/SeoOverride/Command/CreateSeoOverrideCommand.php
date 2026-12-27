@@ -6,6 +6,7 @@ namespace Maatify\Seo\SeoOverride\Command;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The title and description of one entity in one language. A null or blank value keeps the page default. */
 final readonly class CreateSeoOverrideCommand
 {
     public function __construct(

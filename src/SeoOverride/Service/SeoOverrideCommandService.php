@@ -9,6 +9,7 @@ use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
 
+/** Creates, updates, and deletes SEO overrides. SeoNotFoundException means that there is no record to change. */
 final readonly class SeoOverrideCommandService
 {
     public function __construct(private SeoOverrideRepositoryInterface $repository) {}

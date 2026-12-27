@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Exception;
 
+/** The numeric codes of the exceptions in this namespace. They tell the causes of one exception class apart. */
 final class SeoErrorCode
 {
     public const INVALID_EMPTY_FIELD = 1001;

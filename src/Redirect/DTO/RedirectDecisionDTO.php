@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Redirect\DTO;
 
+/** What to answer for a request. Check the status: `shouldRedirect` is also true for 410, which has no target. */
 final readonly class RedirectDecisionDTO implements \JsonSerializable
 {
     public function __construct(

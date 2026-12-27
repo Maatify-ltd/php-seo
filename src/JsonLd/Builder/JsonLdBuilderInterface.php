@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+/** A builder of one JSON-LD node. `set()` adds any property that has no setter of its own. */
 interface JsonLdBuilderInterface
 {
     public function set(string $key, mixed $value): static;

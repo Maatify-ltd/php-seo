@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a SoftwareApplication, with its operating system, price, and rating. */
 final class SoftwareApplicationJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

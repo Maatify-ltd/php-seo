@@ -8,6 +8,7 @@ use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\Redirect\DTO\RedirectDTO;
 use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
 
+/** Reads redirects by ID, entity type, or requested slug. */
 final readonly class RedirectQueryService
 {
     public function __construct(private RedirectRepositoryInterface $repository) {}

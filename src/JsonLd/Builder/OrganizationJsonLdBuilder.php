@@ -7,6 +7,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds an Organization, LocalBusiness, Corporation, Store, or OnlineStore. */
 final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

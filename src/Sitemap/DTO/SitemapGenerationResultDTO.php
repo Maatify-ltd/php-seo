@@ -6,6 +6,7 @@ namespace Maatify\Seo\Sitemap\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** Generated sitemap XML, with its number of entries and its type. */
 final readonly class SitemapGenerationResultDTO implements \JsonSerializable
 {
     public function __construct(

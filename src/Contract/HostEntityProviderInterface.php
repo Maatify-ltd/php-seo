@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Contract;
 
+/** Tells whether an entity was removed for good, and which entity replaces it. No service of the package calls it. */
 interface HostEntityProviderInterface
 {
     /**

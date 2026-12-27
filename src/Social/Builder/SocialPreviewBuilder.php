@@ -8,6 +8,7 @@ use Maatify\Seo\Social\ValueObject\SocialImage;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
 
+/** Builds Open Graph and Twitter Card tags together from the same title, description, and image. */
 final class SocialPreviewBuilder
 {
     private OpenGraphBuilder $openGraph;

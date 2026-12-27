@@ -6,6 +6,7 @@ namespace Maatify\Seo\SeoOverride\Management\Command;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The data of a new SEO override that an admin enters. */
 final readonly class CreateSeoOverrideCommand
 {
     public function __construct(

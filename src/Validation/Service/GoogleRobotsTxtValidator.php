@@ -10,6 +10,7 @@ use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 
+/** Checks a robots.txt file against Google's rules. */
 final class GoogleRobotsTxtValidator
 {
     private const GOOGLE_PARSE_LIMIT_BYTES = 512000;

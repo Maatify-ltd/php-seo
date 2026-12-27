@@ -10,6 +10,7 @@ use Maatify\Exceptions\Exception\System\SystemMaatifyException;
 use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\Exception\SeoExceptionInterface;
 
+/** A JSON-LD schema cannot be built or encoded, for example because it contains itself or has too many levels. */
 final class JsonLdBuildException extends SystemMaatifyException implements SeoExceptionInterface
 {
     public static function encodingFailed(\JsonException $exception): self

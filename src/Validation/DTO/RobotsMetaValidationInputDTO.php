@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The robots meta directives of a page, for GoogleRobotsMetaValidator. */
 final readonly class RobotsMetaValidationInputDTO
 {
     /**

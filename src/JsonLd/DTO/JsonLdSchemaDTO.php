@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\DTO;
 
+/** A finished schema as an array. It does not check the content. */
 final readonly class JsonLdSchemaDTO implements \JsonSerializable
 {
     /**

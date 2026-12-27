@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\DTO;
 
+/** The issues that SeoMetaValidator found. */
 final readonly class SeoValidationResultDTO implements \JsonSerializable
 {
     public bool $isValid;

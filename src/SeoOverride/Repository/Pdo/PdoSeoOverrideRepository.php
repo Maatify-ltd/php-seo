@@ -12,6 +12,7 @@ use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
 use PDO;
 
+/** Stores SEO overrides in the `maa_seo_overrides` table. The PDO connection must throw exceptions. */
 final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryInterface
 {
     /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION */

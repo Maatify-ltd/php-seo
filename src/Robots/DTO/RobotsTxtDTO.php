@@ -7,6 +7,7 @@ namespace Maatify\Seo\Robots\DTO;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The content of a robots.txt file: rule groups, sitemap URLs, and comments. */
 final readonly class RobotsTxtDTO
 {
     /**

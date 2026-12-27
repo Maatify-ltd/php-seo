@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds an ItemList: an ordered list of items or page URLs. */
 final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

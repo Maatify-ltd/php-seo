@@ -8,6 +8,7 @@ use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
 
+/** Reads SEO overrides by ID or by entity and language. */
 final readonly class SeoOverrideQueryService
 {
     public function __construct(private SeoOverrideRepositoryInterface $repository) {}

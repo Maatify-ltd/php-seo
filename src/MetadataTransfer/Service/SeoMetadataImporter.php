@@ -11,6 +11,7 @@ use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
 
+/** Validates an export and creates its records. A dry run validates and counts without writing. */
 final class SeoMetadataImporter
 {
     public function __construct(

@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** One issue of the page metadata: its code, severity, message, and field. */
 final readonly class SeoValidationIssueDTO implements \JsonSerializable
 {
     public const SEVERITY_ERROR = 'error';

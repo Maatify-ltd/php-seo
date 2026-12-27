@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SeoOverride\DTO;
 
+/** A stored SEO override record. */
 final readonly class SeoOverrideDTO implements \JsonSerializable
 {
     public function __construct(

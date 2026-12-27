@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Metadata\DTO;
 
+/** The final metadata of one page: title, description, canonical, robots, Open Graph, and Twitter values. */
 final readonly class MetaTagsDTO implements \JsonSerializable
 {
     public function __construct(

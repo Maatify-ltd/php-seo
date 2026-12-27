@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a Course, with its provider and course dates. */
 final class CourseJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

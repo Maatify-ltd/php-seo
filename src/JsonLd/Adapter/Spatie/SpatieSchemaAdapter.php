@@ -7,6 +7,7 @@ namespace Maatify\Seo\JsonLd\Adapter\Spatie;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 
+/** Converts `spatie/schema-org` objects to schema DTOs. That package is optional. */
 final class SpatieSchemaAdapter
 {
     public function supports(object $schema): bool

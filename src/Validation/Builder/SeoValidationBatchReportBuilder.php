@@ -8,6 +8,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Validation\DTO\SeoValidationBatchReportDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationReportDTO;
 
+/** Validates and scores several pages, and returns one report with totals. */
 final class SeoValidationBatchReportBuilder
 {
     /**

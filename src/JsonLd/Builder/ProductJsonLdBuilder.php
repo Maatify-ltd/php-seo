@@ -11,6 +11,7 @@ use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
 use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
+/** Builds a Product. Its price and stock setters fill one offer. For full offers, use only `setOffers()` or `addOffer()`. */
 final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasSchemaOrgEnumValues;

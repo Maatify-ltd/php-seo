@@ -9,6 +9,7 @@ use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationScoreDTO;
 
+/** Calculates the score and grade of a validation result. */
 final class SeoValidationScoreCalculator
 {
     /**

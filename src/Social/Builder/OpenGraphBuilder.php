@@ -11,6 +11,7 @@ use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
 use Maatify\Seo\Social\ValueObject\SocialMetaTag;
 use Maatify\Seo\Social\ValueObject\SocialVideo;
 
+/** Builds the Open Graph tags of a page, apart from the rest of its head. */
 final class OpenGraphBuilder
 {
     private ?string $title = null;

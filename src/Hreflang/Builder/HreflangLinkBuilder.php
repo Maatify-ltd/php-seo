@@ -10,6 +10,7 @@ use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\Hreflang\Mapper\HreflangLinkRenderer;
 use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
 
+/** Collects the language versions of one page, then returns them as links, HTML tags, or an HTTP `Link` header value. */
 final class HreflangLinkBuilder
 {
     /** @var array<string, HreflangLinkDTO> */

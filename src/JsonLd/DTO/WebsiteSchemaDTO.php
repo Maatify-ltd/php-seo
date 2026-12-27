@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** A simple WebSite schema with an optional site search. Use WebSiteJsonLdBuilder for more properties. */
 final readonly class WebsiteSchemaDTO implements \JsonSerializable
 {
     public function __construct(

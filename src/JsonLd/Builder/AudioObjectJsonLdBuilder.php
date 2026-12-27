@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds an AudioObject: an audio file. */
 final class AudioObjectJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

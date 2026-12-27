@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a ProductGroup: one product with several variants, such as sizes or colors. */
 final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

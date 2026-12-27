@@ -6,6 +6,7 @@ namespace Maatify\Seo\Redirect\Command;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The new target and status of an existing redirect. Its requested slug does not change. */
 final readonly class UpdateRedirectCommand
 {
     public function __construct(

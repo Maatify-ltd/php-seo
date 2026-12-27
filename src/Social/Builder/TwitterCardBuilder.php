@@ -9,6 +9,7 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
 use Maatify\Seo\Social\ValueObject\SocialMetaTag;
 
+/** Builds the Twitter Card tags of a page, apart from the rest of its head. */
 final class TwitterCardBuilder
 {
     private ?string $card = null;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Redirect\DTO;
 
+/** A stored redirect record. */
 final readonly class RedirectDTO implements \JsonSerializable
 {
     public function __construct(

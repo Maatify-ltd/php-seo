@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a MusicAlbum, with its artist and tracks. */
 final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

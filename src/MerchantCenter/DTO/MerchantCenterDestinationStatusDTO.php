@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\MerchantCenter\DTO;
 
+/** The countries where a product is approved, pending, or disapproved, for one reporting context. */
 final readonly class MerchantCenterDestinationStatusDTO
 {
     /**

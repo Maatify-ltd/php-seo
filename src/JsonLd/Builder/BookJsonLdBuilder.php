@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a Book, with its author, ISBN, and offers. */
 final class BookJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

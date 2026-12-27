@@ -10,6 +10,7 @@ use Maatify\Exceptions\Enum\ErrorCategoryEnum;
 use Maatify\Exceptions\Enum\ErrorCodeEnum;
 use Maatify\Seo\Common\Service\GoogleApiErrorMeta;
 
+/** Google returned a status outside 2xx, or your transport failed. `isRetryable()` is true only for status 429 and 503. */
 final class SearchConsoleTransportException extends SearchConsoleException
 {
     /** @param array<string, mixed> $meta */

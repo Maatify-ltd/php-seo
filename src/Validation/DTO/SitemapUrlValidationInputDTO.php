@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** A sitemap page to check. It may hold invalid values, so that the validators can report them. */
 final readonly class SitemapUrlValidationInputDTO
 {
     /**

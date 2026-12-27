@@ -23,6 +23,7 @@ use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 
+/** Builds the metadata, social tags, and schemas of common pages in one call. */
 final class SeoPagePresetFactory
 {
     /** @param array<string, mixed> $options */

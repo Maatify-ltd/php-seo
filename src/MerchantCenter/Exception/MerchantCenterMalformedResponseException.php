@@ -9,6 +9,7 @@ use Maatify\Exceptions\Contracts\ErrorCodeInterface;
 use Maatify\Exceptions\Enum\ErrorCategoryEnum;
 use Maatify\Exceptions\Enum\ErrorCodeEnum;
 
+/** The Google response lacks a required field or has a wrong type. The message names the path. */
 final class MerchantCenterMalformedResponseException extends MerchantCenterException
 {
     public static function forPath(string $path, string $reason): self

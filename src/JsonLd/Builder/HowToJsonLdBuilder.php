@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a HowTo: steps, tools, and supplies to complete a task. */
 final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

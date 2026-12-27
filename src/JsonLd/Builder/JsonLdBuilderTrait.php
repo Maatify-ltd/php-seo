@@ -7,6 +7,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
+/** The shared behavior of the JSON-LD builders: storing properties and output as an array or JSON. */
 trait JsonLdBuilderTrait
 {
     /** @var array<string, mixed> */

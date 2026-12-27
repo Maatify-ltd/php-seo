@@ -6,6 +6,7 @@ namespace Maatify\Seo\Page\Factory;
 
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
+/** Page presets for content sites: articles, blog posts, news, author pages, and tag pages. */
 final class ContentSeoPresetFactory
 {
     /**

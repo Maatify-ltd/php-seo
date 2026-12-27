@@ -10,6 +10,7 @@ use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 
+/** Checks a canonical URL against Google's guidance. */
 final class GoogleCanonicalValidator
 {
     public function validate(

@@ -8,6 +8,7 @@ use Maatify\Seo\Redirect\DTO\RedirectDTO;
 use Maatify\Seo\Redirect\Management\DTO\AdminRedirectDTO;
 use Maatify\Seo\Redirect\Service\RedirectQueryService;
 
+/** Reads redirects for your admin pages. `getById()` also returns a soft-deleted record; the list does so on request. */
 final readonly class AdminRedirectQueryService
 {
     public function __construct(private RedirectQueryService $queryService) {}

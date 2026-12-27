@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\ValueObject;
 
+/** An ordered list of social meta tags. */
 final class SocialMetaCollection
 {
     /** @var list<SocialMetaTag> */

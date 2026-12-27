@@ -7,6 +7,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 use Maatify\Seo\JsonLd\Builder\Concerns\CombinesMainEntity;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a SearchResultsPage, with its query and results in `mainEntity`. */
 final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use CombinesMainEntity;

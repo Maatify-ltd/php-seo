@@ -6,6 +6,7 @@ namespace Maatify\Seo\Redirect\Management\DTO;
 
 use Maatify\Seo\Redirect\DTO\RedirectDTO;
 
+/** A stored redirect for admin pages, with a flag for a soft-deleted record. */
 final readonly class AdminRedirectDTO implements \JsonSerializable
 {
     public function __construct(public int $id, public string $entityType, public int $languageId, public string $requestedSlug, public ?string $targetEntityType, public ?string $targetEntityId, public int $httpStatus, public bool $isDeleted, public string $createdAt, public ?string $deletedAt) {}

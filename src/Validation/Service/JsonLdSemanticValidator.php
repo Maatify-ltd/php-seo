@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\Service;
 
 use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
 
+/** Checks the properties of Product, Offer, AggregateOffer, and ProductGroup nodes. SeoMetaValidator calls it for you. */
 final class JsonLdSemanticValidator
 {
     /**

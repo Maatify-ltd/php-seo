@@ -6,6 +6,7 @@ namespace Maatify\Seo\Metadata\Command;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The page defaults and entity identity that MetaGeneratorService needs. */
 final readonly class GenerateMetaTagsCommand
 {
     public function __construct(

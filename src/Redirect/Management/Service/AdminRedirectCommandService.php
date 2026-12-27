@@ -10,6 +10,7 @@ use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;
 use Maatify\Seo\Redirect\Management\Command\UpdateAdminRedirectCommand;
 use Maatify\Seo\Redirect\Service\RedirectCommandService;
 
+/** Creates, updates, and deletes redirects for your admin pages. Your application checks the permissions. */
 final readonly class AdminRedirectCommandService
 {
     public function __construct(private RedirectCommandService $commandService) {}

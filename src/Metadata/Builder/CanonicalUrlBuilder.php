@@ -7,6 +7,7 @@ namespace Maatify\Seo\Metadata\Builder;
 use Maatify\Seo\Common\Service\HttpUrlEncoder;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** Builds a canonical URL from a base URL, a path, and the query parameters that you keep. */
 final class CanonicalUrlBuilder
 {
     private ?string $baseUrl;

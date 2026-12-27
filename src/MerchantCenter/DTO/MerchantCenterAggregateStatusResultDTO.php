@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\MerchantCenter\DTO;
 
+/** The product counts and issues for one reporting context and country. */
 final readonly class MerchantCenterAggregateStatusResultDTO
 {
     /**

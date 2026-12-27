@@ -18,6 +18,7 @@ use Maatify\Seo\Redirect\Service\RedirectManagerService;
 use Maatify\Seo\Sitemap\DTO\SitemapGenerationResultDTO;
 use Maatify\Seo\Sitemap\Service\SitemapGeneratorService;
 
+/** Composes one page: its metadata with the saved override, and its schemas in one graph. It returns data, not HTML. */
 final readonly class SeoPageRenderService
 {
     public function __construct(

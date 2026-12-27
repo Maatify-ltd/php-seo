@@ -13,6 +13,7 @@ use Maatify\Seo\MerchantCenter\DTO\MerchantCenterItemIssueDTO;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductStatusResultDTO;
 use Maatify\Seo\MerchantCenter\Exception\MerchantCenterMalformedResponseException;
 
+/** Turns decoded Merchant API responses into result DTOs. */
 final class MerchantCenterResponseMapper
 {
     /**

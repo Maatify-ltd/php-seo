@@ -7,6 +7,7 @@ namespace Maatify\Seo\Page\DTO;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 
+/** The result of a page preset: its metadata, social tags, and schemas, and the rendered head HTML. */
 final readonly class SeoPagePresetOutputDTO implements \JsonSerializable
 {
     /**

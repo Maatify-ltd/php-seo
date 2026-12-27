@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a JobPosting, with its employer, location, and salary. */
 final class JobPostingJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

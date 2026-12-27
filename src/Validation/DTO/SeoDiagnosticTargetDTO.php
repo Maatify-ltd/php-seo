@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** The place that a finding concerns, such as a robots.txt line or a sitemap entry. */
 final readonly class SeoDiagnosticTargetDTO implements \JsonSerializable
 {
     /** @var list<string> */

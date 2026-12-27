@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder\Concerns;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** Changes an enum case, a short name, or a URL to the Schema.org URL of the value. */
 trait HasSchemaOrgEnumValues
 {
     /**

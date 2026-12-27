@@ -8,6 +8,7 @@ use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 use Maatify\Seo\SeoOverride\Management\DTO\AdminSeoOverrideDTO;
 use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
 
+/** Reads SEO overrides for your admin pages. `getById()` also returns a soft-deleted record; the list does so on request. */
 final readonly class AdminSeoOverrideQueryService
 {
     public function __construct(private SeoOverrideQueryService $queryService) {}

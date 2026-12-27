@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds a WebPage, with its dates, breadcrumbs, and main image. */
 final class WebPageJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

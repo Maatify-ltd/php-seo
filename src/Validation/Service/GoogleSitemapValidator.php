@@ -10,6 +10,7 @@ use Maatify\Seo\Validation\DTO\SitemapIndexEntryValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SitemapUrlValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
 
+/** Checks a sitemap against Google's rules. Use SitemapProtocolValidator for the sitemaps.org rules. */
 final class GoogleSitemapValidator
 {
     public function validate(

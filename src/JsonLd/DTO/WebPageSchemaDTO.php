@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
+/** A simple WebPage schema. Use WebPageJsonLdBuilder for more properties. */
 final readonly class WebPageSchemaDTO implements \JsonSerializable
 {
     public function __construct(

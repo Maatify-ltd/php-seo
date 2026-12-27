@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\DTO;
 
+/** The rendered head tags of one page, as separate sections and as one string. */
 final readonly class SeoHeadHtmlDTO implements \JsonSerializable
 {
     public function __construct(

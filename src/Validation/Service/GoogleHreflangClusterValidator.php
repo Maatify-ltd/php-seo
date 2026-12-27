@@ -11,6 +11,7 @@ use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 
+/** Checks the hreflang links of a group of pages against Google's rules, such as links in both directions. */
 final class GoogleHreflangClusterValidator
 {
     public function validate(

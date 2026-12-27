@@ -7,6 +7,8 @@ namespace Maatify\Seo\JsonLd\DTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /**
+ * The breadcrumbs of one page. Each position is unique.
+ *
  * @implements \IteratorAggregate<int, BreadcrumbItemDTO>
  */
 final readonly class BreadcrumbListDTO implements \IteratorAggregate, \JsonSerializable

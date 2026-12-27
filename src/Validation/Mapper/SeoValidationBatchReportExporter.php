@@ -8,6 +8,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Validation\DTO\SeoValidationBatchReportDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationReportDTO;
 
+/** Exports a batch report as an array, JSON, a short summary, or Markdown. */
 final class SeoValidationBatchReportExporter
 {
     private const DEFAULT_JSON_FLAGS = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;

@@ -6,6 +6,7 @@ namespace Maatify\Seo\Exception;
 
 use Maatify\Exceptions\Exception\Validation\InvalidArgumentMaatifyException;
 
+/** An input value is missing or not valid. The message names the field or shows the rejected value. */
 final class SeoInvalidArgumentException extends InvalidArgumentMaatifyException implements SeoExceptionInterface
 {
     public static function emptyField(string $field): self

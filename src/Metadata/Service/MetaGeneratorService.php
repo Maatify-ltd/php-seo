@@ -10,6 +10,7 @@ use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
 
+/** Builds the metadata of an entity from your defaults and its saved SEO override. */
 final readonly class MetaGeneratorService
 {
     public function __construct(

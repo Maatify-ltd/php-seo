@@ -8,6 +8,7 @@ use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Preview\DTO\SocialPreviewDTO;
 
+/** Builds the data of a social share preview for your admin page. */
 final class SocialPreviewFactory
 {
     public static function fromPreset(SeoPagePresetOutputDTO $preset, ?string $siteName = null): SocialPreviewDTO

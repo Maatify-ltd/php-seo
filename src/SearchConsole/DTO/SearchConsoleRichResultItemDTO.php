@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SearchConsole\DTO;
 
+/** One rich result item, with its name and issues. */
 final readonly class SearchConsoleRichResultItemDTO implements \JsonSerializable
 {
     /**

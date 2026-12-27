@@ -7,6 +7,7 @@ namespace Maatify\Seo\Sitemap\Mapper;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
 
+/** Renders the XML of a sitemap index, which lists your sitemap files. */
 final readonly class SitemapIndexXmlStringRenderer
 {
     /**

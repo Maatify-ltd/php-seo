@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\ValueObject;
 
+/** A finished set of social meta tags, as objects, an array, or HTML. */
 final readonly class SocialMetaRenderOutput
 {
     public function __construct(

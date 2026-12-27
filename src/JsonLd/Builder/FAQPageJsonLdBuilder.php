@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
+/** Builds an FAQPage: questions with the site's own answers. For answers from users, use QAPageJsonLdBuilder. */
 final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;

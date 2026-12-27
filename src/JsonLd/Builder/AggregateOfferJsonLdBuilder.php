@@ -9,6 +9,7 @@ use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
 
+/** Builds an AggregateOffer: the price range of one product that has several offers. */
 final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasSchemaOrgEnumValues;

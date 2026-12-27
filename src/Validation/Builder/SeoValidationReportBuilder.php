@@ -9,6 +9,7 @@ use Maatify\Seo\Validation\DTO\SeoValidationReportDTO;
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
 use Maatify\Seo\Validation\Service\SeoValidationScoreCalculator;
 
+/** Validates and scores the metadata of one page, and returns a report. */
 final class SeoValidationReportBuilder
 {
     /**

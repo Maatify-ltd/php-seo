@@ -7,6 +7,7 @@ namespace Maatify\Seo\Sitemap\DTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 
+/** One page of a sitemap, with its optional images, videos, news, and language versions. */
 final readonly class SitemapUrlDTO implements \JsonSerializable
 {
     /** @var list<SitemapAlternateUrlDTO> */

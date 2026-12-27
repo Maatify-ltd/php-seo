@@ -10,6 +10,7 @@ use Maatify\Seo\SeoOverride\Management\Command\CreateSeoOverrideCommand as Admin
 use Maatify\Seo\SeoOverride\Management\Command\UpdateSeoOverrideCommand as AdminUpdateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Service\SeoOverrideCommandService;
 
+/** Creates, updates, and deletes SEO overrides for your admin pages. Your application checks the permissions. */
 final readonly class AdminSeoOverrideCommandService
 {
     public function __construct(private SeoOverrideCommandService $commandService) {}

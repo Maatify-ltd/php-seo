@@ -7,6 +7,7 @@ namespace Maatify\Seo\Validation\Service;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 
+/** Runs SeoMetaValidator and adds the findings of the Open Graph protocol rules. */
 final class OpenGraphProtocolValidator
 {
     /**

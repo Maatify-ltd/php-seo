@@ -10,6 +10,7 @@ use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
 use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 
+/** Builds an Offer: the price, availability, and seller of one item. */
 final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasSchemaOrgEnumValues;

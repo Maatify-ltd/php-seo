@@ -9,6 +9,7 @@ use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Redirect\DTO\RedirectDecisionDTO;
 
+/** The metadata and schemas of one page, with an optional redirect decision and sitemap XML. */
 final readonly class SeoPagePayloadDTO implements \JsonSerializable
 {
     /**

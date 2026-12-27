@@ -12,6 +12,7 @@ use Maatify\Seo\Metadata\Mapper\TwitterCardHtmlRenderer;
 use Maatify\Seo\Page\DTO\SeoHeadHtmlDTO;
 use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
 
+/** Renders a MetaTagsDTO and the JSON-LD of a page, as one string or as separate sections. It has no hreflang links. */
 final readonly class SeoHeadHtmlRenderer
 {
     public function __construct(

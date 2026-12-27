@@ -9,6 +9,7 @@ use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
+/** Page presets for stores: products, categories, search results, brands, and offers. */
 final class EcommerceSeoPresetFactory
 {
     /**
