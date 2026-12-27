@@ -10,7 +10,11 @@ use Maatify\Exceptions\Enum\ErrorCategoryEnum;
 use Maatify\Exceptions\Enum\ErrorCodeEnum;
 use Maatify\Seo\Common\Service\GoogleApiErrorMeta;
 
-/** Google returned a status outside 2xx, or your transport failed. `isRetryable()` is true only for status 429 and 503. */
+/**
+ * Google returned a status outside 2xx. `isRetryable()` is true only for status 429 and 503.
+ *
+ * The package does not wrap an exception that your transport throws.
+ */
 final class MerchantCenterTransportException extends MerchantCenterException
 {
     /** @param array<string, mixed> $meta */
