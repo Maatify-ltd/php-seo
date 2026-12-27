@@ -28,7 +28,7 @@ final readonly class HreflangLinkDTO implements \JsonSerializable
         }
 
         if (!HttpUrlValidator::isValid($normalizedUrl)) {
-            throw SeoInvalidArgumentException::invalidUrl($normalizedUrl);
+            throw SeoInvalidArgumentException::invalidUrl($normalizedUrl, field: 'url');
         }
 
         $this->hreflang = $normalizedHreflang;

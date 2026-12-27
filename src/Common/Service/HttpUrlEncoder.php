@@ -18,14 +18,14 @@ final class HttpUrlEncoder
      *
      * @throws SeoInvalidArgumentException when the URL is invalid or its host is not ASCII
      */
-    public static function toAscii(string $url): string
+    public static function toAscii(string $url, ?string $field = null): string
     {
         if (!HttpUrlValidator::isValid($url)) {
-            throw SeoInvalidArgumentException::invalidUrl($url);
+            throw SeoInvalidArgumentException::invalidUrl($url, field: $field);
         }
 
         if (preg_match('#\A[^:]+://(?:[^/?\#@]*@)?+[^/?\#]*[^\x00-\x7F/?\#]#', $url) === 1) {
-            throw SeoInvalidArgumentException::invalidUrl($url, 'a non-ASCII host must be given in its Punycode (xn--) form.');
+            throw SeoInvalidArgumentException::invalidUrl($url, 'a non-ASCII host must be given in its Punycode (xn--) form.', $field);
         }
 
         return self::encode('/[^\x00-\x7F]+/', $url);

@@ -27,11 +27,11 @@ final readonly class SitemapImageDTO implements \JsonSerializable
         if ($normalizedLoc === '') {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
-        SitemapUrlMapper::toSitemapUrl($normalizedLoc);
+        SitemapUrlMapper::toSitemapUrl($normalizedLoc, 'loc');
 
         $normalizedLicense = self::nullableNonEmptyString($license);
         if ($normalizedLicense !== null) {
-            SitemapUrlMapper::toSitemapUrl($normalizedLicense);
+            SitemapUrlMapper::toSitemapUrl($normalizedLicense, 'license');
         }
 
         $this->loc = $normalizedLoc;

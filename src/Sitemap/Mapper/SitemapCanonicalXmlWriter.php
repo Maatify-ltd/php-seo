@@ -35,8 +35,12 @@ final class SitemapCanonicalXmlWriter
         $hasImages = false;
         $hasVideos = false;
         $hasNews = false;
-        foreach ($urls as $url) {
-            $normalizedUrl = $this->normalizeUrlEntry($url);
+        foreach ($urls as $index => $url) {
+            try {
+                $normalizedUrl = $this->normalizeUrlEntry($url);
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("urls[{$index}]", $exception);
+            }
             if ($normalizedUrl['alternates'] !== []) {
                 $hasAlternates = true;
             }
@@ -49,7 +53,7 @@ final class SitemapCanonicalXmlWriter
             if ($normalizedUrl['news'] !== []) {
                 $hasNews = true;
             }
-            $normalizedUrls[] = $normalizedUrl;
+            $normalizedUrls[$index] = $normalizedUrl;
         }
 
         $writer->startElement('urlset');
@@ -67,8 +71,12 @@ final class SitemapCanonicalXmlWriter
             $writer->writeAttribute('xmlns:news', 'http://www.google.com/schemas/sitemap-news/0.9');
         }
 
-        foreach ($normalizedUrls as $url) {
-            $this->writeUrlEntry($writer, $url, false);
+        foreach ($normalizedUrls as $index => $url) {
+            try {
+                $this->writeUrlEntry($writer, $url, false);
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("urls[{$index}]", $exception);
+            }
         }
 
         $writer->endElement();
@@ -92,8 +100,12 @@ final class SitemapCanonicalXmlWriter
     public function renderIndex(array $entries): string
     {
         $normalized = [];
-        foreach ($entries as $entry) {
-            $normalized[] = $this->normalizeIndexEntry($entry);
+        foreach ($entries as $index => $entry) {
+            try {
+                $normalized[] = $this->normalizeIndexEntry($entry);
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("sitemaps[{$index}]", $exception);
+            }
         }
 
         return $this->renderNormalizedIndex($normalized);
@@ -110,8 +122,12 @@ final class SitemapCanonicalXmlWriter
     public function renderSharedIndex(array $entries): string
     {
         $normalized = [];
-        foreach ($entries as $entry) {
-            $normalized[] = $this->normalizeSharedIndexEntry($entry);
+        foreach ($entries as $index => $entry) {
+            try {
+                $normalized[] = $this->normalizeSharedIndexEntry($entry);
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("sitemaps[{$index}]", $exception);
+            }
         }
 
         return $this->renderNormalizedIndex($normalized);
@@ -128,8 +144,12 @@ final class SitemapCanonicalXmlWriter
         $writer->startElement('sitemapindex');
         $writer->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
 
-        foreach ($entries as $entry) {
-            $this->writeIndexEntry($writer, $entry);
+        foreach ($entries as $index => $entry) {
+            try {
+                $this->writeIndexEntry($writer, $entry);
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("sitemaps[{$index}]", $exception);
+            }
         }
 
         $writer->endElement();
@@ -160,7 +180,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         OptionNames::requireKnown($sitemap, ['loc', 'lastmod'], 'key');
-        $normalizedLoc = SitemapUrlMapper::toSitemapUrl(trim($this->requiredArrayString($sitemap, 'loc')));
+        $normalizedLoc = SitemapUrlMapper::toSitemapUrl(trim($this->requiredArrayString($sitemap, 'loc')), 'loc');
 
         return [
             'loc' => $normalizedLoc,
@@ -235,7 +255,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         OptionNames::requireKnown($url, ['loc', 'lastmod', 'changefreq', 'priority', 'alternates', 'images', 'videos', 'news'], 'key');
-        $normalizedLoc = SitemapUrlMapper::toSitemapUrl(trim($this->requiredArrayString($url, 'loc')));
+        $normalizedLoc = SitemapUrlMapper::toSitemapUrl(trim($this->requiredArrayString($url, 'loc')), 'loc');
 
         $lastmod = $this->nullableArrayString($url, 'lastmod');
         if ($lastmod !== null && !SitemapUrlDTO::isValidLastmod($lastmod)) {
@@ -336,16 +356,20 @@ final class SitemapCanonicalXmlWriter
         }
 
         $normalized = [];
-        foreach ($url['alternates'] as $alternate) {
-            if (!is_array($alternate) || $this->isListArray($alternate)) {
-                throw SeoInvalidArgumentException::invalidValue('alternates', 'must be a list of associative arrays.');
-            }
+        foreach ($url['alternates'] as $index => $alternate) {
+            try {
+                if (!is_array($alternate) || $this->isListArray($alternate)) {
+                    throw SeoInvalidArgumentException::invalidValue('alternates', 'must be a list of associative arrays.');
+                }
 
-            OptionNames::requireKnown($alternate, ['hreflang', 'url'], 'key');
-            $normalized[] = $this->normalizeAlternateValues(
-                $this->requiredArrayString($alternate, 'hreflang'),
-                $this->requiredArrayString($alternate, 'url'),
-            );
+                OptionNames::requireKnown($alternate, ['hreflang', 'url'], 'key');
+                $normalized[] = $this->normalizeAlternateValues(
+                    $this->requiredArrayString($alternate, 'hreflang'),
+                    $this->requiredArrayString($alternate, 'url'),
+                );
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("alternates[{$index}]", $exception);
+            }
         }
 
         return $normalized;
@@ -366,19 +390,23 @@ final class SitemapCanonicalXmlWriter
         }
 
         $normalized = [];
-        foreach ($url['images'] as $image) {
-            if (!is_array($image) || $this->isListArray($image)) {
-                throw SeoInvalidArgumentException::invalidValue('images', 'must be a list of associative arrays.');
-            }
+        foreach ($url['images'] as $index => $image) {
+            try {
+                if (!is_array($image) || $this->isListArray($image)) {
+                    throw SeoInvalidArgumentException::invalidValue('images', 'must be a list of associative arrays.');
+                }
 
-            OptionNames::requireKnown($image, ['loc', 'title', 'caption', 'geoLocation', 'license'], 'key');
-            $normalized[] = $this->normalizeImageValues(
-                $this->requiredArrayString($image, 'loc'),
-                $this->nullableArrayString($image, 'title'),
-                $this->nullableArrayString($image, 'caption'),
-                $this->nullableArrayString($image, 'geoLocation'),
-                $this->nullableArrayString($image, 'license'),
-            );
+                OptionNames::requireKnown($image, ['loc', 'title', 'caption', 'geoLocation', 'license'], 'key');
+                $normalized[] = $this->normalizeImageValues(
+                    $this->requiredArrayString($image, 'loc'),
+                    $this->nullableArrayString($image, 'title'),
+                    $this->nullableArrayString($image, 'caption'),
+                    $this->nullableArrayString($image, 'geoLocation'),
+                    $this->nullableArrayString($image, 'license'),
+                );
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("images[{$index}]", $exception);
+            }
         }
 
         return $normalized;
@@ -399,34 +427,38 @@ final class SitemapCanonicalXmlWriter
         }
 
         $normalized = [];
-        foreach ($url['videos'] as $video) {
-            if (!is_array($video) || $this->isListArray($video)) {
-                throw SeoInvalidArgumentException::invalidValue('videos', 'must be a list of associative arrays.');
-            }
+        foreach ($url['videos'] as $index => $video) {
+            try {
+                if (!is_array($video) || $this->isListArray($video)) {
+                    throw SeoInvalidArgumentException::invalidValue('videos', 'must be a list of associative arrays.');
+                }
 
-            OptionNames::requireKnown($video, ['thumbnailLoc', 'title', 'description', 'contentLoc', 'playerLoc', 'duration', 'publicationDate', 'expirationDate', 'rating', 'viewCount', 'familyFriendly', 'countries', 'countryRelationship', 'platforms', 'platformRelationship', 'requiresSubscription', 'uploader', 'uploaderInfo', 'live', 'tags'], 'key');
-            $normalized[] = new SitemapVideoDTO(
-                $this->requiredArrayString($video, 'thumbnailLoc'),
-                $this->requiredArrayString($video, 'title'),
-                $this->requiredArrayString($video, 'description'),
-                $this->nullableArrayString($video, 'contentLoc'),
-                $this->nullableArrayString($video, 'playerLoc'),
-                $this->nullableArrayInt($video, 'duration'),
-                $this->nullableArrayString($video, 'publicationDate'),
-                $this->nullableArrayString($video, 'expirationDate'),
-                $this->nullableArrayFloat($video, 'rating'),
-                $this->nullableArrayInt($video, 'viewCount'),
-                $this->nullableArrayBool($video, 'familyFriendly'),
-                $this->arrayList($video, 'countries'),
-                $this->nullableArrayString($video, 'countryRelationship') ?? 'allow',
-                $this->arrayList($video, 'platforms'),
-                $this->nullableArrayString($video, 'platformRelationship') ?? 'allow',
-                $this->nullableArrayBool($video, 'requiresSubscription'),
-                $this->nullableArrayString($video, 'uploader'),
-                $this->nullableArrayString($video, 'uploaderInfo'),
-                $this->nullableArrayBool($video, 'live'),
-                $this->arrayList($video, 'tags'),
-            );
+                OptionNames::requireKnown($video, ['thumbnailLoc', 'title', 'description', 'contentLoc', 'playerLoc', 'duration', 'publicationDate', 'expirationDate', 'rating', 'viewCount', 'familyFriendly', 'countries', 'countryRelationship', 'platforms', 'platformRelationship', 'requiresSubscription', 'uploader', 'uploaderInfo', 'live', 'tags'], 'key');
+                $normalized[] = new SitemapVideoDTO(
+                    $this->requiredArrayString($video, 'thumbnailLoc'),
+                    $this->requiredArrayString($video, 'title'),
+                    $this->requiredArrayString($video, 'description'),
+                    $this->nullableArrayString($video, 'contentLoc'),
+                    $this->nullableArrayString($video, 'playerLoc'),
+                    $this->nullableArrayInt($video, 'duration'),
+                    $this->nullableArrayString($video, 'publicationDate'),
+                    $this->nullableArrayString($video, 'expirationDate'),
+                    $this->nullableArrayFloat($video, 'rating'),
+                    $this->nullableArrayInt($video, 'viewCount'),
+                    $this->nullableArrayBool($video, 'familyFriendly'),
+                    $this->arrayList($video, 'countries'),
+                    $this->nullableArrayString($video, 'countryRelationship') ?? 'allow',
+                    $this->arrayList($video, 'platforms'),
+                    $this->nullableArrayString($video, 'platformRelationship') ?? 'allow',
+                    $this->nullableArrayBool($video, 'requiresSubscription'),
+                    $this->nullableArrayString($video, 'uploader'),
+                    $this->nullableArrayString($video, 'uploaderInfo'),
+                    $this->nullableArrayBool($video, 'live'),
+                    $this->arrayList($video, 'tags'),
+                );
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("videos[{$index}]", $exception);
+            }
         }
 
         return $normalized;
@@ -447,22 +479,26 @@ final class SitemapCanonicalXmlWriter
         }
 
         $normalized = [];
-        foreach ($url['news'] as $newsEntry) {
-            if (!is_array($newsEntry) || $this->isListArray($newsEntry)) {
-                throw SeoInvalidArgumentException::invalidValue('news', 'must be a list of associative arrays.');
-            }
+        foreach ($url['news'] as $index => $newsEntry) {
+            try {
+                if (!is_array($newsEntry) || $this->isListArray($newsEntry)) {
+                    throw SeoInvalidArgumentException::invalidValue('news', 'must be a list of associative arrays.');
+                }
 
-            OptionNames::requireKnown($newsEntry, ['publicationName', 'publicationLanguage', 'publicationDate', 'title', 'access', 'genres', 'keywords', 'stockTickers'], 'key');
-            $normalized[] = $this->normalizeNewsValues(
-                $this->requiredArrayString($newsEntry, 'publicationName'),
-                $this->requiredArrayString($newsEntry, 'publicationLanguage'),
-                $this->requiredArrayString($newsEntry, 'publicationDate'),
-                $this->requiredArrayString($newsEntry, 'title'),
-                $this->nullableArrayString($newsEntry, 'access'),
-                $this->nullableArrayString($newsEntry, 'genres'),
-                $this->nullableArrayString($newsEntry, 'keywords'),
-                $this->nullableArrayString($newsEntry, 'stockTickers'),
-            );
+                OptionNames::requireKnown($newsEntry, ['publicationName', 'publicationLanguage', 'publicationDate', 'title', 'access', 'genres', 'keywords', 'stockTickers'], 'key');
+                $normalized[] = $this->normalizeNewsValues(
+                    $this->requiredArrayString($newsEntry, 'publicationName'),
+                    $this->requiredArrayString($newsEntry, 'publicationLanguage'),
+                    $this->requiredArrayString($newsEntry, 'publicationDate'),
+                    $this->requiredArrayString($newsEntry, 'title'),
+                    $this->nullableArrayString($newsEntry, 'access'),
+                    $this->nullableArrayString($newsEntry, 'genres'),
+                    $this->nullableArrayString($newsEntry, 'keywords'),
+                    $this->nullableArrayString($newsEntry, 'stockTickers'),
+                );
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("news[{$index}]", $exception);
+            }
         }
 
         return $normalized;
@@ -484,7 +520,7 @@ final class SitemapCanonicalXmlWriter
         if (!HreflangTagNormalizer::isStrictDomainCompatible($hreflang)) {
             throw SeoInvalidArgumentException::invalidValue('hreflang', 'must be a language code such as en, en-US, or x-default.');
         }
-        $url = SitemapUrlMapper::toSitemapUrl($url);
+        $url = SitemapUrlMapper::toSitemapUrl($url, 'url');
 
         return [
             'hreflang' => HreflangTagNormalizer::normalize($hreflang),
@@ -506,11 +542,11 @@ final class SitemapCanonicalXmlWriter
         if ($loc === '') {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
-        $loc = SitemapUrlMapper::toSitemapUrl($loc);
+        $loc = SitemapUrlMapper::toSitemapUrl($loc, 'loc');
 
         $license = $this->nullableNonEmptyString($license);
         if ($license !== null) {
-            $license = SitemapUrlMapper::toSitemapUrl($license);
+            $license = SitemapUrlMapper::toSitemapUrl($license, 'license');
         }
 
         return [
@@ -717,74 +753,86 @@ final class SitemapCanonicalXmlWriter
             $writer->endElement();
         }
         // Google's image, video, and news schemas define a fixed element order.
-        foreach ($url['images'] as $image) {
-            $writer->startElement('image:image');
-            $this->writeTextElement($writer, 'image:loc', $image['loc']);
-            if ($image['caption'] !== null) {
-                $this->writeTextElement($writer, 'image:caption', $image['caption']);
+        foreach ($url['images'] as $index => $image) {
+            try {
+                $writer->startElement('image:image');
+                $this->writeTextElement($writer, 'image:loc', $image['loc']);
+                if ($image['caption'] !== null) {
+                    $this->writeTextElement($writer, 'image:caption', $image['caption']);
+                }
+                if ($image['geoLocation'] !== null) {
+                    $this->writeTextElement($writer, 'image:geo_location', $image['geoLocation']);
+                }
+                if ($image['title'] !== null) {
+                    $this->writeTextElement($writer, 'image:title', $image['title']);
+                }
+                if ($image['license'] !== null) {
+                    $this->writeTextElement($writer, 'image:license', $image['license']);
+                }
+                $writer->endElement();
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("images[{$index}]", $exception);
             }
-            if ($image['geoLocation'] !== null) {
-                $this->writeTextElement($writer, 'image:geo_location', $image['geoLocation']);
-            }
-            if ($image['title'] !== null) {
-                $this->writeTextElement($writer, 'image:title', $image['title']);
-            }
-            if ($image['license'] !== null) {
-                $this->writeTextElement($writer, 'image:license', $image['license']);
-            }
-            $writer->endElement();
         }
-        foreach ($url['videos'] as $video) {
-            $writer->startElement('video:video');
-            $this->writeTextElement($writer, 'video:thumbnail_loc', SitemapUrlMapper::toSitemapUrl($video->thumbnailLoc));
-            $this->writeTextElement($writer, 'video:title', $video->title);
-            $this->writeTextElement($writer, 'video:description', $video->description);
-            $this->writeOptionalElement($writer, 'video:content_loc', $video->contentLoc === null ? null : SitemapUrlMapper::toSitemapUrl($video->contentLoc));
-            $this->writeOptionalElement($writer, 'video:player_loc', $video->playerLoc === null ? null : SitemapUrlMapper::toSitemapUrl($video->playerLoc));
-            $this->writeOptionalElement($writer, 'video:duration', $video->duration);
-            $this->writeOptionalElement($writer, 'video:expiration_date', $video->expirationDate);
-            // The schema needs a plain decimal, and a cast can give an exponent such as 1.0E-5.
-            $this->writeOptionalElement($writer, 'video:rating', $video->rating === null ? null : rtrim(rtrim(sprintf('%.10F', $video->rating), '0'), '.'));
-            $this->writeOptionalElement($writer, 'video:view_count', $video->viewCount);
-            $this->writeOptionalElement($writer, 'video:publication_date', $video->publicationDate);
-            foreach ($video->tags as $tag) {
-                $this->writeTextElement($writer, 'video:tag', $tag);
+        foreach ($url['videos'] as $index => $video) {
+            try {
+                $writer->startElement('video:video');
+                $this->writeTextElement($writer, 'video:thumbnail_loc', SitemapUrlMapper::toSitemapUrl($video->thumbnailLoc));
+                $this->writeTextElement($writer, 'video:title', $video->title);
+                $this->writeTextElement($writer, 'video:description', $video->description);
+                $this->writeOptionalElement($writer, 'video:content_loc', $video->contentLoc === null ? null : SitemapUrlMapper::toSitemapUrl($video->contentLoc));
+                $this->writeOptionalElement($writer, 'video:player_loc', $video->playerLoc === null ? null : SitemapUrlMapper::toSitemapUrl($video->playerLoc));
+                $this->writeOptionalElement($writer, 'video:duration', $video->duration);
+                $this->writeOptionalElement($writer, 'video:expiration_date', $video->expirationDate);
+                // The schema needs a plain decimal, and a cast can give an exponent such as 1.0E-5.
+                $this->writeOptionalElement($writer, 'video:rating', $video->rating === null ? null : rtrim(rtrim(sprintf('%.10F', $video->rating), '0'), '.'));
+                $this->writeOptionalElement($writer, 'video:view_count', $video->viewCount);
+                $this->writeOptionalElement($writer, 'video:publication_date', $video->publicationDate);
+                foreach ($video->tags as $tag) {
+                    $this->writeTextElement($writer, 'video:tag', $tag);
+                }
+                $this->writeOptionalElement($writer, 'video:family_friendly', $video->familyFriendly);
+                if ($video->countries !== []) {
+                    $this->writeTextElement($writer, 'video:restriction', implode(' ', $video->countries), ['relationship' => $video->countryRelationship]);
+                }
+                $this->writeOptionalElement($writer, 'video:requires_subscription', $video->requiresSubscription);
+                if ($video->uploader !== null) {
+                    $this->writeTextElement($writer, 'video:uploader', $video->uploader, $video->uploaderInfo === null ? [] : ['info' => SitemapUrlMapper::toSitemapUrl($video->uploaderInfo)]);
+                }
+                if ($video->platforms !== []) {
+                    $this->writeTextElement($writer, 'video:platform', implode(' ', $video->platforms), ['relationship' => $video->platformRelationship]);
+                }
+                $this->writeOptionalElement($writer, 'video:live', $video->live);
+                $writer->endElement();
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("videos[{$index}]", $exception);
             }
-            $this->writeOptionalElement($writer, 'video:family_friendly', $video->familyFriendly);
-            if ($video->countries !== []) {
-                $this->writeTextElement($writer, 'video:restriction', implode(' ', $video->countries), ['relationship' => $video->countryRelationship]);
-            }
-            $this->writeOptionalElement($writer, 'video:requires_subscription', $video->requiresSubscription);
-            if ($video->uploader !== null) {
-                $this->writeTextElement($writer, 'video:uploader', $video->uploader, $video->uploaderInfo === null ? [] : ['info' => SitemapUrlMapper::toSitemapUrl($video->uploaderInfo)]);
-            }
-            if ($video->platforms !== []) {
-                $this->writeTextElement($writer, 'video:platform', implode(' ', $video->platforms), ['relationship' => $video->platformRelationship]);
-            }
-            $this->writeOptionalElement($writer, 'video:live', $video->live);
-            $writer->endElement();
         }
-        foreach ($url['news'] as $newsEntry) {
-            $writer->startElement('news:news');
-            $writer->startElement('news:publication');
-            $this->writeTextElement($writer, 'news:name', $newsEntry['publicationName']);
-            $this->writeTextElement($writer, 'news:language', $newsEntry['publicationLanguage']);
-            $writer->endElement();
-            if ($newsEntry['access'] !== null) {
-                $this->writeTextElement($writer, 'news:access', $newsEntry['access']);
+        foreach ($url['news'] as $index => $newsEntry) {
+            try {
+                $writer->startElement('news:news');
+                $writer->startElement('news:publication');
+                $this->writeTextElement($writer, 'news:name', $newsEntry['publicationName']);
+                $this->writeTextElement($writer, 'news:language', $newsEntry['publicationLanguage']);
+                $writer->endElement();
+                if ($newsEntry['access'] !== null) {
+                    $this->writeTextElement($writer, 'news:access', $newsEntry['access']);
+                }
+                if ($newsEntry['genres'] !== null) {
+                    $this->writeTextElement($writer, 'news:genres', $newsEntry['genres']);
+                }
+                $this->writeTextElement($writer, 'news:publication_date', $newsEntry['publicationDate']);
+                $this->writeTextElement($writer, 'news:title', $newsEntry['title']);
+                if ($newsEntry['keywords'] !== null) {
+                    $this->writeTextElement($writer, 'news:keywords', $newsEntry['keywords']);
+                }
+                if ($newsEntry['stockTickers'] !== null) {
+                    $this->writeTextElement($writer, 'news:stock_tickers', $newsEntry['stockTickers']);
+                }
+                $writer->endElement();
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("news[{$index}]", $exception);
             }
-            if ($newsEntry['genres'] !== null) {
-                $this->writeTextElement($writer, 'news:genres', $newsEntry['genres']);
-            }
-            $this->writeTextElement($writer, 'news:publication_date', $newsEntry['publicationDate']);
-            $this->writeTextElement($writer, 'news:title', $newsEntry['title']);
-            if ($newsEntry['keywords'] !== null) {
-                $this->writeTextElement($writer, 'news:keywords', $newsEntry['keywords']);
-            }
-            if ($newsEntry['stockTickers'] !== null) {
-                $this->writeTextElement($writer, 'news:stock_tickers', $newsEntry['stockTickers']);
-            }
-            $writer->endElement();
         }
 
         $writer->endElement();

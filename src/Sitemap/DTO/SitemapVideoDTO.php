@@ -69,7 +69,7 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
         if ($normalizedThumbnailLoc === '') {
             throw SeoInvalidArgumentException::emptyField('thumbnailLoc');
         }
-        SitemapUrlMapper::toSitemapUrl($normalizedThumbnailLoc);
+        SitemapUrlMapper::toSitemapUrl($normalizedThumbnailLoc, 'thumbnailLoc');
 
         $normalizedTitle = trim($title);
         if ($normalizedTitle === '') {
@@ -83,12 +83,12 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
 
         $normalizedContentLoc = self::nullableNonEmptyString($contentLoc);
         if ($normalizedContentLoc !== null) {
-            SitemapUrlMapper::toSitemapUrl($normalizedContentLoc);
+            SitemapUrlMapper::toSitemapUrl($normalizedContentLoc, 'contentLoc');
         }
 
         $normalizedPlayerLoc = self::nullableNonEmptyString($playerLoc);
         if ($normalizedPlayerLoc !== null) {
-            SitemapUrlMapper::toSitemapUrl($normalizedPlayerLoc);
+            SitemapUrlMapper::toSitemapUrl($normalizedPlayerLoc, 'playerLoc');
         }
 
         if ($normalizedContentLoc === null && $normalizedPlayerLoc === null) {
@@ -143,7 +143,7 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
             if ($normalizedUploader === null) {
                 throw SeoInvalidArgumentException::invalidValue('uploaderInfo', 'needs an uploader name.');
             }
-            SitemapUrlMapper::toSitemapUrl($normalizedUploaderInfo);
+            SitemapUrlMapper::toSitemapUrl($normalizedUploaderInfo, 'uploaderInfo');
         }
 
         $normalizedTags = self::strings($tags, 'tags');

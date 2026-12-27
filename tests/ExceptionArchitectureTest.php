@@ -95,7 +95,7 @@ $invalidArgumentFactories = [
     [SeoInvalidArgumentException::invalidHttpStatus(200), 1003, 'HTTP status [200] is invalid for SEO redirects.'],
     [SeoInvalidArgumentException::invalidSchemaEntry('schema'), 1001, 'Field [schema] must be a non-empty associative JSON-LD schema array, a JsonLdSchemaDTO, or a JSON-LD builder.'],
     [SeoInvalidArgumentException::invalidSchemaEntry('schemas[0]', 'a JsonLdSchemaDTO'), 1001, 'Field [schemas[0]] must be a JsonLdSchemaDTO.'],
-    [SeoInvalidArgumentException::invalidUrl('invalid-url'), 1004, 'URL [invalid-url] is invalid.'],
+    [SeoInvalidArgumentException::invalidUrl('invalid-url'), 1004, 'URL [invalid-url] is invalid: an absolute HTTP or HTTPS URL is needed, such as https://example.com/page.'],
     [SeoInvalidArgumentException::invalidValue('canonical', 'must be absolute'), 1005, 'Field [canonical] is invalid: must be absolute'],
 ];
 
