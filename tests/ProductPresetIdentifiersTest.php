@@ -42,7 +42,7 @@ foreach ([['ratingValue' => null, 'reviewCount' => 0], ['ratingValue' => 0, 'rev
 $numeric = EcommerceSeoPresetFactory::productDetail('Mug', null, ['name' => 'Mug', 'aggregateRating' => ['ratingValue' => '4.5000', 'bestRating' => 10, 'reviewCount' => 0, 'ratingCount' => '12']])->schemas[0]->jsonSerialize();
 productPresetIdentifiersAssertSame('numeric strings, and a count of zero', ['@type' => 'AggregateRating', 'ratingValue' => '4.5000', 'bestRating' => 10, 'ratingCount' => '12'], $numeric['aggregateRating'] ?? null);
 
-$valueMessage = 'Field [product.aggregateRating.ratingValue] is invalid: Expected a number such as 4.5, with a dot.';
+$valueMessage = 'Field [product.aggregateRating.ratingValue] is invalid: Expected a number from 0 up, such as 4.5, with a dot.';
 $countMessage = 'Field [product.aggregateRating.reviewCount] is invalid: Expected a whole number such as 12.';
 $ratingMessage = 'Field [product.aggregateRating] is invalid: Expected ratingValue, and reviewCount or ratingCount.';
 foreach ([
@@ -55,6 +55,8 @@ foreach ([
     ['aggregateRating', ['ratingValue' => ' ', 'reviewCount' => 5], $valueMessage],
     ['aggregateRating', ['ratingValue' => [], 'reviewCount' => 5], $valueMessage],
     ['aggregateRating', ['ratingValue' => '4,5', 'reviewCount' => 5], $valueMessage],
+    ['aggregateRating', ['ratingValue' => -1, 'reviewCount' => 5], $valueMessage],
+    ['aggregateRating', ['ratingValue' => -4.5, 'reviewCount' => 5], $valueMessage],
     ['aggregateRating', ['ratingValue' => 4, 'reviewCount' => ''], $countMessage],
     ['aggregateRating', ['ratingValue' => 4, 'reviewCount' => 'many'], $countMessage],
     ['aggregateRating', ['ratingValue' => 4, 'reviewCount' => []], $countMessage],
