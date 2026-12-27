@@ -204,6 +204,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `SeoMetaValidator` now also reports an unknown robots directive after a rule with a value and a space, such as `max-snippet:50 noidex`. It previously read both as one rule.
 - **Changed:** `phpstan.neon`, `.php-cs-fixer.php`, and `.gitignore` are no longer in the installed package.
 - **Changed (breaking):** `SeoMetadataImporter` counts a row with a `deleted_at` value as skipped. Before, a soft-deleted record of an export came back as an active one.
+- **Changed (breaking):** `SocialPreviewFactory::fromArray()` reads the sharing title, description, image, and URL of serialized metadata, so it gives the same preview as `fromMetaTags()`. Both skip a blank value and take the next one.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

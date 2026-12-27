@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 use Maatify\Seo\Preview\Factory\SerpPreviewFactory;
 use Maatify\Seo\Preview\Factory\SocialPreviewFactory;
 
@@ -32,6 +33,27 @@ previewInputKeysAssertSame('a blank value is skipped', $social, SocialPreviewFac
 
 $serialized = $text + ['open_graph_image' => 'https://example.com/a.jpg', 'canonical_url' => 'https://example.com/a', 'open_graph_type' => 'product', 'site_name' => 'Shop', 'twitter_card' => 'summary'];
 previewInputKeysAssertSame('keys of serialized metadata', $social, SocialPreviewFactory::fromArray($serialized)->jsonSerialize());
+
+// Serialized metadata gives the same preview as the object.
+$page = (new FluentSeoBuilder())->title('Page')->description('Page text')->canonical('https://example.com/a')->siteName('Shop');
+$pages = [
+    'page values only' => clone $page,
+    'Open Graph values' => (clone $page)->openGraphTitle('Shared')->openGraphDescription('Shared text')->openGraphImage('https://example.com/og.jpg')->openGraphUrl('https://example.com/shared'),
+    'Twitter image only' => (clone $page)->twitterImage('https://example.com/tw.jpg'),
+    'Twitter values only' => (clone $page)->withoutSocialDefaults()->twitterTitle('Tweet')->twitterDescription('Tweet text'),
+    'tags left out' => (clone $page)->openGraphTitle('')->openGraphDescription(''),
+];
+$titles = [];
+foreach ($pages as $label => $builder) {
+    $metaTags = $builder->buildMetaTags();
+    $decoded = json_decode(json_encode($metaTags, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
+    assert(is_array($decoded));
+    /** @var array<string, mixed> $decoded */
+    $preview = SocialPreviewFactory::fromMetaTags($metaTags)->jsonSerialize();
+    previewInputKeysAssertSame($label, $preview, SocialPreviewFactory::fromArray($decoded)->jsonSerialize());
+    $titles[] = [$preview['title'], $preview['image_url']];
+}
+previewInputKeysAssertSame('titles and images', [['Page', null], ['Shared', 'https://example.com/og.jpg'], ['Page', 'https://example.com/tw.jpg'], ['Tweet', null], ['Page', null]], $titles);
 
 $serp = SerpPreviewFactory::fromArray($text + ['url' => 'https://example.com/a'])->jsonSerialize();
 foreach (['canonical_url', 'canonicalUrl'] as $key) {

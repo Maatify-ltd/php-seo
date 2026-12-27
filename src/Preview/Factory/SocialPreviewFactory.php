@@ -19,28 +19,24 @@ final class SocialPreviewFactory
 
     public static function fromMetaTags(MetaTagsDTO $metaTags, ?string $siteName = null): SocialPreviewDTO
     {
-        $title = $metaTags->openGraphTitle ?? $metaTags->twitterTitle ?? $metaTags->title;
-        $description = $metaTags->openGraphDescription ?? $metaTags->twitterDescription ?? $metaTags->description;
-        $imageUrl = $metaTags->openGraphImage ?? $metaTags->twitterImage;
-        $url = $metaTags->openGraphUrl ?? $metaTags->canonicalUrl;
-
-        return new SocialPreviewDTO($title, $description, $imageUrl, $url, $metaTags->openGraphType ?? 'website', $siteName ?? $metaTags->openGraphSiteName, $metaTags->twitterCard, self::warnings($title, $description, $imageUrl, $url));
+        return self::fromArray(['site_name' => $siteName] + $metaTags->jsonSerialize());
     }
 
     /**
      * Reads `title`, `description`, `image_url`, `url`, `type`, `site_name`, and `twitter_card`.
      *
      * The option names of the page presets work too: `imageUrl`, `canonicalUrl`, `openGraphType`, `siteName`, and `twitterCard`.
-     * So do `canonical_url`, `open_graph_image`, and `open_graph_type`, the keys of serialized metadata.
+     * So do the keys of a serialized MetaTagsDTO. Its Open Graph values, then its Twitter values, come before the title,
+     * description, and canonical URL of the page. A blank value is skipped.
      *
      * @param array<string, mixed> $input
      */
     public static function fromArray(array $input): SocialPreviewDTO
     {
-        $title = PreviewInput::text($input, 'title') ?? '';
-        $description = PreviewInput::text($input, 'description');
-        $imageUrl = PreviewInput::text($input, 'image_url', 'open_graph_image', 'imageUrl');
-        $url = PreviewInput::text($input, 'url', 'canonical_url', 'canonicalUrl');
+        $title = PreviewInput::text($input, 'open_graph_title', 'openGraphTitle', 'twitter_title', 'twitterTitle', 'title') ?? '';
+        $description = PreviewInput::text($input, 'open_graph_description', 'openGraphDescription', 'twitter_description', 'twitterDescription', 'description');
+        $imageUrl = PreviewInput::text($input, 'image_url', 'open_graph_image', 'openGraphImage', 'imageUrl', 'twitter_image', 'twitterImage');
+        $url = PreviewInput::text($input, 'url', 'open_graph_url', 'openGraphUrl', 'canonical_url', 'canonicalUrl');
         $type = PreviewInput::text($input, 'type', 'open_graph_type', 'openGraphType') ?? 'website';
         $siteName = PreviewInput::text($input, 'site_name', 'siteName', 'open_graph_site_name', 'openGraphSiteName');
         $twitterCard = PreviewInput::text($input, 'twitter_card', 'twitterCard');
