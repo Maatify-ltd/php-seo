@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\Mapper;
 
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /** Renders builders, schema DTOs, or arrays as JSON-LD `<script>` tags that are safe inside HTML. */
 final readonly class JsonLdScriptRenderer
 {
+    /**
+     * @param mixed $schemas a builder, a schema DTO, a schema array, or a list of them
+     * @throws JsonLdBuildException when a schema holds a value that JSON cannot represent, such as text that is not valid UTF-8
+     */
     public function render(mixed $schemas): string
     {
         $normalizedSchemas = $this->normalizeSchemas($schemas);
@@ -19,9 +24,13 @@ final readonly class JsonLdScriptRenderer
                 continue;
             }
 
-            $scripts[] = '<script type="application/ld+json">'
-                . json_encode($schema, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
-                . '</script>';
+            try {
+                $json = json_encode($schema, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+            } catch (\JsonException $exception) {
+                throw JsonLdBuildException::encodingFailed($exception);
+            }
+
+            $scripts[] = '<script type="application/ld+json">' . $json . '</script>';
         }
 
         return implode("\n", $scripts);

@@ -15,8 +15,12 @@ final class JsonLdBuildException extends SystemMaatifyException implements SeoEx
 {
     public static function encodingFailed(\JsonException $exception): self
     {
+        $reason = $exception->getCode() === JSON_ERROR_UTF8
+            ? 'a text is not valid UTF-8. To shorten a text, use mb_substr(), because substr() can cut a character in half.'
+            : $exception->getMessage();
+
         return new self(
-            'JSON-LD schema encoding failed: ' . $exception->getMessage(),
+            'JSON-LD schema encoding failed: ' . $reason,
             $exception->getCode(),
             $exception,
         );
