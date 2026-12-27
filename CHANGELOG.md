@@ -190,6 +190,7 @@ All notable changes to this project will be documented in this file.
 - **Changed:** The common mistakes in the usage guide now cover mistakes of an application, such as escaping the output twice. They were rules for the developers of the package.
 - **Fixed:** The first example of the page head guide threw away the result of a `render()` call, and wrote a `BreadcrumbList` without items. It is now a short example that you can copy.
 - **Fixed:** All files in `examples/` now run from the `vendor` directory of a project. They found the classes only in a clone of the package.
+- **Added:** The JSON-LD guide now has a table that names the builder for each kind of page, with examples for an article, breadcrumbs, an event, and an FAQ. It also states which rich results Google no longer shows.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
