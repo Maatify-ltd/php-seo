@@ -164,11 +164,6 @@ final class Phase24FakeHostUrlGenerator implements HostUrlGeneratorInterface
 
         return $this->generatedUrl;
     }
-
-    public function generateHomeUrl(int $languageId): string
-    {
-        return 'https://example.test/';
-    }
 }
 
 phase24RunCase('01 default title is trimmed', static function (): void {

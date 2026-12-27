@@ -137,11 +137,6 @@ final class ExampleHostUrlGenerator implements HostUrlGeneratorInterface
         $pathSegment = $slug ?? $entityId;
         return 'https://example.com/' . rawurlencode($entityType) . '/' . rawurlencode($pathSegment);
     }
-
-    public function generateHomeUrl(int $languageId): string
-    {
-        return 'https://example.com/';
-    }
 }
 
 $repository = new InMemoryRedirectRepository();

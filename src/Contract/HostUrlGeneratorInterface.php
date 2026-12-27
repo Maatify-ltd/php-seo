@@ -7,6 +7,10 @@ namespace Maatify\Seo\Contract;
 /** Builds the URLs of your entities. Implement it so that the package can fill canonical and redirect target URLs. */
 interface HostUrlGeneratorInterface
 {
+    /**
+     * Returns the full URL of the page of the entity in this language.
+     *
+     * @param string|null $slug the slug of the page, or null for the target of a redirect
+     */
     public function generateEntityUrl(string $entityType, string $entityId, int $languageId, ?string $slug): string;
-    public function generateHomeUrl(int $languageId): string;
 }
