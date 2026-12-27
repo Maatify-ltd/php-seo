@@ -13,6 +13,7 @@ use Maatify\Seo\Page\Factory\ContentSeoPresetFactory;
 use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
 use Maatify\Seo\Page\Factory\LocalBusinessSeoPresetFactory;
 use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
+use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 
 /*
  * A preset says which type it expects for a value of another type, and reports only a missing value as empty.
@@ -69,6 +70,8 @@ $wrongTypes = [
     ['items', 'a string or an associative array, ' . ProductJsonLdBuilder::class . ' given', $items([new ProductJsonLdBuilder()])],
     ['author.name', 'a string, array given', static fn() => ContentSeoPresetFactory::authorPage('Sara', null, ['name' => []])],
     ['items.url', 'a string, int given', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => 5]])],
+    ['robots', 'a string, a list of strings, or a MetaRobotsBuilder, int given', static fn() => SeoPagePresetFactory::generic('Mug', null, ['robots' => 5])],
+    ['robots', 'a string, a list of strings, or a MetaRobotsBuilder, bool given', static fn() => EcommerceSeoPresetFactory::searchResults('Mugs', null, [], ['robots' => false])],
     ['canonicalUrl', 'a string, int given', static fn() => SeoPagePresetFactory::generic('Mug', null, ['canonicalUrl' => 5])],
 ];
 
@@ -83,6 +86,19 @@ foreach (['', null] as $empty) {
 
 foreach (['offer.seller' => presetTypeOffer(['seller' => []]), 'service.areaServed' => $service([]), 'business.address' => $address(null)] as $field => $callback) {
     presetTypeAssertError('an empty ' . $field, SeoErrorCode::INVALID_EMPTY_FIELD, "Field [{$field}] must not be empty.", $callback);
+}
+
+// The default allows indexing, so an empty robots value must not give it.
+foreach (['', ' ', null, [], new MetaRobotsBuilder()] as $empty) {
+    presetTypeAssertError('empty robots', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [robots] must not be empty.', static fn() => SeoPagePresetFactory::generic('Mug', null, ['robots' => $empty]));
+}
+
+foreach ([[], ['robots' => 'noindex'], ['robots' => ['noindex']], ['robots' => (new MetaRobotsBuilder())->noIndex()]] as $options) {
+    $robots = SeoPagePresetFactory::generic('Mug', null, $options)->robots;
+    if ($robots !== ($options === [] ? 'index, follow' : 'noindex')) {
+        fwrite(STDERR, "Assertion failed: robots of " . json_encode($options) . ", actual: {$robots}\n");
+        exit(1);
+    }
 }
 
 $availabilities = implode(', ', array_column(ItemAvailabilityEnum::cases(), 'name'));

@@ -333,7 +333,12 @@ final class SeoPagePresetFactory
     /** @param array<string, mixed> $options */
     private static function robots(array $options): string
     {
-        $robots = $options['robots'] ?? null;
+        if (!array_key_exists('robots', $options)) {
+            return (new MetaRobotsBuilder())->index()->follow()->build();
+        }
+
+        // A wrong value must not fall back to the default, because the default allows indexing.
+        $robots = $options['robots'];
 
         if ($robots instanceof MetaRobotsBuilder) {
             return $robots->build();
@@ -348,11 +353,12 @@ final class SeoPagePresetFactory
             return $builder->build();
         }
 
-        if (is_string($robots) && $robots !== '') {
-            return $robots;
+        $robots = self::expectString($robots, 'robots', 'a string, a list of strings, or a MetaRobotsBuilder');
+        if (trim($robots) === '') {
+            throw SeoInvalidArgumentException::emptyField('robots');
         }
 
-        return (new MetaRobotsBuilder())->index()->follow()->build();
+        return $robots;
     }
 
     /**
@@ -519,9 +525,9 @@ final class SeoPagePresetFactory
         return self::expectString($data[$key], $field);
     }
 
-    private static function expectString(mixed $value, string $field): string
+    private static function expectString(mixed $value, string $field, string $accepted = 'a string'): string
     {
-        return DomainSeoPresetFactoryHelper::expectString($value, $field);
+        return DomainSeoPresetFactoryHelper::expectString($value, $field, $accepted);
     }
 
     /** @param array<string, mixed> $options */
