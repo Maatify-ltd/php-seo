@@ -98,7 +98,11 @@ Place the result inside `<head>`:
 
 A path such as `canonical('/products/blue-shirt')` throws `SeoInvalidArgumentException`, because a canonical URL must be absolute.
 
-For your next task, open the [usage guide](docs/guides/USAGE_GUIDE.md#capability-decision-map). It lists every task with its explanation and a runnable file in [`examples/`](examples/).
+For your next task, open the [usage guide](docs/guides/USAGE_GUIDE.md#capability-decision-map). It lists every task with its explanation and a runnable file in [`examples/`](examples/). From your project, run an example like this:
+
+```bash
+php vendor/maatify/php-seo/examples/basic-head-render.php
+```
 
 ## Key Features
 
