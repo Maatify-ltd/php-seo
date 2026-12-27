@@ -171,6 +171,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** The page presets now throw `SeoInvalidArgumentException` for a price such as `19,99 $`, a currency that is not a three-letter code, a `datePublished` or `dateModified` that is not an ISO 8601 date, and an image URL or the `logo` of a business that is not absolute. These values were written before.
 - **Fixed:** A business preset without any contact detail now names the accepted ones: `address`, `telephone`, `email`, or a canonical URL. The message asked for `business.url`, a key that the preset never read.
 - **Changed (breaking):** `JsonLdScriptRenderer`, `FluentSeoBuilder`, and the page presets now throw `JsonLdBuildException` instead of a plain `JsonException` for a schema that JSON cannot represent, so `catch (SeoExceptionInterface)` catches it. For text that is not valid UTF-8, the message says how to cut text safely.
+- **Changed (breaking):** `BreadcrumbJsonLdBuilder::addItems()` now throws `SeoInvalidArgumentException` with the position of an entry that has no valid `name` or `url`. It gave a PHP warning and a `TypeError` before, and it wrote a blank name or URL.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
