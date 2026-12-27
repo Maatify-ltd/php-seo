@@ -223,6 +223,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `MemberProgramJsonLdBuilder`, for the loyalty program of a store and its tiers, with `TierBenefitEnum`.
 - **Added:** `VacationRentalJsonLdBuilder`, for the page of a holiday home that guests book. It adds the missing types inside the home and its reviews.
 - **Added:** `EmployerAggregateRatingJsonLdBuilder`, for the rating of a company as a place to work.
+- **Added:** `QuizJsonLdBuilder`, for a page of flashcards that teach one subject.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

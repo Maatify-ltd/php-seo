@@ -30,6 +30,7 @@ All builders are in `Maatify\Seo\JsonLd\Builder`. Pass the builder to `schema()`
 | a course, a book, a movie, an album, a dataset, or an app | `CourseJsonLdBuilder`, `BookJsonLdBuilder`, `MovieJsonLdBuilder`, `MusicAlbumJsonLdBuilder`, `DatasetJsonLdBuilder`, `SoftwareApplicationJsonLdBuilder` |
 | a person or an author | `ProfilePageJsonLdBuilder` and `PersonJsonLdBuilder` |
 | one question that users answer | `QAPageJsonLdBuilder` |
+| flashcards for learning | `QuizJsonLdBuilder` ([below](#flashcards)) |
 | a forum discussion | `DiscussionForumPostingJsonLdBuilder` |
 | the questions and answers of the site itself | `FAQPageJsonLdBuilder` |
 | about or contact details | `AboutPageJsonLdBuilder`, `ContactPageJsonLdBuilder` |
@@ -304,6 +305,23 @@ $page = (new QAPageJsonLdBuilder())->setMainEntity([
 ```
 
 Google shows the rich result only when the question has an answer ([Q&A page](https://developers.google.com/search/docs/appearance/structured-data/qapage)). For the site's own FAQ, where users cannot add answers, use `FAQPageJsonLdBuilder`.
+
+## Flashcards
+
+Use `QuizJsonLdBuilder` for a page of flashcards that teach one subject:
+
+```php
+use Maatify\Seo\JsonLd\Builder\QuizJsonLdBuilder;
+
+$quiz = (new QuizJsonLdBuilder())
+    ->setAbout('Cell transport')
+    ->addEducationalAlignment('educationalSubject', 'Biology')
+    ->addEducationalAlignment('educationalLevel', 'Fifth grade')
+    ->addFlashcard('What surrounds a cell?', 'The cell membrane')
+    ->addFlashcard('What holds the DNA of a cell?', 'The nucleus');
+```
+
+Google reads only questions of the type `Flashcard`, which `addFlashcard()` writes, and they must be visible on the page ([education Q&A](https://developers.google.com/search/docs/appearance/structured-data/education-qa)). The package does not check this. For one question with answers from users, use `QAPageJsonLdBuilder`.
 
 ## Forum discussions
 
