@@ -126,7 +126,7 @@ try {
 } catch (SeoInvalidArgumentException $exception) {
     $message = $exception->getMessage();
 }
-unicodeUrlAssertSame('the message explains the Punycode form', 'URL [https://مثال.com/] is invalid: a non-ASCII host must be given in its Punycode (xn--) form.', $message);
+unicodeUrlAssertSame('the message explains the Punycode form', 'Field [loc]: URL [https://مثال.com/] is invalid: a non-ASCII host must be given in its Punycode (xn--) form.', $message);
 unicodeUrlAssertSame('only the host needs Punycode', 1, substr_count((new SitemapXmlStringRenderer())->renderUrlset([new SitemapUrlDTO('https://é@example.com/')]), 'https://%C3%A9@example.com/'));
 
 // Sitemaps carry percent-encoded URLs; existing encoding and ASCII characters stay as given.

@@ -59,7 +59,7 @@ foreach ($cases as $key => $render) {
     } catch (SeoInvalidArgumentException $exception) {
         $message = $exception->getMessage();
     }
-    sitemapArrayKeysAssertSame($key, true, str_starts_with($message, "Field [{$key}] is invalid: There is no such key. The keys are "));
+    sitemapArrayKeysAssertSame($key, true, str_contains($message, "Field [{$key}] is invalid: There is no such key. The keys are "));
 }
 
 echo "Sitemap array key tests passed\n";

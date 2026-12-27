@@ -25,7 +25,7 @@ final readonly class SocialDefaultsDTO
         public ?string $twitterCreator = null,
     ) {
         if ($this->imageUrl !== null && !HttpUrlValidator::isValid($this->imageUrl)) {
-            throw SeoInvalidArgumentException::invalidUrl($this->imageUrl);
+            throw SeoInvalidArgumentException::invalidUrl($this->imageUrl, field: 'imageUrl');
         }
     }
 }

@@ -24,7 +24,7 @@ final readonly class SitemapAlternateUrlDTO implements \JsonSerializable
         if (trim($this->url) === '') {
             throw SeoInvalidArgumentException::emptyField('url');
         }
-        SitemapUrlMapper::toSitemapUrl($this->url);
+        SitemapUrlMapper::toSitemapUrl($this->url, 'url');
     }
 
     /**

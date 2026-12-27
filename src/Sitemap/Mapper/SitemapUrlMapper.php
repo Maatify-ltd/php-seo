@@ -15,8 +15,8 @@ final class SitemapUrlMapper
      *
      * @throws SeoInvalidArgumentException when the URL is invalid or its host is not ASCII
      */
-    public static function toSitemapUrl(string $url): string
+    public static function toSitemapUrl(string $url, ?string $field = null): string
     {
-        return HttpUrlEncoder::toAscii($url);
+        return HttpUrlEncoder::toAscii($url, $field);
     }
 }

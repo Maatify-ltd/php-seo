@@ -212,7 +212,7 @@ stack3AssertSame(
     SitemapUrlDTO::isValidLastmod('2026-07-01T10:00:00.123+00:00'),
 );
 stack3AssertThrows('Web renderer rejects list-shaped raw URL entry', static fn() => $urlRenderer->renderUrlEntry(['https://example.com/not-an-entry']));
-stack3AssertThrows('Generator rejects raw-array URL entry', static fn() => (new SitemapGeneratorService())->generateUrlSitemap([['loc' => 'https://example.com/raw']]), 'Field [urls] is invalid: must contain only SitemapUrlDTO objects.');
+stack3AssertThrows('Generator rejects raw-array URL entry', static fn() => (new SitemapGeneratorService())->generateUrlSitemap([['loc' => 'https://example.com/raw']]), 'Field [urls[0]] is invalid: must be a SitemapUrlDTO.');
 stack3AssertThrows('Generator rejects empty URL input', static fn() => (new SitemapGeneratorService())->generateUrlSitemap([]), 'Field [urls] must not be empty.');
 
 $indexEntry = new SitemapIndexEntryDTO('https://example.com/web.xml', '2026-07-01');
@@ -224,13 +224,13 @@ stack3AssertSame(
 );
 stack3AssertThrows('Renderer rejects empty index input', static fn() => $indexRenderer->renderIndex([]), 'Field [sitemaps] must not be empty.');
 stack3AssertSame('index DTO serialization remains stable', ['loc' => 'https://example.com/web.xml', 'lastmod' => '2026-07-01'], $indexEntry->jsonSerialize());
-stack3AssertThrows('index DTO reports an invalid URL', static fn() => new SitemapIndexEntryDTO('not-a-url'), 'URL [not-a-url] is invalid.');
+stack3AssertThrows('index DTO reports an invalid URL', static fn() => new SitemapIndexEntryDTO('not-a-url'), 'Field [loc]: URL [not-a-url] is invalid: an absolute HTTP or HTTPS URL is needed, such as https://example.com/page.');
 stack3AssertTrue('index DTO accepts fractional seconds', stack3IsInstanceOf(new SitemapIndexEntryDTO('https://example.com/web.xml', '2026-07-01T10:00:00.123+00:00'), SitemapIndexEntryDTO::class));
 
 $generatorIndexResult = (new SitemapGeneratorService())->generateSitemapIndex([$indexEntry]);
 stack3AssertSame('Generator index XML equals renderer index XML for the same DTO', $indexRenderer->renderIndex([$indexEntry]), $generatorIndexResult->xml);
 stack3AssertSame('Generator index result preserves result shape and URL entry count', ['xml' => $generatorIndexResult->xml, 'entry_count' => 1, 'type' => 'sitemapindex'], $generatorIndexResult->jsonSerialize());
-stack3AssertThrows('Generator rejects raw-array index entry', static fn() => (new SitemapGeneratorService())->generateSitemapIndex([['loc' => 'https://example.com/raw-index.xml']]), 'Field [entries] is invalid: must contain only SitemapIndexEntryDTO objects.');
+stack3AssertThrows('Generator rejects raw-array index entry', static fn() => (new SitemapGeneratorService())->generateSitemapIndex([['loc' => 'https://example.com/raw-index.xml']]), 'Field [entries[0]] is invalid: must be a SitemapIndexEntryDTO.');
 stack3AssertThrows('Generator rejects empty index input', static fn() => (new SitemapGeneratorService())->generateSitemapIndex([]), 'Field [entries] must not be empty.');
 
 $invalidTextUrls = static fn(string $text): array => [
@@ -248,14 +248,15 @@ $invalidTexts = [
 foreach ($invalidTexts as $kind => $text) {
     foreach ($invalidTextUrls($text) as $element => $url) {
         $message = "Field [{$element}] is invalid: must be valid UTF-8 and contain only characters allowed in XML 1.0.";
-        stack3AssertThrows("Generator rejects {$kind} in {$element}", static fn() => (new SitemapGeneratorService())->generateUrlSitemap([$url]), $message);
-        stack3AssertThrows("Renderer rejects {$kind} in {$element}", static fn() => $urlRenderer->renderUrlEntry($url), $message);
+        $entry = ['image:title' => 'images', 'video:description' => 'videos', 'news:title' => 'news'][$element];
+        stack3AssertThrows("Generator rejects {$kind} in {$element}", static fn() => (new SitemapGeneratorService())->generateUrlSitemap([$url]), "Entry [urls[0].{$entry}[0]]: {$message}");
+        stack3AssertThrows("Renderer rejects {$kind} in {$element}", static fn() => $urlRenderer->renderUrlEntry($url), "Entry [{$entry}[0]]: {$message}");
     }
 }
 stack3AssertThrows('Renderer rejects invalid text in raw news arrays', static fn() => $urlRenderer->renderUrlSet([[
     'loc' => 'https://example.com/p',
     'news' => [['publicationName' => 'Example', 'publicationLanguage' => 'en', 'publicationDate' => '2026-07-01', 'title' => "a\x0Bb"]],
-]]), 'Field [news:title] is invalid: must be valid UTF-8 and contain only characters allowed in XML 1.0.');
+]]), 'Entry [urls[0].news[0]]: Field [news:title] is invalid: must be valid UTF-8 and contain only characters allowed in XML 1.0.');
 
 $validText = "عنوان <b> & \"x\" 😀\t\n\u{E000}\u{FFFD}";
 foreach ($invalidTextUrls($validText) as $element => $url) {
@@ -288,25 +289,27 @@ $invalidValueCases = [
     ['priority', 'must be from 0.0 to 1.0.', $urlEntry(['priority' => 7])],
     ['priority', 'must be a number.', $urlEntry(['priority' => 'high'])],
     ['priority', 'must be a number.', $urlEntry(['priority' => true])],
-    ['hreflang', 'must be a language code such as en, en-US, or x-default.', $urlEntry(['alternates' => [['hreflang' => 'english!', 'url' => $page]]])],
+    ['hreflang', 'must be a language code such as en, en-US, or x-default.', $urlEntry(['alternates' => [['hreflang' => 'english!', 'url' => $page]]]), 'Entry [alternates[0]]: '],
     ['images', 'must be a list of associative arrays.', $urlEntry(['images' => 'x'])],
-    ['images', 'must be a list of associative arrays.', $urlEntry(['images' => ['x']])],
-    ['loc', 'must be a string.', $urlEntry(['images' => [['loc' => ['x']]]])],
-    ['duration', 'must be a whole number.', $urlEntry(['videos' => [['duration' => '1.5'] + $videoFields]])],
-    ['duration', 'must be a whole number.', $urlEntry(['videos' => [['duration' => 1.5] + $videoFields]])],
+    ['images', 'must be a list of associative arrays.', $urlEntry(['images' => ['x']]), 'Entry [images[0]]: '],
+    ['loc', 'must be a string.', $urlEntry(['images' => [['loc' => ['x']]]]), 'Entry [images[0]]: '],
+    ['duration', 'must be a whole number.', $urlEntry(['videos' => [['duration' => '1.5'] + $videoFields]]), 'Entry [videos[0]]: '],
+    ['duration', 'must be a whole number.', $urlEntry(['videos' => [['duration' => 1.5] + $videoFields]]), 'Entry [videos[0]]: '],
     ['url', 'must be an array or a SitemapUrlDTO.', static fn() => (new SitemapXmlStringRenderer())->renderUrlEntry('x')],
     ['lastmod', $dateReason, $indexEntry(['lastmod' => '2026-13-45'])],
     ['lastmod', 'must be a string.', $indexEntry(['lastmod' => ['2026-01-01']])],
     ['sitemap', 'must be an associative array.', static fn() => (new SitemapIndexXmlStringRenderer())->renderEntry([$page])],
 ];
-foreach ($invalidValueCases as $caseIndex => [$invalidField, $invalidReason, $invalidCall]) {
+foreach ($invalidValueCases as $caseIndex => $invalidCase) {
+    [$invalidField, $invalidReason, $invalidCall] = $invalidCase;
+    $invalidEntry = $invalidCase[3] ?? '';
     $invalidFailure = null;
     try {
         $invalidCall();
     } catch (SeoInvalidArgumentException $exception) {
         $invalidFailure = [$exception->getMessage(), $exception->getCode()];
     }
-    stack3AssertSame("invalid value case {$caseIndex}", ["Field [{$invalidField}] is invalid: {$invalidReason}", SeoErrorCode::INVALID_VALUE], $invalidFailure);
+    stack3AssertSame("invalid value case {$caseIndex}", ["{$invalidEntry}Field [{$invalidField}] is invalid: {$invalidReason}", SeoErrorCode::INVALID_VALUE], $invalidFailure);
 }
 foreach ([[], ['loc' => null], ['loc' => ' ']] as $emptyLocEntry) {
     stack3AssertThrows('a missing or blank loc is still empty', static fn() => (new SitemapXmlStringRenderer())->renderUrlEntry($emptyLocEntry), 'Field [loc] must not be empty.');

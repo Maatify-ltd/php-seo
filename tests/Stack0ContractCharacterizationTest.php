@@ -190,19 +190,19 @@ stack0AssertSame(
     $xmlHeader . '<sitemap><loc>https://example.com/web.xml</loc><lastmod>2026-07-01</lastmod></sitemap>' . "\n",
     (new SitemapIndexXmlStringRenderer())->renderEntry($indexEntry),
 );
-stack0AssertThrows('index DTO reports an invalid URL', static fn() => new SitemapIndexEntryDTO('not-a-url'), 'URL [not-a-url] is invalid.', SeoInvalidArgumentException::class);
+stack0AssertThrows('index DTO reports an invalid URL', static fn() => new SitemapIndexEntryDTO('not-a-url'), 'Field [loc]: URL [not-a-url] is invalid: an absolute HTTP or HTTPS URL is needed, such as https://example.com/page.', SeoInvalidArgumentException::class);
 
 $generator = new SitemapGeneratorService();
 stack0AssertThrows(
     'typed-only URL sitemap generator rejects raw-array URL entries',
     static fn() => $generator->generateUrlSitemap([['loc' => 'https://example.com/raw-url-entry']]),
-    'Field [urls] is invalid: must contain only SitemapUrlDTO objects.',
+    'Field [urls[0]] is invalid: must be a SitemapUrlDTO.',
     SeoInvalidArgumentException::class,
 );
 stack0AssertThrows(
     'typed-only sitemap index generator rejects raw-array index entries',
     static fn() => $generator->generateSitemapIndex([['loc' => 'https://example.com/raw-index-entry.xml']]),
-    'Field [entries] is invalid: must contain only SitemapIndexEntryDTO objects.',
+    'Field [entries[0]] is invalid: must be a SitemapIndexEntryDTO.',
     SeoInvalidArgumentException::class,
 );
 
