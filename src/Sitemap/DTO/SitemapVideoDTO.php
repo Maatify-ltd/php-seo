@@ -92,7 +92,7 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
         }
 
         if ($normalizedContentLoc === null && $normalizedPlayerLoc === null) {
-            throw SeoInvalidArgumentException::emptyField('contentLoc');
+            throw SeoInvalidArgumentException::missingVideoUrl();
         }
 
         if ($duration !== null && $duration <= 0) {

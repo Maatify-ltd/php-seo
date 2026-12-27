@@ -24,10 +24,10 @@ final readonly class UpdateRedirectCommand
         }
         if ($this->httpStatus !== 410) {
             if ($this->targetEntityType === null || trim($this->targetEntityType) === '') {
-                throw SeoInvalidArgumentException::emptyField('targetEntityType');
+                throw SeoInvalidArgumentException::missingRedirectTarget('targetEntityType', $this->httpStatus);
             }
             if ($this->targetEntityId === null || trim($this->targetEntityId) === '') {
-                throw SeoInvalidArgumentException::emptyField('targetEntityId');
+                throw SeoInvalidArgumentException::missingRedirectTarget('targetEntityId', $this->httpStatus);
             }
         }
 

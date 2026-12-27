@@ -19,9 +19,20 @@ final class SeoInvalidArgumentException extends InvalidArgumentMaatifyException 
         return new self("Field [{$field}] must be a positive integer >= 1.", SeoErrorCode::INVALID_ID);
     }
 
-    public static function invalidHttpStatus(int $status): self
+    public static function missingVideoUrl(): self
     {
-        return new self("HTTP status [{$status}] is invalid for SEO redirects.", SeoErrorCode::INVALID_HTTP_STATUS);
+        return new self('Field [contentLoc] must not be empty: a video needs contentLoc, the URL of the video file, or playerLoc, the URL of its player.', SeoErrorCode::INVALID_EMPTY_FIELD);
+    }
+
+    /** @param list<int> $accepted */
+    public static function invalidHttpStatus(int $status, array $accepted = [301, 302, 307, 410]): self
+    {
+        return new self("HTTP status [{$status}] is invalid for SEO redirects. Use one of " . implode(', ', $accepted) . '.', SeoErrorCode::INVALID_HTTP_STATUS);
+    }
+
+    public static function missingRedirectTarget(string $field, int $status): self
+    {
+        return new self("Field [{$field}] must not be empty: a redirect with status {$status} needs a target. For a page that is gone, use status 410 without a target.", SeoErrorCode::INVALID_EMPTY_FIELD);
     }
 
     /** @param string $accepted what the field accepts */

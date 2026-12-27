@@ -24,10 +24,10 @@ final readonly class CreateAdminRedirectCommand
             throw SeoInvalidArgumentException::invalidHttpStatus($this->httpStatus);
         }
         if ($this->httpStatus !== 410 && ($this->targetEntityType === null || trim($this->targetEntityType) === '')) {
-            throw SeoInvalidArgumentException::emptyField('targetEntityType');
+            throw SeoInvalidArgumentException::missingRedirectTarget('targetEntityType', $this->httpStatus);
         }
         if ($this->httpStatus !== 410 && ($this->targetEntityId === null || trim($this->targetEntityId) === '')) {
-            throw SeoInvalidArgumentException::emptyField('targetEntityId');
+            throw SeoInvalidArgumentException::missingRedirectTarget('targetEntityId', $this->httpStatus);
         }
     }
 }

@@ -262,7 +262,7 @@ final class FluentSeoBuilder
     public function schemas(array $schemas): self
     {
         if (!array_is_list($schemas)) {
-            throw SeoInvalidArgumentException::invalidSchemaEntry('schemas');
+            throw SeoInvalidArgumentException::invalidSchemaEntry('schemas', 'a list of schemas. For one schema, use schema()');
         }
 
         foreach ($schemas as $index => $schema) {
