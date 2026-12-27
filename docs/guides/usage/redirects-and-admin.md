@@ -352,3 +352,6 @@ Errors Count: 0
 A dry run validates and counts but does not persist. For writes, supply the
 package repositories; the Host still decides when to invoke the import and how
 to expose its result.
+
+An export keeps the `deleted_at` of its rows. The import counts a row that has
+one as `skipped`, so a deleted record does not come back.

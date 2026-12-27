@@ -356,7 +356,7 @@ provide bulk Admin workflows or Host-specific entity mapping automatically. A
 dry-run `SeoMetadataImporter::importArray($payload, true)` validates and counts
 importable rows without writing them, and applies the same row rules as the
 import, such as the accepted redirect status codes; a non-dry-run import requires the
-relevant repositories. Missing repositories are counted as skipped, while
+relevant repositories. Rows without a repository and rows with a `deleted_at` value are counted as skipped, while
 repository failures are returned in the result's failure count and errors.
 Executed output is available in the [Redirect example](../../examples/redirect-management.php) and
 [override example](../../examples/seo-override-meta-generation.php),
