@@ -17,11 +17,17 @@ use XMLWriter;
 /** @internal */
 final class SitemapCanonicalXmlWriter
 {
+    /** The limits of one file in the Sitemaps protocol, for a URL set and for an index. */
+    private const MAX_ENTRIES = 50000;
+    private const MAX_BYTES = 52428800;
+
     /**
      * @param array<mixed> $urls
      */
     public function renderUrlSet(array $urls): string
     {
+        self::requireEntryLimit($urls, 'urls', 'Split them, for example with array_chunk($urls, 50000), and list the files in a sitemap index.');
+
         $writer = $this->createWriter();
         $normalizedUrls = [];
         $hasAlternates = false;
@@ -67,7 +73,7 @@ final class SitemapCanonicalXmlWriter
         $writer->endElement();
         $writer->endDocument();
 
-        return $this->flushWriter($writer);
+        return self::requireByteLimit($this->flushWriter($writer));
     }
 
     public function renderUrlEntry(mixed $url): string
@@ -115,6 +121,8 @@ final class SitemapCanonicalXmlWriter
      */
     private function renderNormalizedIndex(array $entries): string
     {
+        self::requireEntryLimit($entries, 'sitemaps', 'Write another index file.');
+
         $writer = $this->createWriter();
         $writer->startElement('sitemapindex');
         $writer->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
@@ -126,7 +134,7 @@ final class SitemapCanonicalXmlWriter
         $writer->endElement();
         $writer->endDocument();
 
-        return $this->flushWriter($writer);
+        return self::requireByteLimit($this->flushWriter($writer));
     }
 
     /**
@@ -828,6 +836,25 @@ final class SitemapCanonicalXmlWriter
         $writer->startDocument('1.0', 'UTF-8');
 
         return $writer;
+    }
+
+    /** @param array<mixed> $entries */
+    private static function requireEntryLimit(array $entries, string $field, string $advice): void
+    {
+        $count = count($entries);
+        if ($count > self::MAX_ENTRIES) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'One sitemap file holds at most ' . self::MAX_ENTRIES . " entries, {$count} given. {$advice}");
+        }
+    }
+
+    private static function requireByteLimit(string $xml): string
+    {
+        $bytes = strlen($xml);
+        if ($bytes > self::MAX_BYTES) {
+            throw SeoInvalidArgumentException::invalidValue('xml', 'One sitemap file holds at most ' . self::MAX_BYTES . " bytes, {$bytes} generated. Put fewer entries in each file.");
+        }
+
+        return $xml;
     }
 
     private function flushWriter(XMLWriter $writer): string
