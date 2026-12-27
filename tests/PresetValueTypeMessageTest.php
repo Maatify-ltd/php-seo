@@ -112,6 +112,19 @@ foreach ([[], ['robots' => 'noindex'], ['robots' => ['noindex']], ['robots' => (
     }
 }
 
+presetTypeAssertError('a missing URL before the last breadcrumb', SeoErrorCode::INVALID_VALUE, 'Field [breadcrumbs] is invalid: Only the last breadcrumb may omit its URL.', static fn() => SeoPagePresetFactory::breadcrumb('Mug', null, [['name' => 'Home', 'url' => null], ['name' => 'Mug', 'url' => null]]));
+
+// The three article presets use the same field names for every key.
+foreach ([ContentSeoPresetFactory::article(...), ContentSeoPresetFactory::blogPost(...), ContentSeoPresetFactory::newsArticle(...)] as $articlePreset) {
+    $article = ['author' => 'Sara', 'datePublished' => '2026-01-01'];
+    foreach (['author', 'datePublished'] as $key) {
+        presetTypeAssertError("a missing {$key}", SeoErrorCode::INVALID_EMPTY_FIELD, "Field [article.{$key}] must not be empty.", static fn() => $articlePreset('News', null, array_diff_key($article, [$key => true])));
+    }
+    foreach (['author', 'datePublished', 'dateModified', 'section'] as $key) {
+        presetTypeAssertError("{$key} of a wrong type", SeoErrorCode::INVALID_VALUE, "Field [article.{$key}] is invalid: Expected a string, int given.", static fn() => $articlePreset('News', null, [$key => 5] + $article));
+    }
+}
+
 $availabilities = implode(', ', array_column(ItemAvailabilityEnum::cases(), 'name'));
 $conditions = implode(', ', array_column(OfferItemConditionEnum::cases(), 'name'));
 foreach ([
