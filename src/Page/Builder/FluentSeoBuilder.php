@@ -98,6 +98,12 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** Keeps the page out of search results. It replaces the value of robots(). For more rules, use robots('noindex, nofollow'). */
+    public function noIndex(): self
+    {
+        return $this->robots('noindex');
+    }
+
     public function openGraphTitle(?string $title): self
     {
         $this->openGraphTitle = $title;

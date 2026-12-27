@@ -105,6 +105,9 @@ echo (new FluentSeoBuilder())
 <meta name="twitter:image:alt" content="A pair of red running shoes">
 ```
 
+To keep a page out of search results, such as a cart or an account page, call `noIndex()`. For other rules, pass them to
+`robots()`, such as `robots('noindex, nofollow')`. [Robots](robots.md) explains the rules.
+
 For the dates of an article (`article:published_time`), use the article presets or `OpenGraphBuilder`.
 
 `schema()` and `schemas()` accept a JSON-LD builder, a `JsonLdSchemaDTO`, or an array.
