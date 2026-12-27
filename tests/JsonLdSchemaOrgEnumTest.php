@@ -81,6 +81,9 @@ $preset = static fn(mixed $availability, mixed $condition): string => SeoPagePre
 schemaOrgEnumAssertSame('product preset', $preset('https://schema.org/InStock', 'https://schema.org/NewCondition'), $preset(ItemAvailabilityEnum::InStock, OfferItemConditionEnum::NewCondition));
 $offerPreset = static fn(mixed $availability): string => EcommerceSeoPresetFactory::offerLanding('Mug', null, ['availability' => $availability])->html;
 schemaOrgEnumAssertSame('offer preset', $offerPreset('https://schema.org/InStock'), $offerPreset(ItemAvailabilityEnum::InStock));
+$offerSchema = EcommerceSeoPresetFactory::offerLanding('Mug', null, ['condition' => OfferItemConditionEnum::UsedCondition])->schemas[1]->jsonSerialize();
+schemaOrgEnumAssertSame('offer preset condition', 'https://schema.org/UsedCondition', $offerSchema['itemCondition'] ?? null);
+schemaOrgEnumAssertRejected('offer preset rejects an unknown condition', 'NewCondition', static fn() => EcommerceSeoPresetFactory::offerLanding('Mug', null, ['condition' => 'Neew']));
 schemaOrgEnumAssertRejected('product preset rejects a typo', 'InStock', static fn() => $preset('InStok', 'NewCondition'));
 
 echo "JSON-LD Schema.org enum tests passed\n";
