@@ -1,0 +1,90 @@
+# Upgrade from v1.0.0-rc.2
+
+This guide lists the changes that most applications meet. The
+[changelog](../../CHANGELOG.md) lists every change.
+
+## Steps
+
+1. Install the new version. PHP needs the `ctype` and `filter` extensions, which
+   are on by default.
+2. Change the namespaces with the table in the
+   [namespace migration guide](NAMESPACE_MIGRATION.md). There are no aliases for
+   the old names.
+3. Read the sections below for the features that you use.
+4. Run static analysis and your tests. Many wrong values that were ignored or
+   written before now throw an exception, so also render one page of each type.
+5. Compare the head of these pages before and after the upgrade.
+
+The database tables have the same columns and indexes. You do not need a
+migration.
+
+## Page head
+
+| Before | Now | What to do |
+| --- | --- | --- |
+| `FluentSeoBuilder` wrote only the Open Graph and Twitter values that you set | It fills the missing ones from the title, description, and canonical URL | Pass an empty string to leave out one tag, or call `withoutSocialDefaults()` to keep the old output |
+| `canonical('/about')` was written in the page | It throws, because a canonical URL must be absolute | Pass an absolute URL, or join the base URL and the path with `CanonicalUrlBuilder` |
+| `CanonicalUrlBuilder` with the base `https://example.com/` gave `https://example.com`, and it put a path after the query of the base URL | It keeps the slash, and puts the path before the query | Compare your canonical URLs, also those of presets with `canonicalBaseUrl` |
+| A schema that JSON cannot represent threw `JsonException` | It throws `JsonLdBuildException` | Catch `JsonLdBuildException` or `SeoExceptionInterface` |
+
+## Page presets
+
+| Before | Now | What to do |
+| --- | --- | --- |
+| An unknown option, such as `canonical`, was ignored | It throws and lists the options | Use the correct name, such as `canonicalUrl` |
+| A price such as `19,99 $`, a wrong currency or date, or a relative image URL was written | It throws | Pass `19.99`, `EUR`, an ISO 8601 date, and an absolute URL |
+| The image of a product or article was only in the JSON-LD | It is also the sharing image of the page | Set `imageUrl` to use another image |
+| `gtin`, `mpn`, and `aggregateRating` of a product were ignored | They are written | Check that these values are correct |
+| A list page left out an item `name` of a wrong type, and wrote a blank one | It throws | Leave the `name` out, or pass a text |
+| `authorPage()` checked the `name` of the author and did not write it | It adds a `ProfilePage` schema | Remove your own `ProfilePage` from `extraSchemas` |
+| An empty or `null` `robots` option, or one of a wrong type, gave `index, follow`. One with only spaces left out the tag | It throws | Leave the option out to get the default |
+
+## JSON-LD builders
+
+| Before | Now | What to do |
+| --- | --- | --- |
+| An availability, condition, or event status could be any text | Only an enum, a Schema.org name, or its URL is accepted | Use `ItemAvailabilityEnum`, `OfferItemConditionEnum`, `EventStatusTypeEnum`, or `EventAttendanceModeEnum` |
+| An unknown article or organization type became `Article` or `Organization` | It throws | Use a supported type, or `set('@type', ...)` |
+| The contact page and search page builders wrote `contactPoint`, `itemListElement`, and `query` | They write these values under `mainEntity` | Change code that reads the old keys |
+| `setItemReviewed('Mug')` of a review wrote a text | It writes a `Thing` with this name | Change code that reads the text |
+| `BreadcrumbItemDTO::$url` was always a string | It can be `null` for the last item | Handle `null` |
+
+## Redirects and SEO overrides
+
+| Before | Now | What to do |
+| --- | --- | --- |
+| Creating a record again after a soft delete threw `SeoCodeAlreadyExistsException` | The old row is used again, with the same ID | Remove your workaround. A repository of your own should do the same |
+| A value longer than its column reached the database | The command throws `SeoInvalidArgumentException` | Check the length in your form |
+| `resolve()` with a path did not find a redirect that was stored under a slug | It tries the path, then the slug | Check old redirects that had no effect before |
+| A missing service threw `SeoConflictException` with status 409 | It throws `SeoConfigurationException` with status 500 | Change code that catches it |
+| Any PDO error mode was accepted | The PDO repositories need `PDO::ERRMODE_EXCEPTION` | Remove another error mode from the connection |
+| `HostUrlGeneratorInterface` had `generateHomeUrl()` | The method is gone, and so are `HostEntityProviderInterface` and `HostSearchContextInterface` | Remove `implements` of the two interfaces. Your generator may keep its method |
+
+## Sitemaps and robots.txt
+
+| Before | Now | What to do |
+| --- | --- | --- |
+| A sitemap file with no entry was written | It throws | Skip the file |
+| A sitemap file with more than 50,000 entries or 52,428,800 bytes was written | It throws | [Split the URLs](usage/sitemaps.md#more-than-50000-urls) |
+| An unknown array key, such as `lastMod`, was ignored | It throws and lists the keys | Use the correct name, such as `lastmod` |
+| `mailto:`, `ftp:`, and other URLs were accepted | Only absolute HTTP and HTTPS URLs are accepted | Remove the other URLs |
+| `priority` was rounded to one decimal | It is written as given | Round it yourself if you need to |
+| A robots.txt path such as `admin` was written | It throws, because no crawler matches it | Write `/admin` |
+
+## Validation
+
+| Before | Now | What to do |
+| --- | --- | --- |
+| An unknown option was ignored | It throws and lists the options | Use the correct name |
+| A page with a wrong price, date, robots rule, or relative image could get a score of 100 | The problem is reported, and the score is lower | Fix the page. Check the limits that you set in CI |
+| A page of `FluentSeoBuilder` without social values had no social issues | A missing image or description is reported | Add an image and a description |
+| Validating a `SeoHeadHtmlDTO` reported a missing title | It throws, because the object holds only HTML | Pass the builder, preset result, or payload |
+
+The validators of Google, hreflang, and robots rules also report more problems
+than before. The [changelog](../../CHANGELOG.md) names each new code.
+
+## Google transports
+
+- Both services throw for a wrong request before they call your transport, for
+  example a URL outside the Search Console property, or a wrong account name.
+- `isRetryable()` of a transport exception returns `true` for status 429 and 503.

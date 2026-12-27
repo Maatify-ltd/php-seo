@@ -13,8 +13,9 @@ are no aliases for the old names.
    in container configuration or strings.
 3. Run static analysis and the Host's own tests.
 
-Class names, method signatures, database schemas, and generated output are the
-same, with one exception described next.
+The move itself changed no class name, method, or output, with one exception
+described next. Other changes since `v1.0.0-rc.2` did. See the
+[upgrade guide](UPGRADE_FROM_RC2.md).
 
 ## Merged sitemap index DTO
 

@@ -41,6 +41,7 @@ Governance (repository only, not included in package archives)
   [integration guide](guides/INTEGRATION_GUIDE.md) for maintained usage and host
   integration guidance.
 - Upgrading from `v1.0.0-rc.2`: see the
+  [upgrade guide](guides/UPGRADE_FROM_RC2.md) and the
   [namespace migration guide](guides/NAMESPACE_MIGRATION.md).
 - Use the [SEO library handbook](SEO/library/README.md) and its architecture
   contracts for detailed current behavior.
