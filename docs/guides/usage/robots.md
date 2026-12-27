@@ -87,7 +87,7 @@ $google = (new GoogleRobotsTxtValidator())->validate($candidate);
 
 Both validators return `SeoCompanionValidationResultDTO`. The RFC 9309 results and the Google results are separate, and neither changes the result or score of `SeoMetaValidator`.
 
-- `RobotsTxtDTO` accepts absolute HTTP or HTTPS sitemap URLs, non-ASCII ones too, and rejects control characters in every value.
+- `RobotsTxtDTO` accepts absolute HTTP or HTTPS sitemap URLs without a fragment (`#…`), non-ASCII ones too, and rejects control characters in every value.
 - The Google check accepts absolute Unicode sitemap URLs, and rejects relative, malformed, and `data:` values.
 - An unencoded `#` starts a comment, so a fragment is not part of the URL.
 - `crawl-delay` is neither in the RFC nor supported by Google.

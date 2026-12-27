@@ -35,6 +35,7 @@ $cases = [
     'an array as a rule' => [static fn() => robotsTxtInputNew(RobotsTxtDTO::class, rules: [['userAgent' => '*']]), 'Field [rule 0] is invalid: must be a RobotsRuleDTO, array given.'],
     'a number as a sitemap' => [static fn() => robotsTxtInputNew(RobotsTxtDTO::class, sitemaps: [5]), 'Field [sitemap 0] is invalid: must be a string, int given.'],
     'a relative sitemap' => [static fn() => new RobotsTxtDTO(sitemaps: ['/sitemap.xml']), 'Field [sitemap 0]: URL [/sitemap.xml] is invalid: an absolute HTTP or HTTPS URL is needed, such as https://example.com/page.'],
+    'a sitemap with a fragment' => [static fn() => new RobotsTxtDTO(sitemaps: ['https://example.com/a.xml', 'https://example.com/b.xml#x']), 'Field [sitemap 1]: URL [https://example.com/b.xml#x] is invalid: the address of a sitemap file has no part from # on.'],
 ];
 foreach ($cases as $label => [$call, $expected]) {
     try {
