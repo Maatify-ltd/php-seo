@@ -111,6 +111,23 @@ The updated Admin DTO is:
 
 `isDeleted` is derived from `deletedAt !== null`. `MetaGeneratorService` does not consume this Admin DTO: it later queries the active stored row through `SeoOverrideQueryService` and combines it with Host-supplied metadata. The [`seo-override-meta-generation.php`](../../../examples/seo-override-meta-generation.php) example runs Admin create/query/update and then shows the Shared metadata-generation result.
 
+## Limits of the stored records
+
+The commands reject a value that does not fit its column, with `SeoInvalidArgumentException`:
+
+| Field | Longest value |
+|---|---|
+| `entityType`, `targetEntityType` | 50 characters |
+| `entityId`, `targetEntityId` | 36 characters, enough for a UUID |
+| `requestedSlug` | 255 characters |
+| `metaTitle` | 255 characters |
+| `metaDescription` | 65,535 bytes |
+
+A redirect points to one of your entities, not to a free URL: your `HostUrlGeneratorInterface` turns the entity into the
+URL. For a target outside your entities, use an entity type of your own, such as `external`, and let your generator look
+up its ID. `listByEntity()` returns the redirects of one entity type, without paging. To list all redirects in an admin
+page, query the `maa_seo_redirects` table with your own SQL.
+
 ## Redirect resolution
 
 `RedirectManagerService` resolves redirect records independently of entity slug changes. The Host supplies the route values for the current request; SEO returns a `RedirectDecisionDTO` for the Host to apply. SEO does not generate slugs, keep their history, or infer redirects from slug changes. A target URL is returned only when the Host URL generator is configured.
