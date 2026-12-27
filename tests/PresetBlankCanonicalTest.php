@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\Exception\SeoErrorCode;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
@@ -58,7 +59,8 @@ try {
     LocalBusinessSeoPresetFactory::locationPage('Shop', null, ['name' => 'Shop'], ['canonicalUrl' => ' ']);
 } catch (SeoInvalidArgumentException $exception) {
     $message = $exception->getMessage();
+    presetBlankCanonicalAssertSame('the error code stays', SeoErrorCode::INVALID_EMPTY_FIELD, $exception->getCode());
 }
-presetBlankCanonicalAssertSame('a business with a blank URL only', 'Field [business] is invalid: A business needs one of address, telephone, or email, or a canonical URL in the options.', $message);
+presetBlankCanonicalAssertSame('a business with a blank URL only', 'Field [business.address, business.telephone, business.email, or the canonicalUrl option] must not be empty.', $message);
 
 echo "Preset blank canonical tests passed\n";

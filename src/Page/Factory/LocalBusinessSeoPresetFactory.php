@@ -133,7 +133,7 @@ final class LocalBusinessSeoPresetFactory
         }
 
         if ($canonical === null && !array_key_exists('address', $business) && !array_key_exists('telephone', $business) && !array_key_exists('email', $business)) {
-            throw SeoInvalidArgumentException::invalidValue('business', 'A business needs one of address, telephone, or email, or a canonical URL in the options.');
+            throw SeoInvalidArgumentException::emptyField('business.address, business.telephone, business.email, or the canonicalUrl option');
         }
 
         return DomainSeoPresetFactoryHelper::appendExtraSchema($options, new JsonLdSchemaDTO($builder->toArray()));
