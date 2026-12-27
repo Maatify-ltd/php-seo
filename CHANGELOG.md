@@ -214,6 +214,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** A sitemap `loc` with a fragment, such as `https://example.com/a#b`, throws `SeoInvalidArgumentException`, in the DTOs and in raw arrays. It was written before, and `SitemapProtocolValidator` reported it as an error. The URLs of images, videos, and language versions may still have one.
 - **Added:** The page presets have the `imageAlt` option, which writes `og:image:alt` and `twitter:image:alt`.
 - **Changed (breaking):** `SeoMetadataExporter::toJson()` throws `SeoInvalidArgumentException` with the path of the value, such as `export.data.redirects.1.requested_slug`, when JSON cannot hold the value, such as a text that is not valid UTF-8. It threw `JsonException` before. The page presets name the price field when its value is `INF` or `NAN`, and `SeoMetaValidator` reports such values in JSON-LD, without a PHP warning.
+- **Fixed:** The guide for redirects and SEO overrides now says that the PDO repositories return dates as MySQL `DATETIME` text without a time zone. Its samples showed only ISO 8601.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
