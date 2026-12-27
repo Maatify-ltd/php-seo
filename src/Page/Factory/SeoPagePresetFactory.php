@@ -80,11 +80,11 @@ final class SeoPagePresetFactory
         }
 
         if (array_key_exists('currency', $product)) {
-            $builder->setCurrency(self::expectString($product['currency'], 'product.currency'));
+            $builder->setCurrency(DomainSeoPresetFactoryHelper::expectCurrency($product['currency'], 'product.currency'));
         }
 
         if (array_key_exists('price', $product)) {
-            $builder->setPrice(self::normalizePrice($product['price'], 'product.price'));
+            $builder->setPrice(DomainSeoPresetFactoryHelper::expectPrice($product['price'], 'product.price'));
         }
 
         if (array_key_exists('availability', $product)) {
@@ -160,7 +160,7 @@ final class SeoPagePresetFactory
         self::assertTitle($title);
 
         $author = self::requireString($article, 'author', 'article.author');
-        $datePublished = self::requireString($article, 'datePublished', 'article.datePublished');
+        $datePublished = DomainSeoPresetFactoryHelper::expectDate($article['datePublished'] ?? null, 'article.datePublished');
         $canonical = self::canonical($options);
         $type = array_key_exists('type', $article)
             ? self::expectString($article['type'], 'article.type')
@@ -190,7 +190,7 @@ final class SeoPagePresetFactory
         }
 
         if (array_key_exists('dateModified', $article)) {
-            $builder->setDateModified(self::expectString($article['dateModified'], 'article.dateModified'));
+            $builder->setDateModified(DomainSeoPresetFactoryHelper::expectDate($article['dateModified'], 'article.dateModified'));
         }
 
         if (array_key_exists('image', $article)) {
@@ -278,6 +278,9 @@ final class SeoPagePresetFactory
             }
         }
         $imageUrl = self::stringOption($options, 'imageUrl');
+        if ($imageUrl !== null && trim($imageUrl) !== '') {
+            DomainSeoPresetFactoryHelper::expectImageUrl($imageUrl, 'imageUrl');
+        }
         $twitterCard = self::twitterCard($options);
         $openGraphType = self::stringOption($options, 'openGraphType') ?? $defaultOgType;
 
@@ -568,33 +571,20 @@ final class SeoPagePresetFactory
         return self::expectString($options[$key], $key);
     }
 
-    private static function normalizePrice(mixed $value, string $field): string|int|float
-    {
-        if (!is_string($value) && !is_int($value) && !is_float($value)) {
-            throw SeoInvalidArgumentException::invalidValue($field, 'Expected string, integer, or float price.');
-        }
-
-        if (is_string($value) && $value === '') {
-            throw SeoInvalidArgumentException::emptyField($field);
-        }
-
-        return $value;
-    }
-
     /** @return string|list<string> */
     private static function normalizeImageValue(mixed $value, string $field): string|array
     {
-        if (is_string($value)) {
-            if ($value === '') {
-                throw SeoInvalidArgumentException::emptyField($field);
-            }
-
-            return $value;
+        if ($value === null || is_string($value)) {
+            return DomainSeoPresetFactoryHelper::expectImageUrl($value, $field);
         }
 
         $images = self::normalizeStringList($value, $field);
         if ($images === []) {
             throw SeoInvalidArgumentException::invalidValue($field, 'Expected at least one image URL.');
+        }
+
+        foreach ($images as $image) {
+            DomainSeoPresetFactoryHelper::expectImageUrl($image, $field);
         }
 
         return $images;

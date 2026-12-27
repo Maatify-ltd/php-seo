@@ -120,7 +120,7 @@ final class LocalBusinessSeoPresetFactory
         }
 
         if (array_key_exists('logo', $business)) {
-            $builder->setLogo(DomainSeoPresetFactoryHelper::expectString($business['logo'], 'business.logo'));
+            $builder->setLogo(DomainSeoPresetFactoryHelper::expectImageUrl($business['logo'], 'business.logo'));
         }
 
         if (array_key_exists('priceRange', $business)) {

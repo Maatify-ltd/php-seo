@@ -75,7 +75,7 @@ final class EcommerceSeoPresetFactory
         }
 
         if (array_key_exists('currency', $offer)) {
-            $builder->setPriceCurrency(DomainSeoPresetFactoryHelper::expectString($offer['currency'], 'offer.currency'));
+            $builder->setPriceCurrency(DomainSeoPresetFactoryHelper::expectCurrency($offer['currency'], 'offer.currency'));
         }
 
         if (array_key_exists('availability', $offer)) {
