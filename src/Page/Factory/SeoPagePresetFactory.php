@@ -35,7 +35,7 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
  * - `robots` (string, list of strings, or MetaRobotsBuilder)
  * - `imageUrl` (string), the sharing image; without it, a product or an article uses its own first image
  * - `siteName`, `locale`, `openGraphType`, `twitterCard`, `twitterSite`, `twitterCreator` (strings)
- * - `breadcrumbs` (list of arrays with `name` and `url`)
+ * - `breadcrumbs` (list of arrays with `name` and the full `url`)
  * - `extraSchemas` (list of arrays, JsonLdSchemaDTO objects, or JSON-LD builders)
  */
 final class SeoPagePresetFactory
@@ -147,13 +147,13 @@ final class SeoPagePresetFactory
 
         foreach ($items as $item) {
             if (is_string($item)) {
-                $builder->addItem(DomainSeoPresetFactoryHelper::expectText($item, 'items'));
+                $builder->addItem(DomainSeoPresetFactoryHelper::expectPageUrl($item, 'items'));
                 continue;
             }
 
             $item = DomainSeoPresetFactoryHelper::associativeArray($item, 'items', 'a string or an associative array');
 
-            $url = DomainSeoPresetFactoryHelper::expectText($item['url'] ?? $item['item'] ?? null, 'items.url');
+            $url = DomainSeoPresetFactoryHelper::expectPageUrl($item['url'] ?? $item['item'] ?? null, 'items.url');
             $name = isset($item['name']) ? DomainSeoPresetFactoryHelper::expectText($item['name'], 'items.name') : null;
             $builder->addItem($url, $name);
         }
@@ -538,7 +538,7 @@ final class SeoPagePresetFactory
                 throw SeoInvalidArgumentException::invalidValue('breadcrumbs', 'Only the last breadcrumb may omit its URL.');
             }
 
-            $builder->addItem($name, $url);
+            $builder->addItem($name, $url === null ? null : DomainSeoPresetFactoryHelper::expectPageUrl($url, "breadcrumbs[{$index}].url"));
         }
 
         return [new JsonLdSchemaDTO($builder->toArray())];
