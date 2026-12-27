@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;

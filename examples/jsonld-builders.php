@@ -2,22 +2,7 @@
 
 declare(strict_types=1);
 
-$autoload = __DIR__ . '/../vendor/autoload.php';
-if (is_file($autoload)) {
-    require $autoload;
-} else {
-    spl_autoload_register(static function (string $class): void {
-        $prefix = 'Maatify\\Seo\\';
-        if (!str_starts_with($class, $prefix)) {
-            return;
-        }
-
-        $path = __DIR__ . '/../src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-        if (is_file($path)) {
-            require $path;
-        }
-    });
-}
+require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
