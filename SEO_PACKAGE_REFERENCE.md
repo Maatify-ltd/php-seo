@@ -289,6 +289,7 @@ The repository's CI configuration includes:
 - PHPStan level max over src and tests, dependency resolution, lowest-dependency verification on minimum PHP, strict Composer validation, and platform requirement checks.
 - Composer security audit with abandoned-package failures and workflow lint.
 - Real MySQL persistence Integration with PHP 8.2/current dependencies, PHP 8.5/current dependencies, and PHP 8.2/lowest dependencies.
+- Package archive check, which also reads the documents of a prepared version.
 - Consumer Verification Harness on PHP 8.2 and PHP 8.5. It installs through a staged Composer path repository, loads the consumer's production autoloader, and runs the MySQL workflow from a separate consumer root.
 
 The staged path repository proves package-consumer behavior; it does not prove external Packagist publication. mysql:8.4.11 is the CI reproducibility fixture, not a minimum-product compatibility claim. The required terminal status is CI Gate. Configured gates alone do not establish that a current workflow run has passed or that the package is Stable or release-ready.

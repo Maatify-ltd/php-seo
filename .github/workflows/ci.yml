@@ -293,6 +293,26 @@ jobs:
       - name: Lint GitHub workflows
         run: bash scripts/ci/actionlint.sh
 
+  release-artifact:
+    name: Release artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+
+      - name: Check the package archives and the prepared version
+        run: php scripts/ci/release-artifact.php
+
   ci-gate:
     name: CI Gate
     runs-on: ubuntu-latest
@@ -304,6 +324,7 @@ jobs:
       - persistence-integration
       - consumer-verification
       - workflow-lint
+      - release-artifact
     timeout-minutes: 5
     steps:
       - name: Require every CI job to succeed
@@ -314,6 +335,7 @@ jobs:
           PERSISTENCE_INTEGRATION_RESULT: ${{ needs.persistence-integration.result }}
           CONSUMER_VERIFICATION_RESULT: ${{ needs.consumer-verification.result }}
           WORKFLOW_LINT_RESULT: ${{ needs.workflow-lint.result }}
+          RELEASE_ARTIFACT_RESULT: ${{ needs.release-artifact.result }}
         run: |
           set -euo pipefail
           if [[ "$QUALITY_RESULT" != "success" ]]; then
@@ -338,5 +360,9 @@ jobs:
           fi
           if [[ "$WORKFLOW_LINT_RESULT" != "success" ]]; then
             echo "workflow-lint result was $WORKFLOW_LINT_RESULT" >&2
+            exit 1
+          fi
+          if [[ "$RELEASE_ARTIFACT_RESULT" != "success" ]]; then
+            echo "release-artifact result was $RELEASE_ARTIFACT_RESULT" >&2
             exit 1
           fi
