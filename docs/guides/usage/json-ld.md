@@ -20,6 +20,7 @@ All builders are in `Maatify\Seo\JsonLd\Builder`. Pass the builder to `schema()`
 | the shipping options of a store | `ShippingServiceJsonLdBuilder` inside `OrganizationJsonLdBuilder` ([below](#shipping-of-a-store)) |
 | the loyalty program of a store | `MemberProgramJsonLdBuilder` inside `OrganizationJsonLdBuilder` ([below](#loyalty-program-of-a-store)) |
 | a shop, a restaurant, or another place to visit | `LocalBusinessJsonLdBuilder` |
+| a holiday home that guests book | `VacationRentalJsonLdBuilder` ([below](#vacation-rentals)) |
 | a service | `ServiceJsonLdBuilder` |
 | an event | `EventJsonLdBuilder` |
 | a job | `JobPostingJsonLdBuilder` |
@@ -232,6 +233,37 @@ $store = OrganizationJsonLdBuilder::onlineStore()
 ```
 
 A shipping option for one tier refers to it by its `@id`: `$shipping->setValidForMemberTier(['@id' => 'https://example.com/plus#gold'])`. A store with such an option also needs one for everyone else. Google requires the name and description of the program, and the name and benefits of each tier. It reads only the points and price benefits. Its [loyalty program](https://developers.google.com/search/docs/appearance/structured-data/loyalty-program) page lists the properties. The package does not check them.
+
+## Vacation rentals
+
+Use `VacationRentalJsonLdBuilder` for the page of one home. The home itself, with its beds and amenities, goes in `containsPlace`. The builder adds the missing types inside it:
+
+```php
+use Maatify\Seo\JsonLd\Builder\VacationRentalJsonLdBuilder;
+
+$rental = (new VacationRentalJsonLdBuilder())
+    ->setName('House by the sea')
+    ->setIdentifier('rental-42')
+    ->setAdditionalType('House')
+    ->setImage(['https://example.com/rentals/42/bedroom.jpg', 'https://example.com/rentals/42/bathroom.jpg'])
+    ->setGeo('31.20010', '29.91870')
+    ->setCheckinTime('15:00:00+02:00')
+    ->setCheckoutTime('11:00:00+02:00')
+    ->setContainsPlace([
+        'additionalType' => 'EntirePlace',
+        'occupancy' => ['value' => 4],
+        'numberOfBedrooms' => 2,
+        'bed' => [['numberOfBeds' => 2, 'typeOfBed' => 'Double']],
+        'amenityFeature' => [['name' => 'wifi', 'value' => true], ['name' => 'beachAccess', 'value' => true]],
+    ])
+    ->addReview([
+        'author' => ['name' => 'Mary Stone'],
+        'reviewRating' => ['ratingValue' => 5],
+        'datePublished' => '2026-08-01',
+    ]);
+```
+
+Google shows this only for sites that have access to its Hotel Center. It requires the name, the identifier, the location with at least five decimal places, at least eight images, and the number of guests ([vacation rental](https://developers.google.com/search/docs/appearance/structured-data/vacation-rental)). The package does not check this.
 
 ## Questions and answers from users
 

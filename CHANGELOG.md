@@ -221,6 +221,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `MerchantReturnPolicyJsonLdBuilder`, for the return policy of a store or an offer, with the enums `MerchantReturnEnum`, `RefundTypeEnum`, `ReturnFeesEnum`, `ReturnLabelSourceEnum`, and `ReturnMethodEnum`.
 - **Added:** `ShippingServiceJsonLdBuilder`, for the shipping options of a store, with `FulfillmentTypeEnum`. It adds the missing types inside the shipping conditions.
 - **Added:** `MemberProgramJsonLdBuilder`, for the loyalty program of a store and its tiers, with `TierBenefitEnum`.
+- **Added:** `VacationRentalJsonLdBuilder`, for the page of a holiday home that guests book. It adds the missing types inside the home and its reviews.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
