@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\JsonLd\Builder\AbstractJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\AggregateOfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\FAQPageJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\HowToJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JobPostingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
@@ -292,6 +293,15 @@ jsonLdValueListAssertSame(
     'a list with gaps in its keys stays a list',
     ['https://example.com/a', 'https://example.com/b', 'https://example.com/c'],
     (new OrganizationJsonLdBuilder())->setSameAs([2 => 'https://example.com/a', 5 => 'https://example.com/b'])->addSameAs('https://example.com/c')->toArray()['sameAs'],
+);
+
+jsonLdValueListAssertSame(
+    'the images of a step with gaps in their keys stay a list',
+    [['@type' => 'HowToStep', 'name' => 'A', 'image' => ['https://example.com/a.jpg', 'https://example.com/b.jpg']], ['@type' => 'HowToStep', 'name' => 'B', 'image' => ['@type' => 'ImageObject', 'url' => 'https://example.com/c.jpg']]],
+    (new HowToJsonLdBuilder())
+        ->addStep('A', image: array_filter(['', 'https://example.com/a.jpg', 'https://example.com/b.jpg']))
+        ->addStep('B', image: ['@type' => 'ImageObject', 'url' => 'https://example.com/c.jpg'])
+        ->toArray()['step'],
 );
 
 $offers = ['a' => ['@type' => 'Offer', 'price' => 1], 'b' => ['@type' => 'Offer', 'price' => 2]];
