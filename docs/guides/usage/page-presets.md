@@ -78,6 +78,8 @@ pages. Presets accept package options for canonical, robots, social metadata,
 breadcrumbs, and extra schemas. The last breadcrumb may have a `null` `url`, which
 omits its `item`; Google then uses the URL of the page.
 
+The offer of `offerLanding()` accepts `price`, `currency`, `availability`, `condition`, and `seller`.
+
 The `type` of an article preset is `Article`, `BlogPosting`, or `NewsArticle`, and any other
 type throws `SeoInvalidArgumentException`. For another type, such as `TechArticle`, use
 `SeoPagePresetFactory::generic()` and pass your own schema in `extraSchemas`.

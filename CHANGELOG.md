@@ -152,6 +152,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `FluentSeoBuilder::canonical()` now throws `SeoInvalidArgumentException` for a value that is not a valid absolute HTTP or HTTPS URL, such as `/about`. It previously wrote it in the page. Pass an absolute URL, or join a base URL and a path with `CanonicalUrlBuilder`. The method still accepts `null` and an empty string to leave out the canonical URL, and now removes whitespace around the URL. The page presets follow the same rule, so `canonicalPath` needs `canonicalBaseUrl`.
 - **Fixed:** `SeoPagePayloadDTO` and `RenderSeoPageCommand` now name the types that `schemas` accepts when they reject an entry. The message previously said that the field must not be empty. The error code is still `1001`.
 - **Changed (breaking):** `SeoMetaValidator` now checks a `JsonLdSchemaDTO` or a JSON-LD builder like its array, alone or in a list. It previously reported them as `invalid_json_ld` or `invalid_json_ld_schema` without checking the schema. It also checks a backed enum case inside a schema as its value; it previously reported `json_ld_invalid_property`.
+- **Changed (breaking):** `EcommerceSeoPresetFactory::offerLanding()` now writes the `condition` of the offer as `itemCondition`, like the product preset. It previously ignored it. An unknown condition throws `SeoInvalidArgumentException`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

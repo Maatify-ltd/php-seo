@@ -7,6 +7,7 @@ namespace Maatify\Seo\Page\Factory;
 use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
+use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
 /** Page presets for stores: products, categories, search results, brands, and offers. */
@@ -79,6 +80,10 @@ final class EcommerceSeoPresetFactory
 
         if (array_key_exists('availability', $offer)) {
             $builder->setAvailability($offer['availability'] instanceof ItemAvailabilityEnum ? $offer['availability'] : DomainSeoPresetFactoryHelper::expectString($offer['availability'], 'offer.availability'));
+        }
+
+        if (array_key_exists('condition', $offer)) {
+            $builder->setItemCondition($offer['condition'] instanceof OfferItemConditionEnum ? $offer['condition'] : DomainSeoPresetFactoryHelper::expectString($offer['condition'], 'offer.condition'));
         }
 
         if (array_key_exists('seller', $offer)) {
