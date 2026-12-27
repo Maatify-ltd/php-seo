@@ -48,7 +48,8 @@ trait HasNestedTypeNormalization
         };
 
         if (array_is_list($value)) {
-            return array_map(static fn(mixed $item): mixed => is_array($item) ? $normalize($item) : $item, $value);
+            // A list inside the list is not a node, so it stays as given.
+            return array_map(fn(mixed $item): mixed => is_array($item) && !array_is_list($this->reindexList($item)) ? $normalize($item) : $item, $value);
         }
 
         /** @var array<string, mixed> $value */

@@ -226,6 +226,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `QuizJsonLdBuilder`, for a page of flashcards that teach one subject.
 - **Added:** `MathSolverJsonLdBuilder`, for a tool that solves math problems step by step.
 - **Fixed:** `HowToJsonLdBuilder::addStep()` writes a list of images with gaps in its keys, such as one from `array_filter()`, as a list. It was written as a JSON object.
+- **Fixed:** The JSON-LD builders no longer turn a list that is directly inside a list into a node with an `@type`. It stays as given.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
