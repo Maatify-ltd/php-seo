@@ -65,8 +65,20 @@ final class DomainSeoPresetFactoryHelper
         return $value;
     }
 
-    /** @param array<string, mixed> $options */
+    /**
+     * Returns null when the options give no URL or a blank one, so that a schema leaves out its `url`.
+     *
+     * @param array<string, mixed> $options
+     */
     public static function canonicalFromOptions(array $options): ?string
+    {
+        $canonical = self::canonicalOption($options);
+
+        return $canonical === '' ? null : $canonical;
+    }
+
+    /** @param array<string, mixed> $options */
+    private static function canonicalOption(array $options): ?string
     {
         if (array_key_exists('canonicalUrl', $options)) {
             return trim(self::expectString($options['canonicalUrl'], 'canonicalUrl'));

@@ -156,6 +156,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** The page presets now report a value of a wrong type, such as a number for `product.name`, with the expected type and `SeoErrorCode::INVALID_VALUE`. They previously said that the value must not be empty, with `INVALID_EMPTY_FIELD`. `business.address`, `offer.seller`, `service.areaServed`, and the entries of `items` now report a wrong type the same way. An entry of `items` with a key that is not a string is now rejected. An empty value of a text field, and `null`, still give the message about an empty field.
 - **Changed:** The message for an unknown availability, condition, or article type in a page preset now names the preset field, such as `product.availability` or `article.type`. It previously named the JSON-LD property, such as `availability` or `@type`.
 - **Added:** `EventJsonLdBuilder::setEventStatus()` also accepts a list, for an event with more than one status, such as moved online and rescheduled.
+- **Changed (breaking):** `offerLanding()` and the local business presets now leave `url` out of the JSON-LD when the canonical URL is blank. They previously wrote `"url":""`. A local business with only a blank URL, and no address, telephone, or email, now throws `SeoInvalidArgumentException`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
