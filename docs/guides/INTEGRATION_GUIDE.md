@@ -113,7 +113,7 @@ $app->get('/products/{id}', function (Request $request, Response $response, arra
 
 ## 5. Laravel Integration
 
-In Laravel, manage SEO inside Controllers, View Composers, or dedicated host-level services. **Do not add Laravel-specific packages or dependencies to the SEO library itself.**
+In Laravel, manage SEO inside Controllers, View Composers, or dedicated host-level services.
 
 ```php
 namespace App\Http\Controllers;
@@ -377,7 +377,6 @@ While the SEO library provides a `SeoBindings.php` file mapping interfaces to fa
 - **Host App Registration:** Your host application can take the definitions in `SeoBindings.php` and register them into its own DI container.
 - **Missing Entries:** A definition throws `SeoConfigurationException` (classification `500`, not safe to show to users) when a dependency is missing or has the wrong type, or when the PDO connection does not use `PDO::ERRMODE_EXCEPTION`.
 - **Plain PHP Constructors:** Every class in the library can be instantiated via plain PHP `new` using standard constructor injection.
-- Do not introduce framework-specific container interfaces (like `Illuminate\Contracts\Container\Container`) into the SEO library code.
 
 ---
 
@@ -715,22 +714,11 @@ The inherited `MaatifyException` API on the concrete SEO exception classes expos
 
 Provider failures have a separate status boundary. Search Console and Merchant Center invalid request exceptions represent package request validation (classification `400`, before a transport call); malformed provider response exceptions represent a system/mapping failure (classification `500`); transport exceptions represent a failed provider request and expose the provider's HTTP status in their public `httpStatus` property. For a Search Console `403`, `$exception->httpStatus` is `403` while the inherited `$exception->getHttpStatus()` is the package system classification `500`. A provider HTTP 403 is evidence about the provider request. It does not automatically become the Host application's HTTP 403. The Host chooses its own response policy; the executable [`provider-failure-handling.php`](../../examples/provider-failure-handling.php) uses a local transport fixture, displays provider `403` / package `500`, and selects Host `502` without contacting Google.
 
-The library should never call `http_response_code()` or throw HTTP-specific framework exceptions (like `Symfony\Component\HttpKernel\Exception\NotFoundHttpException`).
-
 ---
 
-## 14. Common Integration Mistakes
+## 14. SEO Reports
 
-To maintain library integrity, ensure you **do not**:
-
-*   **Add controllers or routes to the library.** Routing belongs to the host application.
-*   **Return PSR-7, Laravel, or Symfony responses from library classes.** Return strings or DTOs only.
-*   **Call framework helpers inside library code.** (e.g., `request()`, `route()`, `env()`).
-*   **Output headers from renderers.** Do not use `header('Content-Type: ...')` inside the SEO library.
-*   **Commit `composer.lock`.** This is a reusable library; dependency resolution happens at the host application level.
-*   **Add framework packages as dependencies.** (e.g., `illuminate/support`, `symfony/http-foundation`). Keep dependencies generic.
-
-### Comprehensive SEO Reporting Integration
+For the mistakes that applications often make, see [Common Mistakes](USAGE_GUIDE.md#common-mistakes).
 
 For a unified view, the host application can use the `SeoValidationReportBuilder` to combine the `SeoMetaValidator` and `SeoValidationScoreCalculator` into a single, comprehensive `SeoValidationReportDTO`. If you need to validate multiple items at once (e.g. for a bulk audit or CI report), you can use `SeoValidationBatchReportBuilder::build($items, $validationOptions = [], $scoreOptions = [], $sharedContext = [])`. This builder ensures existing validation and scoring behaviors remain completely unchanged. You can also use the `SeoValidationBatchReportExporter` to export these batch reports to arrays, JSON, summary arrays, and Markdown for external dashboards, QA tools, and CI environments.
 

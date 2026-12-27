@@ -187,6 +187,7 @@ All notable changes to this project will be documented in this file.
 - **Changed:** An error inside an entry of a sitemap list now starts with the position of the entry, such as `Entry [urls[3].images[0]]`, and an invalid URL names its field and the expected form. The exception class and codes are the same, and `SeoInvalidArgumentException::inEntry()` is new.
 - **Changed (breaking):** `RobotsRuleDTO` now rejects an `allow` or `disallow` path that starts with neither `/` nor `*`, such as `admin`, because no crawler matches it. A list value of a wrong type in `RobotsRuleDTO` or `RobotsTxtDTO` now throws `SeoInvalidArgumentException` with its position, not a `TypeError`.
 - **Changed:** Some messages now say what to do: a redirect with an unsupported status or without a target, a sitemap video without a URL, `setPrice()` after `setOffers()`, and `schemas()` with one schema. The exception classes and error codes are the same.
+- **Changed:** The common mistakes in the usage guide now cover mistakes of an application, such as escaping the output twice. They were rules for the developers of the package.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
