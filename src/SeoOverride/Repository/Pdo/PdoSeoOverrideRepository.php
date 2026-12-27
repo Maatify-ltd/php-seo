@@ -21,6 +21,7 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
         PdoErrorMode::requireExceptions($pdo);
     }
 
+    /** Takes the row of a soft-deleted override with the same identity, and keeps its ID. */
     public function create(CreateSeoOverrideCommand $command): int
     {
         try {
@@ -33,11 +34,30 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
             $stmt->execute();
         } catch (\PDOException $e) {
             if (str_starts_with((string) $e->getCode(), '23')) {
+                $restoredId = $this->replaceSoftDeleted($command);
+                if ($restoredId !== null) {
+                    return $restoredId;
+                }
+
                 throw SeoCodeAlreadyExistsException::forUniqueKey($command->entityType . ':' . $command->entityId . ':' . (string) $command->languageId);
             }
             throw $e;
         }
         return (int) $this->pdo->lastInsertId();
+    }
+
+    /** Returns null when no soft-deleted row has the identity, so an active row is never changed. */
+    private function replaceSoftDeleted(CreateSeoOverrideCommand $command): ?int
+    {
+        $stmt = $this->pdo->prepare('UPDATE maa_seo_overrides SET meta_title = :meta_title, meta_description = :meta_description, created_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP, deleted_at = NULL WHERE entity_type = :entity_type AND entity_id = :entity_id AND language_id = :language_id AND deleted_at IS NOT NULL');
+        $stmt->bindValue('meta_title', $command->metaTitle);
+        $stmt->bindValue('meta_description', $command->metaDescription);
+        $stmt->bindValue('entity_type', $command->entityType);
+        $stmt->bindValue('entity_id', $command->entityId);
+        $stmt->bindValue('language_id', $command->languageId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->rowCount() === 0 ? null : $this->findActiveForEntity($command->entityType, $command->entityId, $command->languageId)?->id;
     }
 
     public function update(UpdateSeoOverrideCommand $command): bool
@@ -47,7 +67,9 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
         $stmt->bindValue('meta_description', $command->metaDescription);
         $stmt->bindValue('id', $command->id, PDO::PARAM_INT);
         $stmt->execute();
-        return $stmt->rowCount() > 0 || $this->activeRowExists($command->id);
+        // No changed row means equal values, or no active row. create() can bring the row back between the two statements,
+        // so the update runs again when the row is there.
+        return $stmt->rowCount() > 0 || ($this->activeRowExists($command->id) && $stmt->execute());
     }
 
     /**

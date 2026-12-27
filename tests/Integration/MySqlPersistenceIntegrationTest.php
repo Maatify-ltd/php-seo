@@ -275,6 +275,20 @@ function mysqlPersistenceVerifyRedirects(PDO $pdo): void
         'Updating a soft-deleted redirect reports a missing target',
     );
 
+    $recreatedId = $commands->create(new CreateRedirectCommand('article', 1, '/old-redirect', null, null, 410));
+    mysqlPersistenceAssertSame($redirectId, $recreatedId, 'Creating a soft-deleted redirect again reuses its row.');
+    $recreated = $queries->getActiveByRequestedSlug('article', 1, '/old-redirect');
+    mysqlPersistenceAssertSame([410, null, null, null], [$recreated->httpStatus, $recreated->targetEntityType, $recreated->targetEntityId, $recreated->deletedAt], 'The redirect that is created again holds only the new values.');
+    mysqlPersistenceAssertThrows(
+        SeoCodeAlreadyExistsException::class,
+        static function () use ($commands): void {
+            $commands->create(new CreateRedirectCommand('article', 1, '/old-redirect', 'article', 'post-duplicate'));
+        },
+        'The redirect that was created again is active, so its identity is taken',
+    );
+    mysqlPersistenceAssertSame(410, $queries->getById($redirectId)->httpStatus, 'A rejected duplicate leaves the active redirect as it was.');
+    $commands->softDelete($redirectId);
+
     $commands->hardDelete($redirectId);
     mysqlPersistenceAssertThrows(
         SeoNotFoundException::class,
@@ -356,6 +370,20 @@ function mysqlPersistenceVerifyOverrides(PDO $pdo): void
         },
         'Updating a soft-deleted SEO override reports a missing target',
     );
+
+    $recreatedId = $commands->create(new CreateSeoOverrideCommand('article', 'article-10', 1, 'New title', null));
+    mysqlPersistenceAssertSame($overrideId, $recreatedId, 'Creating a soft-deleted SEO override again reuses its row.');
+    $recreated = $queries->getActiveForEntity('article', 'article-10', 1);
+    mysqlPersistenceAssertSame(['New title', null, null], [$recreated->metaTitle, $recreated->metaDescription, $recreated->deletedAt], 'The SEO override that is created again holds only the new values.');
+    mysqlPersistenceAssertThrows(
+        SeoCodeAlreadyExistsException::class,
+        static function () use ($commands): void {
+            $commands->create(new CreateSeoOverrideCommand('article', 'article-10', 1, 'duplicate', 'duplicate'));
+        },
+        'The SEO override that was created again is active, so its identity is taken',
+    );
+    mysqlPersistenceAssertSame('New title', $queries->getById($overrideId)->metaTitle, 'A rejected duplicate leaves the active SEO override as it was.');
+    $commands->softDelete($overrideId);
 
     $commands->hardDelete($overrideId);
     mysqlPersistenceAssertThrows(

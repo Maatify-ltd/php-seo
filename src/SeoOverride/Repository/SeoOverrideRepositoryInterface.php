@@ -11,6 +11,10 @@ use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 /** The storage of SEO overrides. PdoSeoOverrideRepository is the implementation of the package. */
 interface SeoOverrideRepositoryInterface
 {
+    /**
+     * Returns the ID. An identity that belongs to a soft-deleted record can be used again, and one that belongs to an
+     * active record throws SeoCodeAlreadyExistsException.
+     */
     public function create(CreateSeoOverrideCommand $command): int;
 
     /**
