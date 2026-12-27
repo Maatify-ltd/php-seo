@@ -30,7 +30,8 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
  * - `canonicalUrl` (string), or `canonicalBaseUrl` and `canonicalPath` (strings) with `queryParams` (array) and
  *   `allowedQueryParams` (list of names)
  * - `robots` (string, list of strings, or MetaRobotsBuilder)
- * - `imageUrl`, `siteName`, `locale`, `openGraphType`, `twitterCard`, `twitterSite`, `twitterCreator` (strings)
+ * - `imageUrl` (string), the sharing image; without it, a product or an article uses its own first image
+ * - `siteName`, `locale`, `openGraphType`, `twitterCard`, `twitterSite`, `twitterCreator` (strings)
  * - `breadcrumbs` (list of arrays with `name` and `url`)
  * - `extraSchemas` (list of arrays, JsonLdSchemaDTO objects, or JSON-LD builders)
  */
@@ -95,7 +96,9 @@ final class SeoPagePresetFactory
         }
 
         if (array_key_exists('image', $product)) {
-            $builder->setImage(self::normalizeImageValue($product['image'], 'product.image'));
+            $image = self::normalizeImageValue($product['image'], 'product.image');
+            $builder->setImage($image);
+            $options += ['imageUrl' => is_array($image) ? $image[0] : $image];
         }
 
         return self::build(
@@ -191,7 +194,9 @@ final class SeoPagePresetFactory
         }
 
         if (array_key_exists('image', $article)) {
-            $builder->setImage(self::normalizeImageValue($article['image'], 'article.image'));
+            $image = self::normalizeImageValue($article['image'], 'article.image');
+            $builder->setImage($image);
+            $options += ['imageUrl' => is_array($image) ? $image[0] : $image];
         }
 
         if (array_key_exists('section', $article)) {
@@ -273,7 +278,7 @@ final class SeoPagePresetFactory
             }
         }
         $imageUrl = self::stringOption($options, 'imageUrl');
-        $twitterCard = self::stringOption($options, 'twitterCard') ?? 'summary_large_image';
+        $twitterCard = self::twitterCard($options);
         $openGraphType = self::stringOption($options, 'openGraphType') ?? $defaultOgType;
 
         $meta = (new FluentSeoBuilder())
@@ -376,7 +381,7 @@ final class SeoPagePresetFactory
     {
         $social = (new SocialPreviewBuilder())
             ->setTitle($title)
-            ->setTwitterCard(self::stringOption($options, 'twitterCard') ?? 'summary_large_image');
+            ->setTwitterCard(self::twitterCard($options));
 
         if ($description !== null && trim($description) !== '') {
             $social->setDescription($description);
@@ -424,6 +429,17 @@ final class SeoPagePresetFactory
         }
 
         return $social;
+    }
+
+    /**
+     * The large card needs an image, so a page without one gets the small card, as FluentSeoBuilder does.
+     *
+     * @param array<string, mixed> $options
+     */
+    private static function twitterCard(array $options): string
+    {
+        return self::stringOption($options, 'twitterCard')
+            ?? (trim(self::stringOption($options, 'imageUrl') ?? '') === '' ? 'summary' : 'summary_large_image');
     }
 
     /** @param array<string, mixed> $options */

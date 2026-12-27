@@ -84,11 +84,11 @@ Every preset accepts these options. All of them are optional, and any other name
 | `canonicalBaseUrl`, `canonicalPath` | the site URL and the path of the page | — |
 | `queryParams`, `allowedQueryParams` | the query of a canonical URL that is built from `canonicalPath`, and the names to keep in it; without `allowedQueryParams`, every parameter is kept | no query |
 | `robots` | a string, a list of directives, or a `MetaRobotsBuilder` | `index, follow`, or `noindex, follow` in `searchResults()` |
-| `imageUrl` | the full URL of the sharing image, for `og:image` and `twitter:image` | no image tags |
+| `imageUrl` | the full URL of the sharing image, for `og:image` and `twitter:image` | the first `image` of a product or an article, or no image tags |
 | `siteName` | `og:site_name`, and the name of the `WebSite` schema in `home()` | left out; `home()` uses the title |
 | `locale` | `og:locale`, such as `ar_EG` | left out |
 | `openGraphType` | `og:type` | `website`, `product`, or `article` |
-| `twitterCard` | `summary` or `summary_large_image` | `summary_large_image` |
+| `twitterCard` | `summary` or `summary_large_image` | `summary_large_image` with an image, or `summary` without one |
 | `twitterSite`, `twitterCreator` | the accounts of the site and the author, such as `@example` | left out |
 | `breadcrumbs` | a list of arrays with `name` and `url` | no `BreadcrumbList` schema |
 | `extraSchemas` | a list of schema arrays, `JsonLdSchemaDTO` objects, or JSON-LD builders | — |
