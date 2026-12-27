@@ -82,6 +82,7 @@ metaGeneratorSocialAssertSame('every value', implode("\n", [
     '<meta name="twitter:image:alt" content="A mug">',
 ]), $social(new SocialDefaultsDTO('https://example.com/a.jpg', 'A mug', 'product', 'Shop', 'ar_EG', null, '@shop', '@me')));
 metaGeneratorSocialAssertSame('a chosen card', true, str_contains($social(new SocialDefaultsDTO('https://example.com/a.jpg', twitterCard: 'summary')), 'content="summary">'));
+metaGeneratorSocialAssertSame('an empty string leaves out one tag', '<meta property="og:locale" content="en_US">', $social(new SocialDefaultsDTO(type: '', siteName: '', locale: 'en_US', twitterCard: '')));
 
 try {
     new SocialDefaultsDTO('/a.jpg');

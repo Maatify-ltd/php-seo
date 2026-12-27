@@ -11,6 +11,8 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
  * The sharing values of a page that MetaGeneratorService cannot take from its title, description, and canonical URL.
  *
  * Without $twitterCard, a page with an image gets `summary_large_image`, and a page without one gets `summary`.
+ * An empty string leaves out its tag, as in FluentSeoBuilder. For $imageAlt, it leaves out the alt tags of both
+ * Open Graph and Twitter. Only $imageUrl does not accept it: use null for no image.
  */
 final readonly class SocialDefaultsDTO
 {

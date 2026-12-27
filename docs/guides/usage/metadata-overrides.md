@@ -84,6 +84,8 @@ $command = new GenerateMetaTagsCommand(
 );
 ```
 
+An empty string leaves out its tag, such as `twitterCard: ''`. For a page without an image, leave `imageUrl` out.
+
 The Host first loads the product through its own repository/service; the
 `$hostProduct` array stands in for that already-loaded record. The package
 does not perform this entity lookup. It receives the Host's defaults and slug,
