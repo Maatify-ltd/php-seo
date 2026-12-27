@@ -169,6 +169,7 @@ The repository configures these verification gates:
 - Strict Composer validation, platform requirement checks, compatible dependency resolution, Composer security and abandoned-package audit, and lowest dependencies on PHP 8.2.
 - Real MySQL persistence Integration, including PHP 8.2/current dependencies, PHP 8.5/current dependencies, and PHP 8.2/lowest dependencies.
 - Consumer Verification Harness on PHP 8.2 and PHP 8.5.
+- Package archive check, with the documents of a prepared version.
 - GitHub Actions workflow lint and the terminal required check, `CI Gate`.
 
 These are configured checks. Their presence does not establish that a particular CI run passed, or that the package is eligible for Stable release.

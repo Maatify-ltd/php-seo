@@ -120,11 +120,31 @@ Both endpoints must be available commits. CI fetches full history for this check
 
 ## CI contract
 
-The maintained standalone test matrix covers PHP 8.2, 8.3, 8.4, and 8.5. The real-MySQL persistence matrix covers PHP 8.2/current dependencies, PHP 8.5/current dependencies, and PHP 8.2/lowest dependencies. The stable terminal required check is **CI Gate**; it succeeds only when the quality, complete standalone test matrix, lowest-dependency, persistence-integration, Consumer Verification, and workflow-lint jobs all succeed.
+The maintained standalone test matrix covers PHP 8.2, 8.3, 8.4, and 8.5. The real-MySQL persistence matrix covers PHP 8.2/current dependencies, PHP 8.5/current dependencies, and PHP 8.2/lowest dependencies. The stable terminal required check is **CI Gate**; it succeeds only when the quality, complete standalone test matrix, lowest-dependency, persistence-integration, Consumer Verification, workflow-lint, and release-artifact jobs all succeed.
 
 Security advisories block CI. Abandoned packages block CI. Vulnerable direct dependencies block CI. Vulnerable transitive dependencies block CI. No security-audit ignore list is approved.
 
 The maintained test runner is the standalone suite invoked with the sorted `find` command above. PHPUnit is not an optional or required runner in this repository.
+
+## Release artifact
+
+This check builds the `git archive` and the `composer archive` of the committed `HEAD` in a clean clone:
+
+```bash
+php scripts/ci/release-artifact.php
+```
+
+It fails when an archive misses a required file, contains a file outside the list of shipped paths, a credentials file, or text that looks like a secret, or differs from the committed files or from the other archive. The output has the commit, the hashes of both archives and of the release documents, and one result for each `RP-…` identifier of the Library Presentation Standard. The hash of the Git archive is the same for each run of a commit. The hash of the Composer archive changes with each run, so compare the Git one.
+
+It also fails when a `##` heading of `CHANGELOG.md` is not `[Unreleased]`, `[VERSION]`, or `[VERSION] - YYYY-MM-DD`.
+
+A prepared version is the first version section of `CHANGELOG.md` when it has no date. For such a version, the command also checks the changelog section and the version in `README.md` and `SECURITY.md`. Before a release, name the version, so that a missing section fails:
+
+```bash
+php scripts/ci/release-artifact.php 1.0.0-rc.3
+```
+
+The command does not judge the meaning of the text. The Lead reviews the items that it prints at the end, and records the acceptance for the exact version and commit. A `PASS` does not authorize a tag or a release.
 
 ## External consumer verification
 
@@ -138,4 +158,4 @@ bash scripts/ci/consumer-verification.sh
 
 The harness refuses missing configuration, non-MySQL or non-local DSNs, and databases without the `_test` suffix. It drops and creates only `maa_seo_overrides`, then verifies that this package-owned table is absent after cleanup. It does not use SQLite, mocks, package-root `vendor/`, or a manual source autoloader.
 
-CI runs Consumer Verification on PHP 8.2 and 8.5 against the pinned MySQL fixture. **CI Gate** requires both Consumer Verification matrix jobs, in addition to the existing quality, standalone, lowest-dependency, persistence, and workflow-lint jobs. Consumer Verification provides evidence for the consumer-installation and runtime-integration contract it exercises; passing it does not prove external package publication or Stable eligibility. Release readiness, tagging, and publication remain separately governed by the applicable adopted package and repository standards.
+CI runs Consumer Verification on PHP 8.2 and 8.5 against the pinned MySQL fixture. **CI Gate** requires both Consumer Verification matrix jobs, in addition to the existing quality, standalone, lowest-dependency, persistence, workflow-lint, and release-artifact jobs. Consumer Verification provides evidence for the consumer-installation and runtime-integration contract it exercises; passing it does not prove external package publication or Stable eligibility. Release readiness, tagging, and publication remain separately governed by the applicable adopted package and repository standards.
