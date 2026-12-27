@@ -89,9 +89,10 @@ $repository = new class implements RedirectRepositoryInterface {
     }
 };
 $admin = new AdminRedirectCommandService(new RedirectCommandService($repository));
-foreach ([301 => 301, 302 => 302, 307 => 307, 410 => 301] as $status => $stored) {
-    $admin->createManualRedirect(new CreateAdminRedirectCommand('page', 1, '/old', 'page', '2', $status));
-    temporaryRedirectAssertSame("createManualRedirect() with {$status}", $stored, $repository->row?->httpStatus);
+temporaryRedirectAssertSame('create() is the one method for a redirect to a target', false, in_array('createManualRedirect', get_class_methods($admin), true));
+foreach ([301, 302, 307, 410] as $status) {
+    $admin->create(new CreateAdminRedirectCommand('page', 1, '/old', 'page', '2', $status));
+    temporaryRedirectAssertSame("create() with {$status}", $status, $repository->row?->httpStatus);
 }
 
 $manager = new RedirectManagerService(new RedirectQueryService($repository), new RedirectCommandService($repository));

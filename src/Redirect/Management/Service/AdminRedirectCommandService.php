@@ -14,19 +14,14 @@ use Maatify\Seo\Redirect\Service\RedirectCommandService;
 final readonly class AdminRedirectCommandService
 {
     public function __construct(private RedirectCommandService $commandService) {}
-    /** Creates a redirect to a target. It keeps the status of the command, but a command with 410 gives a 301 redirect. */
-    public function createManualRedirect(CreateAdminRedirectCommand $command): int
-    {
-        $httpStatus = $command->httpStatus === 410 ? 301 : $command->httpStatus;
-
-        return $this->commandService->create(new CreateRedirectCommand($command->entityType, $command->languageId, $command->requestedSlug, $command->targetEntityType, $command->targetEntityId, $httpStatus));
-    }
 
     /** Saves status 410 for a page that is gone. Pass status 410 in the command, which then needs no target. */
     public function createGoneRedirect(CreateAdminRedirectCommand $command): int
     {
         return $this->commandService->create(new CreateRedirectCommand($command->entityType, $command->languageId, $command->requestedSlug, null, null, 410));
     }
+
+    /** Creates a redirect with the status of the command: 301, 302, 307, or 410 for a page that is gone. Returns its ID. */
     public function create(CreateAdminRedirectCommand $command): int
     {
         return $this->commandService->create(new CreateRedirectCommand($command->entityType, $command->languageId, $command->requestedSlug, $command->targetEntityType, $command->targetEntityId, $command->httpStatus));

@@ -62,6 +62,7 @@ migration.
 
 | Before | Now | What to do |
 | --- | --- | --- |
+| `AdminRedirectCommandService` had `createManualRedirect()` next to `create()` | The method is gone | Call `create()`. It saves the status of the command, 301 by default. The old method always saved 301 |
 | Creating a record again after a soft delete threw `SeoCodeAlreadyExistsException` | The old row is used again, with the same ID | Remove your workaround. A repository of your own should do the same |
 | A value longer than its column reached the database | The command throws `SeoInvalidArgumentException` | Check the length in your form |
 | `resolve()` with a path did not find a redirect that was stored under a slug | It tries the path, then the slug | Check old redirects that had no effect before |
