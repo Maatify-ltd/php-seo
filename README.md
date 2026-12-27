@@ -43,7 +43,7 @@ The latest published pre-release is `v1.0.0-rc.2`:
 composer require maatify/php-seo:1.0.0-rc.2
 ```
 
-`v1.0.0-rc.2` has older class names, so the example below does not run on it. Use its [own documentation](https://github.com/Maatify/php-seo/tree/v1.0.0-rc.2), or map the names with the [namespace migration guide](docs/guides/NAMESPACE_MIGRATION.md).
+`v1.0.0-rc.2` is older than this page: it has other class names and lacks some features, so the example below does not run on it. With that version, use its [own documentation](https://github.com/Maatify/php-seo/tree/v1.0.0-rc.2).
 
 ## Quick Usage
 
@@ -131,7 +131,7 @@ These are the main entry points. The [Package Reference](SEO_PACKAGE_REFERENCE.m
 | Redirects | `Redirect\Service\RedirectManagerService` |
 | Metadata with saved SEO overrides | `Metadata\Service\MetaGeneratorService` |
 
-Every exception of the package implements `Maatify\Seo\Exception\SeoExceptionInterface`.
+Every exception of the package implements `Maatify\Seo\Exception\SeoExceptionInterface`. Errors from outside the package, such as a lost database connection or an exception of your transport, reach you unchanged.
 
 ## What Your Application Does
 
