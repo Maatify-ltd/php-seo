@@ -316,14 +316,14 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     private function setOfferField(string $key, mixed $value): static
     {
         if ($this->hasExplicitOffers) {
-            throw new JsonLdBuildException('Cannot set legacy offer fields after explicit offers have been configured.');
+            throw new JsonLdBuildException("Cannot set the offer field [{$key}] after setOffers() or addOffer(). Set it on the OfferJsonLdBuilder that you pass to them, or use only the offer methods of this builder.");
         }
 
         $offer = $this->get('offers');
         $isImplicitOffer = $this->hasImplicitOffer || $offer === null || $offer === [];
         $offer ??= ['@type' => 'Offer'];
         if (!is_array($offer) || is_int(array_key_first($offer))) {
-            throw new JsonLdBuildException('Cannot set legacy offer fields because set() stored offers that are not one offer array.');
+            throw new JsonLdBuildException("Cannot set the offer field [{$key}], because set() stored offers that are not one offer array.");
         }
 
         $offer[$key] = $value;

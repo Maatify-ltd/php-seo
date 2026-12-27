@@ -75,7 +75,7 @@ final readonly class RedirectManagerService
         int $httpStatus = 302,
     ): int {
         if (!in_array($httpStatus, [302, 307], true)) {
-            throw SeoInvalidArgumentException::invalidHttpStatus($httpStatus);
+            throw SeoInvalidArgumentException::invalidHttpStatus($httpStatus, [302, 307]);
         }
         if ($this->redirectCommandService === null) {
             throw SeoConfigurationException::missingDependency(RedirectCommandService::class);
