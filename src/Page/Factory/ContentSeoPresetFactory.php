@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Factory;
 
+use Maatify\Seo\JsonLd\Builder\ProfilePageJsonLdBuilder;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
 /** Page presets for content sites: articles, blog posts, news, author pages, and tag pages. */
@@ -43,13 +45,28 @@ final class ContentSeoPresetFactory
     }
 
     /**
+     * With the `name` of the author, the page also gets a ProfilePage schema about that Person.
+     *
      * @param array<string, mixed> $author
      * @param array<string, mixed> $options
      */
     public static function authorPage(string $title, ?string $description = null, array $author = [], array $options = []): SeoPagePresetOutputDTO
     {
         if (array_key_exists('name', $author)) {
-            DomainSeoPresetFactoryHelper::expectString($author['name'], 'author.name');
+            $page = (new ProfilePageJsonLdBuilder())
+                ->setName($title)
+                ->setMainEntity(['name' => DomainSeoPresetFactoryHelper::expectText($author['name'], 'author.name')]);
+            $canonical = DomainSeoPresetFactoryHelper::canonicalFromOptions($options);
+
+            if ($canonical !== null) {
+                $page->setUrl($canonical);
+            }
+
+            if ($description !== null && trim($description) !== '') {
+                $page->setDescription($description);
+            }
+
+            $options = DomainSeoPresetFactoryHelper::appendExtraSchema($options, new JsonLdSchemaDTO($page->toArray()));
         }
 
         return SeoPagePresetFactory::generic($title, $description, $options);

@@ -110,6 +110,16 @@ assertSame1C('BlogPosting', schema1C($blog, 0)['@type'], 'Blog post preset uses 
 assertSame1C('NewsArticle', schema1C($news, 0)['@type'], 'News article preset uses NewsArticle type');
 assertSame1C('ItemList', schema1C(ContentSeoPresetFactory::tagPage('SEO', 'Tagged posts', ['https://example.com/post']), 0)['@type'], 'Tag page produces ItemList output');
 assertSame1C('WebPage', schema1C(ContentSeoPresetFactory::authorPage('Jane Doe', 'Author', ['name' => 'Jane Doe']), 0)['@type'], 'Author page produces generic WebPage output');
+$authorPage = ContentSeoPresetFactory::authorPage('Posts by Jane', 'Author', ['name' => 'Jane Doe'], ['canonicalUrl' => 'https://example.com/jane']);
+assertSame1C(
+    ['@context' => 'https://schema.org', '@type' => 'ProfilePage', 'name' => 'Posts by Jane', 'mainEntity' => ['name' => 'Jane Doe', '@type' => 'Person'], 'url' => 'https://example.com/jane', 'description' => 'Author'],
+    schema1C($authorPage, 1),
+    'Author page writes the author name in a ProfilePage',
+);
+assertSame1C(['WebPage'], schemaTypes1C(ContentSeoPresetFactory::authorPage('Authors')), 'Author page without a name keeps one schema');
+assertSame1C(['WebPage', 'ProfilePage'], schemaTypes1C(ContentSeoPresetFactory::authorPage('Jane', ' ', ['name' => 'Jane Doe'], ['canonicalUrl' => ' '])), 'Author page accepts a blank URL and description');
+assertTrue1C(!array_key_exists('url', schema1C(ContentSeoPresetFactory::authorPage('Jane', ' ', ['name' => 'Jane Doe'], ['canonicalUrl' => ' ']), 1)), 'Author page leaves out a blank URL');
+assertThrowsSeo1C(static fn() => ContentSeoPresetFactory::authorPage('Jane', null, ['name' => ' ']), 'Author page rejects a blank name');
 
 $extra = new JsonLdSchemaDTO(['@context' => 'https://schema.org', '@type' => 'Thing', 'name' => 'Extra']);
 $business = ['name' => 'Example Plumbing', 'telephone' => '+15555550100', 'address' => ['streetAddress' => '1 Main St']];
