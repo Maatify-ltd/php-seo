@@ -79,6 +79,10 @@ What the other calls do:
 - `create()` for a soft-deleted redirect takes its row, writes the new values, sets `created_at` again, and returns the same ID.
 - `create()` for an active redirect that exists throws `SeoCodeAlreadyExistsException`.
 
+The dates of a record, such as `created_at`, are the text that its repository returns. The examples on this page use a
+repository in memory with an ISO 8601 text. The PDO repositories return the MySQL `DATETIME`, such as
+`2026-09-08 12:00:00`, in the time zone of the database connection and without naming it.
+
 An SEO override follows the same rules. [`redirect-management.php`](../../../examples/redirect-management.php) runs these calls with a repository in memory, without a database.
 
 For SEO overrides, `AdminSeoOverrideCommandService::create(SeoOverride\Management\Command\CreateSeoOverrideCommand)` returns an integer ID, `AdminSeoOverrideQueryService::getActiveForEntity()` returns `AdminSeoOverrideDTO`, and `update(SeoOverride\Management\Command\UpdateSeoOverrideCommand)` returns `void`; query again to observe the updated fields:
