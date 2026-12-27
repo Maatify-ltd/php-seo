@@ -10,15 +10,20 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** A simple Organization schema. Use OrganizationJsonLdBuilder for more properties. */
 final readonly class OrganizationSchemaDTO implements \JsonSerializable
 {
+    /** @var list<string> */
+    public array $sameAsUrls;
+
     /**
-     * @param list<string> $sameAsUrls
+     * @param array<int, string> $sameAsUrls
      */
     public function __construct(
         public string $name,
         public ?string $url = null,
         public ?string $logoUrl = null,
-        public array $sameAsUrls = [],
+        array $sameAsUrls = [],
     ) {
+        $this->sameAsUrls = array_values($sameAsUrls);
+
         if (BlankText::isBlank($this->name)) {
             throw SeoInvalidArgumentException::emptyField('name');
         }

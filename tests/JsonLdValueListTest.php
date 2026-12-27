@@ -16,6 +16,7 @@ use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ReviewJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ShippingServiceJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\WebPageJsonLdBuilder;
+use Maatify\Seo\JsonLd\DTO\OrganizationSchemaDTO;
 
 function jsonLdValueListAssertSame(string $label, mixed $expected, mixed $actual): void
 {
@@ -349,6 +350,9 @@ jsonLdValueListAssertSame(
         ->addStep('B', image: ['@type' => 'ImageObject', 'url' => 'https://example.com/c.jpg'])
         ->toArray()['step'],
 );
+
+$organization = new OrganizationSchemaDTO(name: 'A', sameAsUrls: [1 => 'https://example.com/a ', 4 => 'https://example.com/b']);
+jsonLdValueListAssertSame('the profile URLs of OrganizationSchemaDTO stay a list', ['https://example.com/a', 'https://example.com/b'], $organization->jsonSerialize()['sameAs']);
 
 $offers = ['a' => ['@type' => 'Offer', 'price' => 1], 'b' => ['@type' => 'Offer', 'price' => 2]];
 $variants = ['a' => ['@type' => 'Product', 'name' => 'A'], 'b' => ['@type' => 'Product', 'name' => 'B']];
