@@ -115,7 +115,10 @@ An item of a list page can also be a full URL string. The `aggregateRating` of a
 `0` leaves the rating out. For reviews and other
 product details, build the schema with `ProductJsonLdBuilder`.
 
-A value in a wrong format throws `SeoInvalidArgumentException`: a `price` is a plain number such as `19.99`, a
+A title, or a text directly in these arrays, that is empty or holds only spaces throws `SeoInvalidArgumentException`.
+Pass `null` for a missing `gtin`, `mpn`, `aggregateRating`, or item `name`, and leave any other key out.
+
+A value in a wrong format also throws: a `price` is a plain number such as `19.99`, a
 `currency` is a three-letter code such as `USD`, `datePublished` and `dateModified` are ISO 8601 dates such as
 `2026-01-31` or `2026-01-31T09:00:00+02:00`, and an `image`, a `logo`, and the URL of a
 breadcrumb or list item are full HTTP or HTTPS URLs. In PHP, `$date->format(DATE_ATOM)` gives the right date format.

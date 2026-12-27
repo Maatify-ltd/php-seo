@@ -206,6 +206,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `SeoMetadataImporter` counts a row with a `deleted_at` value as skipped. Before, a soft-deleted record of an export came back as an active one.
 - **Changed (breaking):** `SocialPreviewFactory::fromArray()` reads the sharing title, description, image, and URL of serialized metadata, so it gives the same preview as `fromMetaTags()`. Both skip a blank value and take the next one.
 - **Changed (breaking):** The page presets throw `SeoInvalidArgumentException` for the URL of a breadcrumb or list item that is not an absolute HTTP or HTTPS URL. Before, a relative URL was written in the JSON-LD.
+- **Changed (breaking):** A required text that holds only whitespace throws `SeoInvalidArgumentException`, as an empty one does: the title and robots value of `FluentSeoBuilder`, the title and data values of the page presets, and the name and URL of `BreadcrumbJsonLdBuilder::addItem()`, which also rejects empty ones. Before, the tag was missing or the blank value was written.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

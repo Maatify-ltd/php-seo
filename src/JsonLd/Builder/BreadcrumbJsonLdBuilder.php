@@ -26,6 +26,14 @@ final class BreadcrumbJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function addItem(string $name, ?string $url = null): static
     {
+        if (trim($name) === '') {
+            throw SeoInvalidArgumentException::emptyField('name');
+        }
+
+        if ($url !== null && trim($url) === '') {
+            throw SeoInvalidArgumentException::invalidValue('url', 'Expected a URL, or null for the last breadcrumb.');
+        }
+
         $items = $this->existingValues('itemListElement');
 
         $previous = $items === [] ? null : $items[array_key_last($items)];

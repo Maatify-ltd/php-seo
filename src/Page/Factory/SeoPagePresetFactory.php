@@ -75,11 +75,11 @@ final class SeoPagePresetFactory
         }
 
         if (isset($product['gtin'])) {
-            $builder->setGtin(DomainSeoPresetFactoryHelper::expectText($product['gtin'], 'product.gtin'));
+            $builder->setGtin(DomainSeoPresetFactoryHelper::expectString($product['gtin'], 'product.gtin'));
         }
 
         if (isset($product['mpn'])) {
-            $builder->setMpn(DomainSeoPresetFactoryHelper::expectText($product['mpn'], 'product.mpn'));
+            $builder->setMpn(DomainSeoPresetFactoryHelper::expectString($product['mpn'], 'product.mpn'));
         }
 
         if (array_key_exists('brand', $product)) {
@@ -154,7 +154,7 @@ final class SeoPagePresetFactory
             $item = DomainSeoPresetFactoryHelper::associativeArray($item, 'items', 'a string or an associative array');
 
             $url = DomainSeoPresetFactoryHelper::expectPageUrl($item['url'] ?? $item['item'] ?? null, 'items.url');
-            $name = isset($item['name']) ? DomainSeoPresetFactoryHelper::expectText($item['name'], 'items.name') : null;
+            $name = isset($item['name']) ? DomainSeoPresetFactoryHelper::expectString($item['name'], 'items.name') : null;
             $builder->addItem($url, $name);
         }
 
@@ -239,8 +239,8 @@ final class SeoPagePresetFactory
         self::assertTitle($title);
 
         $canonical = self::canonical($options);
-        $siteName = self::stringOption($options, 'siteName') ?? $title;
-        $builder = (new WebSiteJsonLdBuilder())->setName($siteName);
+        $siteName = self::stringOption($options, 'siteName');
+        $builder = (new WebSiteJsonLdBuilder())->setName($siteName === null || trim($siteName) === '' ? $title : $siteName);
 
         if ($canonical !== null && $canonical !== '') {
             $builder->setUrl($canonical);
@@ -362,7 +362,7 @@ final class SeoPagePresetFactory
         DomainSeoPresetFactoryHelper::requireKnownOptions($options);
 
         if (array_key_exists('canonicalUrl', $options)) {
-            return trim(self::expectString($options['canonicalUrl'], 'canonicalUrl'));
+            return trim(DomainSeoPresetFactoryHelper::expectOption($options['canonicalUrl'], 'canonicalUrl'));
         }
 
         if (!array_key_exists('canonicalBaseUrl', $options) && !array_key_exists('canonicalPath', $options)) {
@@ -370,13 +370,13 @@ final class SeoPagePresetFactory
         }
 
         $baseUrl = array_key_exists('canonicalBaseUrl', $options)
-            ? self::expectString($options['canonicalBaseUrl'], 'canonicalBaseUrl')
+            ? DomainSeoPresetFactoryHelper::expectOption($options['canonicalBaseUrl'], 'canonicalBaseUrl')
             : null;
 
         $builder = new CanonicalUrlBuilder($baseUrl);
 
         if (array_key_exists('canonicalPath', $options)) {
-            $builder->setPath(self::expectString($options['canonicalPath'], 'canonicalPath'));
+            $builder->setPath(DomainSeoPresetFactoryHelper::expectOption($options['canonicalPath'], 'canonicalPath'));
         }
 
         if (array_key_exists('queryParams', $options)) {
@@ -413,7 +413,7 @@ final class SeoPagePresetFactory
             return $builder->build();
         }
 
-        return DomainSeoPresetFactoryHelper::expectText($robots, 'robots', 'a string, a list of strings, or a MetaRobotsBuilder');
+        return DomainSeoPresetFactoryHelper::expectString($robots, 'robots', 'a string, a list of strings, or a MetaRobotsBuilder');
     }
 
     /**
@@ -499,7 +499,7 @@ final class SeoPagePresetFactory
         }
 
         $imageUrl = self::stringOption($options, 'imageUrl');
-        if ($imageUrl !== null) {
+        if ($imageUrl !== null && trim($imageUrl) !== '') {
             $builder->setPrimaryImageOfPage($imageUrl);
         }
 
@@ -530,7 +530,7 @@ final class SeoPagePresetFactory
             $name = $item['name'] ?? null;
             $url = $item['url'] ?? null;
             $isUrlOmitted = $url === null && array_key_exists('url', $item);
-            if (!is_string($name) || $name === '' || (!$isUrlOmitted && (!is_string($url) || $url === ''))) {
+            if (!is_string($name) || trim($name) === '' || (!$isUrlOmitted && (!is_string($url) || $url === ''))) {
                 throw SeoInvalidArgumentException::invalidValue('breadcrumbs', 'Each breadcrumb must contain non-empty string name and url. The last url may be null.');
             }
 
@@ -581,7 +581,7 @@ final class SeoPagePresetFactory
 
     private static function assertTitle(string $title): void
     {
-        if ($title === '') {
+        if (trim($title) === '') {
             throw SeoInvalidArgumentException::emptyField('title');
         }
     }
@@ -608,7 +608,7 @@ final class SeoPagePresetFactory
             return null;
         }
 
-        return self::expectString($options[$key], $key);
+        return DomainSeoPresetFactoryHelper::expectOption($options[$key], $key);
     }
 
     /**
@@ -677,7 +677,7 @@ final class SeoPagePresetFactory
     private static function normalizeStringOrAssociativeArray(mixed $value, string $field): string|array
     {
         if (is_string($value)) {
-            if ($value === '') {
+            if (trim($value) === '') {
                 throw SeoInvalidArgumentException::emptyField($field);
             }
 
