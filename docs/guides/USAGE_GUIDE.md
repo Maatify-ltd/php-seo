@@ -47,6 +47,7 @@ Each task has a page that explains it, and a file that you can run.
 | render sitemap index XML | [Sitemap index](usage/sitemaps.md#sitemap-index-xml) | [`sitemap-output.php`](../../examples/sitemap-output.php) |
 | generate sitemaps as DTO results | [Sitemap generator](usage/sitemaps.md#sitemapgeneratorservice) | [`sitemap-output.php`](../../examples/sitemap-output.php) |
 | produce `robots.txt` or a robots meta directive | [Robots output](usage/robots.md#robotstxt), [robots meta](usage/robots.md#meta-robots-directives) | [`robots-output.php`](../../examples/robots-output.php), [`meta-robots-canonical.php`](../../examples/meta-robots-canonical.php) |
+| keep a page out of search results | [Keep a page out of search results](usage/page-head.md#keep-a-page-out-of-search-results) | the code in that section |
 | build canonical URLs | [Canonical and hreflang](usage/canonical-and-hreflang.md) | [`meta-robots-canonical.php`](../../examples/meta-robots-canonical.php) |
 | compose hreflang links | [Hreflang generation](usage/canonical-and-hreflang.md) | [`hreflang-generation.php`](../../examples/hreflang-generation.php) |
 | render Open Graph and Twitter-compatible tags | [Social metadata](usage/social-metadata.md) | [`social-builders.php`](../../examples/social-builders.php) |
@@ -77,6 +78,6 @@ Each page shows the input, the call, and the result. When a call can fail or lea
 | Passing a path to `canonical()` | It throws `SeoInvalidArgumentException`. | Pass an absolute URL, or join the parts with [`CanonicalUrlBuilder`](usage/canonical-and-hreflang.md). |
 | Writing a second `<title>` or description in the template | Search engines read two values. | Let the package write them, and remove the ones of the template. |
 | Sending a sitemap or `robots.txt` without its content type | Crawlers may not read the file. | Send `Content-Type: application/xml` for a sitemap and `text/plain` for `robots.txt`. The package returns only the string. |
-| Blocking a page in `robots.txt` to remove it from search results | A crawler that cannot open the page never reads its `noindex`. | Allow the page, and set `noindex` in its [robots meta tag](usage/robots.md#meta-robots-directives). |
+| Blocking a page in `robots.txt` to remove it from search results | A crawler that cannot open the page never reads its `noindex`. | Allow the page, and [call `noIndex()`](usage/page-head.md#keep-a-page-out-of-search-results). |
 | Reading "valid" as "ranks" or "gets a rich result" | The checks cover the data only. | Test the live page in the tools of the search engine too. |
 | Using `SpatieSchemaAdapter` without the package | The adapter has no Spatie objects to convert. | Install `spatie/schema-org`. It is optional. |
