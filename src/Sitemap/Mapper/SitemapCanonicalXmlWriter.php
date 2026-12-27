@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Sitemap\Mapper;
 
+use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
 use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
@@ -158,6 +159,7 @@ final class SitemapCanonicalXmlWriter
             throw SeoInvalidArgumentException::invalidValue('sitemap', 'must be an associative array.');
         }
 
+        OptionNames::requireKnown($sitemap, ['loc', 'lastmod'], 'key');
         $normalizedLoc = SitemapUrlMapper::toSitemapUrl(trim($this->requiredArrayString($sitemap, 'loc')));
 
         return [
@@ -232,6 +234,7 @@ final class SitemapCanonicalXmlWriter
             throw SeoInvalidArgumentException::invalidValue('url', 'must be an array or a SitemapUrlDTO.');
         }
 
+        OptionNames::requireKnown($url, ['loc', 'lastmod', 'changefreq', 'priority', 'alternates', 'images', 'videos', 'news'], 'key');
         $normalizedLoc = SitemapUrlMapper::toSitemapUrl(trim($this->requiredArrayString($url, 'loc')));
 
         $lastmod = $this->nullableArrayString($url, 'lastmod');
@@ -338,6 +341,7 @@ final class SitemapCanonicalXmlWriter
                 throw SeoInvalidArgumentException::invalidValue('alternates', 'must be a list of associative arrays.');
             }
 
+            OptionNames::requireKnown($alternate, ['hreflang', 'url'], 'key');
             $normalized[] = $this->normalizeAlternateValues(
                 $this->requiredArrayString($alternate, 'hreflang'),
                 $this->requiredArrayString($alternate, 'url'),
@@ -367,6 +371,7 @@ final class SitemapCanonicalXmlWriter
                 throw SeoInvalidArgumentException::invalidValue('images', 'must be a list of associative arrays.');
             }
 
+            OptionNames::requireKnown($image, ['loc', 'title', 'caption', 'geoLocation', 'license'], 'key');
             $normalized[] = $this->normalizeImageValues(
                 $this->requiredArrayString($image, 'loc'),
                 $this->nullableArrayString($image, 'title'),
@@ -399,6 +404,7 @@ final class SitemapCanonicalXmlWriter
                 throw SeoInvalidArgumentException::invalidValue('videos', 'must be a list of associative arrays.');
             }
 
+            OptionNames::requireKnown($video, ['thumbnailLoc', 'title', 'description', 'contentLoc', 'playerLoc', 'duration', 'publicationDate', 'expirationDate', 'rating', 'viewCount', 'familyFriendly', 'countries', 'countryRelationship', 'platforms', 'platformRelationship', 'requiresSubscription', 'uploader', 'uploaderInfo', 'live', 'tags'], 'key');
             $normalized[] = new SitemapVideoDTO(
                 $this->requiredArrayString($video, 'thumbnailLoc'),
                 $this->requiredArrayString($video, 'title'),
@@ -446,6 +452,7 @@ final class SitemapCanonicalXmlWriter
                 throw SeoInvalidArgumentException::invalidValue('news', 'must be a list of associative arrays.');
             }
 
+            OptionNames::requireKnown($newsEntry, ['publicationName', 'publicationLanguage', 'publicationDate', 'title', 'access', 'genres', 'keywords', 'stockTickers'], 'key');
             $normalized[] = $this->normalizeNewsValues(
                 $this->requiredArrayString($newsEntry, 'publicationName'),
                 $this->requiredArrayString($newsEntry, 'publicationLanguage'),
