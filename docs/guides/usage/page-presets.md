@@ -111,6 +111,11 @@ description of the page come from the `$title` and `$description` parameters, no
 
 An item of a list page can also be a URL string.
 
+A value in a wrong format throws `SeoInvalidArgumentException`: a `price` is a plain number such as `19.99`, a
+`currency` is a three-letter code such as `USD`, `datePublished` and `dateModified` are ISO 8601 dates such as
+`2026-01-31` or `2026-01-31T09:00:00+02:00`, and an `image` or `logo` is a full HTTP or HTTPS URL. In PHP,
+`$date->format(DATE_ATOM)` gives the right format.
+
 The `type` of an article preset is `Article`, `BlogPosting`, or `NewsArticle`, and any other
 type throws `SeoInvalidArgumentException`. For another type, such as `TechArticle`, use
 `SeoPagePresetFactory::generic()` and pass your own schema in `extraSchemas`.

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Factory;
 
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\OptionNames;
+use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
@@ -86,7 +88,42 @@ final class DomainSeoPresetFactoryHelper
             throw SeoInvalidArgumentException::emptyField($field);
         }
 
+        if (is_string($value) ? !SchemaLiteral::isPrice($value) : $value < 0) {
+            throw SeoInvalidArgumentException::invalidValue($field, "[{$value}] is not a price such as 19.99: digits with a dot, and no currency or thousands separator.");
+        }
+
         return $value;
+    }
+
+    public static function expectCurrency(mixed $value, string $field): string
+    {
+        $currency = self::expectString($value, $field);
+        if (!SchemaLiteral::isCurrencyCode($currency)) {
+            throw SeoInvalidArgumentException::invalidValue($field, "[{$currency}] is not a three-letter ISO 4217 code such as USD.");
+        }
+
+        return $currency;
+    }
+
+    public static function expectDate(mixed $value, string $field): string
+    {
+        $date = self::expectString($value, $field);
+        if (!SchemaLiteral::isDate($date)) {
+            throw SeoInvalidArgumentException::invalidValue($field, "[{$date}] is not an ISO 8601 date such as 2026-01-31 or 2026-01-31T09:00:00+02:00.");
+        }
+
+        return $date;
+    }
+
+    /** Sharing sites and search engines read an image only from its full URL. */
+    public static function expectImageUrl(mixed $value, string $field): string
+    {
+        $url = self::expectString($value, $field);
+        if (!HttpUrlValidator::isValid($url)) {
+            throw SeoInvalidArgumentException::invalidValue($field, "[{$url}] is not an absolute HTTP or HTTPS URL.");
+        }
+
+        return $url;
     }
 
     /**
