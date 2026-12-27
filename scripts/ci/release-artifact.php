@@ -16,7 +16,7 @@ const REQUIRED_FILES = [
 ];
 const REQUIRED_DIRECTORIES = ['src/', 'schema/', 'examples/', 'docs/guides/'];
 // Everything that the package ships. A file at another path fails, so a new development file cannot slip in.
-const SHIPPED_PATHS = '~^(?:(?:README|SEO_PACKAGE_REFERENCE|CHANGELOG|SECURITY|CONTRIBUTING|CODE_OF_CONDUCT|docs/README)\.md|LICENSE|composer\.json|llms\.txt|src/.+\.php|tests/.+\.(?:php|json|xsd)|(?:examples|schema|docs/guides|docs/SEO/library)/.+)$~D';
+const SHIPPED_PATHS = '~^(?:(?:README|SEO_PACKAGE_REFERENCE|CHANGELOG|SECURITY|CONTRIBUTING|CODE_OF_CONDUCT|docs/README)\.md|LICENSE|composer\.json|llms\.txt|src/.+\.php|tests/.+\.(?:php|json|xsd)|examples/.+\.php|schema/.+\.sql|docs/(?:guides|SEO/library)/.+\.md)$~D';
 const PROHIBITED_PATHS = '~(?:^|/)(?:\.|(?:AGENTS|CLAUDE)\.md$|auth\.json$|composer\.lock$|id_[a-z0-9]+$|vendor/|node_modules/)|\.(?:pem|key|p12|pfx|log)$~i';
 const VERSION = '\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?';
 const SECRETS = '~-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{30,}|\bAKIA[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_-]{35}|\bxox[abprs]-[0-9A-Za-z-]{10,}~';
