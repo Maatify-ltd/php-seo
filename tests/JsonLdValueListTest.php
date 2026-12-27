@@ -16,7 +16,10 @@ use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ReviewJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ShippingServiceJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\WebPageJsonLdBuilder;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\OrganizationSchemaDTO;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
 
 function jsonLdValueListAssertSame(string $label, mixed $expected, mixed $actual): void
 {
@@ -353,6 +356,15 @@ jsonLdValueListAssertSame(
 
 $organization = new OrganizationSchemaDTO(name: 'A', sameAsUrls: [1 => 'https://example.com/a ', 4 => 'https://example.com/b']);
 jsonLdValueListAssertSame('the profile URLs of OrganizationSchemaDTO stay a list', ['https://example.com/a', 'https://example.com/b'], $organization->jsonSerialize()['sameAs']);
+
+$article = new JsonLdSchemaDTO(['@type' => 'Article']);
+foreach ([
+    'gaps in the keys' => [[1 => $article, 4 => $article], [['@type' => 'Article'], ['@type' => 'Article']]],
+    'names as keys' => [['main' => $article], ['main' => ['@type' => 'Article']]],
+    'no schemas' => [[], []],
+] as $case => [$schemas, $expected]) {
+    jsonLdValueListAssertSame("the schemas of a page payload with {$case}", $expected, (new SeoPagePayloadDTO(new MetaTagsDTO('Page', null, null), $schemas))->jsonSerialize()['schemas']);
+}
 
 $offers = ['a' => ['@type' => 'Offer', 'price' => 1], 'b' => ['@type' => 'Offer', 'price' => 2]];
 $variants = ['a' => ['@type' => 'Product', 'name' => 'A'], 'b' => ['@type' => 'Product', 'name' => 'B']];

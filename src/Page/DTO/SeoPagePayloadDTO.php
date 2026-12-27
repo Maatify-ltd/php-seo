@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\DTO;
 
+use Maatify\Seo\Common\Service\ListKeys;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
@@ -50,7 +51,7 @@ final readonly class SeoPagePayloadDTO implements \JsonSerializable
             'schemas' => array_map(
                 static function (mixed $schema): array { /** @var JsonLdSchemaDTO $schema */ return $schema->jsonSerialize();
                 },
-                $this->schemas,
+                ListKeys::reindex($this->schemas),
             ),
             'redirect_decision' => $this->redirectDecision?->jsonSerialize(),
             'sitemap_xml' => $this->sitemapXml,
