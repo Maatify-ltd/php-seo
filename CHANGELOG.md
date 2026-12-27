@@ -220,6 +220,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** A page or sitemap value that holds only Unicode spaces, such as a non-breaking space, is blank, as one with only normal spaces is: a required one throws, an optional one, also a URL or a date, is left out, and `SeoMetaValidator` treats it as missing. A canonical URL loses such spaces at its ends.
 - **Added:** `MerchantReturnPolicyJsonLdBuilder`, for the return policy of a store or an offer, with the enums `MerchantReturnEnum`, `RefundTypeEnum`, `ReturnFeesEnum`, `ReturnLabelSourceEnum`, and `ReturnMethodEnum`.
 - **Added:** `ShippingServiceJsonLdBuilder`, for the shipping options of a store, with `FulfillmentTypeEnum`. It adds the missing types inside the shipping conditions.
+- **Added:** `MemberProgramJsonLdBuilder`, for the loyalty program of a store and its tiers, with `TierBenefitEnum`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

@@ -245,6 +245,7 @@ foreach (glob(dirname(__DIR__) . '/src/JsonLd/Builder/*JsonLdBuilder.php') ?: []
             $arguments[] = match (true) {
                 // The values of an enum.
                 $parameter->getName() === 'returnPolicyCategory' => 'MerchantReturnNotPermitted',
+                $parameter->getName() === 'hasTierBenefit' => 'TierBenefitLoyaltyPoints',
                 str_contains($type, 'array') => ['name' => 'New'],
                 str_contains($type, 'int') => 5,
                 default => 'New',
