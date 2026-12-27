@@ -128,6 +128,9 @@ $decision = $redirectManagerService->resolve(new ResolveRedirectCommand(
 echo json_encode($decision, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 ```
 
+`requestedPath` is optional. When you give both, the manager first looks for a redirect that is stored under the path, and
+then for one that is stored under the slug, so your records may use either form.
+
 The Host owns entity and route lifecycle, decides when to create a redirect record, and sends the returned HTTP status and `Location` response. The runnable [`redirect-management.php`](../../../examples/redirect-management.php) demonstrates Redirect CRUD and resolution without slug lifecycle storage.
 
 ## SEO override DTO and resolution

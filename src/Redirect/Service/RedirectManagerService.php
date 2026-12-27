@@ -22,15 +22,14 @@ final readonly class RedirectManagerService
         private ?HostUrlGeneratorInterface $urlGenerator = null,
     ) {}
 
+    /**
+     * Finds the redirect of the current request. The path wins, and the slug is tried when the path has no redirect.
+     * Your application sends the status and the URL of the decision.
+     */
     public function resolve(ResolveRedirectCommand $command): RedirectDecisionDTO
     {
-        try {
-            $redirect = $this->redirectQueryService->getActiveByRequestedSlug(
-                $command->entityType,
-                $command->languageId,
-                $this->normalizeRequestedSlug($command),
-            );
-        } catch (SeoNotFoundException) {
+        $redirect = $this->findRedirect($command);
+        if ($redirect === null) {
             return RedirectDecisionDTO::noRedirect();
         }
 
@@ -108,14 +107,18 @@ final readonly class RedirectManagerService
         ));
     }
 
-    private function normalizeRequestedSlug(ResolveRedirectCommand $command): string
+    private function findRedirect(ResolveRedirectCommand $command): ?RedirectDTO
     {
-        $requestedPath = $this->normalizeNullableString($command->requestedPath);
-        if ($requestedPath !== null) {
-            return $requestedPath;
+        $requested = array_filter([$this->normalizeNullableString($command->requestedPath), trim($command->requestedSlug)], is_string(...));
+        foreach (array_unique($requested) as $value) {
+            try {
+                return $this->redirectQueryService->getActiveByRequestedSlug($command->entityType, $command->languageId, $value);
+            } catch (SeoNotFoundException) {
+                // Try the next value.
+            }
         }
 
-        return trim($command->requestedSlug);
+        return null;
     }
 
     private function generateTargetUrl(RedirectDTO $redirect): ?string
