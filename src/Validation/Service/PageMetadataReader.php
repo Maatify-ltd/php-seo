@@ -27,7 +27,12 @@ final class PageMetadataReader
         }
 
         if ($meta instanceof FluentSeoBuilder) {
-            $meta = $meta->buildPayload();
+            try {
+                $meta = $meta->buildPayload();
+            } catch (SeoInvalidArgumentException) {
+                // Only a missing title stops the builder. A blank one lets the validator report it with the other issues.
+                $meta = (clone $meta)->title(' ')->buildPayload();
+            }
         }
 
         if (!$meta instanceof SeoPagePayloadDTO && !$meta instanceof SeoPagePresetOutputDTO) {

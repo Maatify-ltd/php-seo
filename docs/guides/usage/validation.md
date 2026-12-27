@@ -2,7 +2,7 @@
 
 [Back to the usage guide](../USAGE_GUIDE.md)
 
-The `SeoMetaValidator` allows you to audit generated SEO metadata to verify that essential tags and formats are correctly configured. Pass it a `FluentSeoBuilder`, the result of a page preset, the payload of `SeoPageRenderService`, a `MetaTagsDTO`, or an array with the same values. The schemas of the page are checked too:
+The `SeoMetaValidator` allows you to audit generated SEO metadata to verify that essential tags and formats are correctly configured. Pass it a `FluentSeoBuilder`, the result of a page preset, the payload of `SeoPageRenderService`, a `MetaTagsDTO`, or an array with the same values. The schemas of the page are checked too. Pass the object itself, not its `toArray()` or JSON:
 
 ```php
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;

@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
+use Maatify\Seo\Validation\Builder\SeoValidationBatchReportBuilder;
 use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
 use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
@@ -59,6 +60,12 @@ pageObjectsAssertSame(
     ['title_too_short title', 'missing_og_image og:image', 'json_ld_invalid_property jsonLd.1.offers'],
     pageObjectsIssues(SeoMetaValidator::validate(SeoPagePresetFactory::generic('Short', $description, ['extraSchemas' => [$badProduct]]))),
 );
+
+// A builder without a title is a page with an issue, not an error, also in a batch.
+$untitled = (new FluentSeoBuilder())->description($description)->schema($badProduct);
+$untitledIssues = pageObjectsIssues(SeoMetaValidator::validate($untitled));
+pageObjectsAssertSame('a builder without a title', [true, true], [in_array('missing_title title', $untitledIssues, true), in_array('json_ld_invalid_property jsonLd.0.offers', $untitledIssues, true)]);
+pageObjectsAssertSame('a batch with an untitled page', 2, count(SeoValidationBatchReportBuilder::build([['meta' => $untitled], ['meta' => $builder]])->reports));
 
 // The other entry points read the same objects.
 pageObjectsAssertSame('report of a builder', 100, SeoValidationReportBuilder::build($builder)->score);
