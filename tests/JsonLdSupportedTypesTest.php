@@ -53,7 +53,7 @@ foreach ($supported as $class => $types) {
 
 jsonLdSupportedTypesAssertRejected(
     'article preset with another type',
-    "Field [@type] is invalid: [TechArticle] is not one of Article, BlogPosting, NewsArticle. For another type, use set('@type', ...).",
+    'Field [article.type] is invalid: [TechArticle] is not one of Article, BlogPosting, NewsArticle. For another type, use generic() with extraSchemas.',
     static fn() => SeoPagePresetFactory::article('Title', null, ['author' => 'Jane', 'datePublished' => '2026-01-01', 'type' => 'TechArticle']),
 );
 

@@ -79,11 +79,11 @@ final class EcommerceSeoPresetFactory
         }
 
         if (array_key_exists('availability', $offer)) {
-            $builder->setAvailability($offer['availability'] instanceof ItemAvailabilityEnum ? $offer['availability'] : DomainSeoPresetFactoryHelper::expectString($offer['availability'], 'offer.availability', 'a string or an ItemAvailabilityEnum case'));
+            $builder->setAvailability(DomainSeoPresetFactoryHelper::expectSchemaOrgEnum($offer['availability'], ItemAvailabilityEnum::class, 'offer.availability'));
         }
 
         if (array_key_exists('condition', $offer)) {
-            $builder->setItemCondition($offer['condition'] instanceof OfferItemConditionEnum ? $offer['condition'] : DomainSeoPresetFactoryHelper::expectString($offer['condition'], 'offer.condition', 'a string or an OfferItemConditionEnum case'));
+            $builder->setItemCondition(DomainSeoPresetFactoryHelper::expectSchemaOrgEnum($offer['condition'], OfferItemConditionEnum::class, 'offer.condition'));
         }
 
         if (array_key_exists('seller', $offer)) {

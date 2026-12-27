@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Maatify\Seo\Page\Factory;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
 
 /** @internal */
 final class DomainSeoPresetFactoryHelper
 {
+    use HasSchemaOrgEnumValues;
+
     /** @param array<string, mixed> $data */
     public static function requireString(array $data, string $key, string $field): string
     {
@@ -33,6 +36,20 @@ final class DomainSeoPresetFactoryHelper
         }
 
         return $value;
+    }
+
+    /**
+     * Returns the Schema.org URL of an enum value, and names the preset field when the value is wrong.
+     *
+     * @param class-string<\BackedEnum> $enum
+     */
+    public static function expectSchemaOrgEnum(mixed $value, string $enum, string $field): string
+    {
+        if (!$value instanceof $enum) {
+            $value = self::expectString($value, $field, 'a string or an ' . substr((string) strrchr($enum, '\\'), 1) . ' case');
+        }
+
+        return self::schemaOrgEnumValue($value, $enum, $field);
     }
 
     public static function expectPrice(mixed $value, string $field): string|int|float

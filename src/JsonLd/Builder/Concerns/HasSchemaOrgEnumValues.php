@@ -15,7 +15,7 @@ trait HasSchemaOrgEnumValues
      * @param class-string<\BackedEnum> $enum
      * @throws SeoInvalidArgumentException When the enum does not have the value.
      */
-    private function schemaOrgEnumValue(string|\BackedEnum $value, string $enum, string $property): string
+    private static function schemaOrgEnumValue(string|\BackedEnum $value, string $enum, string $property): string
     {
         $value = $value instanceof \BackedEnum ? (string) $value->value : $value;
         $name = preg_replace('#\Ahttps?://schema\.org/#i', '', $value);

@@ -77,11 +77,11 @@ final class SeoPagePresetFactory
         }
 
         if (array_key_exists('availability', $product)) {
-            $builder->setAvailability($product['availability'] instanceof ItemAvailabilityEnum ? $product['availability'] : self::expectString($product['availability'], 'product.availability', 'a string or an ItemAvailabilityEnum case'));
+            $builder->setAvailability(DomainSeoPresetFactoryHelper::expectSchemaOrgEnum($product['availability'], ItemAvailabilityEnum::class, 'product.availability'));
         }
 
         if (array_key_exists('condition', $product)) {
-            $builder->setCondition($product['condition'] instanceof OfferItemConditionEnum ? $product['condition'] : self::expectString($product['condition'], 'product.condition', 'a string or an OfferItemConditionEnum case'));
+            $builder->setCondition(DomainSeoPresetFactoryHelper::expectSchemaOrgEnum($product['condition'], OfferItemConditionEnum::class, 'product.condition'));
         }
 
         if (array_key_exists('image', $product)) {
@@ -153,7 +153,13 @@ final class SeoPagePresetFactory
             ? self::expectString($article['type'], 'article.type')
             : 'Article';
 
-        $builder = (new ArticleJsonLdBuilder($type))
+        $builder = match ($type) {
+            'Article' => ArticleJsonLdBuilder::article(),
+            'BlogPosting' => ArticleJsonLdBuilder::blogPosting(),
+            'NewsArticle' => ArticleJsonLdBuilder::newsArticle(),
+            default => throw SeoInvalidArgumentException::invalidValue('article.type', "[{$type}] is not one of Article, BlogPosting, NewsArticle. For another type, use generic() with extraSchemas."),
+        };
+        $builder
             ->setHeadline($title)
             ->setAuthor($author)
             ->setDatePublished($datePublished);
@@ -513,9 +519,9 @@ final class SeoPagePresetFactory
         return self::expectString($data[$key], $field);
     }
 
-    private static function expectString(mixed $value, string $field, string $accepted = 'a string'): string
+    private static function expectString(mixed $value, string $field): string
     {
-        return DomainSeoPresetFactoryHelper::expectString($value, $field, $accepted);
+        return DomainSeoPresetFactoryHelper::expectString($value, $field);
     }
 
     /** @param array<string, mixed> $options */

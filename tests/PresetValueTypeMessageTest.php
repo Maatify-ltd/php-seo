@@ -16,6 +16,7 @@ use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 
 /*
  * A preset says which type it expects for a value of another type, and reports only a missing value as empty.
+ * The message names the field of the preset, also for a value that is not known.
  */
 
 function presetTypeAssertError(string $label, int $code, string $message, callable $callback): void
@@ -82,6 +83,18 @@ foreach (['', null] as $empty) {
 
 foreach (['offer.seller' => presetTypeOffer(['seller' => []]), 'service.areaServed' => $service([]), 'business.address' => $address(null)] as $field => $callback) {
     presetTypeAssertError('an empty ' . $field, SeoErrorCode::INVALID_EMPTY_FIELD, "Field [{$field}] must not be empty.", $callback);
+}
+
+$availabilities = implode(', ', array_column(ItemAvailabilityEnum::cases(), 'name'));
+$conditions = implode(', ', array_column(OfferItemConditionEnum::cases(), 'name'));
+foreach ([
+    ['product.availability', "[x] is not one of {$availabilities}.", presetTypeProduct(['availability' => 'x'])],
+    ['product.condition', "[x] is not one of {$conditions}.", presetTypeProduct(['condition' => 'x'])],
+    ['offer.availability', "[x] is not one of {$availabilities}.", presetTypeOffer(['availability' => 'x'])],
+    ['offer.condition', "[x] is not one of {$conditions}.", presetTypeOffer(['condition' => 'x'])],
+    ['article.type', '[x] is not one of Article, BlogPosting, NewsArticle. For another type, use generic() with extraSchemas.', static fn() => SeoPagePresetFactory::article('News', null, ['author' => 'Sara', 'datePublished' => '2026-01-01', 'type' => 'x'])],
+] as [$field, $reason, $callback]) {
+    presetTypeAssertError($field . ' of an unknown value', SeoErrorCode::INVALID_VALUE, "Field [{$field}] is invalid: {$reason}", $callback);
 }
 
 echo "Preset value type message tests passed\n";
