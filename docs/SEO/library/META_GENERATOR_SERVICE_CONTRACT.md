@@ -55,10 +55,16 @@ Once the final values are resolved, `MetaGeneratorService` populates `MetaTagsDT
 | `openGraphImage` | `null` |
 | `twitterCard` | `null` |
 | `twitterImage` | `null` |
+| `openGraphSiteName` | `null` |
+| `openGraphLocale` | `null` |
+| `openGraphImageAlt` | `null` |
+| `twitterSite` | `null` |
+| `twitterCreator` | `null` |
+| `twitterImageAlt` | `null` |
 
 ## Public DTO Shape
 
-The public `MetaTagsDTO` constructor and serialized shape do not change. Its current serialized keys are:
+The serialized keys of `MetaTagsDTO` are:
 
 - `title`
 - `description`
@@ -73,6 +79,12 @@ The public `MetaTagsDTO` constructor and serialized shape do not change. Its cur
 - `open_graph_image`
 - `twitter_card`
 - `twitter_image`
+- `open_graph_site_name`
+- `open_graph_locale`
+- `open_graph_image_alt`
+- `twitter_site`
+- `twitter_creator`
+- `twitter_image_alt`
 
 ## Explicit Non-Goals
 

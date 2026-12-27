@@ -16,7 +16,10 @@ final readonly class OpenGraphHtmlRenderer
         $this->appendProperty($tags, 'og:description', $metaTags->openGraphDescription);
         $this->appendProperty($tags, 'og:type', $metaTags->openGraphType);
         $this->appendProperty($tags, 'og:url', $metaTags->openGraphUrl);
+        $this->appendProperty($tags, 'og:site_name', $metaTags->openGraphSiteName);
+        $this->appendProperty($tags, 'og:locale', $metaTags->openGraphLocale);
         $this->appendProperty($tags, 'og:image', $metaTags->openGraphImage);
+        $this->appendProperty($tags, 'og:image:alt', $metaTags->openGraphImageAlt);
 
         return implode("\n", $tags);
     }

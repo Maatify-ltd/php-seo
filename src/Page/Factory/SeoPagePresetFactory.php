@@ -314,6 +314,10 @@ final class SeoPagePresetFactory
             ->twitterDescription($description)
             ->twitterCard($twitterCard)
             ->twitterImage($imageUrl)
+            ->siteName(self::stringOption($options, 'siteName'))
+            ->locale(self::stringOption($options, 'locale'))
+            ->twitterSite(self::stringOption($options, 'twitterSite'))
+            ->twitterCreator(self::stringOption($options, 'twitterCreator'))
             ->withoutSocialDefaults()
             ->buildMetaTags();
 

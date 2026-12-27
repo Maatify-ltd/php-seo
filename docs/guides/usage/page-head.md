@@ -84,11 +84,48 @@ from the page:
 | `og:image` | none; `twitterImage()` does not fill it |
 | `twitter:title`, `twitter:description` | the Open Graph value that you set, or the page title and description |
 | `twitter:image` | the Open Graph image |
+| `twitter:image:alt` | `openGraphImageAlt()`, when the image comes from Open Graph too |
 | `twitter:card` | `summary_large_image` with a Twitter image, or `summary` without one |
 
 `null` means the default. An empty string leaves out one tag. To write only the
 values that you set, for example when `SocialPreviewBuilder` writes these tags,
 call `withoutSocialDefaults()`.
+
+These values have no default, so set them when you need them:
+
+```php
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+
+echo (new FluentSeoBuilder())
+    ->title('Running Shoes')
+    ->canonical('https://example.com/shoes')
+    ->siteName('Example Store')
+    ->locale('en_US')
+    ->openGraphImage('https://example.com/shoes.jpg')
+    ->openGraphImageAlt('A pair of red running shoes')
+    ->twitterSite('@example')
+    ->render();
+```
+
+```html
+<title>Running Shoes</title>
+<link rel="canonical" href="https://example.com/shoes">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Running Shoes">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://example.com/shoes">
+<meta property="og:site_name" content="Example Store">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://example.com/shoes.jpg">
+<meta property="og:image:alt" content="A pair of red running shoes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@example">
+<meta name="twitter:title" content="Running Shoes">
+<meta name="twitter:image" content="https://example.com/shoes.jpg">
+<meta name="twitter:image:alt" content="A pair of red running shoes">
+```
+
+For the dates of an article (`article:published_time`), use the article presets or `OpenGraphBuilder`.
 
 `schema()` and `schemas()` accept a JSON-LD builder, a `JsonLdSchemaDTO`, or an array.
 They read a builder when you call them, so a later change to it has no effect on the page.
