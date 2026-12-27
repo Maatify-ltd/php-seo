@@ -349,7 +349,7 @@ The DTO's exact JSON serialization follows. The keys are snake_case because `Seo
 
 Here `isValid` is false because one error exists; `isHealthy` is false because the score is below the default healthy threshold. The warning remains a returned diagnostic and contributes a five-point deduction; it does not throw. `context` is carried through as provided. `toArray()` returns this same snake_case shape, and `SeoValidationReportExporter::toJson($report)` JSON-encodes the same DTO data using pretty, unescaped slash/Unicode defaults. It is the JSON representation above, not a separate report schema.
 
-`toSummaryArray()` deliberately uses camelCase keys and omits issue detail:
+`SeoValidationReportExporter::toSummaryArray($report)` uses camelCase keys and leaves out the issues:
 
 ```json
 {
@@ -495,7 +495,7 @@ This two-item case has one passing item and one item with a missing-description 
 
 The aggregate counts are `totalCount=2`, `validCount=2`, `invalidCount=0`, `healthyCount=2`, `unhealthyCount=0`, `errorCount=0`, `warningCount=1`, and `infoCount=0`; score statistics are average `97.5`, min `95`, max `100`. At batch level `isHealthy` is false when warnings exist, even though both per-item reports are individually healthy. The summary status is `warning` because the batch contains a warning.
 
-The compact `toSummaryArray()` result is:
+`SeoValidationBatchReportExporter::toSummaryArray($batch)` gives a short form:
 
 ```json
 {

@@ -51,6 +51,18 @@ foreach (['*.md', 'llms.txt', 'docs/*.md', 'docs/guides/*.md', 'docs/guides/usag
     array_push($pages, ...(glob("{$root}/{$pattern}") ?: []));
 }
 
+// A page of the package must not link to a file that Composer does not install.
+$repositoryOnly = [];
+foreach (file("{$root}/.gitattributes", FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+    if (preg_match('/^\/(\S+) export-ignore$/', $line, $match) === 1) {
+        $repositoryOnly[] = $match[1];
+    }
+}
+$isRepositoryOnly = static fn(string $path): bool => array_filter(
+    $repositoryOnly,
+    static fn(string $entry): bool => str_starts_with($path . '/', $entry . '/'),
+) !== [];
+
 $checked = 0;
 $broken = [];
 foreach ($pages as $page) {
@@ -59,6 +71,7 @@ foreach ($pages as $page) {
         continue;
     }
 
+    $isInstalled = !$isRepositoryOnly($name);
     preg_match_all('/\]\(([^)\s]+)\)/', implode("\n", documentationLinksText($page)), $links);
     foreach ($links[1] as $link) {
         if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $link) === 1) {
@@ -72,11 +85,13 @@ foreach ($pages as $page) {
             $broken[] = "{$name}: {$link} (no such file)";
         } elseif ($anchor !== '' && !isset(documentationLinksAnchors($target)[$anchor])) {
             $broken[] = "{$name}: {$link} (no such heading)";
+        } elseif ($isInstalled && $isRepositoryOnly(substr((string) realpath($target), strlen((string) realpath($root)) + 1))) {
+            $broken[] = "{$name}: {$link} (not in the installed package)";
         }
     }
 }
 
-if ($checked === 0 || $broken !== []) {
+if ($checked === 0 || $repositoryOnly === [] || $broken !== []) {
     fwrite(STDERR, "Assertion failed: every documentation link works\n" . implode("\n", $broken) . "\n");
     exit(1);
 }

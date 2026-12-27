@@ -135,7 +135,15 @@ For rules that only one crawler should follow, pass its name. Google reads
 tag and does not replace it: Google applies the restrictive rules of both, so
 `noindex` in `robots` still applies when the `googlebot` tag has `index`.
 
-The same example also runs this distinct compatibility call:
+A file that is not HTML, such as a PDF, has no `<head>`. Send the same rules in an `X-Robots-Tag` header, with the value of `build()`:
+
+```php
+use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
+
+header('X-Robots-Tag: ' . (new MetaRobotsBuilder())->noIndex()->build()); // X-Robots-Tag: noindex
+```
+
+The same example also makes this second call:
 
 ```php
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;

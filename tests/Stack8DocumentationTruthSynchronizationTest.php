@@ -125,7 +125,7 @@ stack8AssertContains(
     $libraryHandbook,
     'active proposals are planning',
 );
-stack8AssertContains('library handbook links to the current roadmap', $libraryHandbook, '../../roadmap/ROADMAP.md');
+stack8AssertContains('library handbook links to the current roadmap', $libraryHandbook, 'https://github.com/Maatify/php-seo/blob/main/docs/roadmap/ROADMAP.md');
 stack8AssertContains(
     'planning does not override current executable or package contracts',
     $libraryHandbook,

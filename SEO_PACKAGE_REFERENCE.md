@@ -299,4 +299,4 @@ The staged path repository proves package-consumer behavior; it does not prove e
 - [Integration guide](docs/guides/INTEGRATION_GUIDE.md) — Host wiring, PDO, and schemas.
 - [MetaGeneratorService contract](docs/SEO/library/META_GENERATOR_SERVICE_CONTRACT.md) — resolved override, canonical, and output behavior.
 - [Structured data architecture](docs/SEO/library/STRUCTURED_DATA_ARCHITECTURE.md) — JSON-LD composition and scoped validation.
-- [CI operations](docs/CI.md) — local commands and configured workflow gates.
+- [CI operations](https://github.com/Maatify/php-seo/blob/main/docs/CI.md) — local commands and configured workflow gates.
