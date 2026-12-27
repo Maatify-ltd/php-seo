@@ -101,7 +101,7 @@ An Open Graph image without alt text gives `missing_og_image_alt` / info. Give t
 alt text as `['url' => …, 'alt' => …]`, `og:image:alt`, or `openGraphImageAlt`.
 The last two describe one image, so several images need the first form.
 In a `MetaTagsDTO`, set `openGraphImageAlt`. In `FluentSeoBuilder`, call
-`openGraphImageAlt()`. In `OpenGraphBuilder`, use `SocialImage::setAlt()`.
+`openGraphImageAlt()`. In a page preset, pass the `imageAlt` option. In `OpenGraphBuilder`, use `SocialImage::setAlt()`.
 
 `GoogleRobotsMetaValidator` also checks each directive and their combination:
 

@@ -19,7 +19,7 @@ final class DomainSeoPresetFactoryHelper
 
     /** The options of every page preset. The usage guide describes them. */
     private const OPTIONS = [
-        'canonicalUrl', 'canonicalBaseUrl', 'canonicalPath', 'queryParams', 'allowedQueryParams', 'robots', 'imageUrl', 'siteName',
+        'canonicalUrl', 'canonicalBaseUrl', 'canonicalPath', 'queryParams', 'allowedQueryParams', 'robots', 'imageUrl', 'imageAlt', 'siteName',
         'locale', 'openGraphType', 'twitterCard', 'twitterSite', 'twitterCreator', 'breadcrumbs', 'extraSchemas', 'hreflang',
     ];
 
