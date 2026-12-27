@@ -77,7 +77,19 @@ $arrayEntry = [
 echo $renderer->renderUrlSet([$urlDto, $arrayEntry]);
 ```
 
-It returns this URL-set:
+An array has the same keys as the DTO of the entry, and any other key throws `SeoInvalidArgumentException`, so a typo such
+as `lastMod` cannot leave a value out:
+
+| Entry | Keys |
+|---|---|
+| URL | `loc`; optional `lastmod`, `changefreq`, `priority`, `alternates`, `images`, `videos`, `news` |
+| `alternates` item | `hreflang`, `url` |
+| `images` item | `loc`; optional `title`, `caption`, `geoLocation`, `license` |
+| `videos` item | `thumbnailLoc`, `title`, `description`, and `contentLoc` or `playerLoc`; optional: the other parameters of `SitemapVideoDTO` |
+| `news` item | `publicationName`, `publicationLanguage`, `publicationDate`, `title`; optional `access`, `genres`, `keywords`, `stockTickers` |
+| sitemap of an index | `loc`; optional `lastmod` |
+
+The two-entry URL set above gives:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>

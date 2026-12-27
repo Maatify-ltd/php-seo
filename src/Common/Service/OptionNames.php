@@ -12,12 +12,13 @@ final class OptionNames
     /**
      * @param array<array-key, mixed> $options
      * @param list<string> $known
+     * @param string $word what the message calls a name
      */
-    public static function requireKnown(array $options, array $known): void
+    public static function requireKnown(array $options, array $known, string $word = 'option'): void
     {
         foreach (array_keys($options) as $name) {
             if (!in_array($name, $known, true)) {
-                throw SeoInvalidArgumentException::invalidValue((string) $name, 'There is no such option. The options are ' . implode(', ', $known) . '.');
+                throw SeoInvalidArgumentException::invalidValue((string) $name, "There is no such {$word}. The {$word}s are " . implode(', ', $known) . '.');
             }
         }
     }
