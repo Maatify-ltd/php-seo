@@ -100,7 +100,7 @@ description of the page come from the `$title` and `$description` parameters, no
 
 | Data | Required keys | Optional keys |
 |---|---|---|
-| product | `name` | `sku`, `brand`, `category`, `price`, `currency`, `availability`, `condition`, `image` |
+| product | `name` | `sku`, `gtin`, `mpn`, `brand`, `category`, `price`, `currency`, `availability`, `condition`, `image`, `aggregateRating` |
 | offer | — | `price`, `currency`, `availability`, `condition`, `seller` |
 | article, blog post, news article | `author`, `datePublished` | `type`, `publisher`, `dateModified`, `image`, `section` |
 | author | — | `name` |
@@ -109,7 +109,10 @@ description of the page come from the `$title` and `$description` parameters, no
 | service | `name` | `serviceType`, `areaServed` |
 | contact | — | `contactType` |
 
-An item of a list page can also be a URL string.
+An item of a list page can also be a URL string. The `aggregateRating` of a product is an array with `ratingValue`, and
+`reviewCount` or `ratingCount`, for example `['ratingValue' => 4.5, 'reviewCount' => 12]`. A count of
+`0` leaves the rating out. For reviews and other
+product details, build the schema with `ProductJsonLdBuilder`.
 
 A value in a wrong format throws `SeoInvalidArgumentException`: a `price` is a plain number such as `19.99`, a
 `currency` is a three-letter code such as `USD`, `datePublished` and `dateModified` are ISO 8601 dates such as

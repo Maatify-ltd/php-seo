@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Factory;
 
+use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\BreadcrumbJsonLdBuilder;
@@ -71,6 +72,14 @@ final class SeoPagePresetFactory
             $builder->setSku(self::expectString($product['sku'], 'product.sku'));
         }
 
+        if (isset($product['gtin'])) {
+            $builder->setGtin(DomainSeoPresetFactoryHelper::expectText($product['gtin'], 'product.gtin'));
+        }
+
+        if (isset($product['mpn'])) {
+            $builder->setMpn(DomainSeoPresetFactoryHelper::expectText($product['mpn'], 'product.mpn'));
+        }
+
         if (array_key_exists('brand', $product)) {
             $builder->setBrand(self::expectString($product['brand'], 'product.brand'));
         }
@@ -93,6 +102,13 @@ final class SeoPagePresetFactory
 
         if (array_key_exists('condition', $product)) {
             $builder->setCondition(DomainSeoPresetFactoryHelper::expectSchemaOrgEnum($product['condition'], OfferItemConditionEnum::class, 'product.condition'));
+        }
+
+        if (isset($product['aggregateRating'])) {
+            $rating = self::normalizeRating($product['aggregateRating']);
+            if ($rating !== null) {
+                $builder->setAggregateRating($rating);
+            }
         }
 
         if (array_key_exists('image', $product)) {
@@ -569,6 +585,49 @@ final class SeoPagePresetFactory
         }
 
         return self::expectString($options[$key], $key);
+    }
+
+    /**
+     * Returns null for a product without ratings.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function normalizeRating(mixed $value): ?array
+    {
+        $rating = DomainSeoPresetFactoryHelper::associativeArray($value, 'product.aggregateRating');
+        $counts = [];
+        foreach (['reviewCount', 'ratingCount'] as $key) {
+            if (isset($rating[$key])) {
+                $counts[$key] = self::expectCount($rating[$key], 'product.aggregateRating.' . $key);
+            }
+            unset($rating[$key]);
+        }
+
+        // Google shows no rating without a value and a count.
+        if ($counts === []) {
+            throw SeoInvalidArgumentException::invalidValue('product.aggregateRating', 'Expected ratingValue, and reviewCount or ratingCount.');
+        }
+
+        $counts = array_filter($counts, static fn(int|string $count): bool => (int) $count !== 0);
+        if ($counts === []) {
+            return null;
+        }
+
+        $ratingValue = $rating['ratingValue'] ?? null;
+        if (is_string($ratingValue) ? !SchemaLiteral::isPrice($ratingValue) : !is_int($ratingValue) && !(is_float($ratingValue) && is_finite($ratingValue))) {
+            throw SeoInvalidArgumentException::invalidValue('product.aggregateRating.ratingValue', 'Expected a number such as 4.5, with a dot.');
+        }
+
+        return ['@type' => 'AggregateRating'] + $rating + $counts;
+    }
+
+    private static function expectCount(mixed $value, string $field): int|string
+    {
+        if ((is_int($value) && $value >= 0) || (is_string($value) && preg_match('/\A\d+\z/', $value) === 1)) {
+            return $value;
+        }
+
+        throw SeoInvalidArgumentException::invalidValue($field, 'Expected a whole number such as 12.');
     }
 
     /** @return string|list<string> */
