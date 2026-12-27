@@ -169,6 +169,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** The page presets now throw `SeoInvalidArgumentException` for an unknown option, such as `canonicalURL` or `canonical` instead of `canonicalUrl`, and list the options. It was ignored before, so the page had no canonical tag. Unknown keys in the data arrays are still ignored. The usage guide now lists every option.
 - **Changed (breaking):** Without the `imageUrl` option, the product and article presets now write the first `image` of the product or article as `og:image` and `twitter:image`. A preset page without any image now gets `twitter:card` `summary`. Before, it asked for `summary_large_image` without an image.
 - **Changed (breaking):** The page presets now throw `SeoInvalidArgumentException` for a price such as `19,99 $`, a currency that is not a three-letter code, a `datePublished` or `dateModified` that is not an ISO 8601 date, and an image URL or the `logo` of a business that is not absolute. These values were written before.
+- **Fixed:** A business preset without any contact detail now names the accepted ones: `address`, `telephone`, `email`, or a canonical URL. The message asked for `business.url`, a key that the preset never read. The error code is now `INVALID_VALUE` instead of `INVALID_EMPTY_FIELD`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

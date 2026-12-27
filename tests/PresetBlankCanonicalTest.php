@@ -59,6 +59,6 @@ try {
 } catch (SeoInvalidArgumentException $exception) {
     $message = $exception->getMessage();
 }
-presetBlankCanonicalAssertSame('a business with a blank URL only', 'Field [business.url] must not be empty.', $message);
+presetBlankCanonicalAssertSame('a business with a blank URL only', 'Field [business] is invalid: A business needs one of address, telephone, or email, or a canonical URL in the options.', $message);
 
 echo "Preset blank canonical tests passed\n";

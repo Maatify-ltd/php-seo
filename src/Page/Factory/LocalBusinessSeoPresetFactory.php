@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Factory;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\ContactPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ServiceJsonLdBuilder;
@@ -132,7 +133,7 @@ final class LocalBusinessSeoPresetFactory
         }
 
         if ($canonical === null && !array_key_exists('address', $business) && !array_key_exists('telephone', $business) && !array_key_exists('email', $business)) {
-            DomainSeoPresetFactoryHelper::expectString(null, 'business.url');
+            throw SeoInvalidArgumentException::invalidValue('business', 'A business needs one of address, telephone, or email, or a canonical URL in the options.');
         }
 
         return DomainSeoPresetFactoryHelper::appendExtraSchema($options, new JsonLdSchemaDTO($builder->toArray()));
