@@ -94,7 +94,10 @@ Both validators return `SeoCompanionValidationResultDTO`. The RFC 9309 results a
 
 ## Meta robots directives
 
-Use `MetaRobotsBuilder` to compose the comma-separated robots content value or
+`FluentSeoBuilder` and the page presets already write this tag. To hide such a page, use their
+[`noIndex()` or `robots` value](page-head.md#keep-a-page-out-of-search-results), not a second tag.
+
+For another page, or for many rules, use `MetaRobotsBuilder` to compose the comma-separated robots content value or
 an escaped `<meta>` element. It keeps `index`/`noindex` and
 `follow`/`nofollow` mutually exclusive and deduplicates exact directives.
 `add('none')` and `add('all')` replace those four rules, and a later call such as

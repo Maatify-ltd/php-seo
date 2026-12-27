@@ -105,9 +105,6 @@ echo (new FluentSeoBuilder())
 <meta name="twitter:image:alt" content="A pair of red running shoes">
 ```
 
-To keep a page out of search results, such as a cart or an account page, call `noIndex()`. For other rules, pass them to
-`robots()`, such as `robots('noindex, nofollow')`. [Robots](robots.md) explains the rules.
-
 For the dates of an article (`article:published_time`), use the article presets or `OpenGraphBuilder`.
 
 `schema()` and `schemas()` accept a JSON-LD builder, a `JsonLdSchemaDTO`, or an array.
@@ -143,6 +140,30 @@ have the `hreflang` option, and `RenderSeoPageCommand` has `hreflangLinks`. Both
 
 The builder also exposes `renderDto()` when the Host needs individual output
 sections.
+
+## Keep a page out of search results
+
+For a page such as a cart or an account page, call `noIndex()`:
+
+```php
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+
+echo (new FluentSeoBuilder())
+    ->title('Your Cart')
+    ->noIndex()
+    ->withoutSocialDefaults()
+    ->render();
+```
+
+```html
+<title>Your Cart</title>
+<meta name="robots" content="noindex">
+```
+
+For other rules, pass them to `robots()`, such as `robots('noindex, nofollow')`. In a page preset, use the `robots` option:
+`['robots' => 'noindex']`. [Robots](robots.md#meta-robots-directives) explains the rules.
+
+Do not block the page in `robots.txt`: a crawler that cannot open the page never reads its `noindex`.
 
 ## Homepage example
 
