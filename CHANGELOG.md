@@ -229,6 +229,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** The JSON-LD builders no longer turn a list that is directly inside a list into a node with an `@type`. It stays as given.
 - **Fixed:** `OrganizationSchemaDTO` writes `sameAsUrls` with gaps in its keys, such as an array from `array_filter()`, as a list. It was written as a JSON object.
 - **Fixed:** The JSON of `SeoPagePayloadDTO` writes `schemas` with gaps in its keys, such as an array from `array_filter()`, as a list. It was written as a JSON object.
+- **Fixed:** `GenericSchemaDTO` and `ProductSchemaDTO` write a property that is a list with gaps in its keys as a list, as `set()` of the builders does. It was written as a JSON object.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

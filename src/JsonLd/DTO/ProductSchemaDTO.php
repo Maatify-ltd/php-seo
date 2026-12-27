@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Common\Service\BlankText;
+use Maatify\Seo\Common\Service\ListKeys;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A simple Product schema. Use ProductJsonLdBuilder for offers, ratings, and more properties. */
@@ -46,7 +47,7 @@ final readonly class ProductSchemaDTO implements \JsonSerializable
                 '@type' => 'Product',
                 'name' => trim($this->name),
             ],
-            $this->additionalProperties,
+            array_map(static fn(mixed $value): mixed => is_array($value) ? ListKeys::reindex($value) : $value, $this->additionalProperties),
         );
 
         if ($this->description !== null) {
