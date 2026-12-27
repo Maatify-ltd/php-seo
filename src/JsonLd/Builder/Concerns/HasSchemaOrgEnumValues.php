@@ -30,4 +30,23 @@ trait HasSchemaOrgEnumValues
 
         throw SeoInvalidArgumentException::invalidValue($property, "[{$value}] is not one of " . implode(', ', $names) . '.');
     }
+
+    /**
+     * Returns the Schema.org URL of one value, or of each value of a list.
+     *
+     * @param string|\BackedEnum|array<int, string|\BackedEnum> $value
+     * @param class-string<\BackedEnum> $enum
+     * @return string|list<string>
+     * @throws SeoInvalidArgumentException When the list is empty, or the enum does not have a value.
+     */
+    private static function schemaOrgEnumValues(string|array|\BackedEnum $value, string $enum, string $property): string|array
+    {
+        if ($value === []) {
+            throw SeoInvalidArgumentException::emptyField($property);
+        }
+
+        $url = static fn(string|\BackedEnum $item): string => self::schemaOrgEnumValue($item, $enum, $property);
+
+        return is_array($value) ? array_map($url, array_values($value)) : $url($value);
+    }
 }

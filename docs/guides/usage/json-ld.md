@@ -16,6 +16,7 @@ All builders are in `Maatify\Seo\JsonLd\Builder`. Pass the builder to `schema()`
 | an article, a blog post, or news | `ArticleJsonLdBuilder` |
 | the path to the page | `BreadcrumbJsonLdBuilder` |
 | the home page of a site | `WebSiteJsonLdBuilder` and `OrganizationJsonLdBuilder` |
+| the return policy of a store | `MerchantReturnPolicyJsonLdBuilder` inside `OrganizationJsonLdBuilder` ([below](#return-policy-of-a-store)) |
 | a shop, a restaurant, or another place to visit | `LocalBusinessJsonLdBuilder` |
 | a service | `ServiceJsonLdBuilder` |
 | an event | `EventJsonLdBuilder` |
@@ -130,16 +131,47 @@ echo $renderer->render($productBuilder);
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Maatify Demo Product","description":"A demo product showcasing the JSON-LD Builder.","sku":"DEMO-PROD-01","brand":{"@type":"Brand","name":"Maatify"},"image":"https://example.com/images/product.jpg","category":"Software","url":"https://example.com/products/demo-product","offers":{"@type":"Offer","priceCurrency":"USD","price":"29.99","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition"},"aggregateRating":{"@type":"AggregateRating","ratingValue":4.9,"reviewCount":150}}</script>
 ```
 
-The setters for the availability and condition of an offer, and for the status
-and attendance mode of an event, accept an enum case from
+The setters for the availability and condition of an offer, for the status and
+attendance mode of an event, and for the fixed values of a return policy accept an enum case from
 `Maatify\Seo\JsonLd\Enum`, the Schema.org name such as `InStock`, or its URL,
 and always write the URL. Any other value throws `SeoInvalidArgumentException`,
 so a typo does not reach the page. To write a value outside Schema.org, use
 `set()`, or pass an offer as an array.
 
+## Return policy of a store
+
+Build the policy with `MerchantReturnPolicyJsonLdBuilder`, and put it on the one page that describes the policies of the store:
+
+```php
+use Maatify\Seo\JsonLd\Builder\MerchantReturnPolicyJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Enum\MerchantReturnEnum;
+use Maatify\Seo\JsonLd\Enum\RefundTypeEnum;
+use Maatify\Seo\JsonLd\Enum\ReturnFeesEnum;
+use Maatify\Seo\JsonLd\Enum\ReturnMethodEnum;
+
+$policy = (new MerchantReturnPolicyJsonLdBuilder())
+    ->setApplicableCountry(['EG', 'SA'])
+    ->setReturnPolicyCategory(MerchantReturnEnum::MerchantReturnFiniteReturnWindow)
+    ->setMerchantReturnDays(30)
+    ->setReturnMethod([ReturnMethodEnum::ReturnByMail, ReturnMethodEnum::ReturnInStore])
+    ->setReturnFees(ReturnFeesEnum::ReturnShippingFees)
+    ->setReturnShippingFeesAmount(['value' => 50, 'currency' => 'EGP'])
+    ->setRefundType(RefundTypeEnum::FullRefund)
+    ->addSeasonalOverride(MerchantReturnEnum::MerchantReturnFiniteReturnWindow, '2026-11-20', '2026-11-30', 14);
+
+$store = OrganizationJsonLdBuilder::onlineStore()
+    ->setName('Example Store')
+    ->setHasMerchantReturnPolicy($policy);
+```
+
+A product with its own policy takes the same builder in `OfferJsonLdBuilder::setHasMerchantReturnPolicy()`. Google reads fewer properties there.
+
+Google requires the countries and the category, and also the number of days for a policy with a limited time. A policy with only `setMerchantReturnLink()` is enough too. Its [return policy](https://developers.google.com/search/docs/appearance/structured-data/return-policy) page lists the properties and the enum values it reads. The package does not check them.
+
 ## Shipping and loyalty policies of a store
 
-`OrganizationJsonLdBuilder` holds the policies that apply to the whole store: `setHasMerchantReturnPolicy()`, `setHasShippingService()`, and `setHasMemberProgram()`. Each accepts one policy or a list, and adds the type of the policy when it is missing. Write the `@type` of every object inside the policy:
+`OrganizationJsonLdBuilder` also holds `setHasShippingService()` and `setHasMemberProgram()`. Each accepts one policy or a list, and adds the type of the policy when it is missing. Write the `@type` of every object inside the policy:
 
 ```php
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
