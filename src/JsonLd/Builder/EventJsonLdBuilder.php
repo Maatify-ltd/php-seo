@@ -48,7 +48,7 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setEventStatus(string|EventStatusTypeEnum $eventStatus): static
     {
-        return $this->set('eventStatus', $this->schemaOrgEnumValue($eventStatus, EventStatusTypeEnum::class, 'eventStatus'));
+        return $this->set('eventStatus', self::schemaOrgEnumValue($eventStatus, EventStatusTypeEnum::class, 'eventStatus'));
     }
     /**
      * Writes the `https://schema.org/` URL of the value.
@@ -58,7 +58,7 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setEventAttendanceMode(string|EventAttendanceModeEnum $eventAttendanceMode): static
     {
-        return $this->set('eventAttendanceMode', $this->schemaOrgEnumValue($eventAttendanceMode, EventAttendanceModeEnum::class, 'eventAttendanceMode'));
+        return $this->set('eventAttendanceMode', self::schemaOrgEnumValue($eventAttendanceMode, EventAttendanceModeEnum::class, 'eventAttendanceMode'));
     }
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $location */
     public function setLocation(string|array|JsonLdBuilderInterface $location): static

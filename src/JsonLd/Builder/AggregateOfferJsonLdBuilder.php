@@ -81,6 +81,6 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setAvailability(string|ItemAvailabilityEnum $availability): static
     {
-        return $this->set('availability', $this->schemaOrgEnumValue($availability, ItemAvailabilityEnum::class, 'availability'));
+        return $this->set('availability', self::schemaOrgEnumValue($availability, ItemAvailabilityEnum::class, 'availability'));
     }
 }

@@ -184,7 +184,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setAvailability(string|ItemAvailabilityEnum $schemaAvailability): static
     {
-        return $this->setOfferField('availability', $this->schemaOrgEnumValue($schemaAvailability, ItemAvailabilityEnum::class, 'availability'));
+        return $this->setOfferField('availability', self::schemaOrgEnumValue($schemaAvailability, ItemAvailabilityEnum::class, 'availability'));
     }
 
     /**
@@ -195,7 +195,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setCondition(string|OfferItemConditionEnum $schemaCondition): static
     {
-        return $this->setOfferField('itemCondition', $this->schemaOrgEnumValue($schemaCondition, OfferItemConditionEnum::class, 'itemCondition'));
+        return $this->setOfferField('itemCondition', self::schemaOrgEnumValue($schemaCondition, OfferItemConditionEnum::class, 'itemCondition'));
     }
 
     public function setOfferUrl(string $url): static
