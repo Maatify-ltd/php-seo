@@ -192,6 +192,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** All files in `examples/` now run from the `vendor` directory of a project. They found the classes only in a clone of the package.
 - **Added:** The JSON-LD guide now has a table that names the builder for each kind of page, with examples for an article, breadcrumbs, an event, and an FAQ. It also states which rich results Google no longer shows.
 - **Added:** The usage guide has a page that shows how to create the tables and the three database services, render a page with a saved title, and send a saved redirect.
+- **Changed:** The usage guide starts with a table that compares the four ways to build a page head. The framework, sitemap, and robots.txt examples are now on one page each, not in two guides, so the sections of the integration guide have new numbers.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

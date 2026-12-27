@@ -154,7 +154,7 @@ Every exception of the package implements `Maatify\Seo\Exception\SeoExceptionInt
 
 - [Usage guide](docs/guides/USAGE_GUIDE.md): every task, with an example and its output
 - [Examples](examples/): complete files that you can run
-- [Integration guide](docs/guides/INTEGRATION_GUIDE.md): database tables, framework wiring, and Google transports
+- [Integration guide](docs/guides/INTEGRATION_GUIDE.md): database tables, admin operations, errors, and Google transports
 - [Package reference](SEO_PACKAGE_REFERENCE.md): the canonical contract and the complete API list
 - [Changelog](CHANGELOG.md) and [namespace migration guide](docs/guides/NAMESPACE_MIGRATION.md): for an upgrade from `v1.0.0-rc.2`
 - [Documentation index](docs/README.md): everything else, such as [CI operations](docs/CI.md) and the [engineering handbook](docs/SEO/library/README.md)

@@ -89,6 +89,8 @@ as `lastMod` cannot leave a value out:
 | `news` item | `publicationName`, `publicationLanguage`, `publicationDate`, `title`; optional `access`, `genres`, `keywords`, `stockTickers` |
 | sitemap of an index | `loc`; optional `lastmod` |
 
+The output keeps up to six decimals of a `priority`.
+
 The two-entry URL set above gives:
 
 ```xml
