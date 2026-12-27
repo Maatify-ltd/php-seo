@@ -111,8 +111,9 @@ description of the page come from the `$title` and `$description` parameters, no
 | contact | — | `contactType` |
 
 An item of a list page can also be a full URL string. The `aggregateRating` of a product is an array with `ratingValue`, and
-`reviewCount` or `ratingCount`, for example `['ratingValue' => 4.5, 'reviewCount' => 12]`. A count of
-`0` leaves the rating out. For reviews and other
+`reviewCount` or `ratingCount`, for example `['ratingValue' => 4.5, 'reviewCount' => 12]`. The scale
+is 1 to 5. For another scale, add `bestRating` and `worstRating`, such as `'bestRating' => 100`. A value outside the scale
+throws. A count of `0` leaves the rating out. For reviews and other
 product details, build the schema with `ProductJsonLdBuilder`.
 
 A title, or a text directly in these arrays, that is empty or holds only spaces throws `SeoInvalidArgumentException`.
