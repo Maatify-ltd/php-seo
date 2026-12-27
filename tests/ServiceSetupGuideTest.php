@@ -51,6 +51,10 @@ $head = serviceSetupGuideRun($generator, $services, $page);
 serviceSetupGuideAssert('the page step prints the head', ($head[0] ?? '') === '<title>Running Shoes</title>', $head);
 serviceSetupGuideAssert('the URL generator fills the canonical', in_array('<link rel="canonical" href="https://example.com/product/42-running-shoes">', $head, true), $head);
 
+foreach (['og:type" content="product', 'og:image" content="https://example.com/shoes.jpg', 'twitter:card" content="summary_large_image'] as $tag) {
+    serviceSetupGuideAssert('the page can be shared: ' . $tag, str_contains(implode("\n", $head), $tag), $head);
+}
+
 $redirect = serviceSetupGuideRun($generator, $services, $save, $send);
 serviceSetupGuideAssert('the redirect step sends the saved status', end($redirect) === 'status 301', $redirect);
 
