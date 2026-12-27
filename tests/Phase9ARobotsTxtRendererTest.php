@@ -237,7 +237,7 @@ assertException(
     'testInvalidSitemapThrowsException',
     static fn() => new RobotsTxtDTO(sitemaps: ['not-a-url']),
     SeoInvalidArgumentException::class,
-    'URL [not-a-url] is invalid: an absolute HTTP or HTTPS URL is needed, such as https://example.com/page.',
+    'Field [sitemap 0]: URL [not-a-url] is invalid: an absolute HTTP or HTTPS URL is needed, such as https://example.com/page.',
 );
 
 // testOnlySitemap

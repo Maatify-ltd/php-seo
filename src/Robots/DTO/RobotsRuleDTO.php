@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Robots\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Robots\Service\RobotsTxtText;
 
 /** The rules of one robots.txt group: its user agents and the paths that they may or may not crawl. */
 final readonly class RobotsRuleDTO
@@ -31,21 +32,17 @@ final readonly class RobotsRuleDTO
         }
 
         foreach ($this->allow as $index => $path) {
-            if (trim($path) === '') {
-                throw SeoInvalidArgumentException::emptyField('allow path');
-            }
-            self::assertSafeValue($path, "allow path {$index}");
+            self::assertPath($path, "allow path {$index}", 'allow path');
         }
 
         foreach ($this->disallow as $index => $path) {
-            if ($path !== '' && trim($path) === '') {
-                throw SeoInvalidArgumentException::emptyField('disallow path');
+            if ($path !== '') {
+                self::assertPath($path, "disallow path {$index}", 'disallow path');
             }
-            self::assertSafeValue($path, "disallow path {$index}");
         }
 
         foreach ($this->comments as $index => $comment) {
-            self::assertSafeValue($comment, "comment {$index}");
+            RobotsTxtText::requireLine($comment, "comment {$index}");
         }
 
         if ($this->crawlDelay !== null && $this->crawlDelay < 0) {
@@ -53,21 +50,27 @@ final readonly class RobotsRuleDTO
         }
     }
 
-    private static function assertUserAgent(string $userAgent, string $field): void
+    /** Crawlers compare a path from its start, so a value such as `admin` matches no URL. */
+    private static function assertPath(mixed $path, string $field, string $emptyField): void
     {
+        $path = RobotsTxtText::requireLine($path, $field);
+        if (trim($path) === '') {
+            throw SeoInvalidArgumentException::emptyField($emptyField);
+        }
+
+        if (preg_match('#\A\s*[/*]#', $path) !== 1) {
+            throw SeoInvalidArgumentException::invalidValue($field, "[{$path}] must start with / or *, such as /admin/.");
+        }
+    }
+
+    private static function assertUserAgent(mixed $userAgent, string $field): void
+    {
+        $userAgent = RobotsTxtText::requireLine($userAgent, $field);
         if (trim($userAgent) === '') {
             throw SeoInvalidArgumentException::emptyField($field);
         }
         if (str_contains($userAgent, '#')) {
             throw SeoInvalidArgumentException::invalidValue($field, 'must not contain #, which starts a comment.');
-        }
-        self::assertSafeValue($userAgent, $field);
-    }
-
-    private static function assertSafeValue(string $value, string $field): void
-    {
-        if (preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
-            throw SeoInvalidArgumentException::invalidValue($field, 'Control characters are not allowed.');
         }
     }
 }
