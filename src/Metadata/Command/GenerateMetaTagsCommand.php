@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Metadata\Command;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Metadata\DTO\SocialDefaultsDTO;
 
@@ -30,10 +31,10 @@ final readonly class GenerateMetaTagsCommand
         if ($this->languageId < 1) {
             throw SeoInvalidArgumentException::invalidId('languageId');
         }
-        if (trim($this->defaultTitle) === '') {
+        if (BlankText::isBlank($this->defaultTitle)) {
             throw SeoInvalidArgumentException::emptyField('defaultTitle');
         }
-        if (trim($this->robots) === '') {
+        if (BlankText::isBlank($this->robots)) {
             throw SeoInvalidArgumentException::emptyField('robots');
         }
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\DTO;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** One breadcrumb: its name, position, and URL. The last breadcrumb may omit the URL. */
@@ -17,10 +18,10 @@ final readonly class BreadcrumbItemDTO implements \JsonSerializable
         public ?string $url,
         public int $position,
     ) {
-        if (trim($this->name) === '') {
+        if (BlankText::isBlank($this->name)) {
             throw SeoInvalidArgumentException::emptyField('name');
         }
-        if ($this->url !== null && trim($this->url) === '') {
+        if ($this->url !== null && BlankText::isBlank($this->url)) {
             throw SeoInvalidArgumentException::emptyField('url');
         }
         if ($this->position < 1) {

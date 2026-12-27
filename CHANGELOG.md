@@ -217,6 +217,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** The guide for redirects and SEO overrides now says that the PDO repositories return dates as MySQL `DATETIME` text without a time zone. Its samples showed only ISO 8601.
 - **Removed (breaking):** `AdminRedirectCommandService::createManualRedirect()`. No guide named it, and it did the same as `create()`, except that it turned status 410 into 301. Call `create()`.
 - **Changed (breaking):** `RobotsTxtDTO` throws `SeoInvalidArgumentException` for a sitemap URL with a fragment, such as `https://example.com/sitemap.xml#x`, as the sitemap index does.
+- **Changed (breaking):** A page or sitemap value that holds only Unicode spaces, such as a non-breaking space, is blank, as one with only normal spaces is: a required one throws, an optional one, also a URL or a date, is left out, and `SeoMetaValidator` treats it as missing. A canonical URL loses such spaces at its ends.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

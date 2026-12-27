@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Metadata\Mapper;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 
 /** Renders the Twitter Card tags of a MetaTagsDTO. A blank value gives no tag. */
@@ -26,7 +27,7 @@ final readonly class TwitterCardHtmlRenderer
     /** @param list<string> $tags */
     private function appendName(array &$tags, string $name, ?string $value): void
     {
-        if ($value === null || trim($value) === '') {
+        if ($value === null || BlankText::isBlank($value)) {
             return;
         }
 

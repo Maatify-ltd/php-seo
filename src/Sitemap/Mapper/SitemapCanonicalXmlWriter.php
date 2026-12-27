@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Sitemap\Mapper;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
@@ -221,7 +222,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         $value = trim((string) $sitemap[$field]);
-        if ($value === '') {
+        if (BlankText::isBlank($value)) {
             return null;
         }
 
@@ -511,10 +512,10 @@ final class SitemapCanonicalXmlWriter
     {
         $hreflang = trim($hreflang);
         $url = trim($url);
-        if ($hreflang === '') {
+        if (BlankText::isBlank($hreflang)) {
             throw SeoInvalidArgumentException::emptyField('hreflang');
         }
-        if ($url === '') {
+        if (BlankText::isBlank($url)) {
             throw SeoInvalidArgumentException::emptyField('url');
         }
         if (!HreflangTagNormalizer::isStrictDomainCompatible($hreflang)) {
@@ -539,7 +540,7 @@ final class SitemapCanonicalXmlWriter
         ?string $license,
     ): array {
         $loc = trim($loc);
-        if ($loc === '') {
+        if (BlankText::isBlank($loc)) {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
         $loc = SitemapUrlMapper::toSitemapUrl($loc, 'loc');
@@ -572,19 +573,19 @@ final class SitemapCanonicalXmlWriter
         ?string $stockTickers,
     ): array {
         $publicationName = trim($publicationName);
-        if ($publicationName === '') {
+        if (BlankText::isBlank($publicationName)) {
             throw SeoInvalidArgumentException::emptyField('publicationName');
         }
         $publicationLanguage = trim($publicationLanguage);
-        if ($publicationLanguage === '') {
+        if (BlankText::isBlank($publicationLanguage)) {
             throw SeoInvalidArgumentException::emptyField('publicationLanguage');
         }
         $publicationDate = trim($publicationDate);
-        if ($publicationDate === '') {
+        if (BlankText::isBlank($publicationDate)) {
             throw SeoInvalidArgumentException::emptyField('publicationDate');
         }
         $title = trim($title);
-        if ($title === '') {
+        if (BlankText::isBlank($title)) {
             throw SeoInvalidArgumentException::emptyField('title');
         }
 
@@ -617,7 +618,7 @@ final class SitemapCanonicalXmlWriter
         if ($value !== null && !is_scalar($value)) {
             throw SeoInvalidArgumentException::invalidValue($field, 'must be a string.');
         }
-        if (trim((string) $value) === '') {
+        if (BlankText::isBlank((string) $value)) {
             throw SeoInvalidArgumentException::emptyField($field);
         }
 
@@ -709,7 +710,7 @@ final class SitemapCanonicalXmlWriter
 
     private function nullableNonEmptyString(?string $value): ?string
     {
-        if ($value === null || trim($value) === '') {
+        if ($value === null || BlankText::isBlank($value)) {
             return null;
         }
 

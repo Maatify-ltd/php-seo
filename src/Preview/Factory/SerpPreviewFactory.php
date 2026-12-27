@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Preview\Factory;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Preview\DTO\SerpPreviewDTO;
@@ -64,13 +65,13 @@ final class SerpPreviewFactory
     private static function warnings(string $title, ?string $description, ?string $url): array
     {
         $warnings = [];
-        if (trim($title) === '') {
+        if (BlankText::isBlank($title)) {
             $warnings[] = 'Missing title.';
         }
-        if ($description === null || trim($description) === '') {
+        if ($description === null || BlankText::isBlank($description)) {
             $warnings[] = 'Missing description.';
         }
-        if ($url === null || trim($url) === '') {
+        if ($url === null || BlankText::isBlank($url)) {
             $warnings[] = 'Missing canonical URL.';
         }
         return $warnings;

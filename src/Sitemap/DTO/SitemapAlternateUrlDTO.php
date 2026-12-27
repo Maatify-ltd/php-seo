@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Sitemap\DTO;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
 use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
@@ -15,13 +16,13 @@ final readonly class SitemapAlternateUrlDTO implements \JsonSerializable
         public string $hreflang,
         public string $url,
     ) {
-        if (trim($this->hreflang) === '') {
+        if (BlankText::isBlank($this->hreflang)) {
             throw SeoInvalidArgumentException::emptyField('hreflang');
         }
         if (!self::isValidHreflang($this->hreflang)) {
             throw SeoInvalidArgumentException::invalidValue('hreflang', 'must be a language code such as en, en-US, or x-default.');
         }
-        if (trim($this->url) === '') {
+        if (BlankText::isBlank($this->url)) {
             throw SeoInvalidArgumentException::emptyField('url');
         }
         SitemapUrlMapper::toSitemapUrl($this->url, 'url');

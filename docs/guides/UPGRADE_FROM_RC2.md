@@ -25,7 +25,7 @@ migration.
 | `FluentSeoBuilder` wrote only the Open Graph and Twitter values that you set | It fills the missing ones from the title, description, and canonical URL | Pass an empty string to leave out one tag, or call `withoutSocialDefaults()` to keep the old output |
 | `canonical('/about')` was written in the page | It throws, because a canonical URL must be absolute | Pass an absolute URL, or join the base URL and the path with `CanonicalUrlBuilder` |
 | `CanonicalUrlBuilder` with the base `https://example.com/` gave `https://example.com`, and it put a path after the query of the base URL | It keeps the slash, and puts the path before the query | Compare your canonical URLs, also those of presets with `canonicalBaseUrl` |
-| `title()` and `robots()` accepted a text of spaces only, and the page had no such tag | They throw | Pass a real title. Do not call `robots()` to get the default |
+| `title()` and `robots()` accepted a text of spaces only, and the page had no such tag, or a blank one for non-breaking spaces | They throw | Pass a real title. Do not call `robots()` to get the default |
 | The JSON of `MetaTagsDTO` had 13 keys, and the JSON of a page payload or preset had no language links | `MetaTagsDTO` has six more keys, such as `open_graph_site_name`. The payload and preset have `hreflang_links` | Change code that compares or stores the whole JSON |
 | A schema that JSON cannot represent threw `JsonException` | It throws `JsonLdBuildException` | Catch `JsonLdBuildException` or `SeoExceptionInterface` |
 
@@ -42,7 +42,7 @@ migration.
 | The `condition` of an offer in `offerLanding()` was ignored | It is written as `itemCondition` | Check that it is correct |
 | The image of a product or article was only in the JSON-LD | It is also the sharing image of the page | Set `imageUrl` to use another image |
 | `gtin`, `mpn`, and `aggregateRating` of a product were ignored | They are written, and an empty value, a blank value, or a value of a wrong type throws. A `gtin` must be a string | Check that these values are correct. Pass `(string) $gtin`, or `null` when there is no value |
-| A title, or a value such as `sku` or `brand`, that holds only spaces was written or left out | It throws | Leave the key out when the value is blank |
+| A title, or a value such as `sku` or `brand`, that holds only spaces, also non-breaking ones, was written or left out | It throws | Leave the key out when the value is blank |
 | A relative URL of a breadcrumb or list item, such as `/mugs`, was written | It throws | Pass the full URL, such as `https://example.com/mugs` |
 | A list page left out an item `name` of a wrong type, and wrote a blank one | It throws | Leave the `name` out, or pass a text |
 | `authorPage()` checked the `name` of the author and did not write it | It adds a `ProfilePage` schema | Remove your own `ProfilePage` from `extraSchemas` |

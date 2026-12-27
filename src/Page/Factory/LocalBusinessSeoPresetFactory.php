@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Factory;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\ContactPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
@@ -43,7 +44,7 @@ final class LocalBusinessSeoPresetFactory
         $serviceName = DomainSeoPresetFactoryHelper::requireString($service, 'name', 'service.name');
         $builder = (new ServiceJsonLdBuilder())->setName($serviceName)->setProvider($businessName);
 
-        if ($description !== null && trim($description) !== '') {
+        if ($description !== null && !BlankText::isBlank($description)) {
             $builder->setDescription($description);
         }
 
@@ -79,7 +80,7 @@ final class LocalBusinessSeoPresetFactory
             $page->setUrl($canonical);
         }
 
-        if ($description !== null && trim($description) !== '') {
+        if ($description !== null && !BlankText::isBlank($description)) {
             $page->setDescription($description);
         }
 
@@ -108,7 +109,7 @@ final class LocalBusinessSeoPresetFactory
             $builder->setUrl($canonical);
         }
 
-        if ($description !== null && trim($description) !== '') {
+        if ($description !== null && !BlankText::isBlank($description)) {
             $builder->setDescription($description);
         }
 

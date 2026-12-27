@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Metadata\Service;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Contract\HostUrlGeneratorInterface;
 use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
@@ -96,11 +97,6 @@ final readonly class MetaGeneratorService
 
     private function normalizeNullableString(?string $value): ?string
     {
-        if ($value === null) {
-            return null;
-        }
-
-        $trimmed = trim($value);
-        return $trimmed === '' ? null : $trimmed;
+        return $value === null || BlankText::isBlank($value) ? null : trim($value);
     }
 }

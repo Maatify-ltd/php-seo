@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Builder;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
@@ -54,7 +55,7 @@ final class FluentSeoBuilder
 
     public function title(string $title): self
     {
-        if (trim($title) === '') {
+        if (BlankText::isBlank($title)) {
             throw SeoInvalidArgumentException::emptyField('title');
         }
 
@@ -71,13 +72,13 @@ final class FluentSeoBuilder
     }
 
     /**
-     * Null and an empty string leave out the canonical URL.
+     * Null and a blank string leave out the canonical URL.
      *
      * @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL.
      */
     public function canonical(?string $canonicalUrl): self
     {
-        $canonicalUrl = $canonicalUrl === null ? null : trim($canonicalUrl);
+        $canonicalUrl = $canonicalUrl === null ? null : BlankText::trimUrl($canonicalUrl);
         if ($canonicalUrl !== null && $canonicalUrl !== '' && !HttpUrlValidator::isValid($canonicalUrl)) {
             throw SeoInvalidArgumentException::invalidUrl($canonicalUrl, 'the canonical URL must be a valid absolute HTTP or HTTPS URL. CanonicalUrlBuilder can join a base URL and a path.');
         }
@@ -89,7 +90,7 @@ final class FluentSeoBuilder
 
     public function robots(string $robots): self
     {
-        if (trim($robots) === '') {
+        if (BlankText::isBlank($robots)) {
             throw SeoInvalidArgumentException::emptyField('robots');
         }
 
@@ -362,7 +363,7 @@ final class FluentSeoBuilder
     private static function firstFilled(?string ...$values): ?string
     {
         foreach ($values as $value) {
-            if ($value !== null && trim($value) !== '') {
+            if ($value !== null && !BlankText::isBlank($value)) {
                 return $value;
             }
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\DTO;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A simple WebSite schema with an optional site search. Use WebSiteJsonLdBuilder for more properties. */
@@ -14,13 +15,13 @@ final readonly class WebsiteSchemaDTO implements \JsonSerializable
         public string $url,
         public ?string $searchUrlTemplate = null,
     ) {
-        if (trim($this->name) === '') {
+        if (BlankText::isBlank($this->name)) {
             throw SeoInvalidArgumentException::emptyField('name');
         }
-        if (trim($this->url) === '') {
+        if (BlankText::isBlank($this->url)) {
             throw SeoInvalidArgumentException::emptyField('url');
         }
-        if ($this->searchUrlTemplate !== null && trim($this->searchUrlTemplate) === '') {
+        if ($this->searchUrlTemplate !== null && BlankText::isBlank($this->searchUrlTemplate)) {
             throw SeoInvalidArgumentException::emptyField('searchUrlTemplate');
         }
     }

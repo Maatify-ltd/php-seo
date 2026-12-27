@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\DTO;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A schema of any type from its type name and properties. Blank and null values are rejected. */
@@ -16,7 +17,7 @@ final readonly class GenericSchemaDTO implements \JsonSerializable
         public string $type,
         public array $properties = [],
     ) {
-        if (trim($this->type) === '') {
+        if (BlankText::isBlank($this->type)) {
             throw SeoInvalidArgumentException::emptyField('type');
         }
 
@@ -43,7 +44,7 @@ final readonly class GenericSchemaDTO implements \JsonSerializable
     private function assertValidProperties(array $properties, string $field): void
     {
         foreach ($properties as $key => $value) {
-            if (trim((string) $key) === '') {
+            if (BlankText::isBlank((string) $key)) {
                 throw SeoInvalidArgumentException::emptyField($field . '.key');
             }
 
@@ -51,7 +52,7 @@ final readonly class GenericSchemaDTO implements \JsonSerializable
                 throw SeoInvalidArgumentException::emptyField($field . '.' . $key);
             }
 
-            if (is_string($value) && trim($value) === '') {
+            if (is_string($value) && BlankText::isBlank($value)) {
                 throw SeoInvalidArgumentException::emptyField($field . '.' . $key);
             }
 

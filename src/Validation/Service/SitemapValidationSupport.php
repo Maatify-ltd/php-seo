@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlNormalizer;
 use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
@@ -44,7 +45,7 @@ final class SitemapValidationSupport
 
     public static function isMissing(?string $value): bool
     {
-        return $value === null || trim($value) === '';
+        return $value === null || BlankText::isBlank($value);
     }
 
     public static function isAbsoluteUrl(?string $value, bool $fragmentAllowed): bool
