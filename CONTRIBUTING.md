@@ -6,6 +6,8 @@ The Composer package identity is `maatify/php-seo`. This standalone, framework-a
 
 Code, tests, examples, and documentation improvements are welcome. Before changing a public API, package boundary, dependency contract, or architecture, raise the design question with the maintainers so the intended compatibility impact is clear. A GitHub Issue is not required for every contribution.
 
+The [new issue page](https://github.com/Maatify/php-seo/issues/new/choose) has a form for a bug, a feature request, and a question. A new pull request opens with a short template; remove the parts that do not apply.
+
 Keep changes focused, update relevant documentation and tests, and describe the behavior and verification in the pull request. Do not include unrelated generated files or a `composer.lock` file.
 
 ## Local Setup

@@ -1,0 +1,26 @@
+name: Feature request
+description: Something that the library cannot do yet, or that is hard to do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to do?
+      description: Describe the page or the task, not only the change in the library.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: Code that works around the gap, if you have any.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How would you like to call it?
+      description: A short code sketch, if you have an idea.
+  - type: input
+    id: source
+    attributes:
+      label: Standard or provider page
+      description: A link to Schema.org, Google, or another source that defines the feature.
