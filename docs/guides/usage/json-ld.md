@@ -24,6 +24,7 @@ All builders are in `Maatify\Seo\JsonLd\Builder`. Pass the builder to `schema()`
 | a service | `ServiceJsonLdBuilder` |
 | an event | `EventJsonLdBuilder` |
 | a job | `JobPostingJsonLdBuilder` |
+| the rating of a company as a place to work | `EmployerAggregateRatingJsonLdBuilder` ([below](#ratings-of-employers)) |
 | a recipe | `RecipeJsonLdBuilder` |
 | a video | `VideoObjectJsonLdBuilder` |
 | a course, a book, a movie, an album, a dataset, or an app | `CourseJsonLdBuilder`, `BookJsonLdBuilder`, `MovieJsonLdBuilder`, `MusicAlbumJsonLdBuilder`, `DatasetJsonLdBuilder`, `SoftwareApplicationJsonLdBuilder` |
@@ -264,6 +265,21 @@ $rental = (new VacationRentalJsonLdBuilder())
 ```
 
 Google shows this only for sites that have access to its Hotel Center. It requires the name, the identifier, the location with at least five decimal places, at least eight images, and the number of guests ([vacation rental](https://developers.google.com/search/docs/appearance/structured-data/vacation-rental)). The package does not check this.
+
+## Ratings of employers
+
+Use `EmployerAggregateRatingJsonLdBuilder` on a page where users rate one company as a place to work:
+
+```php
+use Maatify\Seo\JsonLd\Builder\EmployerAggregateRatingJsonLdBuilder;
+
+$rating = (new EmployerAggregateRatingJsonLdBuilder())
+    ->setItemReviewed(['name' => 'Example Company', 'sameAs' => 'https://example.com'])
+    ->setRatingValue(4.2)
+    ->setRatingCount(310);
+```
+
+Google requires the company, the value, and one of `ratingCount` or `reviewCount`. It assumes a scale from 1 to 5, so set `setBestRating()` and `setWorstRating()` for another scale. The ratings must come from users of the site and be visible on the page ([employer rating](https://developers.google.com/search/docs/appearance/structured-data/employer-rating)). The package does not check this.
 
 ## Questions and answers from users
 
