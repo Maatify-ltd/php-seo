@@ -180,7 +180,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         OptionNames::requireKnown($sitemap, ['loc', 'lastmod'], 'key');
-        $normalizedLoc = SitemapUrlMapper::toSitemapUrl(trim($this->requiredArrayString($sitemap, 'loc')), 'loc');
+        $normalizedLoc = SitemapUrlMapper::toSitemapLoc(trim($this->requiredArrayString($sitemap, 'loc')), 'loc');
 
         return [
             'loc' => $normalizedLoc,
@@ -202,7 +202,7 @@ final class SitemapCanonicalXmlWriter
     private function normalizeIndexValues(string $loc, ?string $lastmod): array
     {
         return [
-            'loc' => SitemapUrlMapper::toSitemapUrl(trim($loc)),
+            'loc' => SitemapUrlMapper::toSitemapLoc(trim($loc)),
             'lastmod' => $lastmod === null ? null : trim($lastmod),
         ];
     }
@@ -239,7 +239,7 @@ final class SitemapCanonicalXmlWriter
     {
         if ($url instanceof SitemapUrlDTO) {
             return [
-                'loc' => SitemapUrlMapper::toSitemapUrl(trim($url->loc)),
+                'loc' => SitemapUrlMapper::toSitemapLoc(trim($url->loc)),
                 'lastmod' => $this->nullableNonEmptyString($url->lastmod),
                 'changefreq' => $this->nullableNonEmptyString($url->changefreq),
                 'priority' => $url->priority,
@@ -255,7 +255,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         OptionNames::requireKnown($url, ['loc', 'lastmod', 'changefreq', 'priority', 'alternates', 'images', 'videos', 'news'], 'key');
-        $normalizedLoc = SitemapUrlMapper::toSitemapUrl(trim($this->requiredArrayString($url, 'loc')), 'loc');
+        $normalizedLoc = SitemapUrlMapper::toSitemapLoc(trim($this->requiredArrayString($url, 'loc')), 'loc');
 
         $lastmod = $this->nullableArrayString($url, 'lastmod');
         if ($lastmod !== null && !SitemapUrlDTO::isValidLastmod($lastmod)) {
