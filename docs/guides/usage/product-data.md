@@ -1,0 +1,172 @@
+# Advanced Product Structured Data
+
+[Back to the usage guide](../USAGE_GUIDE.md)
+
+Product structured data supports both scalar offer setters for simple cases and explicit offer composition for more complex e-commerce schemas.
+
+## Scalar Offers and Explicit Offers API
+
+Setting price and currency directly on `ProductJsonLdBuilder` (for example, `setPrice('10.00')`) maintains an implicit `Offer` array and remains supported.
+
+However, if you need typed `Offer` objects, multiple offers, or an `AggregateOffer`, use the **Explicit Offers API**: `setOffers()` and `addOffer()`.
+
+*Warning: Passing a non-empty value to `setOffers()` or using `addOffer()` places the builder into explicit state. Once in explicit state, calling legacy implicit offer methods (like `setPrice()`) will immediately throw a `JsonLdBuildException`. (Note: `setOffers()` with no arguments or an empty array `[]` is a no-op and does not trigger explicit state).*
+
+## Product with Explicit Offer
+
+Using `setOffers()` allows you to inject fully typed builders:
+
+```php
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+
+$seller = (new OrganizationJsonLdBuilder())->setName('My Awesome Store');
+$offer = (new OfferJsonLdBuilder())
+    ->setPrice('29.99')
+    ->setPriceCurrency('USD')
+    ->setAvailability('https://schema.org/InStock')
+    ->setSeller($seller);
+
+$product = (new ProductJsonLdBuilder())
+    ->setName('Premium Widget')
+    ->setDescription('A very nice widget.')
+    ->setGtin('0123456789012')
+    ->setMpn('PW-01')
+    ->setOffers($offer);
+
+echo (new JsonLdScriptRenderer())->render($product);
+```
+
+The runnable [`advanced-product-structured-data.php`](../../../examples/advanced-product-structured-data.php)
+fixture returns this Product + Offer script for those inputs:
+
+```html
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Premium Widget","description":"A very nice widget.","gtin":"0123456789012","mpn":"PW-01","offers":{"@type":"Offer","price":"29.99","priceCurrency":"USD","availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"My Awesome Store"}}}</script>
+```
+
+## Product with AggregateOffer
+
+To indicate a price range, use the `AggregateOfferJsonLdBuilder`:
+
+```php
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\AggregateOfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+
+$aggregateOffer = (new AggregateOfferJsonLdBuilder())
+    ->setLowPrice('10.00')
+    ->setHighPrice('50.00')
+    ->setPriceCurrency('USD')
+    ->setOfferCount(15)
+    ->setOffers(
+        (new OfferJsonLdBuilder())->setPrice('29.99')->setPriceCurrency('USD'),
+        (new OfferJsonLdBuilder())->setPrice('34.99')->setPriceCurrency('CAD'),
+    );
+
+$product = (new ProductJsonLdBuilder())
+    ->setName('Widget Collection')
+    ->setOffers($aggregateOffer);
+
+echo (new JsonLdScriptRenderer())->render($product);
+```
+
+The same fixture emits this AggregateOffer when given the input above:
+
+```html
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Widget Collection","offers":{"@type":"AggregateOffer","lowPrice":"10.00","highPrice":"50.00","priceCurrency":"USD","offerCount":15,"offers":[{"@type":"Offer","price":"29.99","priceCurrency":"USD"},{"@type":"Offer","price":"34.99","priceCurrency":"CAD"}]}}</script>
+```
+
+## Multiple Offers
+
+You can use `addOffer()` to build a list, or pass variadic arguments/arrays to `setOffers()`:
+
+```php
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+
+$offer1 = (new OfferJsonLdBuilder())->setPrice('29.99')->setPriceCurrency('USD');
+$offer2 = (new OfferJsonLdBuilder())->setPrice('34.99')->setPriceCurrency('CAD');
+
+$product = (new ProductJsonLdBuilder())
+    ->setName('International Widget')
+    ->addOffer($offer1)
+    ->addOffer($offer2)
+    ->addOffer(['@type' => 'Offer', 'price' => '24.99', 'priceCurrency' => 'EUR']);
+
+echo (new JsonLdScriptRenderer())->render($product);
+```
+
+This exact `addOffer()` sequence in the runnable fixture returns:
+
+```html
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"International Widget","offers":[{"@type":"Offer","price":"29.99","priceCurrency":"USD"},{"@type":"Offer","price":"34.99","priceCurrency":"CAD"},{"@type":"Offer","price":"24.99","priceCurrency":"EUR"}]}</script>
+```
+
+## ProductGroup and Product Variants
+
+To represent a parent product containing multiple variants, use `ProductGroupJsonLdBuilder` and link `ProductJsonLdBuilder` variants.
+
+```php
+use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+
+$redVariant = (new ProductJsonLdBuilder())
+    ->setSku('TS-RED-L')
+    ->setColor('Red')
+    ->setSize('L');
+
+$blueVariant = (new ProductJsonLdBuilder())
+    ->setSku('TS-BLU-M')
+    ->setColor('Blue')
+    ->setSize('M');
+
+$productGroup = (new ProductGroupJsonLdBuilder())
+    ->setName('Classic T-Shirt Line')
+    ->setProductGroupID('TSHIRT-BASE')
+    ->setBrand('Maatify Apparel')
+    ->setVariesBy(['https://schema.org/color', 'https://schema.org/size'])
+    ->setHasVariant($redVariant, $blueVariant);
+
+echo (new JsonLdScriptRenderer())->render($productGroup);
+```
+
+The fixture renders this ProductGroup for those exact inputs:
+
+```html
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProductGroup","name":"Classic T-Shirt Line","productGroupID":"TSHIRT-BASE","brand":{"@type":"Brand","name":"Maatify Apparel"},"variesBy":["https://schema.org/color","https://schema.org/size"],"hasVariant":[{"@type":"Product","sku":"TS-RED-L","color":"Red","size":"L"},{"@type":"Product","sku":"TS-BLU-M","color":"Blue","size":"M"}]}</script>
+```
+
+## Linking Child to Parent (Variant Relationship)
+
+If you are rendering the child `Product` schema page, you can declare its relationship back to the parent `ProductGroup` using the `setIsVariantOf()` and `setInProductGroupWithID()` APIs:
+
+```php
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+
+$childProduct = (new ProductJsonLdBuilder())
+    ->setSku('TS-RED-L')
+    ->setColor('Red')
+    ->setSize('L')
+    ->setIsVariantOf('TSHIRT-BASE');
+
+echo (new JsonLdScriptRenderer())->render($childProduct);
+```
+
+That exact child-variant input returns this JSON-LD script:
+
+```html
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","sku":"TS-RED-L","color":"Red","size":"L","isVariantOf":{"@type":"ProductGroup","productGroupID":"TSHIRT-BASE"}}</script>
+```
+
+*Note: The builders ensure that nested `@context` tags are automatically stripped from typed builders during output, while the root builder retains its context. Raw array contexts are not touched. Builders and `SchemaGeneratorService` provide generic Schema.org generation; they are independent of Google Rich Results and Merchant eligibility. The current validation boundary is scoped structural and property-range semantic validation for selected types, not complete provider eligibility proof.*
+
+These outputs are the complete script strings printed by the runnable fixture;
+they are not hand-built JSON projections. See
+[`advanced-product-structured-data.php`](../../../examples/advanced-product-structured-data.php)
+for the corresponding executable scenarios.

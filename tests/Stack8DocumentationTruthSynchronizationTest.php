@@ -296,9 +296,20 @@ $structuredDocPaths = [
     'SEO_PACKAGE_REFERENCE.md',
     'docs/guides/USAGE_GUIDE.md',
 ];
+// The usage guide is an index and one page for each topic.
+$usagePages = array_map(
+    static fn(string $path): string => 'docs/guides/usage/' . basename($path),
+    glob(dirname(__DIR__) . '/docs/guides/usage/*.md') ?: [],
+);
 $structuredDocContents = [];
 foreach ($structuredDocPaths as $path) {
     $contents = stack8Read($path);
+    if ($path === 'docs/guides/USAGE_GUIDE.md') {
+        foreach ($usagePages as $usagePage) {
+            stack8AssertContains("Usage Guide links to {$usagePage}", $contents, '](usage/' . basename($usagePage));
+        }
+        $contents = implode("\n", [$contents, ...array_map(stack8Read(...), $usagePages)]);
+    }
     $structuredDocContents[$path] = $contents;
     stack8AssertContains("{$path} uses the Stack 7 validation wording", $contents, 'scoped structural and property-range semantic validation');
 }

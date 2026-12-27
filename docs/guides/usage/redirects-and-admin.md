@@ -1,0 +1,323 @@
+# Redirects and Admin Tools
+
+[Back to the usage guide](../USAGE_GUIDE.md)
+
+The package's Admin types are domain operations and data helpers, not an Admin application. `AdminRedirectCommandService` and `AdminRedirectQueryService` create, update, retrieve, list, and delete redirect records; `AdminSeoOverrideCommandService` and `AdminSeoOverrideQueryService` provide corresponding override operations. Redirect decisions and configured status values are domain data for the Host to apply to its HTTP response. Redirect records are independent of slug lifecycle; the Host decides when a route change should create a redirect.
+
+`SerpPreviewFactory` and `SocialPreviewFactory` can consume a preset or `MetaTagsDTO` and return preview DTOs with missing-field warnings. `SeoMetadataExporter` serializes override and redirect data; `SeoMetadataImporter` validates JSON/array payloads and supports dry runs. The executable preview and import/export walkthroughs below show the exact fixture inputs beside selected output.
+
+Supply the package repository implementations only when the importer is intended to write those sections; an unconfigured importer can still validate and run a dry run.
+
+The Host owns Admin UI, routes, controllers, authentication, permissions, and workflow. It chooses which service results to display, when to invoke writes, and how to map domain outcomes to HTTP behavior.
+
+## Admin CRUD calls and returned values
+
+The Admin services accept Admin command DTOs and return identifiers, `void`, Admin DTOs, or lists of Admin DTOs. Their repository wiring is shown in [Admin-domain integration](../INTEGRATION_GUIDE.md#124-admin-domain-integration); the calls below use those `Admin*Service` APIs directly.
+
+```php
+use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;
+use Maatify\Seo\Redirect\Management\Command\UpdateAdminRedirectCommand;
+
+$redirectId = $adminRedirectCommands->create(new CreateAdminRedirectCommand(
+    entityType: 'admin-example',
+    languageId: 1,
+    requestedSlug: '/admin-old-path',
+    targetEntityType: 'product',
+    targetEntityId: '42',
+)); // int
+
+$adminRedirectCommands->update(new UpdateAdminRedirectCommand(
+    id: $redirectId,
+    targetEntityType: 'product',
+    targetEntityId: '43',
+    httpStatus: 301,
+)); // void
+
+$redirect = $adminRedirectQueries->getActiveByRequestedSlug('admin-example', 1, '/admin-old-path'); // AdminRedirectDTO
+$redirects = $adminRedirectQueries->listByEntity('admin-example', 1); // list<AdminRedirectDTO>
+$adminRedirectCommands->softDelete($redirectId); // void
+$deleted = $adminRedirectQueries->getById($redirectId); // DTO remains queryable; isDeleted is true
+$adminRedirectCommands->hardDelete($redirectId); // void; physical deletion
+```
+
+`httpStatus` accepts these values:
+
+| Status | Use |
+|---|---|
+| `301` (default) | The page moved permanently. |
+| `302` | The page moved for a limited time. The old URL can stay in search results. |
+| `307` | Like `302`, but the client must repeat the request with the same method, such as `POST`. |
+| `410` | The page is gone. It needs no target. |
+
+Google treats `307` like `302`, and `308` like `301` ([HTTP status codes](https://developers.google.com/crawling/docs/troubleshooting/http-status-codes)). The package rejects `303`, `308`, and every other status with `SeoInvalidArgumentException`. `RedirectManagerService` has `recordPermanentRedirect()`, `recordTemporaryRedirect()`, and `recordGoneRedirect()`.
+
+The serialized `AdminRedirectDTO` after the update has this shape; the runnable example assigns ID `2` because its deterministic in-memory fixture already created one redirect:
+
+```json
+{
+  "id": 2,
+  "entity_type": "admin-example",
+  "language_id": 1,
+  "requested_slug": "/admin-old-path",
+  "target_entity_type": "product",
+  "target_entity_id": "43",
+  "http_status": 301,
+  "is_deleted": false,
+  "created_at": "2026-09-08T12:00:00+00:00",
+  "deleted_at": null
+}
+```
+
+`listByEntity()` defaults to active rows; pass `includeDeleted: true` to include soft-deleted redirects. `getById()` can still return a soft-deleted record and reports `isDeleted: true`. Both delete calls return `void`, but their failure cases differ: `softDelete()` throws `SeoNotFoundException` for a missing or already soft-deleted redirect, while `hardDelete()` physically deletes either an active or soft-deleted redirect and throws only when the row is missing or already hard-deleted. `update()` on a soft-deleted redirect also throws `SeoNotFoundException`. After `hardDelete()`, `getById()` throws `SeoNotFoundException`. A duplicate identity is a persistence conflict and, with the PDO adapter, the repository maps the database integrity error to `SeoCodeAlreadyExistsException`. The Host decides whether these outcomes become an Admin validation message, API response, or another UI state. The runnable [`redirect-management.php`](../../../examples/redirect-management.php) uses an in-memory fixture for Admin method behavior; it is not evidence of PDO persistence, which is verified separately in the integration guide.
+
+For SEO overrides, `AdminSeoOverrideCommandService::create(SeoOverride\Management\Command\CreateSeoOverrideCommand)` returns an integer ID, `AdminSeoOverrideQueryService::getActiveForEntity()` returns `AdminSeoOverrideDTO`, and `update(SeoOverride\Management\Command\UpdateSeoOverrideCommand)` returns `void`; query again to observe the updated fields:
+
+```php
+use Maatify\Seo\SeoOverride\Management\Command\CreateSeoOverrideCommand as AdminCreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Management\Command\UpdateSeoOverrideCommand as AdminUpdateSeoOverrideCommand;
+
+$overrideId = $adminOverrideCommandService->create(new AdminCreateSeoOverrideCommand(
+    entityType: 'product',
+    entityId: '42',
+    languageId: 1,
+    metaTitle: 'Manual Product Title | Example Store',
+    metaDescription: 'Manual product description supplied by the SEO override workflow.',
+)); // int
+$override = $adminOverrideQueryService->getActiveForEntity('product', '42', 1); // AdminSeoOverrideDTO
+$adminOverrideCommandService->update(new AdminUpdateSeoOverrideCommand(
+    id: $overrideId,
+    metaTitle: 'Updated Product Title | Example Store',
+    metaDescription: 'Updated product description supplied by the Admin SEO override workflow.',
+)); // void
+$updatedOverride = $adminOverrideQueryService->getById($overrideId);
+```
+
+The updated Admin DTO is:
+
+```json
+{
+  "id": 1,
+  "entity_type": "product",
+  "entity_id": "42",
+  "language_id": 1,
+  "meta_title": "Updated Product Title | Example Store",
+  "meta_description": "Updated product description supplied by the Admin SEO override workflow.",
+  "is_deleted": false,
+  "created_at": "2026-09-08T12:00:00+00:00",
+  "updated_at": "2026-09-08T12:05:00+00:00",
+  "deleted_at": null
+}
+```
+
+`isDeleted` is derived from `deletedAt !== null`. `MetaGeneratorService` does not consume this Admin DTO: it later queries the active stored row through `SeoOverrideQueryService` and combines it with Host-supplied metadata. The [`seo-override-meta-generation.php`](../../../examples/seo-override-meta-generation.php) example runs Admin create/query/update and then shows the Shared metadata-generation result.
+
+## Redirect resolution
+
+`RedirectManagerService` resolves redirect records independently of entity slug changes. The Host supplies the route values for the current request; SEO returns a `RedirectDecisionDTO` for the Host to apply. SEO does not generate slugs, keep their history, or infer redirects from slug changes. A target URL is returned only when the Host URL generator is configured.
+
+```php
+use Maatify\Seo\Redirect\Command\ResolveRedirectCommand;
+
+$decision = $redirectManagerService->resolve(new ResolveRedirectCommand(
+    entityType: 'product',
+    languageId: 1,
+    requestedSlug: 'widget-pro',
+    requestedPath: '/products/widget-pro',
+));
+
+echo json_encode($decision, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+```
+
+The Host owns entity and route lifecycle, decides when to create a redirect record, and sends the returned HTTP status and `Location` response. The runnable [`redirect-management.php`](../../../examples/redirect-management.php) demonstrates Redirect CRUD and resolution without slug lifecycle storage.
+
+## SEO override DTO and resolution
+
+The override command/query services create and retrieve values such as this
+serialized `SeoOverrideDTO` from the runnable fixture:
+
+The fixture's in-memory repository assigns id `1` and the fixed
+`2026-09-08T12:00:00+00:00` created/updated timestamps shown in the result.
+
+```php
+use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
+
+$overrideId = $overrideCommandService->create(new CreateSeoOverrideCommand(
+    entityType: 'product',
+    entityId: '42',
+    languageId: 1,
+    metaTitle: 'Manual Product Title | Example Store',
+    metaDescription: 'Manual product description supplied by the SEO override workflow.',
+));
+$activeOverride = $overrideQueryService->getActiveForEntity('product', '42', 1);
+echo json_encode($activeOverride, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+```
+
+```json
+{
+  "id": 1,
+  "entity_type": "product",
+  "entity_id": "42",
+  "language_id": 1,
+  "meta_title": "Manual Product Title | Example Store",
+  "meta_description": "Manual product description supplied by the SEO override workflow.",
+  "created_at": "2026-09-08T12:00:00+00:00",
+  "updated_at": "2026-09-08T12:00:00+00:00",
+  "deleted_at": null
+}
+```
+
+`MetaGeneratorService` queries the active override for the same entity and
+language and combines it with Host-supplied defaults. Its full resulting
+`MetaTagsDTO` is shown under [metadata orchestration](metadata-overrides.md).
+
+## Admin previews
+
+`SerpPreviewFactory` and `SocialPreviewFactory` take a metadata array, DTO, or
+preset and return `SerpPreviewDTO` / `SocialPreviewDTO` data. The following
+inputs are copied from the runnable [`admin-previews.php`](../../../examples/admin-previews.php)
+fixture. Its two separately printed DTOs are combined below only to place the
+selected fields side by side:
+
+```php
+use Maatify\Seo\Preview\Factory\SerpPreviewFactory;
+use Maatify\Seo\Preview\Factory\SocialPreviewFactory;
+
+$serpPreview = SerpPreviewFactory::fromArray([
+    'title' => 'My Page Title - Example',
+    'description' => 'This is the description that will show up in search engine results.',
+    'url' => 'https://example.com/my-page',
+    'robots' => 'index, follow',
+]);
+$serpData = $serpPreview->toArray();
+
+$socialPreview = SocialPreviewFactory::fromArray([
+    'title' => 'My Social Media Title',
+    'description' => 'A catchy description for Facebook, LinkedIn, etc.',
+    'url' => 'https://example.com/my-page',
+    'image_url' => 'https://example.com/social-share.jpg',
+    'site_name' => 'My Example Site',
+    'twitter_card' => 'summary_large_image',
+]);
+$socialData = $socialPreview->toArray();
+echo json_encode([
+    'serp_preview' => $serpData,
+    'social_preview' => $socialData,
+], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+```
+
+```json
+{
+  "serp_preview": {
+    "title": "My Page Title - Example",
+    "description": "This is the description that will show up in search engine results.",
+    "url": "https://example.com/my-page",
+    "display_url": "example.com/my-page",
+    "robots": "index, follow",
+    "warnings": [],
+    "score": null,
+    "status": null
+  },
+  "social_preview": {
+    "title": "My Social Media Title",
+    "description": "A catchy description for Facebook, LinkedIn, etc.",
+    "image_url": "https://example.com/social-share.jpg",
+    "url": "https://example.com/my-page",
+    "type": "website",
+    "site_name": "My Example Site",
+    "twitter_card": "summary_large_image",
+    "warnings": []
+  }
+}
+```
+
+These are preview data and warnings for a Host Admin screen to present. They
+are not a framework UI, a live search result, or a promise about how an
+external service displays the page.
+
+## Metadata import/export
+
+`SeoMetadataExporter` emits a versioned JSON-compatible DTO with `schema_version`,
+`exported_at`, and a `data` object containing `seo_overrides`, `redirects`, and
+only those SEO-owned sections. The executable [`import-export.php`](../../../examples/import-export.php)
+uses these exact inputs and passes the emitted JSON to the importer. No CSV
+format is exposed by this example.
+
+```php
+use Maatify\Seo\MetadataTransfer\Service\SeoMetadataExporter;
+use Maatify\Seo\MetadataTransfer\Service\SeoMetadataImporter;
+
+$seoOverrides = [[
+    'entity_type' => 'product',
+    'entity_id' => '123',
+    'language_id' => 1,
+    'meta_title' => 'Custom Product Title',
+    'meta_description' => 'A custom description for product 123.',
+]];
+$redirects = [[
+    'entity_type' => 'product',
+    'language_id' => 1,
+    'requested_slug' => 'old-product-page',
+    'target_entity_type' => 'product',
+    'target_entity_id' => '123',
+    'http_status' => 301,
+]];
+
+$exporter = new SeoMetadataExporter();
+$exportDto = $exporter->export($seoOverrides, $redirects);
+$exportJson = json_encode($exportDto->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+$importer = new SeoMetadataImporter(null, null);
+$importResult = $importer->importJson($exportJson, true);
+echo $exportJson;
+echo json_encode($importResult, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+```
+
+The stable data portion of the executed example's export is:
+
+```json
+{
+  "schema_version": "2.0",
+  "data": {
+    "seo_overrides": [{
+      "entity_type": "product",
+      "entity_id": "123",
+      "language_id": 1,
+      "meta_title": "Custom Product Title",
+      "meta_description": "A custom description for product 123."
+    }],
+    "redirects": [{
+      "entity_type": "product",
+      "language_id": 1,
+      "requested_slug": "old-product-page",
+      "target_entity_type": "product",
+      "target_entity_id": "123",
+      "http_status": 301
+    }]
+  }
+}
+```
+
+`exported_at` is generated at runtime, so its timestamp varies. The same
+execution returns this dry-run summary and serialized result:
+
+```text
+Dry Run Status: Enabled
+Created Items: 2
+Updated Items: 0
+Failed Items: 0
+Errors Count: 0
+```
+
+```json
+{
+  "created": 2,
+  "updated": 0,
+  "skipped": 0,
+  "failed": 0,
+  "errors": [],
+  "dry_run": true
+}
+```
+
+A dry run validates and counts but does not persist. For writes, supply the
+package repositories; the Host still decides when to invoke the import and how
+to expose its result.
