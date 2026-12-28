@@ -241,6 +241,8 @@ All notable changes to this project will be documented in this file.
 - **Added:** `setSpeakable()` on `ArticleJsonLdBuilder` and `WebPageJsonLdBuilder` names the parts of a page that a voice assistant can read aloud.
 - **Added:** `SearchConsoleAnalyticsService` reads clicks, impressions, and positions from the performance report of Search Console through your own transport.
 - **Added:** `IndexNowService` builds and checks an IndexNow request, so your application can tell Bing and other search engines which pages changed.
+- **Changed (breaking):** The product page presets now also write `product:brand`, `product:availability`, `product:condition`, `product:price:amount`, `product:price:currency`, and `product:retailer_item_id` from the product data, for Facebook catalogs. The ID comes from the new optional key `retailerItemId`.
+- **Added:** `OpenGraphBuilder` has `setProductBrand()`, `setProductAvailability()`, `setProductCondition()`, `setProductPrice()`, `setProductRetailerItemId()`, and `setFacebookAppId()`. The page presets have the option `facebookAppId`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

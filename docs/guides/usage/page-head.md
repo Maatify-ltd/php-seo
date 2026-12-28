@@ -106,6 +106,7 @@ echo (new FluentSeoBuilder())
 ```
 
 For the dates of an article (`article:published_time`), use the article presets or `OpenGraphBuilder`.
+For the price of a product (`product:price:amount`) or `fb:app_id`, see [Social Metadata](social-metadata.md).
 
 `schema()` and `schemas()` accept a JSON-LD builder, a `JsonLdSchemaDTO`, or an array.
 They read a builder when you call them, so a later change to it has no effect on the page.

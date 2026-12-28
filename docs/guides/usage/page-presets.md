@@ -54,7 +54,7 @@ above; the runnable example prints the full nested DTO:
   "canonical_url": "https://example.com/product/tshirt",
   "robots": "index, follow",
   "social_tags[0]": {"name":"og:title","content":"Super Cool T-Shirt - MySite","attribute":"property"},
-  "social_tags[9]": {"name":"twitter:image","content":"https://example.com/tshirt.png","attribute":"name"},
+  "social_tags[12]": {"name":"twitter:image","content":"https://example.com/tshirt.png","attribute":"name"},
   "schemas[0]": {
     "@context":"https://schema.org",
     "@type":"Product",
@@ -91,6 +91,7 @@ Every preset accepts these options. All of them are optional, and any other name
 | `openGraphType` | `og:type` | `website`, `product`, or `article` |
 | `twitterCard` | `summary` or `summary_large_image` | `summary_large_image` with an image, or `summary` without one |
 | `twitterSite`, `twitterCreator` | the accounts of the site and the author, such as `@example` | left out |
+| `facebookAppId` | `fb:app_id`, the ID of your Facebook app for Facebook Insights | left out; sharing works without it |
 | `hreflang` | the language versions of the page, such as `['ar' => 'https://example.com/ar']`, the page itself included | no hreflang links |
 | `breadcrumbs` | a list of arrays with `name` and the full `url` | no `BreadcrumbList` schema |
 | `extraSchemas` | a list of schema arrays, `JsonLdSchemaDTO` objects, or JSON-LD builders | — |
@@ -102,7 +103,7 @@ description of the page come from the `$title` and `$description` parameters, no
 
 | Data | Required keys | Optional keys |
 |---|---|---|
-| product | `name` | `sku`, `gtin`, `mpn`, `brand`, `category`, `price`, `currency`, `availability`, `condition`, `image`, `aggregateRating` |
+| product | `name` | `sku`, `retailerItemId`, `gtin`, `mpn`, `brand`, `category`, `price`, `currency`, `availability`, `condition`, `image`, `aggregateRating` |
 | offer | — | `price`, `currency`, `availability`, `condition`, `seller` |
 | article, blog post, news article | `author`, `datePublished` | `type`, `publisher`, `dateModified`, `image`, `section` |
 | author | — | `name` |
@@ -118,7 +119,7 @@ throws. A count of `0` leaves the rating out. For reviews and other
 product details, build the schema with `ProductJsonLdBuilder`.
 
 A title, or a text directly in these arrays, that is empty or holds only spaces, also non-breaking ones, throws `SeoInvalidArgumentException`.
-Pass `null` for a missing `gtin`, `mpn`, `aggregateRating`, or item `name`, and leave any other key out.
+Pass `null` for a missing `gtin`, `mpn`, `retailerItemId`, `aggregateRating`, or item `name`, and leave any other key out.
 
 A value in a wrong format also throws: a `price` is a plain number such as `19.99`, a
 `currency` is a three-letter code such as `USD`, `datePublished` and `dateModified` are ISO 8601 dates such as
@@ -132,7 +133,19 @@ type throws `SeoInvalidArgumentException`. For another type, such as `TechArticl
 Product presets set `og:type` to `product`. The [Open Graph protocol](https://ogp.me/#types)
 does not define this type, but Pinterest [requires](https://developers.pinterest.com/docs/web-features/product-rich-pins/)
 `product` or `og:product` when product Rich Pins use Open Graph. To use only types from the protocol, pass
-`'openGraphType' => 'website'`.
+`'openGraphType' => 'website'`, which also leaves out the tags below.
+
+Product presets also write the tags that a [Facebook catalog](https://developers.facebook.com/documentation/ads-commerce/catalog/reference) reads:
+
+| Tag | Data key |
+|---|---|
+| `product:brand` | `brand` |
+| `product:availability` | `availability`, in the words of Facebook, such as `in stock`. `InStoreOnly` and `Reserved` have no such word, so they write no tag |
+| `product:condition` | `condition`, as `new`, `refurbished`, or `used`. `DamagedCondition` writes no tag |
+| `product:price:amount`, `product:price:currency` | `price` and `currency`, only when both are there |
+| `product:retailer_item_id` | `retailerItemId`, your own ID of the product, as in your Facebook catalog. The `sku` is not used for it |
+
+Facebook requires all of these tags to build a catalog from a page. Without a key, its tag is left out. Sharing a link does not need them.
 
 `social_html` and `html` are newline-separated rendered strings. The runnable
 [`seo-page-presets.php`](../../../examples/seo-page-presets.php) prints their full
