@@ -8,8 +8,8 @@ and Telegram. For Facebook, see [Share a link](facebook.md#share-a-link).
 ## Write the tags once
 
 WhatsApp and LinkedIn read Open Graph tags, and X also has its own tags. Telegram has no official list that we
-found. In our check it showed the X tags and `og:site_name`. We did not test a page with only Open Graph tags there. `FluentSeoBuilder` writes
-both kinds from one set of values:
+found. In our check it showed the X tags and `og:site_name`, and a page with only
+Open Graph tags had a small image. `FluentSeoBuilder` writes both kinds from one set of values:
 
 ```php
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
@@ -91,13 +91,16 @@ It can keep an old image. Open the page in the [Post Inspector](https://www.link
 - The crawler is `Twitterbot`. If robots.txt blocks it from the page, X shows no card, and if it blocks the image, X may show no image.
 - To show another title, description, or image on X, use `twitterTitle()`, `twitterDescription()`, and `twitterImage()`. Describe that image with
   `twitterImageAlt()`. In our check, Telegram also showed the title, description, and image for X, so do not write a text that fits only X.
+- In our check, the card on the website of X showed no description.
 
 ## Telegram
 
 We found no official list of the tags or the image limits of Telegram, so test your page. In our check:
 
-- When a page had different values in the two kinds of tags, Telegram showed the title, description, and image of the X tags. The builder writes
-  the X tags after the Open Graph tags. We did not test the other order, so the order may be the reason.
+- When a page had different values in the two kinds of tags, Telegram showed the title, description, and image of the X tags. They came
+  after the Open Graph tags in the check on Android, and before them in the check on a Mac.
+- On a Mac, a page with only the Open Graph tags showed their title, description, and image, but the image was small. A page with
+  `twitter:card` `summary_large_image`, which the builder writes for a page with an image, showed a large one.
 - It showed the site name from `siteName()`. On a page without any Open Graph tags, it showed the domain.
 - A page with only the X tags also showed a title, description, and image.
 
@@ -111,7 +114,7 @@ Test the public URL of the page, because an app cannot open a page on your compu
 |---|---|
 | WhatsApp | Write the link in a message and wait up to ten seconds. You do not need to send it |
 | LinkedIn | Post Inspector |
-| X | Publish a post and look at it. We did not test this |
+| X | Publish a post and look at it. The app may show no preview before that |
 | Telegram | Send the link to yourself in Saved Messages |
 
 This page follows the documentation of WhatsApp and LinkedIn on December 28, 2026. X no longer publishes its page about cards: on that
@@ -119,10 +122,10 @@ day the old address led to its general documentation, which does not name `twitt
 search engine still showed of the old page, and can change without notice. The advice to use @WebpageBot is a tip from 2019 on the official bug tracker
 of Telegram.
 
-On the same day, we tested a page with images of 1200 x 630 pixels and `noindex` in the four Android apps, and a second page without Open
-Graph tags in Telegram. We did not test larger images:
+On the same day, we tested pages with images of 1200 x 630 pixels in the Android apps of WhatsApp, LinkedIn, and X, in the Android and Mac
+apps of Telegram, and on the website of X. We did not test larger images:
 
 - **WhatsApp** showed the Open Graph title, description, and image. **LinkedIn** showed the title and image.
 - **Telegram** showed the X title, description, and image.
-- **X** showed no preview before posting. The server log shows that `Twitterbot` read the page, but not the image. We do not know if `noindex`
-  was the reason.
+- **X** showed the large image, the title, and the domain in a published post on its website, but no description. That page had no `noindex` for X. An
+  earlier page with `noindex` showed no preview before posting. We did not publish it, so we do not know if X shows a card for a page with `noindex`.
