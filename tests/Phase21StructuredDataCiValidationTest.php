@@ -89,7 +89,7 @@ function validMeta21StructuredData(mixed $jsonLd): array
     return [
         'title' => 'A valid Phase 21 structured-data title',
         'description' => 'This description is long enough for the Phase 21 structured-data CI gate.',
-        'jsonLd' => $jsonLd,
+        'jsonLd' => schemaWithContext($jsonLd),
     ];
 }
 
@@ -220,6 +220,7 @@ $aliases = ['jsonLd', 'json_ld', 'schema', 'schemas'];
 foreach ($aliases as $alias) {
     $meta = baseMeta21StructuredData();
     $meta[$alias] = [
+        '@context' => 'https://schema.org',
         '@type' => 'Product',
         'name' => 'Alias product',
     ];

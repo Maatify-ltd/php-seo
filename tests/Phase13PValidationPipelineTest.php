@@ -98,7 +98,7 @@ function validMeta13PPipeline(mixed $jsonLd = null): array
     ];
 
     if ($jsonLd !== null) {
-        $meta['jsonLd'] = $jsonLd;
+        $meta['jsonLd'] = schemaWithContext($jsonLd);
     }
 
     return $meta;
@@ -175,6 +175,7 @@ assertNoGoogleFindings13PPipeline('semantic validation emits no Google eligibili
 $warningResult = SeoMetaValidator::validate([
     'title' => 'A valid pipeline product title',
     'jsonLd' => [
+        '@context' => 'https://schema.org',
         '@type' => 'Product',
         'name' => 'Valid product',
     ],

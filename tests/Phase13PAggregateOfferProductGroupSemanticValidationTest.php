@@ -49,7 +49,7 @@ function validMeta13PAggregateProductGroup(mixed $jsonLd): array
     return [
         'title' => 'A valid aggregate and product group title',
         'description' => 'This description is long enough for AggregateOffer and ProductGroup semantic validation tests.',
-        'jsonLd' => $jsonLd,
+        'jsonLd' => schemaWithContext($jsonLd),
     ];
 }
 
@@ -213,7 +213,7 @@ $productGroupInvalidCases = [
     'name' => 123,
     'description' => 123,
     'url' => 123,
-    'productGroupID' => 123,
+    'productGroupID' => 1.5,
     'variesBy' => [],
     'hasVariant' => [],
 ];

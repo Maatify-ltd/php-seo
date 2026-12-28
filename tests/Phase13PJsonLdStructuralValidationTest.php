@@ -58,7 +58,7 @@ function validMeta13P(mixed $jsonLd): array
     return [
         'title' => 'A valid structured data title',
         'description' => 'This description is long enough for the structural validation regression tests.',
-        'jsonLd' => $jsonLd,
+        'jsonLd' => schemaWithContext($jsonLd),
     ];
 }
 

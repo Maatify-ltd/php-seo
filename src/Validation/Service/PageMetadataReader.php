@@ -18,7 +18,7 @@ final class PageMetadataReader
     private const NO_TITLE = "\u{200B}";
 
     /**
-     * Returns any other array or object as it is.
+     * Returns any other array or object as it is, except its social builders and images, which become arrays.
      *
      * @param array<string, mixed>|object $meta
      * @return array<string, mixed>|object
@@ -39,7 +39,7 @@ final class PageMetadataReader
         }
 
         if (!$meta instanceof SeoPagePayloadDTO && !$meta instanceof SeoPagePresetOutputDTO) {
-            return $meta;
+            return SocialTagReader::read($meta);
         }
 
         /** @var array<string, mixed> $values */

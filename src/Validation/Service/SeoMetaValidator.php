@@ -217,6 +217,13 @@ final class SeoMetaValidator
                 }
             }
         }
+        if (in_array($name, ['googlebot', 'googlebot-news'], true)) {
+            foreach (['index', 'follow'] as $rule) {
+                if (in_array($rule, $directives, true) && !in_array("no{$rule}", $directives, true) && in_array("no{$rule}", $general, true)) {
+                    $issues[] = self::issue('googlebot_rule_without_effect', 'warning', "Google applies the restrictive rules of both tags, so {$rule} in the {$crawler} tag has no effect while the robots tag for all crawlers has no{$rule}. Remove no{$rule} there, and write it only in the tags of the other crawlers.", 'crawlerRobots.' . $crawler);
+                }
+            }
+        }
         if ($name === 'seznambot') {
             foreach (['index', 'follow'] as $rule) {
                 $isForbidden = in_array("no{$rule}", $directives, true);
@@ -304,7 +311,9 @@ final class SeoMetaValidator
 
         self::requireOpenGraphField($issues, $meta, 'og:title', ['openGraphTitle', 'open_graph_title']);
         self::requireOpenGraphField($issues, $meta, 'og:description', ['openGraphDescription', 'open_graph_description']);
-        self::requireOpenGraphImage($issues, $meta, ['openGraphImage', 'open_graph_image']);
+        if (!self::hasOpenGraphImage(SocialTagReader::images(self::value($meta, ['openGraphTags', 'open_graph_tags'])))) {
+            self::requireOpenGraphImage($issues, $meta, ['openGraphImage', 'open_graph_image']);
+        }
     }
 
     /**
@@ -315,7 +324,7 @@ final class SeoMetaValidator
     {
         $twitter = self::value($meta, ['twitter']);
         $image = is_array($twitter) || is_object($twitter)
-            ? self::value($twitter, ['image', 'twitterImage', 'twitter_image'])
+            ? self::value($twitter, ['image', 'twitter:image', 'twitterImage', 'twitter_image'])
             : self::value($meta, ['twitterImage', 'twitter_image']);
         if (is_array($image) || is_object($image)) {
             $image = self::value($image, ['url']);
@@ -327,7 +336,7 @@ final class SeoMetaValidator
             $issues[] = self::issue('twitter_image_svg', 'warning', 'twitter:image is an SVG file, which X does not support. Use a JPG or PNG image.', 'twitter.image');
         }
         $card = self::stringValue(is_array($twitter) || is_object($twitter)
-            ? self::value($twitter, ['card', 'twitterCard', 'twitter_card'])
+            ? self::value($twitter, ['card', 'twitter:card', 'twitterCard', 'twitter_card'])
             : self::value($meta, ['twitterCard', 'twitter_card']));
         if ($card !== null && $card !== '' && !in_array($card, ['summary', 'summary_large_image', 'app', 'player'], true)) {
             $issues[] = self::issue('invalid_twitter_card', 'warning', "twitter:card [" . ReadableText::from($card) . "] is not a known card. Use summary, summary_large_image, app, or player.", 'twitter.card');
@@ -339,9 +348,9 @@ final class SeoMetaValidator
         if (is_array($twitter) || is_object($twitter)) {
             /** @var array<string, mixed>|object $twitterSource */
             $twitterSource = $twitter;
-            self::requireTwitterField($issues, $twitterSource, 'card', ['card', 'twitterCard', 'twitter_card']);
-            self::requireTwitterField($issues, $twitterSource, 'title', ['title', 'twitterTitle', 'twitter_title']);
-            self::requireTwitterField($issues, $twitterSource, 'description', ['description', 'twitterDescription', 'twitter_description']);
+            self::requireTwitterField($issues, $twitterSource, 'card', ['card', 'twitter:card', 'twitterCard', 'twitter_card']);
+            self::requireTwitterField($issues, $twitterSource, 'title', ['title', 'twitter:title', 'twitterTitle', 'twitter_title']);
+            self::requireTwitterField($issues, $twitterSource, 'description', ['description', 'twitter:description', 'twitterDescription', 'twitter_description']);
             return;
         }
 
@@ -456,6 +465,7 @@ final class SeoMetaValidator
                 return;
             }
 
+            self::validateJsonLdContext($issues, $jsonLd, 'jsonLd');
             if (self::isJsonLdGraphDocument($jsonLd)) {
                 self::validateJsonLdGraph($issues, $jsonLd, 'jsonLd');
                 return;
@@ -489,6 +499,7 @@ final class SeoMetaValidator
                 continue;
             }
 
+            self::validateJsonLdContext($issues, $schema, 'jsonLd.' . $key);
             if (self::isJsonLdGraphDocument($schema)) {
                 self::validateJsonLdGraph($issues, $schema, 'jsonLd.' . $key);
                 continue;
@@ -496,6 +507,63 @@ final class SeoMetaValidator
 
             self::validateJsonLdNode($issues, $schema, 'jsonLd.' . $key);
         }
+    }
+
+    /**
+     * Without the Schema.org context, the names in the schema have no meaning, so a search engine finds nothing.
+     *
+     * @param list<SeoValidationIssueDTO> $issues
+     * @param array<array-key, mixed> $document
+     */
+    private static function validateJsonLdContext(array &$issues, array $document, string $field): void
+    {
+        $context = $document['@context'] ?? null;
+        if ($context === null || $context === '' || $context === []) {
+            if (self::needsJsonLdContext($document)) {
+                $issues[] = self::issue('json_ld_missing_context', 'error', "The JSON-LD schema has no @context, so search engines cannot read it. Add '@context' => 'https://schema.org'.", $field . '.@context');
+            }
+
+            return;
+        }
+
+        // A context object can define the names itself, so only text is compared.
+        foreach (is_array($context) && array_is_list($context) ? $context : [$context] as $item) {
+            if (!is_string($item) || preg_match('#\A\s*https?://(?:www\.)?schema\.org(?:/.*)?\s*\z#i', $item) === 1) {
+                return;
+            }
+        }
+
+        $issues[] = self::issue('json_ld_unknown_context', 'warning', 'The @context of the JSON-LD schema is not https://schema.org, so search engines may not read it. Check its spelling.', $field . '.@context');
+    }
+
+    /**
+     * Whether a node uses a short name, such as `name`, that only a context defines. A full URL needs none.
+     *
+     * @param array<array-key, mixed> $node
+     */
+    private static function needsJsonLdContext(array $node): bool
+    {
+        if (($node['@context'] ?? null) !== null) {
+            return false;
+        }
+
+        foreach ($node as $key => $value) {
+            if ($key === '@graph' && is_array($value)) {
+                foreach (array_is_list($value) ? $value : [$value] as $item) {
+                    if (is_array($item) && self::needsJsonLdContext($item)) {
+                        return true;
+                    }
+                }
+            }
+
+            foreach ($key === '@type' ? (array) $value : [$key] as $name) {
+                if (is_string($name) && !str_starts_with($name, '@') && !str_contains($name, ':')) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

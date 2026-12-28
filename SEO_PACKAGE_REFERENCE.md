@@ -51,7 +51,7 @@ Each capability is a directory under `src/`, divided by responsibility: for exam
 | Robots | Robots meta values and robots.txt output | — |
 | Sitemap | Sitemap DTOs, generation, and XML output | Hreflang |
 | JsonLd | Schema DTOs, JSON-LD builders, and script output | — |
-| Validation | SEO, protocol, and Google profile validation and reports | Hreflang, JsonLd, Page, Sitemap |
+| Validation | SEO, protocol, and Google profile validation and reports | Hreflang, JsonLd, Page, Sitemap, Social |
 | SearchConsole | Search Console URL Inspection and Search Analytics mapping | — |
 | MerchantCenter | Merchant Center diagnostics mapping | — |
 | IndexNow | IndexNow requests and the meaning of their responses | — |

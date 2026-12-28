@@ -115,6 +115,15 @@ foreach ([
     singleNodeAssertSame("how-to {$label}", [$expected], (new HowToJsonLdBuilder())->setSteps([$given])->get('step'));
     singleNodeAssertSame("recipe {$label}", [$expected], (new RecipeJsonLdBuilder())->addRecipeInstruction($given)->get('recipeInstructions'));
 }
+foreach ([null, new stdClass()] as $item) {
+    singleNodeAssertThrows('section item', static fn() => (new HowToJsonLdBuilder())->setSteps([$section + ['itemListElement' => [$item]]]));
+}
+$section['itemListElement'] = [&$section];
+try {
+    (new HowToJsonLdBuilder())->setSteps([$section]);
+    throw new RuntimeException('Assertion failed: a section that contains itself should throw.');
+} catch (JsonLdBuildException) {
+}
 
 // Reviews and ratings.
 $review = ['reviewBody' => 'Good'];

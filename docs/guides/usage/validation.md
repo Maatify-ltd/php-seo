@@ -29,9 +29,12 @@ The validator natively covers:
 * **Title:** Presence, minimum length, maximum length, in characters.
 * **Description:** Presence, minimum length, maximum length, in characters.
 * **Canonical:** Presence (optional), and absolute HTTP or HTTPS URL format. Non-ASCII URLs are accepted.
-* **Robots:** Conflicts between `index` and `noindex` or between `follow` and `nofollow`, where `none` means `noindex, nofollow` and `all` means `index, follow`, and directives that Google does not document, such as the typo `noidex`. It checks the tag of each crawler from `crawlerRobots` alone, where it also knows the AI rules of Bing. It reports a rule that [Yandex or Seznam](regional-search-engines.md) may not follow.
+* **Robots:** Conflicts between `index` and `noindex` or between `follow` and `nofollow`, where `none` means `noindex, nofollow` and `all` means `index, follow`, and directives that Google does not document, such as the typo `noidex`. It checks the tag of each crawler from `crawlerRobots` alone, where it also knows the AI rules of Bing. It reports a rule that [Yandex or Seznam](regional-search-engines.md) may not follow, and `index` or `follow` for `googlebot` that has [no effect](robots.md).
 * **OpenGraph Missing Fields:** Validates `og:title`, `og:description`, and `og:image` are provided when an OpenGraph context is requested, and that `og:url` and `og:image` are absolute HTTP or HTTPS URLs.
+  The `openGraph` value can be an `OpenGraphBuilder`, and `twitter` a `TwitterCardBuilder`.
 * **Twitter Missing Fields:** Validates `card`, `title`, and `description` are provided when a Twitter context is requested, and that the image is an absolute HTTP or HTTPS URL.
+* **JSON-LD context:** Reports a schema without `@context` as `json_ld_missing_context` / error, and one whose context is not
+  Schema.org as `json_ld_unknown_context` / warning. Search engines cannot read the names in such a schema.
 * **JSON-LD structural validation:** Checks JSON-LD nodes and numeric node lists,
   including `@graph` wrappers and recursive graph nodes, while preserving
   deterministic issue fields.
@@ -43,7 +46,7 @@ The validator natively covers:
   `JsonLdSchemaDTO`, or a JSON-LD builder.
 * **JSON-LD values:** In every typed node, checks that prices are plain numbers such as
   `19.99`, that `priceCurrency` is a three-letter code such as `USD`, and that dates such as
-  `datePublished`, `startDate`, and `priceValidUntil` are in the ISO 8601 format. In a rating,
+  `datePublished`, `startDate`, and `priceValidUntil` are text in the ISO 8601 format, or a year. In a rating,
   checks that `ratingValue` is inside its scale, which is 1 to 5 by default. A `contentRating`
   is a label such as `PG-13`, and a `certificationRating` a class such as `A+`, so they are not
   checked, and neither is a value inside `@value`.

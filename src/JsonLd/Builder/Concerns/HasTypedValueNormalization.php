@@ -156,6 +156,10 @@ trait HasTypedValueNormalization
 
         if (in_array('HowToSection', (array) ($step['@type'] ?? []), true) && is_array($step['itemListElement'] ?? null)) {
             $steps = $this->reindexList($step['itemListElement']);
+            if (array_is_list($steps)) {
+                $this->refuseEmptyItems($steps, 'HowToStep');
+            }
+
             $type = function (mixed $item): mixed {
                 if (!is_array($item)) {
                     return $item;

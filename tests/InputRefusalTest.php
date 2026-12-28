@@ -175,11 +175,11 @@ refusalAssertSame('a variant with only a URL', ['warning json_ld_missing_type js
 refusalAssertSame('a node of its own', ['error json_ld_missing_type jsonLd.@type'], refusalIssues(['@context' => 'https://schema.org', 'name' => 'x']));
 $textProperties = (new ReflectionClassConstant(JsonLdSemanticValidator::class, 'TEXT_PROPERTIES'))->getValue();
 $textProperties = is_array($textProperties) ? array_values(array_filter($textProperties, is_string(...))) : [];
-foreach (['mpn', 'name', 'isbn', 'currency', 'recipeIngredient', 'openingHours', 'url', 'telephone'] as $property) {
+foreach (['mpn', 'name', 'isbn', 'currency', 'openingHours', 'url', 'telephone'] as $property) {
     refusalAssertSame("{$property} holds only text", true, in_array($property, $textProperties, true));
 }
 foreach ($textProperties as $property) {
-    refusalAssertSame("a node in {$property}", ["error json_ld_missing_type jsonLd.{$property}.@type"], refusalIssues(['@type' => 'Thing', $property => ['a' => 1]]));
+    refusalAssertSame("a node in {$property}", ["error json_ld_missing_type jsonLd.{$property}.@type"], refusalIssues(['@context' => 'https://schema.org', '@type' => 'Thing', $property => ['a' => 1]]));
 }
 foreach ([
     'jsonLd.price' => ['@type' => 'Offer', 'price' => ['amount' => 5]],
@@ -188,12 +188,12 @@ foreach ([
     'jsonLd.startDate.1' => ['@type' => 'Event', 'startDate' => ['2026-01-01', ['a' => 1]]],
     'jsonLd.sameAs.@list.0' => ['@type' => 'Person', 'sameAs' => ['@list' => [['a' => 1]]]],
 ] as $field => $node) {
-    refusalAssertSame("a node in place of text at {$field}", ["error json_ld_missing_type {$field}.@type"], refusalIssues($node));
+    refusalAssertSame("a node in place of text at {$field}", ["error json_ld_missing_type {$field}.@type"], refusalIssues(['@context' => 'https://schema.org'] + $node));
 }
 refusalAssertSame('a price in an offer without a type', [
     'warning json_ld_missing_type jsonLd.offers.@type',
     'error json_ld_missing_type jsonLd.offers.price.@type',
-], refusalIssues(['@type' => 'Product', 'offers' => ['price' => ['a' => 1]]]));
+], refusalIssues(['@context' => 'https://schema.org', '@type' => 'Product', 'offers' => ['price' => ['a' => 1]]]));
 
 // The name for AI training is not a crawler.
 $robots = static fn(string $name): int => count((new Rfc9309RobotsValidator())->validate(new RobotsTxtValidationInputDTO("User-agent: *\nDisallow: /admin\n\nUser-agent: {$name}\nDisallow: /private\n"))->diagnostics);

@@ -24,7 +24,8 @@ function schemaObjectIssues(mixed $schemas): array
 {
     $issues = [];
     foreach (SeoMetaValidator::validate(['schemas' => $schemas])->issues as $issue) {
-        if (str_starts_with((string) $issue->field, 'jsonLd')) {
+        // Most schemas here have no context, which SeoMetaValidatorReviewTest checks.
+        if (str_starts_with((string) $issue->field, 'jsonLd') && $issue->code !== 'json_ld_missing_context') {
             $issues[] = [$issue->code, $issue->field];
         }
     }
