@@ -83,13 +83,13 @@ $tags = [
 ];
 productSocialAssertSame('the product page', $tags, productSocialTags($product));
 $catalog = ['itemGroupId' => 'mugs', 'gtin' => '4011200296908', 'googleProductCategory' => 'Home & Garden', 'category' => 'Mugs'];
-$sale = ['salePrice' => 1200.5, 'salePriceStart' => '2026-11-20T08:00:30Z', 'salePriceEnd' => '2026-11-30T23:59+02:00'];
+$sale = ['salePrice' => 1200.5, 'salePriceStart' => '2026-11-20T08:00:30Z', 'salePriceEnd' => '2026-11-30T23:59:59+14:00'];
 productSocialAssertSame('a sale and the optional catalog tags', [
     ...array_diff_key($tags, ['product:retailer_item_id' => '']),
     'product:sale_price:amount' => '1200.5',
     'product:sale_price:currency' => 'EGP',
     'product:sale_price_dates:start' => '2026-11-20T08:00+00:00',
-    'product:sale_price_dates:end' => '2026-11-30T23:59+02:00',
+    'product:sale_price_dates:end' => '2026-11-30T23:59+14:00',
     'product:retailer_item_id' => 'mug-1',
     'product:item_group_id' => 'mugs',
     'product:gtin' => '4011200296908',
@@ -107,7 +107,7 @@ productSocialAssertSame('the offer of a sale', [
     'availability' => 'https://schema.org/InStock',
     'itemCondition' => 'https://schema.org/NewCondition',
     'validFrom' => '2026-11-20T08:00:30Z',
-    'priceValidUntil' => '2026-11-30T23:59+02:00',
+    'priceValidUntil' => '2026-11-30T23:59:59+14:00',
     'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'priceType' => 'https://schema.org/StrikethroughPrice', 'price' => '1500.00', 'priceCurrency' => 'EGP'],
 ], $withSale['offers']);
 foreach (['currency' => ['currency' => 'EGP'], 'price' => ['price' => 10]] as $given => $data) {

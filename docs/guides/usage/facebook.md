@@ -112,15 +112,15 @@ echo $page->html;
 The [catalog reference](https://developers.facebook.com/documentation/ads-commerce/catalog/reference) requires the description, URL, image,
 brand, availability, condition, price, and `retailerItemId`. The other keys are optional:
 
-These keys are for the product page presets, not for `offerLanding()` or the items of a list page.
-
 | Key | Use |
 |---|---|
 | `salePrice` | The reduced price. Pass it only while the page shows it, and keep `price` as the price without the discount. The JSON-LD then has the reduced price as the price of the offer, and the old one beside it, [as Google expects](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing). It must be lower than `price`. A price of `0` means no sale |
-| `salePriceStart`, `salePriceEnd` | The start and end of the sale, with a time and an offset such as `+02:00` or `Z`. The tags leave out the seconds |
+| `salePriceStart`, `salePriceEnd` | The start and end of the sale, with a time and an offset such as `+02:00` or `Z`. The tags leave out the seconds. Without a sale, both keys are ignored |
 | `itemGroupId` | One ID for all variants of a product, such as its sizes and colors |
 | `gtin` | The barcode number. Its tag is written only for a value of digits |
 | `googleProductCategory` | The name or ID of a category in the [product taxonomy of Google](https://support.google.com/merchants/answer/6324436). It is not the `category` key, which is your own name for the JSON-LD |
+
+These keys are for the product page presets, not for `offerLanding()` or the items of a list page.
 
 Facebook does not say which price `product:price:amount` has during a sale. This package keeps the full price there, because the
 reference describes a sale price as lower than the full price.
