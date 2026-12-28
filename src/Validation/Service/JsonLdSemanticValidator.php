@@ -51,11 +51,11 @@ final class JsonLdSemanticValidator
     /** Properties that hold only text, a number, a date, or a URL, whatever node they are in. */
     private const TEXT_PROPERTIES = [
         'addressLocality', 'alternateName', 'articleBody', 'articleSection', 'availability', 'bestRating', 'color',
-        'contentUrl', 'cookTime', 'copyrightYear', 'currency', 'email', 'embedUrl', 'gtin', 'gtin12', 'gtin13', 'gtin14', 'gtin8', 'headline',
+        'contentUrl', 'copyrightYear', 'currency', 'email', 'embedUrl', 'gtin', 'gtin12', 'gtin13', 'gtin14', 'gtin8', 'headline',
         'inProductGroupWithID', 'isbn', 'itemCondition', 'latitude', 'longitude', 'mpn', 'name', 'numberOfPages', 'offerCount',
-        'openingHours', 'performTime', 'position',
-        'postalCode', 'prepTime', 'priceCurrency', 'priceRange', 'productGroupID', 'productID', 'ratingCount', 'ratingValue',
-        'reviewBody', 'reviewCount', 'sameAs', 'sku', 'streetAddress', 'telephone', 'totalTime', 'url', 'worstRating',
+        'openingHours', 'position',
+        'postalCode', 'priceCurrency', 'priceRange', 'productGroupID', 'productID', 'ratingCount', 'ratingValue',
+        'reviewBody', 'reviewCount', 'sameAs', 'sku', 'streetAddress', 'telephone', 'url', 'worstRating',
     ];
 
     /**
@@ -121,9 +121,16 @@ final class JsonLdSemanticValidator
     private static function validateLiterals(array $node, string $field, array &$issues): void
     {
         foreach ($node as $property => $value) {
+            $name = $property;
+            $container = is_array($value) ? self::containerKeyword($value) : null;
+            if ($container !== null) {
+                $value = $value[$container];
+                $name .= '.' . $container;
+            }
+
             $isList = is_array($value) && array_is_list($value);
             foreach ($isList ? $value : [$value] as $key => $item) {
-                $itemField = $field . '.' . $property . ($isList ? '.' . $key : '');
+                $itemField = $field . '.' . $name . ($isList ? '.' . $key : '');
                 if (is_float($item) && !is_finite($item)) {
                     self::invalidProperty($issues, $itemField, 'The value is INF or NAN, which JSON cannot hold.');
                     continue;

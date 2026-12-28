@@ -49,6 +49,14 @@ foreach ([
     'other host' => [$unknown, ['@context' => 'https://schema.org.example.com'] + $product],
     'http with a slash' => ['', ['@context' => 'http://schema.org/'] + $product],
     'capital letters' => ['', ['@context' => 'https://Schema.org'] + $product],
+    'number' => [$unknown, ['@context' => 5] + $product],
+    'boolean' => [$unknown, ['@context' => false] + $product],
+    'list without a context' => [$unknown, ['@context' => [null]] + $product],
+    'misspelled in a list' => [$unknown, ['@context' => ['https://shema.org', null]] + $product],
+    'misspelled vocabulary' => [$unknown, ['@context' => ['@vocab' => 'https://shema.org/']] + $product],
+    'own names' => ['', ['@context' => ['name' => 'https://schema.org/name']] + $product],
+    'misspelled in a graph' => ['warning json_ld_unknown_context jsonLd.@graph.0.@context', ['@graph' => [['@context' => 'https://shema.org'] + $product]]],
+    'misspelled in a nested node' => ['warning json_ld_unknown_context jsonLd.offers.@context', ['@context' => 'https://schema.org', 'offers' => ['@context' => 'https://shema.org', '@type' => 'Offer', 'price' => 1]] + $product],
     'list of contexts' => ['', ['@context' => ['https://example.com/context', 'https://schema.org']] + $product],
     'own definitions' => ['', ['@context' => ['@vocab' => 'https://schema.org/']] + $product],
     'full names' => ['', ['@type' => 'https://schema.org/Thing', 'https://schema.org/name' => 'x']],
@@ -72,7 +80,7 @@ $json = static fn(mixed $value): JsonSerializable => new class ($value) implemen
     }
 };
 reviewAssertNode('an object with its own JSON form', '', ['@type' => 'Product', 'name' => $json('Shoes'), 'offers' => $json($offer)]);
-foreach (['duration', 'addressRegion', 'recipeIngredient'] as $property) {
+foreach (['duration', 'cookTime', 'prepTime', 'totalTime', 'performTime', 'addressRegion', 'recipeIngredient'] as $property) {
     reviewAssertNode("a node in {$property}", "warning json_ld_missing_type jsonLd.{$property}.@type", ['@type' => 'Thing', $property => ['name' => 'x']]);
 }
 
@@ -81,6 +89,7 @@ foreach ([1735689600, 1.5, false] as $date) {
     reviewAssertNode('a date that is no text', 'error json_ld_invalid_property jsonLd.datePublished', ['@type' => 'Article', 'datePublished' => $date]);
     reviewAssertNode('a date of an offer that is no text', 'error json_ld_invalid_property jsonLd.validFrom', ['@type' => 'Offer', 'validFrom' => $date]);
 }
+reviewAssertNode('a date in a list', "error json_ld_invalid_property jsonLd.datePublished.@list.0\nerror json_ld_invalid_property jsonLd.dateModified.@set", ['@type' => 'Article', 'datePublished' => ['@list' => [1735689600]], 'dateModified' => ['@set' => 'soon']]);
 reviewAssertNode('a year', '', ['@type' => 'Organization', 'foundingDate' => 1999]);
 reviewAssertNode('a year of an offer', '', ['@type' => 'Offer', 'validFrom' => 2026]);
 
@@ -90,13 +99,36 @@ $openGraph = (new OpenGraphBuilder())->setTitle('T')->setDescription('D')->addIm
 $twitter = (new TwitterCardBuilder())->setCard('summary')->setTitle('T')->setDescription('D');
 reviewAssert('an image from openGraphTags()', '', (new FluentSeoBuilder())->title('T')->description('D')->openGraphTags((new OpenGraphBuilder())->addImage($image)));
 reviewAssert('openGraphTags() without an image', 'warning missing_og_image og:image', (new FluentSeoBuilder())->title('T')->description('D')->openGraphTags((new OpenGraphBuilder())->setFacebookAppId('1')));
-foreach (['builder' => [$openGraph, $twitter], 'tags' => [$openGraph->toArray(), $twitter->toArray()]] as $form => [$og, $card]) {
+$asProperties = static function (OpenGraphBuilder|TwitterCardBuilder $builder): array {
+    return array_map(static fn(array $tag): array => ['property' => $tag['name'], 'content' => $tag['content']], $builder->toArray());
+};
+foreach (['builder' => [$openGraph, $twitter], 'tags' => [$openGraph->toArray(), $twitter->toArray()],
+    'collections' => [$openGraph->toCollection(), $twitter->toCollection()], 'render outputs' => [$openGraph->toRenderOutput(), $twitter->toRenderOutput()],
+    'tag objects' => [$openGraph->toCollection()->all(), $twitter->toCollection()->all()],
+    'property names' => [$asProperties($openGraph), $asProperties($twitter)],
+] as $form => [$og, $card]) {
     reviewAssert("social {$form}", '', ['title' => 'T', 'openGraph' => $og, 'twitter' => $card]);
     reviewAssert("social {$form} in an object", '', (object) ['title' => 'T', 'og' => $og, 'twitter' => $card]);
 }
 reviewAssert('a social image', '', ['title' => 'T', 'openGraph' => ['title' => 'T', 'description' => 'D', 'image' => $image]]);
 reviewAssert('a list of social images', '', ['title' => 'T', 'openGraph' => ['title' => 'T', 'description' => 'D', 'image' => [$image, $image]]]);
 reviewAssert('names of X', '', ['title' => 'T', 'twitter' => ['twitter:card' => 'summary', 'twitter:title' => 'T', 'twitter:description' => 'D']]);
+$meta = ['title' => 'T', 'openGraphTitle' => 'T', 'openGraphDescription' => 'D'];
+reviewAssert('a builder in openGraphTags', '', $meta + ['openGraphTags' => (new OpenGraphBuilder())->addImage($image)]);
+reviewAssert('an image of X in openGraphTags', 'warning missing_og_image og:image', $meta + ['openGraphTags' => [['name' => 'twitter:image', 'content' => 'https://example.com/i.jpg']]]);
+$svg = 'https://example.com/a.svg';
+$card = ['card' => 'summary', 'title' => 'T', 'description' => 'D'];
+foreach ([
+    'text' => $card + ['image' => $svg],
+    'list' => $card + ['image' => ['https://example.com/a.jpg', $svg]],
+    'node' => $card + ['image' => ['url' => $svg]],
+    'builder' => (clone $twitter)->setImage($svg),
+    'tags' => (clone $twitter)->setImage($svg)->toArray(),
+] as $form => $value) {
+    reviewAssert("an SVG image of X as {$form}", 'warning twitter_image_svg twitter.image', ['title' => 'T', 'twitter' => $value]);
+}
+reviewAssert('a relative image of X', 'warning invalid_twitter_image twitter.image', ['title' => 'T', 'twitter' => [...$twitter->toArray(), ['name' => 'twitter:image', 'content' => '/a.jpg']]]);
+reviewAssert('a second image in tags', 'warning og_image_svg og:image', ['title' => 'T', 'openGraph' => [...$openGraph->toArray(), ['name' => 'og:image:url', 'content' => $svg], ['name' => 'og:image:alt', 'content' => 'a']]]);
 reviewAssert('an incomplete builder', "warning missing_og_description og:description\nwarning missing_og_image og:image", ['title' => 'T', 'openGraph' => (new OpenGraphBuilder())->setTitle('T')]);
 reviewAssert('a small image of a builder', "warning og_image_too_small og:image", ['title' => 'T', 'openGraph' => (new OpenGraphBuilder())->setTitle('T')->setDescription('D')->addImage((new SocialImage('https://example.com/i.jpg'))->setWidth(100)->setHeight(100))]);
 
@@ -113,6 +145,7 @@ foreach ([
 ] as [$general, $crawler, $expected]) {
     reviewAssert("googlebot {$crawler} with {$general}", $expected, ['title' => 'T', 'robots' => $general, 'crawlerRobots' => ['googlebot' => $crawler]]);
 }
+reviewAssert('the News crawler', 'warning googlebot_rule_without_effect crawlerRobots.Googlebot-News', ['title' => 'T', 'robots' => 'noindex', 'crawlerRobots' => ['Googlebot-News' => 'index']]);
 reviewAssert('another crawler', '', ['title' => 'T', 'robots' => 'noindex', 'crawlerRobots' => ['bingbot' => 'index']]);
 
 // Hreflang clusters with other spellings of the same URL.
@@ -126,6 +159,18 @@ foreach ([['https://example.com', 'https://Example.com/'], ['https://example.com
     if ($cluster($page, $link) !== []) {
         throw new RuntimeException("Assertion failed: {$page} and {$link} are the same URL.");
     }
+}
+$pages = [
+    new HreflangValidationPageDTO('https://Example.com/a', [new HreflangValidationLinkDTO('en', 'https://example.com/a'), new HreflangValidationLinkDTO('fr', 'https://example.com:443/fr')]),
+    new HreflangValidationPageDTO('https://example.com/fr', [new HreflangValidationLinkDTO('en', 'https://EXAMPLE.com/a'), new HreflangValidationLinkDTO('fr', 'https://example.com/fr')]),
+];
+if ((new GoogleHreflangClusterValidator())->validate(new HreflangValidationClusterDTO($pages))->diagnostics !== []) {
+    throw new RuntimeException('Assertion failed: return links in another spelling are the same.');
+}
+$pages = [new HreflangValidationPageDTO('https://example.com/a', [new HreflangValidationLinkDTO('english!', 'https://Example.com/a')])];
+$codes = array_map(static fn($diagnostic): string => $diagnostic->code, (new GoogleHreflangClusterValidator())->validate(new HreflangValidationClusterDTO($pages))->diagnostics);
+if (in_array('hreflang_self_reference_missing', $codes, true) || $codes === []) {
+    throw new RuntimeException('Assertion failed: a link with a wrong code still points to its own page.');
 }
 if (!in_array('hreflang_self_reference_missing', $cluster('https://example.com/a', 'https://example.com/a/'), true)) {
     throw new RuntimeException('Assertion failed: a trailing slash makes another URL.');

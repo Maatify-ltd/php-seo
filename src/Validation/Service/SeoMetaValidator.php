@@ -311,7 +311,7 @@ final class SeoMetaValidator
 
         self::requireOpenGraphField($issues, $meta, 'og:title', ['openGraphTitle', 'open_graph_title']);
         self::requireOpenGraphField($issues, $meta, 'og:description', ['openGraphDescription', 'open_graph_description']);
-        if (!self::hasOpenGraphImage(SocialTagReader::images(self::value($meta, ['openGraphTags', 'open_graph_tags'])))) {
+        if (!self::hasOpenGraphImage(SocialTagReader::images(self::value($meta, ['openGraphTags', 'open_graph_tags']), 'og'))) {
             self::requireOpenGraphImage($issues, $meta, ['openGraphImage', 'open_graph_image']);
         }
     }
@@ -326,13 +326,15 @@ final class SeoMetaValidator
         $image = is_array($twitter) || is_object($twitter)
             ? self::value($twitter, ['image', 'twitter:image', 'twitterImage', 'twitter_image'])
             : self::value($meta, ['twitterImage', 'twitter_image']);
-        if (is_array($image) || is_object($image)) {
-            $image = self::value($image, ['url']);
-        }
-        if (is_string($image) && !BlankText::isBlank($image) && !HttpUrlValidator::isValid(trim($image))) {
+        $urls = array_map(
+            static fn(mixed $item): mixed => is_array($item) || is_object($item) ? self::value($item, ['url', 'twitter:image']) : $item,
+            is_array($image) && OpenGraphValidationSupport::isImageList($image) ? $image : [$image],
+        );
+        $urls = array_filter($urls, static fn(mixed $url): bool => is_string($url) && !BlankText::isBlank($url));
+        if (array_filter($urls, static fn(string $url): bool => !HttpUrlValidator::isValid(trim($url))) !== []) {
             $issues[] = self::issue('invalid_twitter_image', 'warning', 'twitter:image should be a valid absolute HTTP or HTTPS URL.', 'twitter.image');
         }
-        if (is_string($image) && OpenGraphValidationSupport::isSvg($image)) {
+        if (array_filter($urls, OpenGraphValidationSupport::isSvg(...)) !== []) {
             $issues[] = self::issue('twitter_image_svg', 'warning', 'twitter:image is an SVG file, which X does not support. Use a JPG or PNG image.', 'twitter.image');
         }
         $card = self::stringValue(is_array($twitter) || is_object($twitter)
@@ -526,14 +528,39 @@ final class SeoMetaValidator
             return;
         }
 
-        // A context object can define the names itself, so only text is compared.
+        self::validateContextName($issues, $context, $field);
+    }
+
+    /**
+     * Reports a context that is not Schema.org. A node inside a schema may have its own.
+     *
+     * @param list<SeoValidationIssueDTO> $issues
+     */
+    private static function validateContextName(array &$issues, mixed $context, string $field): void
+    {
+        $issue = self::issue('json_ld_unknown_context', 'warning', 'The @context of the JSON-LD schema is not https://schema.org, so search engines may not read it. Check its spelling.', $field . '.@context');
         foreach (is_array($context) && array_is_list($context) ? $context : [$context] as $item) {
-            if (!is_string($item) || preg_match('#\A\s*https?://(?:www\.)?schema\.org(?:/.*)?\s*\z#i', $item) === 1) {
+            if (self::mayBeSchemaOrgContext($item)) {
                 return;
             }
         }
 
-        $issues[] = self::issue('json_ld_unknown_context', 'warning', 'The @context of the JSON-LD schema is not https://schema.org, so search engines may not read it. Check its spelling.', $field . '.@context');
+        // The schema and its first node are the same array.
+        if (!in_array($issue, $issues, false)) {
+            $issues[] = $issue;
+        }
+    }
+
+    private static function mayBeSchemaOrgContext(mixed $context): bool
+    {
+        // A context can define each name itself. One that only names a vocabulary is like text.
+        if (is_array($context) && isset($context['@vocab']) && array_diff(array_keys($context), ['@vocab', '@language']) === []) {
+            $context = $context['@vocab'];
+        }
+
+        return is_string($context)
+            ? preg_match('#\A\s*https?://(?:www\.)?schema\.org(?:/.*)?\s*\z#i', $context) === 1
+            : is_object($context) || (is_array($context) && $context !== []);
     }
 
     /**
@@ -609,6 +636,10 @@ final class SeoMetaValidator
      */
     private static function validateJsonLdNode(array &$issues, array $node, string $field, bool $isNested = false): void
     {
+        if (isset($node['@context']) && !in_array($node['@context'], ['', []], true)) {
+            self::validateContextName($issues, $node['@context'], $field);
+        }
+
         $hasValidType = array_key_exists('@type', $node) && self::isValidJsonLdType($node['@type']);
         if (!array_key_exists('@type', $node)) {
             $issues[] = self::missingJsonLdType($field, $isNested);

@@ -7,8 +7,11 @@ namespace Maatify\Seo\Validation\Service;
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;
 use Maatify\Seo\Social\Builder\TwitterCardBuilder;
 use Maatify\Seo\Social\ValueObject\SocialImage;
+use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
+use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
+use Maatify\Seo\Social\ValueObject\SocialMetaTag;
 
-/** @internal Reads the social builders of the package, and the tags that their toArray() returns, as named values. */
+/** @internal Reads the social builders of the package, and a set of tags in any of its forms, as named values. */
 final class SocialTagReader
 {
     /**
@@ -31,21 +34,24 @@ final class SocialTagReader
         return $changed === [] ? $meta : [...$values, ...$changed];
     }
 
-    /** @return list<array<string, mixed>> the images in a list of tags, each with its URL as `url` and its other values, such as `alt` */
-    public static function images(mixed $tags): array
+    /**
+     * @param string $network `og` or `twitter`
+     * @return list<array<string, mixed>> the images in a list of tags, each with its URL as `url` and its other values, such as `alt`
+     */
+    public static function images(mixed $tags, string $network): array
     {
         $images = [];
-        foreach (self::isTagList($tags) ? $tags : [] as $tag) {
-            if (preg_match('/\A(?:og|twitter):image(?::(url|secure_url|alt|width|height|type))?\z/', $tag['name'], $parts) !== 1) {
+        foreach (self::tags($tags) ?? [] as [$name, $content]) {
+            if (preg_match("/\\A{$network}:image(?::(url|secure_url|alt|width|height|type))?\\z/", $name, $parts) !== 1) {
                 continue;
             }
 
             $key = $parts[1] ?? 'url';
             $last = array_key_last($images);
-            if ($last === null || $tag['name'] === 'og:image' || ($key === 'url' && isset($images[$last]['url']))) {
-                $images[] = [$key => $tag['content']];
+            if ($last === null || $name === 'og:image' || ($key === 'url' && isset($images[$last]['url']))) {
+                $images[] = [$key => $content];
             } else {
-                $images[$last][$key] = $tag['content'];
+                $images[$last][$key] = $content;
             }
         }
 
@@ -58,36 +64,43 @@ final class SocialTagReader
             return $value->toArray();
         }
 
-        $value = $value instanceof OpenGraphBuilder || $value instanceof TwitterCardBuilder ? $value->toArray() : $value;
-        if (self::isTagList($value)) {
-            $values = [];
-            foreach ($value as $tag) {
-                if (preg_match('/\A(?:og|twitter):image(?::|\z)/', $tag['name']) !== 1) {
-                    $values[$tag['name']] ??= $tag['content'];
-                }
-            }
-
-            $images = self::images($value);
-
-            return $images === [] ? $values : [...$values, 'image' => $images];
+        $tags = self::tags($value);
+        if ($tags === null) {
+            return is_array($value) ? array_map(self::readValue(...), $value) : $value;
         }
 
-        return is_array($value) ? array_map(self::readValue(...), $value) : $value;
+        $values = [];
+        foreach ($tags as [$name, $content]) {
+            if (preg_match('/\A(?:og|twitter):image(?::|\z)/', $name) !== 1) {
+                $values[$name] ??= $content;
+            }
+        }
+
+        $images = [...self::images($value, 'og'), ...self::images($value, 'twitter')];
+
+        return $images === [] ? $values : [...$values, 'image' => $images];
     }
 
-    /** @phpstan-assert-if-true non-empty-list<array{name: string, content: mixed}> $value */
-    private static function isTagList(mixed $value): bool
+    /** @return list<array{string, mixed}>|null the name and the content of each tag, or null when the value is not a set of tags */
+    private static function tags(mixed $value): ?array
     {
-        if (!is_array($value) || $value === [] || !array_is_list($value)) {
-            return false;
+        if ($value instanceof OpenGraphBuilder || $value instanceof TwitterCardBuilder || $value instanceof SocialMetaCollection || $value instanceof SocialMetaRenderOutput) {
+            $value = $value->toArray();
+        } elseif (!is_array($value) || $value === [] || !array_is_list($value)) {
+            return null;
         }
 
+        $tags = [];
         foreach ($value as $tag) {
-            if (!is_array($tag) || !is_string($tag['name'] ?? null) || !array_key_exists('content', $tag)) {
-                return false;
+            $tag = $tag instanceof SocialMetaTag ? $tag->toArray() : $tag;
+            $name = is_array($tag) ? $tag['name'] ?? $tag['property'] ?? null : null;
+            if (!is_array($tag) || !is_string($name) || !array_key_exists('content', $tag)) {
+                return null;
             }
+
+            $tags[] = [$name, $tag['content']];
         }
 
-        return true;
+        return $tags;
     }
 }
