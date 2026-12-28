@@ -15,7 +15,7 @@ use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
  */
 final class RobotsGroupComparison
 {
-    /** Keeps the comparison of a large file under about a second. */
+    /** Keeps the comparison of a large file to a few seconds at most. */
     private const MAX_STEPS = 1_500_000;
 
     /** No real page has a longer address, and long paths would make each comparison slow. */
