@@ -179,6 +179,21 @@ example in the `Sitemap` line of `robots.txt`.
 The renderer serializes the entries it receives. It does not fetch the files,
 publish the index, or confirm that any search engine has processed it.
 
+### Compressed files
+
+A Sitemap file can be compressed with gzip. Compress the XML yourself, and list the file with its `.xml.gz` name in the
+index. The 50 MB limit is for the size before compression:
+
+```php
+use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
+
+$xml = (new SitemapXmlStringRenderer())->renderUrlSet($urls);
+file_put_contents($publicPath . '/sitemap-1.xml.gz', gzencode($xml, 9));
+```
+
+`gzencode()` needs the PHP `zlib` extension. If your server already compresses its
+responses, you do not need this.
+
 ## SitemapGeneratorService
 
 The core `SitemapGeneratorService` remains available. It is responsible for orchestrating sitemap generation logic and returning structured DTOs (`SitemapGenerationResultDTO`), which represents a structural abstraction over the XML data.

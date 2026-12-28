@@ -237,6 +237,8 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** Creating a redirect or an SEO override again after a soft delete now stores the new spelling of its entity type and entity ID, when the database collation matches another spelling.
 - **Changed (breaking):** `FluentSeoBuilder` and `MetaGeneratorService` leave out `og:image:alt` and `twitter:image:alt` when the page has no image.
 - **Changed (breaking):** For classes that use the trait `HasTypedValueNormalization`, such as your own builders: its protected methods `normalizeTypedValue()` and `defaultTypedValue()` also take and return a `JsonLdBuilderInterface`. A class that overrides one needs the new signature.
+- **Added:** `FluentSeoBuilder::favicon()` and `siteVerification()` write the icon of the site and the tags that prove its ownership, such as `google-site-verification`. `MetaTagsDTO` has the new `faviconUrl` and `siteVerifications` values, so its JSON has the new keys `favicon_url` and `site_verifications`.
+- **Added:** `setSpeakable()` on `ArticleJsonLdBuilder` and `WebPageJsonLdBuilder` names the parts of a page that a voice assistant can read aloud.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

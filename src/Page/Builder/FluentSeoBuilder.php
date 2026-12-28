@@ -45,7 +45,11 @@ final class FluentSeoBuilder
     private ?string $twitterSite = null;
     private ?string $twitterCreator = null;
     private ?string $twitterImageAlt = null;
+    private ?string $faviconUrl = null;
     private bool $useSocialDefaults = true;
+
+    /** @var list<array{name: string, content: string}> */
+    private array $siteVerifications = [];
 
     /** @var list<JsonLdSchemaDTO> */
     private array $schemas = [];
@@ -216,6 +220,39 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** Writes the icon of the site. The URL can be a path, such as `/favicon.ico`. Google reads it from the home page. */
+    public function favicon(?string $url): self
+    {
+        $this->faviconUrl = $url === null ? null : BlankText::trimUrl($url);
+
+        return $this;
+    }
+
+    /**
+     * Writes a tag that proves to a search engine that you own the site, such as `google-site-verification` or `msvalidate.01`.
+     * A second token for the same name is added, because each owner of a site has their own.
+     *
+     * @param string $token only the `content` value of the tag that the search engine gives you
+     */
+    public function siteVerification(string $name, string $token): self
+    {
+        $tag = ['name' => BlankText::trimUrl($name), 'content' => BlankText::trimUrl($token)];
+        foreach (['name' => $tag['name'], 'token' => $tag['content']] as $field => $value) {
+            if ($value === '') {
+                throw SeoInvalidArgumentException::emptyField($field);
+            }
+            if (strpbrk($value, '<>"') !== false) {
+                throw SeoInvalidArgumentException::invalidValue($field, 'must be only the value, not the whole tag.');
+            }
+        }
+
+        if (!in_array($tag, $this->siteVerifications, true)) {
+            $this->siteVerifications[] = $tag;
+        }
+
+        return $this;
+    }
+
     /**
      * Adds one language version of the page, such as `ar-EG`, or `x-default` for visitors of any other language.
      * A second URL for the same code replaces the first. Google expects the page itself among its versions.
@@ -342,6 +379,8 @@ final class FluentSeoBuilder
             twitterSite: $this->twitterSite,
             twitterCreator: $this->twitterCreator,
             twitterImageAlt: $hasTwitterImage ? $twitterImageAlt : null,
+            faviconUrl: $this->faviconUrl,
+            siteVerifications: $this->siteVerifications,
         );
     }
 

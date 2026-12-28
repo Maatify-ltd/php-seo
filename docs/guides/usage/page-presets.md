@@ -203,7 +203,9 @@ this serialized payload for the exact command above:
     "open_graph_image_alt": null,
     "twitter_site": null,
     "twitter_creator": null,
-    "twitter_image_alt": null
+    "twitter_image_alt": null,
+    "favicon_url": null,
+    "site_verifications": []
   },
   "schemas": [
     {

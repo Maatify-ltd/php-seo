@@ -401,6 +401,20 @@ $article = ArticleJsonLdBuilder::newsArticle()
     ]);
 ```
 
+## Parts to read aloud
+
+`setSpeakable()` on `ArticleJsonLdBuilder` and `WebPageJsonLdBuilder` names the parts that a voice assistant can read
+aloud, as CSS selectors. Google offers this as a beta, for English content in the United States
+([speakable](https://developers.google.com/search/docs/appearance/structured-data/speakable)):
+
+```php
+use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
+
+$article = ArticleJsonLdBuilder::newsArticle()
+    ->setHeadline('A short report')
+    ->setSpeakable(['.headline', '.summary']);
+```
+
 ## Using a raw associative array
 
 ```php

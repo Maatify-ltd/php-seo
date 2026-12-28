@@ -61,6 +61,8 @@ Once the final values are resolved, `MetaGeneratorService` populates `MetaTagsDT
 | `twitterSite` | `social.twitterSite` |
 | `twitterCreator` | `social.twitterCreator` |
 | `twitterImageAlt` | `social.imageAlt`, or `null` without `social.imageUrl` |
+| `faviconUrl` | `null` |
+| `siteVerifications` | an empty list |
 
 ## Public DTO Shape
 
@@ -85,6 +87,8 @@ The serialized keys of `MetaTagsDTO` are:
 - `twitter_site`
 - `twitter_creator`
 - `twitter_image_alt`
+- `favicon_url`
+- `site_verifications`
 
 ## Explicit Non-Goals
 
