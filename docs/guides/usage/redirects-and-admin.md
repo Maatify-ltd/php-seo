@@ -383,7 +383,8 @@ to expose its result.
 `export()` throws `SeoInvalidArgumentException` for a row that the import would refuse, so a backup cannot fail only when you
 restore it. To back up all records, read the two tables with your own SQL and pass the rows. The values may be integers or
 their text, as PDO returns them, and a key that is no column of the table throws. The error names the wrong rows with their `id`, 20
-at most. Repair or delete those rows, for example a `301` without a target, and export again:
+at most. Repair or delete those rows, for example a `301` without a target, and export again
+until no error is left:
 
 ```php
 $rows = static fn(string $table): array => $pdo->query("SELECT * FROM {$table}")->fetchAll(PDO::FETCH_ASSOC);

@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 - **Changed (breaking):** The tables now compare entity IDs and redirect slugs exactly (`utf8mb4_bin`). IDs such as `aB3xK9` and `Ab3Xk9` shared one record before, so one page got the title of another. Run the `ALTER TABLE` statements in the [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md#change-the-tables).
 - **Fixed:** A blank URL from `HostUrlGeneratorInterface` no longer gives a redirect to an empty address. The decision then has no `targetUrl`.
-- **Changed (breaking):** `RedirectManagerService` throws for a target URL that is not an absolute HTTP or HTTPS URL, as `MetaGeneratorService` does. `CreateRedirectCommand` throws for a value of only non-breaking spaces.
+- **Changed (breaking):** `RedirectManagerService` throws for a target URL that is not an absolute HTTP or HTTPS URL, as `MetaGeneratorService` does. The commands and the import of redirects and overrides refuse a type, ID, or slug of only non-breaking spaces.
 - **Changed (breaking):** `ResolveRedirectCommand` accepts a blank slug or path, because a visitor can request one. A value that is blank, not UTF-8, or too long finds no redirect.
 - **Changed (breaking):** `SeoMetadataExporter` throws for a row that `SeoMetadataImporter` would refuse, and for an unknown key. The error lists the wrong rows with their `id`. It converts an integer entity ID to text, and a language ID or status in text to an integer.
 - **Changed (breaking):** The PDO repositories throw `SeoConfigurationException` for a connection with `PDO::CASE_UPPER`. Records were empty before.

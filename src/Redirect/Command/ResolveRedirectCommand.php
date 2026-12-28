@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Redirect\Command;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /**
@@ -20,7 +21,7 @@ final readonly class ResolveRedirectCommand
         public string $requestedSlug,
         public ?string $requestedPath = null,
     ) {
-        if (trim($this->entityType) === '') {
+        if (BlankText::isBlank($this->entityType)) {
             throw SeoInvalidArgumentException::emptyField('entityType');
         }
         if ($this->languageId < 1) {

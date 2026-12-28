@@ -11,9 +11,12 @@ use Maatify\Seo\MetadataTransfer\Service\SeoMetadataExporter;
 use Maatify\Seo\MetadataTransfer\Service\SeoMetadataImporter;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\ResolveRedirectCommand;
+use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
+use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;
 use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
 use Maatify\Seo\Redirect\Service\RedirectManagerService;
 use Maatify\Seo\Redirect\Service\RedirectQueryService;
+use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Repository\Pdo\PdoSeoOverrideRepository;
 
 function transferAssertSame(string $label, mixed $expected, mixed $actual): void
@@ -67,6 +70,16 @@ foreach (['entityType' => ["\u{A0}", '/a', 'page', '7'], 'requestedSlug' => ['pa
     transferAssertThrows("blank {$field}", SeoInvalidArgumentException::class, $field, static fn() => new CreateRedirectCommand($type, 1, $slug, $targetType, $targetId));
 }
 
+foreach ([
+    'targetEntityId' => static fn() => new UpdateRedirectCommand(1, 'page', "\u{A0}", 301),
+    'targetEntityType' => static fn() => new UpdateRedirectCommand(1, "\u{A0}", '7', 301),
+    'entityId' => static fn() => new CreateSeoOverrideCommand('page', "\u{A0}", 1, 'T', null),
+    'entityType' => static fn() => new CreateSeoOverrideCommand("\u{A0}", '7', 1, 'T', null),
+    'requestedSlug' => static fn() => new CreateAdminRedirectCommand('page', 1, "\u{A0}", 'page', '7'),
+] as $field => $call) {
+    transferAssertThrows("blank {$field} of another command", SeoInvalidArgumentException::class, $field, $call);
+}
+
 // MySQL cannot compare such a text, so the lookup must not reach the table, even when a record is there.
 $insert = $pdo->prepare("INSERT INTO maa_seo_redirects (entity_type, language_id, requested_slug, target_entity_type, target_entity_id, http_status) VALUES ('page', 1, ?, 'page', '7', 301)");
 foreach (["\xFF", str_repeat('a', 256)] as $slug) {
@@ -108,6 +121,7 @@ foreach ([
     'status' => ['redirects[0]', [], [['http_status' => 308] + $redirect]],
     'IDs of all wrong rows' => ['(id 8) ', [], [$redirect, ['id' => '8', 'http_status' => 308] + $redirect, ['id' => 9, 'target_entity_id' => null] + $redirect]],
     'last wrong row' => ['(id 9)', [], [$redirect, ['id' => '8', 'http_status' => 308] + $redirect, ['id' => 9, 'target_entity_id' => null] + $redirect]],
+    'ID of a wrong override' => ['entity_id must be a non-empty string. (id 7)', [['id' => 7, 'entity_id' => "\u{A0}"] + $override], [['id' => 99] + $redirect]],
     'many problems' => [' And 5 more.', [], array_fill(0, 25, ['http_status' => 308] + $redirect)],
 ] as $label => [$message, $overrides, $redirects]) {
     transferAssertThrows($label, SeoInvalidArgumentException::class, $message, static fn() => $exporter->export($overrides, $redirects));
