@@ -17,6 +17,9 @@ final class CanonicalUrlBuilder
     /** @var array<string, string|int|float|bool|null> */
     private array $queryParams = [];
 
+    /** @var list<string>|null */
+    private ?array $allowedKeys = null;
+
     public function __construct(?string $baseUrl = null)
     {
         $this->baseUrl = $baseUrl;
@@ -68,12 +71,14 @@ final class CanonicalUrlBuilder
     }
 
     /**
-     * Removes every query parameter that is not in the list.
+     * Removes every query parameter that is not in the list, also from the query of the path and of the base URL.
+     * A parameter that you set after this call stays.
      *
      * @param list<string> $allowedKeys
      */
     public function preserveQueryParams(array $allowedKeys): static
     {
+        $this->allowedKeys = $allowedKeys;
         $allowed = array_flip($allowedKeys);
 
         $this->queryParams = array_filter(
@@ -85,10 +90,13 @@ final class CanonicalUrlBuilder
         return $this;
     }
 
-    /** Returns the URL, or an empty string when no part is set. A null parameter is left out. */
+    /**
+     * Returns the URL, or an empty string when no part is set. A null parameter is left out.
+     * A parameter that you set replaces one with the same name in the path or the base URL.
+     */
     public function build(): string
     {
-        $url = $this->buildUrlWithoutQueryString();
+        $url = $this->withoutDroppedParameters($this->buildUrlWithoutQueryString());
         $queryString = http_build_query($this->normalizedQueryParams(), '', '&', PHP_QUERY_RFC3986);
 
         return self::withQuery($url, $queryString);
@@ -136,6 +144,26 @@ final class CanonicalUrlBuilder
         $url = self::withQuery(rtrim($base, '/') . '/' . ltrim($this->path, '/'), $query);
 
         return $fragment === '' || str_contains($url, '#') ? $url : $url . '#' . $fragment;
+    }
+
+    private function withoutDroppedParameters(string $url): string
+    {
+        $parts = explode('#', $url, 2);
+        [$address, $query] = explode('?', $parts[0], 2) + [1 => ''];
+        $set = $this->normalizedQueryParams();
+        $kept = array_filter(explode('&', $query), function (string $parameter) use ($set): bool {
+            // `size[]` and `size[0]` belong to the parameter `size`.
+            $name = urldecode(explode('=', $parameter, 2)[0]);
+            $names = [$name, explode('[', $name, 2)[0]];
+
+            return array_intersect($names, array_map(strval(...), array_keys($set))) === []
+                && ($this->allowedKeys === null || array_intersect($names, $this->allowedKeys) !== []);
+        });
+        if (count($kept) === substr_count($query, '&') + 1) {
+            return $url;
+        }
+
+        return $address . ($kept === [] ? '' : '?' . implode('&', $kept)) . (isset($parts[1]) ? '#' . $parts[1] : '');
     }
 
     private static function withQuery(string $url, string $query): string

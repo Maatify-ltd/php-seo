@@ -76,6 +76,16 @@ final class Rfc9309RobotsValidator
                 continue;
             }
 
+            if (str_contains($record['value'], ' ')) {
+                $diagnostics[] = self::diagnostic(
+                    'robots_rfc9309_path_space_unencoded',
+                    'path',
+                    $record['line'],
+                    'A rule path has a raw space, so it does not match the encoded URL. Write %20 instead.',
+                );
+                continue;
+            }
+
             if (str_starts_with($record['value'], '*')) {
                 $diagnostics[] = self::diagnostic(
                     'robots_rfc9309_leading_wildcard_compatibility',

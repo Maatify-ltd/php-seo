@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Redirect\Service;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Contract\HostUrlGeneratorInterface;
 use Maatify\Seo\Exception\SeoConfigurationException;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
@@ -115,7 +116,11 @@ final readonly class RedirectManagerService
 
     private function findRedirect(ResolveRedirectCommand $command): ?RedirectDTO
     {
-        $requested = array_filter([$this->normalizeNullableString($command->requestedPath), trim($command->requestedSlug)], is_string(...));
+        // The values come from a visitor. No record has a blank slug, one that is not UTF-8, or one with more characters.
+        $requested = array_filter(
+            array_map($this->normalizeNullableString(...), [$command->requestedPath, $command->requestedSlug]),
+            static fn(?string $value): bool => $value !== null && preg_match('/\A.{1,255}\z/su', $value) === 1,
+        );
         foreach (array_unique($requested) as $value) {
             try {
                 return $this->redirectQueryService->getActiveByRequestedSlug($command->entityType, $command->languageId, $value);
@@ -133,21 +138,16 @@ final readonly class RedirectManagerService
             return null;
         }
 
-        return $this->urlGenerator->generateEntityUrl(
+        return $this->normalizeNullableString($this->urlGenerator->generateEntityUrl(
             $redirect->targetEntityType,
             $redirect->targetEntityId,
             $redirect->languageId,
             null,
-        );
+        ));
     }
 
     private function normalizeNullableString(?string $value): ?string
     {
-        if ($value === null) {
-            return null;
-        }
-
-        $trimmed = trim($value);
-        return $trimmed === '' ? null : $trimmed;
+        return $value === null || BlankText::isBlank($value) ? null : trim($value);
     }
 }

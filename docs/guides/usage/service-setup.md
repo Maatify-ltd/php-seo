@@ -105,7 +105,7 @@ echo (new SeoHeadHtmlRenderer())->renderPayload($payload);
 
 ## 6. Send a redirect
 
-Save a redirect when a URL changes:
+Save a redirect when a URL changes. [Save and look up the same form of the path](redirects-and-admin.md#redirect-resolution):
 
 ```php
 $redirectManager->recordPermanentRedirect('product', 1, 'old-shoes', 'product', '42');
@@ -123,7 +123,7 @@ if ($decision->shouldRedirect && $decision->targetUrl !== null) {
     exit;
 }
 
-http_response_code($decision->httpStatus ?? 404); // 410 for a page that is gone
+http_response_code($decision->httpStatus === 410 ? 410 : 404); // also 404 when the target has no URL
 ```
 
 The package returns the decision and never sends it. In a framework, return its own redirect response with the same two values.

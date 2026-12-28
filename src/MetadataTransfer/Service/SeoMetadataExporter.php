@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\MetadataTransfer\Service;
 
+use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\MetadataTransfer\DTO\SeoMetadataExportDTO;
 use Maatify\Seo\Redirect\DTO\RedirectDTO;
@@ -12,20 +13,35 @@ use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 /** Exports SEO overrides and redirects as data or JSON. It does not read the database, so pass the records to it. */
 final class SeoMetadataExporter
 {
+    private const KEYS = [
+        'seo_overrides' => ['id', 'entity_type', 'entity_id', 'language_id', 'meta_title', 'meta_description', 'created_at', 'updated_at', 'deleted_at'],
+        'redirects' => ['id', 'entity_type', 'language_id', 'requested_slug', 'target_entity_type', 'target_entity_id', 'http_status', 'created_at', 'deleted_at'],
+    ];
+
     /**
-     * Puts both kinds of records in one export. Accepts the DTOs of the query services, or arrays with the same keys.
+     * Puts both kinds of records in one export. Accepts the DTOs of the query services, or arrays with the same keys, such
+     * as rows that you read from the tables. An ID or a number may be an integer or its text.
      *
      * @param list<SeoOverrideDTO|array<string, mixed>> $seoOverrides
      * @param list<RedirectDTO|array<string, mixed>> $redirects
+     * @throws SeoInvalidArgumentException When the importer would refuse a row.
      */
     public function export(array $seoOverrides = [], array $redirects = []): SeoMetadataExportDTO
     {
-        return new SeoMetadataExportDTO(
+        $export = new SeoMetadataExportDTO(
             SeoMetadataExportDTO::SCHEMA_VERSION,
             gmdate('c'),
             $this->normalizeSeoOverrides($seoOverrides),
             $this->normalizeRedirects($redirects),
         );
+
+        // A backup must not fail only when it is restored.
+        $errors = (new SeoMetadataImporter())->importArray($export->toArray(), true)->errors;
+        if ($errors !== []) {
+            throw SeoInvalidArgumentException::invalidValue('export', 'The import would refuse it: ' . $errors[0] . (count($errors) > 1 ? ' (and ' . (count($errors) - 1) . ' more)' : ''));
+        }
+
+        return $export;
     }
 
     /** @param list<SeoOverrideDTO|array<string, mixed>> $seoOverrides */
@@ -111,7 +127,10 @@ final class SeoMetadataExporter
         return $normalized;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param 'seo_overrides'|'redirects' $section
+     * @return array<string, mixed>
+     */
     private function normalizeSerializableOutput(mixed $value, string $section): array
     {
         if (!is_array($value)) {
@@ -121,19 +140,25 @@ final class SeoMetadataExporter
         return $this->normalizeArrayRow($value, $section);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param 'seo_overrides'|'redirects' $section
+     * @return array<string, mixed>
+     */
     private function normalizeArrayRow(mixed $row, string $section): array
     {
         if (!is_array($row)) {
             throw SeoInvalidArgumentException::invalidValue($section, 'Expected a list of DTOs and arrays, ' . get_debug_type($row) . ' given.');
         }
 
+        OptionNames::requireKnown($row, self::KEYS[$section], 'key');
         $normalized = [];
         foreach ($row as $key => $value) {
-            if (!is_string($key)) {
-                throw SeoInvalidArgumentException::invalidValue($section, 'Export rows must use string keys.');
+            if (is_int($value) && in_array($key, ['entity_id', 'target_entity_id'], true)) {
+                $value = (string) $value;
+            } elseif (is_string($value) && in_array($key, ['id', 'language_id', 'http_status'], true) && preg_match('/\A[1-9]\d{0,17}\z/', $value) === 1) {
+                $value = (int) $value;
             }
-            $normalized[$key] = $value;
+            $normalized[(string) $key] = $value;
         }
 
         return $normalized;

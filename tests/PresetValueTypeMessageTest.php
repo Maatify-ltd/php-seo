@@ -65,12 +65,12 @@ $wrongTypes = [
     ['service.areaServed', 'a string or an associative array, list given', $service(['x'])],
     ['business.address', 'an associative array, string given', $address('Cairo')],
     ['business.address', 'an associative array, list given', $address(['Cairo'])],
-    ['items', 'a string or an associative array, int given', $items([5])],
-    ['items', 'a string or an associative array, list given', $items([['https://example.com/mug']])],
-    ['items', 'a string or an associative array, ' . ProductJsonLdBuilder::class . ' given', $items([new ProductJsonLdBuilder()])],
+    ['items[0]', 'a string or an associative array, int given', $items([5])],
+    ['items[0]', 'a string or an associative array, list given', $items([['https://example.com/mug']])],
+    ['items[0]', 'a string or an associative array, ' . ProductJsonLdBuilder::class . ' given', $items([new ProductJsonLdBuilder()])],
     ['author.name', 'a string, array given', static fn() => ContentSeoPresetFactory::authorPage('Sara', null, ['name' => []])],
-    ['items.url', 'a string, int given', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => 5]])],
-    ['items.name', 'a string, int given', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => 'https://example.com/mug', 'name' => 5]])],
+    ['items[0].url', 'a string, int given', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => 5]])],
+    ['items[0].name', 'a string, int given', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => 'https://example.com/mug', 'name' => 5]])],
     ['robots', 'a string, a list of strings, or a MetaRobotsBuilder, int given', static fn() => SeoPagePresetFactory::generic('Mug', null, ['robots' => 5])],
     ['robots', 'a string, a list of strings, or a MetaRobotsBuilder, bool given', static fn() => EcommerceSeoPresetFactory::searchResults('Mugs', null, [], ['robots' => false])],
     ['canonicalUrl', 'a string, int given', static fn() => SeoPagePresetFactory::generic('Mug', null, ['canonicalUrl' => 5])],
@@ -82,7 +82,7 @@ foreach ($wrongTypes as [$field, $reason, $callback]) {
 
 foreach (['', null] as $empty) {
     presetTypeAssertError('an empty value', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [product.name] must not be empty.', presetTypeProduct(['name' => $empty]));
-    presetTypeAssertError('an empty item URL', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items.url] must not be empty.', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => $empty]]));
+    presetTypeAssertError('an empty item URL', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items[0].url] must not be empty.', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => $empty]]));
 }
 
 foreach (['offer.seller' => presetTypeOffer(['seller' => []]), 'service.areaServed' => $service([]), 'business.address' => $address(null)] as $field => $callback) {
@@ -90,9 +90,9 @@ foreach (['offer.seller' => presetTypeOffer(['seller' => []]), 'service.areaServ
 }
 
 foreach (['', ' '] as $blank) {
-    presetTypeAssertError('a blank item', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items] must not be empty.', $items(['https://example.com/mug', $blank]));
-    presetTypeAssertError('a blank item URL', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items.url] must not be empty.', $items([['url' => $blank]]));
-    presetTypeAssertError('a blank item name', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items.name] must not be empty.', $items([['url' => 'https://example.com/mug', 'name' => $blank]]));
+    presetTypeAssertError('a blank item', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items[1]] must not be empty.', $items(['https://example.com/mug', $blank]));
+    presetTypeAssertError('a blank item URL', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items[0].url] must not be empty.', $items([['url' => $blank]]));
+    presetTypeAssertError('a blank item name', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items[0].name] must not be empty.', $items([['url' => 'https://example.com/mug', 'name' => $blank]]));
 }
 if (str_contains(SeoPagePresetFactory::category('Mugs', null, [['url' => 'https://example.com/mug', 'name' => null]])->html, '"name":null')) {
     fwrite(STDERR, "Assertion failed: a null item name is left out\n");

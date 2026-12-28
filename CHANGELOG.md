@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+- **Changed (breaking):** The tables now compare entity IDs and redirect slugs exactly (`utf8mb4_bin`). IDs such as `aB3xK9` and `Ab3Xk9` shared one record before, so one page got the title of another. Run the `ALTER TABLE` statements in the [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md#change-the-tables).
+- **Fixed:** A blank URL from `HostUrlGeneratorInterface` no longer gives a redirect to an empty address. The decision then has no `targetUrl`.
+- **Changed (breaking):** `ResolveRedirectCommand` accepts a blank slug or path, because a visitor can request one. A value that is blank, not UTF-8, or too long finds no redirect.
+- **Changed (breaking):** `SeoMetadataExporter` throws for a row that `SeoMetadataImporter` would refuse, and for an unknown key. It converts an integer entity ID to text, and a language ID or status in text to an integer.
+- **Changed (breaking):** The PDO repositories throw `SeoConfigurationException` for a connection with `PDO::CASE_UPPER`. Records were empty before.
+- **Fixed:** `SeoMetadataImporter::importJson()` reads a file that starts with a byte order mark.
+- **Fixed:** `RobotsTxtRenderer` now writes a space in a path as `%20`. Crawlers compare the encoded URL, so a rule with a raw space blocked nothing.
+- **Added:** `Rfc9309RobotsValidator` reports a raw space in a path as `robots_rfc9309_path_space_unencoded` (error).
+- **Changed (breaking):** Hreflang links now throw `SeoInvalidArgumentException` for text that is no language tag, such as `arabic`, as sitemaps do. It was written to the page.
+- **Fixed:** `zh_Hant_TW` and other hreflang codes with an underscore and a script now become `zh-Hant-TW`, not `zh-HANT-TW`. A page with both spellings could keep the old URL or get two links for one language.
+- **Changed (breaking):** `CanonicalUrlBuilder::preserveQueryParams()` and the `allowedQueryParams` option now also filter the query inside the path and the base URL, so tracking parameters there are removed. A parameter that you set replaces one with the same name in the path or the base URL.
+- **Fixed:** Page presets now round a calculated price, such as `0.1 + 0.2`, also in the JSON-LD. It was `0.3` in the tags and `0.30000000000000004` in the JSON-LD.
+- **Changed (breaking):** List page presets, such as `categoryListing()`, now throw when the items hold a page option such as `canonicalUrl`. The option was read as an item, so the page had no canonical.
+- **Fixed:** Preset errors now name the wrong entry of `hreflang` and of a list page, such as `items[1].name`.
+- **Fixed:** Sitemap generation needs less memory for many entries with alternates, because it writes one entry at a time.
 - **Changed (breaking):** `SeoMetaValidator` now reports a JSON-LD schema without `@context` as `json_ld_missing_context` (error), and one whose context is not Schema.org, such as a misspelled URL, as `json_ld_unknown_context` (warning). Such a schema had a score of 100, although search engines cannot read it.
 - **Changed (breaking):** JSON-LD validation now reports a date that is a number or a boolean, such as a Unix timestamp, in every node, also inside `@list` and `@set`. It did so only in an offer. A year such as `1999` is accepted.
 - **Added:** `SeoMetaValidator` reports `index` or `follow` in the `googlebot` or `googlebot-news` tag as `googlebot_rule_without_effect` when the general tag has `noindex` or `nofollow`.

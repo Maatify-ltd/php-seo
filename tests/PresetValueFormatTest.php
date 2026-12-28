@@ -22,7 +22,7 @@ function presetValueFormatBuild(string $preset, array $data): void
         'offer' => EcommerceSeoPresetFactory::offerLanding('Mug', null, $data),
         'article' => ContentSeoPresetFactory::blogPost('News', null, $data + ['author' => 'Sara', 'datePublished' => '2026-01-01']),
         'business' => LocalBusinessSeoPresetFactory::locationPage('Shop', null, ['name' => 'Shop', 'telephone' => '1'] + $data),
-        'items' => SeoPagePresetFactory::category('Mugs', null, [isset($data['item']) && is_string($data['item']) ? $data['item'] : $data]),
+        'items[0]' => SeoPagePresetFactory::category('Mugs', null, [isset($data['item']) && is_string($data['item']) ? $data['item'] : $data]),
         default => SeoPagePresetFactory::generic('Page', null, $data),
     };
 }
@@ -38,8 +38,8 @@ $cases = [
     ['article.dateModified', 'dateModified', ['01/02/2026'], ['2026-01-31']],
     ['article.image', 'image', ['/a.jpg'], ['https://example.com/a.jpg']],
     ['business.logo', 'logo', ['/a.png'], ['https://example.com/a.png']],
-    ['items', 'item', ['/mug', 'mug', 'javascript:alert(1)'], ['https://example.com/mug', 'https://example.com/كوب']],
-    ['items.url', 'url', ['/mug', 'https://example.com/a mug'], ['https://example.com/mug']],
+    ['items[0]', 'item', ['/mug', 'mug', 'javascript:alert(1)'], ['https://example.com/mug', 'https://example.com/كوب']],
+    ['items[0].url', 'url', ['/mug', 'https://example.com/a mug'], ['https://example.com/mug']],
     ['breadcrumbs[0].url', 'breadcrumbs', [[['name' => 'Home', 'url' => '/']], [['name' => 'Home', 'url' => 'example.com']]], [[['name' => 'Home', 'url' => 'https://example.com']], [['name' => 'Home', 'url' => null]]]],
     ['imageUrl', 'imageUrl', ['/a.jpg'], ['https://example.com/a.jpg', ' ']],
 ];
