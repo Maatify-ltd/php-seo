@@ -24,6 +24,8 @@ use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
+use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
 
 function jsonLdValueListAssertSame(string $label, mixed $expected, mixed $actual): void
 {
@@ -386,6 +388,16 @@ jsonLdValueListAssertSame('and so do those of a page payload', $articleScript . 
 $named = new SeoPagePayloadDTO($metaTags, ['main' => $article, 'extra' => $product]);
 jsonLdValueListAssertSame('schemas of a page payload with names as keys get a script each', $articleScript . "\n" . $productScript, $headRenderer->renderPayloadDto($named)->jsonLdHtml);
 jsonLdValueListAssertSame('and the same in one string', $headRenderer->renderPayloadDto($named)->fullHtml, $headRenderer->renderPayload($named));
+$jsonLdFields = static function (mixed $schemas): array {
+    $issues = array_filter((new SeoMetaValidator())->validate(['title' => 'Page', 'schemas' => $schemas])->issues, static fn(SeoValidationIssueDTO $issue): bool => str_starts_with((string) $issue->field, 'jsonLd'));
+
+    return array_values(array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->code . ' ' . $issue->field, $issues));
+};
+$webPage = ['@context' => 'https://schema.org', '@type' => 'WebPage', 'name' => 'Page'];
+jsonLdValueListAssertSame('the validator reads schemas with gaps in the keys as a list', [], $jsonLdFields([1 => $webPage, 4 => new JsonLdSchemaDTO($webPage)]));
+jsonLdValueListAssertSame('and names an entry by its own key', ['json_ld_missing_type jsonLd.4.@type'], $jsonLdFields([1 => $webPage, 4 => ['@context' => 'https://schema.org', 'name' => 'Page']]));
+// @phpstan-ignore-next-line argument.type (a schema has names as keys, but nothing stops other keys)
+jsonLdValueListAssertSame('one schema with such keys has no type, as in its script', ['json_ld_missing_type jsonLd.@type'], $jsonLdFields(new JsonLdSchemaDTO([1 => $webPage])));
 jsonLdValueListAssertSame('one schema array stays one script', $articleScript, $scriptRenderer->render(['@type' => 'Article']));
 
 $offers = ['a' => ['@type' => 'Offer', 'price' => 1], 'b' => ['@type' => 'Offer', 'price' => 2]];
