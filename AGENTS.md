@@ -1,4 +1,4 @@
-# Maatify/php-seo — تعليمات الوكيل
+# Maatify-ltd/php-seo — تعليمات الوكيل
 
 ## مرجع المعايير
 

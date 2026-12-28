@@ -3,6 +3,7 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+- **Changed:** The repository moved to `https://github.com/Maatify-ltd/php-seo`. The Composer package is still `maatify/php-seo`, and old links redirect to the new address.
 - **Changed (breaking):** The tables now compare entity IDs and redirect slugs exactly (`utf8mb4_bin`). IDs such as `aB3xK9` and `Ab3Xk9` shared one record before, so one page got the title of another. Run the `ALTER TABLE` statements in the [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md#change-the-tables).
 - **Fixed:** A blank URL from `HostUrlGeneratorInterface` no longer gives a redirect to an empty address. The decision then has no `targetUrl`.
 - **Changed (breaking):** `RedirectManagerService` throws for a target URL that is not an absolute HTTP or HTTPS URL, as `MetaGeneratorService` does. The commands and the import refuse an entity type, ID, or slug of only non-breaking spaces. `GenerateMetaTagsCommand` also refuses an empty slug, as `RenderSeoPageCommand` does; pass `null` for a page without one.
@@ -383,6 +384,6 @@ All notable changes to this project will be documented in this file.
 - **Added:** Phase 2A (Schema) including `maa_seo_slug_history`, `maa_seo_redirects`, and `maa_seo_overrides` tables.
 - Initial foundational release (Phase 1).
 
-[Unreleased]: https://github.com/Maatify/php-seo/compare/v1.0.0-rc.2...HEAD
-[1.0.0-rc.2]: https://github.com/Maatify/php-seo/releases/tag/v1.0.0-rc.2
-[1.0.0-rc.1]: https://github.com/Maatify/php-seo/releases/tag/v1.0.0-rc.1
+[Unreleased]: https://github.com/Maatify-ltd/php-seo/compare/v1.0.0-rc.2...HEAD
+[1.0.0-rc.2]: https://github.com/Maatify-ltd/php-seo/releases/tag/v1.0.0-rc.2
+[1.0.0-rc.1]: https://github.com/Maatify-ltd/php-seo/releases/tag/v1.0.0-rc.1

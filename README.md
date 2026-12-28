@@ -12,7 +12,7 @@
 [![Version](https://img.shields.io/badge/Version-1.0.0--rc.2-blue)](https://packagist.org/packages/maatify/php-seo)
 [![PHP](https://img.shields.io/badge/PHP-%5E8.2-8892BF)](composer.json)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![PHPStan](https://img.shields.io/badge/PHPStan-Level%20Max-4E8CAE)](https://github.com/Maatify/php-seo/blob/main/docs/CI.md)
+[![PHPStan](https://img.shields.io/badge/PHPStan-Level%20Max-4E8CAE)](https://github.com/Maatify-ltd/php-seo/blob/main/docs/CI.md)
 
 [![Packagist](https://img.shields.io/badge/Packagist-maatify%2Fphp--seo-F28D1A)](https://packagist.org/packages/maatify/php-seo)
 [![Monthly Downloads](https://img.shields.io/packagist/dm/maatify/php-seo)](https://packagist.org/packages/maatify/php-seo)
@@ -43,7 +43,7 @@ The latest published pre-release is `v1.0.0-rc.2`:
 composer require maatify/php-seo:1.0.0-rc.2
 ```
 
-`v1.0.0-rc.2` is older than this page: it has other class names and lacks some features, so the example below does not run on it. With that version, use its [own documentation](https://github.com/Maatify/php-seo/tree/v1.0.0-rc.2).
+`v1.0.0-rc.2` is older than this page: it has other class names and lacks some features, so the example below does not run on it. With that version, use its [own documentation](https://github.com/Maatify-ltd/php-seo/tree/v1.0.0-rc.2).
 
 ## Quick Usage
 
@@ -163,7 +163,7 @@ Every exception of the package implements `Maatify\Seo\Exception\SeoExceptionInt
 - [Integration guide](docs/guides/INTEGRATION_GUIDE.md): database tables, admin operations, errors, and Google transports
 - [Package reference](SEO_PACKAGE_REFERENCE.md): the canonical contract and the complete API list
 - [Upgrade guide](docs/guides/UPGRADE_FROM_RC2.md) from `v1.0.0-rc.2`, with the [new namespaces](docs/guides/NAMESPACE_MIGRATION.md), and the [changelog](CHANGELOG.md)
-- [Documentation index](docs/README.md): everything else, such as [CI operations](https://github.com/Maatify/php-seo/blob/main/docs/CI.md) and the [engineering handbook](docs/SEO/library/README.md)
+- [Documentation index](docs/README.md): everything else, such as [CI operations](https://github.com/Maatify-ltd/php-seo/blob/main/docs/CI.md) and the [engineering handbook](docs/SEO/library/README.md)
 - [Security policy](SECURITY.md) and [contributing guide](CONTRIBUTING.md)
 
 ## Quality Status

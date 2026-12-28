@@ -12,7 +12,7 @@ Historical implementation and execution evidence lives in Git and GitHub
 history—commits, pull requests, tags, and releases—not in historical
 documentation directories in the current tree.
 
-The [current roadmap](https://github.com/Maatify/php-seo/blob/main/docs/roadmap/ROADMAP.md) and active proposals are planning
+The [current roadmap](https://github.com/Maatify-ltd/php-seo/blob/main/docs/roadmap/ROADMAP.md) and active proposals are planning
 material. They do not override executable truth or current package contracts.
 
 Host/application-specific SEO architecture is outside this package handbook
@@ -52,5 +52,5 @@ area without repeating that inventory.
 | Merchant Center | [Merchant Center](../../guides/usage/merchant-center.md), [Integration Guide](../../guides/INTEGRATION_GUIDE.md) |
 | Bing Webmaster | [Bing Webmaster reports](../../guides/usage/bing-webmaster.md), [Integration Guide](../../guides/INTEGRATION_GUIDE.md) |
 | IndexNow | [IndexNow](../../guides/usage/index-now.md), [Integration Guide](../../guides/INTEGRATION_GUIDE.md) |
-| CI and local verification | [CI operations](https://github.com/Maatify/php-seo/blob/main/docs/CI.md) |
-| Future roadmap and active proposals | [Roadmap](https://github.com/Maatify/php-seo/blob/main/docs/roadmap/ROADMAP.md), [Optional Admin SEO Control Layer RFC](https://github.com/Maatify/php-seo/blob/main/docs/proposals/OPTIONAL_ADMIN_SEO_CONTROL_LAYER_RFC.md) |
+| CI and local verification | [CI operations](https://github.com/Maatify-ltd/php-seo/blob/main/docs/CI.md) |
+| Future roadmap and active proposals | [Roadmap](https://github.com/Maatify-ltd/php-seo/blob/main/docs/roadmap/ROADMAP.md), [Optional Admin SEO Control Layer RFC](https://github.com/Maatify-ltd/php-seo/blob/main/docs/proposals/OPTIONAL_ADMIN_SEO_CONTROL_LAYER_RFC.md) |

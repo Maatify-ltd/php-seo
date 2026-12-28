@@ -15,7 +15,7 @@
         "php",
         "maatify"
     ],
-    "homepage": "https://github.com/Maatify/php-seo",
+    "homepage": "https://github.com/Maatify-ltd/php-seo",
     "type": "library",
     "license": "MIT",
     "authors": [
@@ -26,8 +26,8 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/Maatify/php-seo/issues",
-        "source": "https://github.com/Maatify/php-seo"
+        "issues": "https://github.com/Maatify-ltd/php-seo/issues",
+        "source": "https://github.com/Maatify-ltd/php-seo"
     },
     "autoload": {
         "psr-4": {

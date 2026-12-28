@@ -83,8 +83,8 @@ foreach ([
     '- docs/roadmap/ROADMAP.md',
     '- active proposals only',
     'Governance',
-    '- https://github.com/Maatify/php-seo/tree/main/docs/php-engineering-standards',
-    '- https://github.com/Maatify/php-seo/blob/main/docs/decisions/DECISIONS_INDEX.md',
+    '- https://github.com/Maatify-ltd/php-seo/tree/main/docs/php-engineering-standards',
+    '- https://github.com/Maatify-ltd/php-seo/blob/main/docs/decisions/DECISIONS_INDEX.md',
 ] as $needle) {
     stack8AssertContains("docs index contains {$needle}", $docsIndex, $needle);
 }
@@ -125,7 +125,7 @@ stack8AssertContains(
     $libraryHandbook,
     'active proposals are planning',
 );
-stack8AssertContains('library handbook links to the current roadmap', $libraryHandbook, 'https://github.com/Maatify/php-seo/blob/main/docs/roadmap/ROADMAP.md');
+stack8AssertContains('library handbook links to the current roadmap', $libraryHandbook, 'https://github.com/Maatify-ltd/php-seo/blob/main/docs/roadmap/ROADMAP.md');
 stack8AssertContains(
     'planning does not override current executable or package contracts',
     $libraryHandbook,

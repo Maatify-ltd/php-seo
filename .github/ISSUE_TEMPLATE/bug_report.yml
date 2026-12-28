@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: For a security vulnerability, do not use this form. Follow the [security policy](https://github.com/Maatify/php-seo/blob/main/SECURITY.md).
+      value: For a security vulnerability, do not use this form. Follow the [security policy](https://github.com/Maatify-ltd/php-seo/blob/main/SECURITY.md).
   - type: textarea
     id: code
     attributes:
