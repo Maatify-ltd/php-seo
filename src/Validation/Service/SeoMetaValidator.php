@@ -588,21 +588,47 @@ final class SeoMetaValidator
     }
 
     /**
-     * Replaces the PHP objects in a schema with the arrays that give the same JSON.
+     * Replaces the PHP objects, builders, and schema DTOs in a schema with the arrays that give the same JSON.
      *
      * @param array<array-key, mixed> $value
-     * @param array<int, array{object, array<array-key, mixed>|null}> $read The objects read so far by id, with their content, so each object is read once. Null content means that the read has not finished.
-     * @return array<array-key, mixed>|null Null when an object or array contains itself.
+     * @param array<int, array{object, array<array-key, mixed>|null}> $read The objects read so far by id, with their content, so each object is read once. The content of a builder or a schema DTO is the only item of its array. Null content means that the read has not finished.
+     * @param int $level The level of $value. A builder can give a new builder each time, so only the level stops such a schema.
+     * @return array<array-key, mixed>|null Null when an object or array contains itself, or has more levels than json_encode() writes.
      */
-    private static function jsonLdArray(array $value, array &$read = []): ?array
+    private static function jsonLdArray(array $value, array &$read = [], int $level = 1): ?array
     {
+        if ($level > JsonDepth::MAX_LEVELS) {
+            return null;
+        }
+
         // A new array, because a write to $value could reach a variable of the caller through a PHP reference.
         $result = [];
         foreach ($value as $key => $item) {
             // json_encode() writes the value of an enum case.
             $result[$key] = $item instanceof \BackedEnum && !$item instanceof \JsonSerializable ? $item->value : $item;
             if (is_array($item)) {
-                $content = self::jsonLdArray($item, $read);
+                $content = self::jsonLdArray($item, $read, $level + 1);
+            } elseif ($item instanceof JsonLdSchemaDTO || ($item instanceof JsonLdBuilderInterface && $item instanceof \JsonSerializable)) {
+                $id = spl_object_id($item);
+                if (!array_key_exists($id, $read)) {
+                    $read[$id] = [$item, null];
+                    try {
+                        $form = self::jsonLdSchemaContent($item);
+                    } catch (JsonLdBuildException) {
+                        return null;
+                    }
+
+                    // The form may also be text or another object, so it is read as an item of an array.
+                    $form = [$form === $item ? self::jsonProperties($item) : $form];
+                    $read[$id] = [$item, JsonDepth::isTooDeep($form) ? null : self::jsonLdArray($form, $read, $level)];
+                }
+
+                if ($read[$id][1] === null) {
+                    return null;
+                }
+
+                $result[$key] = $read[$id][1][0];
+                continue;
             } elseif (is_object($item) && self::isJsonArrayOrObject($item)) {
                 $id = spl_object_id($item);
                 if (!array_key_exists($id, $read)) {
@@ -614,7 +640,7 @@ final class SeoMetaValidator
 
                     // Keeping the object stops PHP from giving its id to another object.
                     $read[$id] = [$item, null];
-                    $read[$id] = [$item, JsonDepth::isTooDeep($properties) ? null : self::jsonLdArray($properties, $read)];
+                    $read[$id] = [$item, JsonDepth::isTooDeep($properties) ? null : self::jsonLdArray($properties, $read, $level + 1)];
                 }
 
                 $content = $read[$id][1];

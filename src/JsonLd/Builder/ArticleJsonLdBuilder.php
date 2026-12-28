@@ -99,30 +99,16 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setImage($images);
     }
 
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $author */
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
     public function setAuthor(string|array|JsonLdBuilderInterface $author): static
     {
-        if (is_string($author)) {
-            $author = [
-                '@type' => 'Person',
-                'name' => $author,
-            ];
-        }
-
-        return $this->set('author', $author);
+        return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
 
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $publisher */
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
     public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
-        if (is_string($publisher)) {
-            $publisher = [
-                '@type' => 'Organization',
-                'name' => $publisher,
-            ];
-        }
-
-        return $this->set('publisher', $publisher);
+        return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
 
     public function setDatePublished(string $datePublished): static
@@ -135,17 +121,10 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('dateModified', $dateModified);
     }
 
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $mainEntityOfPage */
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $mainEntityOfPage */
     public function setMainEntityOfPage(string|array|JsonLdBuilderInterface $mainEntityOfPage): static
     {
-        if (is_string($mainEntityOfPage)) {
-            $mainEntityOfPage = [
-                '@type' => 'WebPage',
-                '@id' => $mainEntityOfPage,
-            ];
-        }
-
-        return $this->set('mainEntityOfPage', $mainEntityOfPage);
+        return $this->set('mainEntityOfPage', $this->normalizeTypedValues($mainEntityOfPage, 'WebPage', '@id'));
     }
 
     public function setArticleSection(string $articleSection): static

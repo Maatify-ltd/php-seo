@@ -76,8 +76,8 @@ final class JsonLdSemanticValidator
         }
 
         self::validateLiterals($node, $field, $nodeIssues);
-        // The Rating of `contentRating` is an audience label such as PG-13, not a score.
-        if (array_intersect(['Rating', 'AggregateRating', 'EmployerAggregateRating'], $types) !== [] && preg_match('/\.contentRating(?:\.\d+)?\z/', $field) !== 1) {
+        // The Rating of `contentRating` is an audience label such as PG-13, and that of `certificationRating` a class such as A+.
+        if (array_intersect(['Rating', 'AggregateRating', 'EmployerAggregateRating'], $types) !== [] && preg_match('/\.(?:contentRating|certificationRating)(?:\.(?:\d+|@list|@set))*\z/', $field) !== 1) {
             self::validateRating($node, $field, $nodeIssues);
         }
 

@@ -65,7 +65,9 @@ $data = $builder->toArray();
 testPhase13FWebSiteJsonLdBuilderTestAssertSameValue('Organization', phase13FArrayField($data, 'publisher')['@type'] ?? null, 'Publisher type should be Organization');
 testPhase13FWebSiteJsonLdBuilderTestAssertSameValue('Example Publisher', phase13FArrayField($data, 'publisher')['name'] ?? null, 'Publisher name should be set from string');
 
-// 4. publisher array is accepted as provided
+// 4. publisher array gets the type Organization, and keeps its own type
+$builder->setPublisher(['name' => 'Example Publisher']);
+testPhase13FWebSiteJsonLdBuilderTestAssertSameValue('Organization', phase13FArrayField($builder->toArray(), 'publisher')['@type'] ?? null, 'Publisher array should get the type Organization');
 $builder->setPublisher([
     '@type' => 'Person',
     'name' => 'Jane Doe',
