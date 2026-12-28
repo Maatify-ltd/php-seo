@@ -49,7 +49,7 @@ function stack7ValidMeta(mixed $jsonLd): array
     return [
         'title' => 'A valid Stack 7 structured data title',
         'description' => 'This description keeps Stack 7 contract fixtures away from unrelated metadata warnings.',
-        'jsonLd' => $jsonLd,
+        'jsonLd' => schemaWithContext($jsonLd),
     ];
 }
 
@@ -340,7 +340,7 @@ stack7AssertSame('legacy result serialized shape remains unchanged', [
     'errors' => [[
         'code' => 'json_ld_invalid_property',
         'severity' => 'error',
-        'message' => 'JSON-LD property value does not match its declared representation.',
+        'message' => 'JSON-LD property value does not match its declared representation. Expected Text.',
         'field' => 'jsonLd.name',
     ]],
     'warnings' => [],
@@ -348,7 +348,7 @@ stack7AssertSame('legacy result serialized shape remains unchanged', [
     'issues' => [[
         'code' => 'json_ld_invalid_property',
         'severity' => 'error',
-        'message' => 'JSON-LD property value does not match its declared representation.',
+        'message' => 'JSON-LD property value does not match its declared representation. Expected Text.',
         'field' => 'jsonLd.name',
     ]],
 ], $legacyInvalid->toArray());

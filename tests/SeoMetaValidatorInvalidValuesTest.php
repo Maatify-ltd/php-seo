@@ -17,7 +17,7 @@ use Maatify\Seo\Validation\Service\SeoMetaValidator;
 function invalidValuesIssues(array $meta): array
 {
     $issues = [];
-    foreach (SeoMetaValidator::validate($meta + ['title' => 'A page title of a good length', 'description' => str_repeat('A clear description. ', 4)])->issues as $issue) {
+    foreach (SeoMetaValidator::validate((isset($meta['jsonLd']) ? ['jsonLd' => schemaWithContext($meta['jsonLd'])] : []) + $meta + ['title' => 'A page title of a good length', 'description' => str_repeat('A clear description. ', 4)])->issues as $issue) {
         $issues[] = $issue->code . ' ' . $issue->field;
     }
 

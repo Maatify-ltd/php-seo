@@ -57,7 +57,7 @@ function validMeta13PProductOffer(mixed $jsonLd): array
     return [
         'title' => 'A valid semantic validation title',
         'description' => 'This description is long enough for Product and Offer semantic validation tests.',
-        'jsonLd' => $jsonLd,
+        'jsonLd' => schemaWithContext($jsonLd),
     ];
 }
 
@@ -223,9 +223,9 @@ $productInvalidCases = [
     'name' => 123,
     'description' => ['@type' => 'Thing'],
     'sku' => [],
-    'productID' => 123,
+    'productID' => 1.5,
     'gtin' => true,
-    'mpn' => 123,
+    'mpn' => 1.5,
     'brand' => ['@type' => 'Thing'],
     'image' => '',
     'category' => 123,
@@ -238,7 +238,7 @@ $productInvalidCases = [
     'aggregateRating' => ['@type' => 'Thing'],
     'review' => ['@type' => 'Thing'],
     'isVariantOf' => ['@type' => 'Offer'],
-    'inProductGroupWithID' => 123,
+    'inProductGroupWithID' => 1.5,
 ];
 foreach ($productInvalidCases as $property => $value) {
     $result = SeoMetaValidator::validate(validMeta13PProductOffer([

@@ -50,13 +50,12 @@ final class JsonLdSemanticValidator
 
     /** Properties that hold only text, a number, a date, or a URL, whatever node they are in. */
     private const TEXT_PROPERTIES = [
-        'addressLocality', 'addressRegion', 'alternateName', 'articleBody', 'articleSection', 'availability', 'bestRating', 'color',
-        'contentUrl', 'cookTime', 'copyrightYear', 'currency', 'duration', 'email', 'embedUrl', 'gtin', 'gtin12', 'gtin13', 'gtin14', 'gtin8', 'headline',
+        'addressLocality', 'alternateName', 'articleBody', 'articleSection', 'availability', 'bestRating', 'color',
+        'contentUrl', 'copyrightYear', 'currency', 'email', 'embedUrl', 'gtin', 'gtin12', 'gtin13', 'gtin14', 'gtin8', 'headline',
         'inProductGroupWithID', 'isbn', 'itemCondition', 'latitude', 'longitude', 'mpn', 'name', 'numberOfPages', 'offerCount',
-        'openingHours', 'performTime', 'position',
-        'postalCode', 'prepTime', 'priceCurrency', 'priceRange', 'productGroupID', 'productID', 'ratingCount', 'ratingValue',
-        'recipeIngredient', 'reviewBody',
-        'reviewCount', 'sameAs', 'sku', 'streetAddress', 'telephone', 'totalTime', 'url', 'worstRating',
+        'openingHours', 'position',
+        'postalCode', 'priceCurrency', 'priceRange', 'productGroupID', 'productID', 'ratingCount', 'ratingValue',
+        'reviewBody', 'reviewCount', 'sameAs', 'sku', 'streetAddress', 'telephone', 'url', 'worstRating',
     ];
 
     /**
@@ -122,11 +121,25 @@ final class JsonLdSemanticValidator
     private static function validateLiterals(array $node, string $field, array &$issues): void
     {
         foreach ($node as $property => $value) {
+            $name = $property;
+            if (is_array($value) && ($container = self::containerKeyword($value)) !== null) {
+                $value = $value[$container];
+                $name .= '.' . $container;
+            }
+
             $isList = is_array($value) && array_is_list($value);
             foreach ($isList ? $value : [$value] as $key => $item) {
-                $itemField = $field . '.' . $property . ($isList ? '.' . $key : '');
+                $itemField = $field . '.' . $name . ($isList ? '.' . $key : '');
                 if (is_float($item) && !is_finite($item)) {
                     self::invalidProperty($issues, $itemField, 'The value is INF or NAN, which JSON cannot hold.');
+                    continue;
+                }
+
+                if (in_array($property, self::DATE_PROPERTIES, true) && (is_int($item) || is_float($item) || is_bool($item)) && !self::isYear($item)) {
+                    // The property checks of an offer may have reported it.
+                    if (array_filter($issues, static fn(SeoValidationIssueDTO $issue): bool => $issue->field === $itemField) === []) {
+                        self::invalidProperty($issues, $itemField, 'A date should be text in the ISO 8601 format, such as 2026-01-31, not a number or a boolean. For a Unix timestamp, use date(DATE_ATOM, $timestamp).');
+                    }
                     continue;
                 }
 
@@ -188,16 +201,16 @@ final class JsonLdSemanticValidator
                     self::validateProperty($issues, $value, $field . '.description', ['Text', 'TextObject']);
                     break;
                 case 'sku':
-                    self::validateProperty($issues, $value, $field . '.sku', ['Text']);
+                    self::validateProperty($issues, $value, $field . '.sku', ['Identifier']);
                     break;
                 case 'productID':
-                    self::validateProperty($issues, $value, $field . '.productID', ['Text']);
+                    self::validateProperty($issues, $value, $field . '.productID', ['Identifier']);
                     break;
                 case 'gtin':
-                    self::validateProperty($issues, $value, $field . '.gtin', ['Text', 'URL']);
+                    self::validateProperty($issues, $value, $field . '.gtin', ['Identifier', 'URL']);
                     break;
                 case 'mpn':
-                    self::validateProperty($issues, $value, $field . '.mpn', ['Text']);
+                    self::validateProperty($issues, $value, $field . '.mpn', ['Identifier']);
                     break;
                 case 'brand':
                     self::validateProperty($issues, $value, $field . '.brand', ['Brand', 'Organization']);
@@ -215,7 +228,7 @@ final class JsonLdSemanticValidator
                     self::validateProperty($issues, $value, $field . '.color', ['Text']);
                     break;
                 case 'size':
-                    self::validateProperty($issues, $value, $field . '.size', ['DefinedTerm', 'QuantitativeValue', 'SizeSpecification', 'Text']);
+                    self::validateProperty($issues, $value, $field . '.size', ['DefinedTerm', 'QuantitativeValue', 'SizeSpecification', 'Identifier']);
                     break;
                 case 'material':
                     self::validateProperty($issues, $value, $field . '.material', ['Product', 'Text', 'URL']);
@@ -236,7 +249,7 @@ final class JsonLdSemanticValidator
                     self::validateProperty($issues, $value, $field . '.isVariantOf', ['ProductGroup', 'ProductModel']);
                     break;
                 case 'inProductGroupWithID':
-                    self::validateProperty($issues, $value, $field . '.inProductGroupWithID', ['Text']);
+                    self::validateProperty($issues, $value, $field . '.inProductGroupWithID', ['Identifier']);
                     break;
             }
         }
@@ -311,7 +324,7 @@ final class JsonLdSemanticValidator
         foreach ($node as $property => $value) {
             switch ($property) {
                 case 'productGroupID':
-                    self::validateProperty($issues, $value, $field . '.productGroupID', ['Text']);
+                    self::validateProperty($issues, $value, $field . '.productGroupID', ['Identifier']);
                     break;
                 case 'variesBy':
                     self::validateProperty($issues, $value, $field . '.variesBy', ['DefinedTerm', 'PropertyValue', 'Text']);
@@ -368,7 +381,7 @@ final class JsonLdSemanticValidator
 
             if (self::isValueObject($value)) {
                 if (!self::containsScalarType($allowedTypes)) {
-                    self::invalidProperty($issues, $field, 'JSON-LD property value does not match its declared representation.');
+                    self::invalidProperty($issues, $field, self::unexpectedValueMessage($allowedTypes));
                 } elseif ($value['@value'] === null && ($value['@type'] ?? null) !== '@json') {
                     self::invalidProperty($issues, $field . '.@value', 'A JSON-LD @value of null gives the property no value, unless its @type is @json.');
                 }
@@ -397,7 +410,19 @@ final class JsonLdSemanticValidator
             return;
         }
 
-        self::invalidProperty($issues, $field, 'JSON-LD property value does not match its declared representation.');
+        self::invalidProperty($issues, $field, self::unexpectedValueMessage($allowedTypes));
+    }
+
+    /** @param list<string> $allowedTypes */
+    private static function unexpectedValueMessage(array $allowedTypes): string
+    {
+        return 'JSON-LD property value does not match its declared representation. Expected ' . implode(', ', str_replace('Identifier', 'Text', $allowedTypes)) . '.';
+    }
+
+    /** A year can be the integer 1999. A larger number is usually a Unix timestamp, which is not a date in JSON-LD. */
+    private static function isYear(mixed $value): bool
+    {
+        return is_int($value) && $value >= 1000 && $value <= 9999;
     }
 
     /**
@@ -536,14 +561,24 @@ final class JsonLdSemanticValidator
 
     private static function isScalarType(string $type): bool
     {
-        return in_array($type, ['Text', 'Number', 'Integer', 'URL', 'Date', 'DateTime', 'ItemAvailability', 'OfferItemCondition'], true);
+        return in_array($type, ['Text', 'Identifier', 'Number', 'Integer', 'URL', 'Date', 'DateTime', 'ItemAvailability', 'OfferItemCondition'], true);
     }
 
     /** @param list<string> $allowedTypes */
     private static function matchesScalar(mixed $value, array $allowedTypes): bool
     {
+        // The validator does not run the code of such an object, so it cannot know the value.
+        if ($value instanceof \JsonSerializable) {
+            return true;
+        }
+
         foreach ($allowedTypes as $allowedType) {
-            if ($allowedType === 'Text' && is_string($value)) {
+            // An ID from a database is often an integer.
+            if (($allowedType === 'Text' && is_string($value)) || ($allowedType === 'Identifier' && (is_string($value) || is_int($value)))) {
+                return true;
+            }
+
+            if (in_array($allowedType, ['Date', 'DateTime'], true) && self::isYear($value)) {
                 return true;
             }
 
@@ -557,7 +592,7 @@ final class JsonLdSemanticValidator
                 return true;
             }
 
-            if ($allowedType === 'Integer' && is_int($value)) {
+            if ($allowedType === 'Integer' && (is_int($value) || (is_string($value) && ctype_digit(trim($value))))) {
                 return true;
             }
         }

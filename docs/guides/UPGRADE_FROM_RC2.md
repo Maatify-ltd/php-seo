@@ -111,6 +111,9 @@ migration.
 | A page with a wrong price, date, robots rule, or relative image could get a score of 100 | The problem is reported, and the score is lower | Fix the page. Check the limits that you set in CI |
 | A page of `FluentSeoBuilder` without social values had no social issues | A missing image or description is reported | Add an image and a description |
 | An SVG sharing image, a very small one, or an unknown `twitter:card` had no issue | Each one is a warning, and the score is lower | Use a JPG or PNG image of 1200 x 630 pixels, and a known card |
+| `index` or `follow` in the `googlebot` tag, beside `noindex` or `nofollow` in the general tag, had no issue | It gives the warning `googlebot_rule_without_effect` | Remove the rule from the general tag, or from the `googlebot` tag |
+| A JSON-LD schema without `@context` had no issue | It is an error, and a context that is not Schema.org is a warning | Add `'@context' => 'https://schema.org'`. The builders and presets write it |
+| A Unix timestamp as a JSON-LD date had no issue outside an offer | It is an error | Use `date(DATE_ATOM, $timestamp)` |
 | A nested JSON-LD node without `@type` was an error | It is a warning, because Google shows some without it. A page can now be valid with one | Add the type. It is still an error for a schema of its own, and for a node in a property that is known to hold only text, such as `price` |
 | Validating a `SeoHeadHtmlDTO` reported a missing title | It throws, because the object holds only HTML | Pass the builder, preset result, or payload |
 

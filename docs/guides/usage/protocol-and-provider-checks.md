@@ -99,7 +99,7 @@ or rules to [compare them](robots.md#robots-validation-profiles). The result is 
 other lines can hold errors, even when the list has only warnings.
 
 `SeoMetaValidator` also reports these values as warnings, and they lower the score. The package does not open the image, and does
-not check the images of `openGraphTags()` or the other images of a product:
+not check the size and type of the images of `openGraphTags()` or the other images of a product:
 
 | Code | Value |
 | --- | --- |

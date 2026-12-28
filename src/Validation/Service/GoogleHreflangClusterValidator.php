@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\HttpUrlNormalizer;
 use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
 use Maatify\Seo\Validation\DTO\HreflangValidationClusterDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
@@ -29,7 +30,7 @@ final class GoogleHreflangClusterValidator
         $pageIndexesByUrl = [];
 
         foreach ($cluster->pages as $pageIndex => $page) {
-            $pageIndexesByUrl[$page->pageUrl] = $pageIndex;
+            $pageIndexesByUrl[HttpUrlNormalizer::normalize($page->pageUrl)] = $pageIndex;
             $usableLinksByPage[$pageIndex] = [];
             $invalidLinksByPage[$pageIndex] = [];
 
@@ -84,7 +85,7 @@ final class GoogleHreflangClusterValidator
                 if (!$tagValid || !$urlValid) {
                     $invalidLinksByPage[$pageIndex][] = [
                         'tag' => $link->hreflang,
-                        'url' => $link->url,
+                        'url' => $link->url === null ? null : HttpUrlNormalizer::normalize($link->url),
                     ];
                 }
 
@@ -95,16 +96,17 @@ final class GoogleHreflangClusterValidator
                     $url = $link->url;
                     $usableLinksByPage[$pageIndex][] = [
                         'tag' => HreflangTagNormalizer::normalize($hreflang),
-                        'url' => $url,
+                        'url' => HttpUrlNormalizer::normalize($url),
                     ];
                 }
             }
         }
 
         foreach ($cluster->pages as $pageIndex => $page) {
+            $pageUrl = HttpUrlNormalizer::normalize($page->pageUrl);
             if (
-                !$this->hasLinkTo($usableLinksByPage[$pageIndex], $page->pageUrl)
-                && !$this->hasInvalidLinkTo($invalidLinksByPage[$pageIndex], $page->pageUrl)
+                !$this->hasLinkTo($usableLinksByPage[$pageIndex], $pageUrl)
+                && !$this->hasInvalidLinkTo($invalidLinksByPage[$pageIndex], $pageUrl)
             ) {
                 $diagnostics[] = $this->diagnostic(
                     'hreflang_self_reference_missing',
@@ -119,12 +121,13 @@ final class GoogleHreflangClusterValidator
         /** @var array<string, true> $reportedReciprocalPairs */
         $reportedReciprocalPairs = [];
         foreach ($cluster->pages as $pageIndex => $page) {
+            $pageUrl = HttpUrlNormalizer::normalize($page->pageUrl);
             foreach ($usableLinksByPage[$pageIndex] as $link) {
                 $targetPageIndex = $pageIndexesByUrl[$link['url']] ?? null;
                 if (
                     $targetPageIndex === null
-                    || $this->hasLinkTo($usableLinksByPage[$targetPageIndex], $page->pageUrl)
-                    || $this->hasInvalidLinkTo($invalidLinksByPage[$targetPageIndex], $page->pageUrl)
+                    || $this->hasLinkTo($usableLinksByPage[$targetPageIndex], $pageUrl)
+                    || $this->hasInvalidLinkTo($invalidLinksByPage[$targetPageIndex], $pageUrl)
                 ) {
                     continue;
                 }

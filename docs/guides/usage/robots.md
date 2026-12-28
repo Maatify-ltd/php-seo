@@ -191,6 +191,7 @@ For rules that only one crawler should follow, pass its name. Google reads
 `<meta name="googlebot-news" content="…">`. Such a tag adds to the general `robots`
 tag and does not replace it: Google applies the restrictive rules of both, so
 `noindex` in `robots` still applies when the `googlebot` tag has `index`.
+`SeoMetaValidator` reports this as `googlebot_rule_without_effect`.
 
 A file that is not HTML, such as a PDF, has no `<head>`. Send the same rules in an `X-Robots-Tag` header, with the value of `build()`:
 
