@@ -9,7 +9,7 @@
     "outcome": "MATCH",
     "contains_real_secrets": false,
     "sanitization": [
-      "The property, the page URLs, and all numbers are placeholders.",
+      "The property, the page URLs, and all numbers of the reports are placeholders. The device and country codes are not.",
       "The first case is shortened from four rows to two, and the second from three rows to two.",
       "Field names, structure, value types, missing fields, date and hour formats, and enum values follow the responses."
     ],
@@ -17,7 +17,7 @@
       "The requests were sent from Google APIs Explorer, so they do not prove a Host transport.",
       "The responses were read from the screen of APIs Explorer and written here by hand. No raw file was kept.",
       "Some long values were only partly visible. responseAggregationType in the hourly and filtered cases, the end of the hours, and the value of firstIncompleteHour are completed from the documented values and formats.",
-      "No response had an error, and no request used the search appearance or branded dimensions, a type other than web, or the generativeAi scope.",
+      "No response had an error, and no request used the search appearance or branded dimensions, a type other than web, a filter operator other than equals and contains, an aggregationType other than byPage, or the generativeAi scope.",
       "The cases do not prove that Google always sends a field."
     ]
   },
@@ -67,7 +67,7 @@
             "clicks": 0,
             "impressions": 20,
             "ctr": 0,
-            "position": 8.5
+            "position": 6.5
           },
           {
             "keys": ["2026-12-27T02:00:00-08:00"],
@@ -111,14 +111,14 @@
             "clicks": 3,
             "impressions": 15,
             "ctr": 0.2,
-            "position": 1.7333333333333334
+            "position": 2.3456789012345678
           },
           {
             "keys": ["https://www.example.com/ar/page", "MOBILE", "egy"],
             "clicks": 2,
             "impressions": 400,
             "ctr": 0.005,
-            "position": 4.4399999999999995
+            "position": 5.678901234567891
           }
         ],
         "responseAggregationType": "byPage"
