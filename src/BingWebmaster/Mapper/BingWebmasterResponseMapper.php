@@ -25,7 +25,8 @@ final class BingWebmasterResponseMapper
             date: $this->date($row, $path),
             clicks: $this->integer($row, 'Clicks', $path),
             impressions: $this->integer($row, 'Impressions', $path),
-            averageClickPosition: $this->number($row, 'AvgClickPosition', $path),
+            // The live service sends -1 when it has no value, also for rows with clicks.
+            averageClickPosition: ($position = $this->number($row, 'AvgClickPosition', $path)) === -1.0 ? null : $position,
             averageImpressionPosition: $this->number($row, 'AvgImpressionPosition', $path),
         ));
     }

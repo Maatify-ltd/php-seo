@@ -48,7 +48,7 @@ final class CurlBingWebmasterTransport implements BingWebmasterTransportInterfac
 The key is a part of the address, so do not write the full address to a log. Microsoft recommends
 [OAuth](https://learn.microsoft.com/en-us/bingwebmaster/oauth2) instead of a key, for example to read the sites of your customers. The scope
 `webmaster.read` is enough. With OAuth, leave out `&apikey=` and send the header `Authorization: Bearer <access token>`. The OAuth sample of
-Microsoft uses the host `www.bing.com` instead of `ssl.bing.com`. The package was tested with neither.
+Microsoft uses the host `www.bing.com` instead of `ssl.bing.com`. The package was tested with a key and `ssl.bing.com`, not with OAuth.
 
 ## 3. Read the reports
 
@@ -77,7 +77,10 @@ Write the address of the site as it stands in Bing Webmaster Tools.
 | `crawlIssues()` | The pages with a problem, such as `Code4xx`, `DnsErrors`, or `BlockedByRobotsTxt` | A fixed page can stay for a few days |
 
 - **Dates:** each row of the first four reports belongs to one `date`. Bing takes no dates in the request, so filter the rows yourself.
-- **Positions:** Microsoft does not say what `averageClickPosition` is when nobody clicked, so check `clicks` first.
+- **Weekly reports:** `queries()` and `pages()` have one row per name and week, so one query comes back many times.
+- **Positions:** `averageClickPosition` is `null` when Bing has no value. In our check it was `null` in every row, also in rows with clicks, so
+  use `averageImpressionPosition`.
+- **Long lists:** `crawlIssues()` returned exactly 2,000 pages for a large site, so the list may not be complete.
 - **Several problems:** `issues` is a list, because a page can have more than one. `issueFlags` is the number that Bing sent. It also holds a
   problem that the package does not know yet.
 
@@ -90,5 +93,5 @@ Write the address of the site as it stands in Bing Webmaster Tools.
 | `BingWebmasterMalformedResponseException` | The response is not the report that Microsoft documents. The message names the field. |
 
 The package follows the [documentation of Microsoft](https://learn.microsoft.com/en-us/bingwebmaster/), and its tests use the sample
-responses there. It was not tested with a live account.
+responses there. On December 28, 2026 it also read all five reports of a real site.
 [`bing-webmaster-reports.php`](../../../examples/bing-webmaster-reports.php) runs with sample responses.

@@ -162,6 +162,9 @@ foreach (['UTC', 'Asia/Tokyo'] as $zone) {
 foreach (['2011-09-16', '/Date(x)/', '/Date(1316156400000-9900)/', "/Date(1316156400000)/\n", 'x/Date(1316156400000)/', '/Date(1316156400000000)/'] as $date) {
     bingReportsAssertSame("the date {$date}", 'Bing Webmaster response field [d.0.Date] is malformed: a date such as /Date(1316156400000-0700)/ is required.', bingMalformed('traffic', ['d' => [['Clicks' => 1, 'Impressions' => 1, 'Date' => $date]]]));
 }
+// The live service sends -1 for a click position that it does not have, and dates without a time zone.
+$live = bingReport('queries', new BingReportsTestTransport(['d' => [[...$search, 'AvgClickPosition' => -1, 'Date' => '/Date(1316131200000)/']]]))[0]->jsonSerialize();
+bingReportsAssertSame('no click position', [...$searchResult, 'average_click_position' => null], $live);
 // Microsoft documents whole positions. A fraction is accepted too.
 bingReportsAssertSame('a position with a fraction', 3.5, (new BingWebmasterReportService(new BingReportsTestTransport(['d' => [[...$search, 'AvgClickPosition' => 3.5]]])))->queries('http://example.com')[0]->averageClickPosition);
 
