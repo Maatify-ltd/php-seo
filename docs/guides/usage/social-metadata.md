@@ -64,6 +64,39 @@ For the `article` type, `OpenGraphBuilder` also has `setArticlePublishedTime()`,
 the URLs of their profile pages, not their names. The article page presets fill
 the published time, modified time, and section from the article data.
 
+For a product page, `OpenGraphBuilder` also writes the product tags that a [Facebook catalog](https://developers.facebook.com/documentation/ads-commerce/catalog/reference) requires. The product
+page presets fill them from the product data. Beside `FluentSeoBuilder`, print a builder that has only these values:
+
+```php
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
+
+echo (new OpenGraphBuilder())
+    ->setProductBrand('Acme')
+    ->setProductAvailability('in stock')
+    ->setProductCondition('new')
+    ->setProductPrice('1500.00', 'EGP')
+    ->setProductRetailerItemId('mug-1')
+    ->setFacebookAppId('1234567890')
+    ->toHtml();
+```
+
+```html
+<meta property="product:brand" content="Acme">
+<meta property="product:availability" content="in stock">
+<meta property="product:condition" content="new">
+<meta property="og:price:amount" content="1500.00">
+<meta property="og:price:currency" content="EGP">
+<meta property="product:price:amount" content="1500.00">
+<meta property="product:price:currency" content="EGP">
+<meta property="product:retailer_item_id" content="mug-1">
+<meta property="fb:app_id" content="1234567890">
+```
+
+Facebook builds a catalog only from pages that use its Meta Pixel, which this package does not write. It also requires the
+title, description, URL, and image tags. The builder writes the values as you pass them. The availability is one of `in stock`, `out of stock`, `preorder`,
+`available for order`, and `discontinued`. `setFacebookAppId()` is only for
+[Facebook Insights](https://developers.facebook.com/docs/sharing/webmasters). None of these tags was tested with the tools of Facebook.
+
 `setAlternateLocales()` writes one `og:locale:alternate` tag for each other locale
 of the page, such as `fr_FR`.
 

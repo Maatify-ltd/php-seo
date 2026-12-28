@@ -24,6 +24,7 @@ use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
 use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
 use Maatify\Seo\Social\Factory\SocialImageFactory;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
@@ -38,6 +39,7 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
  * - `imageUrl` (string), the sharing image; without it, a product or an article uses its own first image
  * - `imageAlt` (string), the text of the sharing image for people who cannot see it
  * - `siteName`, `locale`, `openGraphType`, `twitterCard`, `twitterSite`, `twitterCreator` (strings)
+ * - `facebookAppId` (string), for Facebook Insights
  * - `breadcrumbs` (list of arrays with `name` and the full `url`)
  * - `extraSchemas` (list of arrays, JsonLdSchemaDTO objects, or JSON-LD builders)
  */
@@ -130,6 +132,7 @@ final class SeoPagePresetFactory
             [new JsonLdSchemaDTO($builder->toArray())],
             $options,
             'product',
+            product: $product,
         );
     }
 
@@ -279,6 +282,7 @@ final class SeoPagePresetFactory
      * @param list<JsonLdSchemaDTO> $baseSchemas
      * @param array<string, mixed> $options
      * @param array<string, mixed> $article the article data, for the `article:*` tags
+     * @param array<string, mixed> $product the product data, for the `product:*` and `og:price:*` tags
      */
     private static function build(
         string $title,
@@ -289,10 +293,11 @@ final class SeoPagePresetFactory
         array $options,
         string $defaultOgType,
         array $article = [],
+        array $product = [],
     ): SeoPagePresetOutputDTO {
         $schemas = array_merge($baseSchemas, self::breadcrumbSchemas($options), self::extraSchemas($options));
         $social = new SocialMetaCollection();
-        foreach (self::social($title, $description, $canonical, $options, $defaultOgType, $article)->toCollection()->all() as $tag) {
+        foreach (self::social($title, $description, $canonical, $options, $defaultOgType, $article, $product)->toCollection()->all() as $tag) {
             // The other head tags also leave out blank values.
             if (!BlankText::isBlank($tag->getContent())) {
                 $social->add($tag);
@@ -427,8 +432,9 @@ final class SeoPagePresetFactory
     /**
      * @param array<string, mixed> $options
      * @param array<string, mixed> $article
+     * @param array<string, mixed> $product
      */
-    private static function social(string $title, ?string $description, ?string $canonical, array $options, string $type, array $article): SocialPreviewBuilder
+    private static function social(string $title, ?string $description, ?string $canonical, array $options, string $type, array $article, array $product): SocialPreviewBuilder
     {
         $social = (new SocialPreviewBuilder())
             ->setTitle($title)
@@ -480,7 +486,64 @@ final class SeoPagePresetFactory
             }
         }
 
+        if ($openGraphType === 'product' || $openGraphType === 'og:product') {
+            self::addProductTags($openGraph, $product);
+        }
+
+        $facebookAppId = self::stringOption($options, 'facebookAppId');
+        if ($facebookAppId !== null) {
+            $openGraph->setFacebookAppId($facebookAppId);
+        }
+
         return $social;
+    }
+
+    /** @param array<string, mixed> $product */
+    private static function addProductTags(OpenGraphBuilder $openGraph, array $product): void
+    {
+        foreach (['brand' => $openGraph->setProductBrand(...), 'retailerItemId' => $openGraph->setProductRetailerItemId(...)] as $key => $setter) {
+            if (isset($product[$key])) {
+                $setter(self::expectString($product[$key], 'product.' . $key));
+            }
+        }
+
+        // The tags have their own words, and a Schema.org value without one is left out.
+        $availability = isset($product['availability'])
+            ? ItemAvailabilityEnum::from(DomainSeoPresetFactoryHelper::expectSchemaOrgEnum($product['availability'], ItemAvailabilityEnum::class, 'product.availability'))
+            : null;
+        $availabilityText = match ($availability) {
+            ItemAvailabilityEnum::InStock, ItemAvailabilityEnum::LimitedAvailability, ItemAvailabilityEnum::OnlineOnly => 'in stock',
+            ItemAvailabilityEnum::OutOfStock, ItemAvailabilityEnum::SoldOut => 'out of stock',
+            ItemAvailabilityEnum::PreOrder, ItemAvailabilityEnum::PreSale => 'preorder',
+            ItemAvailabilityEnum::BackOrder, ItemAvailabilityEnum::MadeToOrder => 'available for order',
+            ItemAvailabilityEnum::Discontinued => 'discontinued',
+            ItemAvailabilityEnum::InStoreOnly, ItemAvailabilityEnum::Reserved, null => null,
+        };
+        if ($availabilityText !== null) {
+            $openGraph->setProductAvailability($availabilityText);
+        }
+
+        $condition = isset($product['condition'])
+            ? OfferItemConditionEnum::from(DomainSeoPresetFactoryHelper::expectSchemaOrgEnum($product['condition'], OfferItemConditionEnum::class, 'product.condition'))
+            : null;
+        $conditionText = match ($condition) {
+            OfferItemConditionEnum::NewCondition => 'new',
+            OfferItemConditionEnum::RefurbishedCondition => 'refurbished',
+            OfferItemConditionEnum::UsedCondition => 'used',
+            OfferItemConditionEnum::DamagedCondition, null => null,
+        };
+        if ($conditionText !== null) {
+            $openGraph->setProductCondition($conditionText);
+        }
+
+        if (isset($product['price'], $product['currency'])) {
+            $price = DomainSeoPresetFactoryHelper::expectPrice($product['price'], 'product.price');
+            // A cast can write a float with an exponent, such as 1.0E+15.
+            $openGraph->setProductPrice(
+                is_float($price) ? rtrim(rtrim(number_format($price, 6, '.', ''), '0'), '.') : (string) $price,
+                DomainSeoPresetFactoryHelper::expectCurrency($product['currency'], 'product.currency'),
+            );
+        }
     }
 
     /**

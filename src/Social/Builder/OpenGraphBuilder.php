@@ -45,6 +45,14 @@ final class OpenGraphBuilder
     /** @var list<string> */
     private array $articleTags = [];
 
+    private ?string $productBrand = null;
+    private ?string $productAvailability = null;
+    private ?string $productCondition = null;
+    private ?string $productPriceAmount = null;
+    private ?string $productPriceCurrency = null;
+    private ?string $productRetailerItemId = null;
+    private ?string $facebookAppId = null;
+
     public function __construct() {}
 
     public function setTitle(string $title): static
@@ -207,6 +215,59 @@ final class OpenGraphBuilder
         return $this;
     }
 
+    public function setProductBrand(string $brand): static
+    {
+        $this->productBrand = $brand;
+
+        return $this;
+    }
+
+    /** @param string $availability `in stock`, `out of stock`, `preorder`, `available for order`, or `discontinued` */
+    public function setProductAvailability(string $availability): static
+    {
+        $this->productAvailability = $availability;
+
+        return $this;
+    }
+
+    /** @param string $condition such as `new`, `refurbished`, or `used` */
+    public function setProductCondition(string $condition): static
+    {
+        $this->productCondition = $condition;
+
+        return $this;
+    }
+
+    /**
+     * Writes the price as `og:price:*` and as `product:price:*`.
+     *
+     * @param string $amount the current price with a dot and without a symbol, such as `1500.00`
+     * @param string $currency a three-letter ISO 4217 code, such as `USD`
+     */
+    public function setProductPrice(string $amount, string $currency): static
+    {
+        $this->productPriceAmount = $amount;
+        $this->productPriceCurrency = $currency;
+
+        return $this;
+    }
+
+    /** @param string $id your own ID of the product, as in your Facebook catalog */
+    public function setProductRetailerItemId(string $id): static
+    {
+        $this->productRetailerItemId = $id;
+
+        return $this;
+    }
+
+    /** @param string $appId the ID of your Facebook app, for Facebook Insights; sharing works without it */
+    public function setFacebookAppId(string $appId): static
+    {
+        $this->facebookAppId = $appId;
+
+        return $this;
+    }
+
     public function toCollection(): SocialMetaCollection
     {
         $collection = new SocialMetaCollection();
@@ -214,6 +275,8 @@ final class OpenGraphBuilder
         $this->addScalarTags($collection);
         $this->addImageTags($collection);
         $this->addArticleTags($collection);
+        $this->addProductTags($collection);
+        $this->addTagWhenPresent($collection, 'fb:app_id', $this->facebookAppId);
 
         return $collection;
     }
@@ -286,6 +349,19 @@ final class OpenGraphBuilder
         foreach ($this->articleTags as $tag) {
             $this->addTagWhenPresent($collection, 'article:tag', $tag);
         }
+    }
+
+    private function addProductTags(SocialMetaCollection $collection): void
+    {
+        $this->addTagWhenPresent($collection, 'product:brand', $this->productBrand);
+        $this->addTagWhenPresent($collection, 'product:availability', $this->productAvailability);
+        $this->addTagWhenPresent($collection, 'product:condition', $this->productCondition);
+        // The Facebook catalog reference requires the price under both names.
+        $this->addTagWhenPresent($collection, 'og:price:amount', $this->productPriceAmount);
+        $this->addTagWhenPresent($collection, 'og:price:currency', $this->productPriceCurrency);
+        $this->addTagWhenPresent($collection, 'product:price:amount', $this->productPriceAmount);
+        $this->addTagWhenPresent($collection, 'product:price:currency', $this->productPriceCurrency);
+        $this->addTagWhenPresent($collection, 'product:retailer_item_id', $this->productRetailerItemId);
     }
 
     private function addTagWhenPresent(SocialMetaCollection $collection, string $name, ?string $content): void
