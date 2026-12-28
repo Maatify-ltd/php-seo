@@ -41,6 +41,10 @@ Facebook has [these rules for the image](https://developers.facebook.com/docs/sh
 - Write its width and height. Without them, the first person who shares the page may see no image.
 - To change an image, give it a new URL, because Facebook keeps the old one.
 
+For a page in several languages, name the other ones: `setAlternateLocales()` of `OpenGraphBuilder`, or the `alternateLocales` option of a
+page preset. Facebook then asks for the same URL with the language in `fb_locale`, such as `?fb_locale=ar_AR`. If your application
+answers it with the tags in that language, Facebook can show them. If each language has its own URL, you do not need this.
+
 For an article, a video, more images, or `fb:app_id`, see [`openGraphTags()`](page-head.md#fluentseobuilder).
 
 ## Fill a product catalog
@@ -146,4 +150,9 @@ crawlers for AI and ads, which you can block without it. See [the crawlers of Me
 
 Facebook reads only a page that is open on the internet. After you publish, enter its URL in the
 [Sharing Debugger](https://developers.facebook.com/tools/debug/), which shows what Facebook found and can read the page again after a change.
-The tags of this package follow the documentation of Meta, but they were not tested with its tools.
+
+The tool lists `fb:app_id` as a missing required property. The preview works without it: the ID is only for
+[Facebook Insights](https://developers.facebook.com/docs/sharing/webmasters).
+
+On 2026-12-28, the tool read a product page of this package. It showed the title, description, and image in the preview without an error.
+It does not show the price or the other catalog tags, so these follow the documentation of Meta but were not tested with a real catalog.
