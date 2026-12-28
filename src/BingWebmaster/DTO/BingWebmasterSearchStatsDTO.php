@@ -10,7 +10,7 @@ final readonly class BingWebmasterSearchStatsDTO implements \JsonSerializable
     /**
      * @param string $name the search query, or the URL of the page
      * @param string $date as `YYYY-MM-DD`
-     * @param float $averageClickPosition the average position when a user clicked, as Bing sends it
+     * @param ?float $averageClickPosition the average position when a user clicked, or null when Bing sends -1, which means no value
      * @param float $averageImpressionPosition the average position when the page was shown, as Bing sends it
      */
     public function __construct(
@@ -18,7 +18,7 @@ final readonly class BingWebmasterSearchStatsDTO implements \JsonSerializable
         public string $date,
         public int $clicks,
         public int $impressions,
-        public float $averageClickPosition,
+        public ?float $averageClickPosition,
         public float $averageImpressionPosition,
     ) {}
 
