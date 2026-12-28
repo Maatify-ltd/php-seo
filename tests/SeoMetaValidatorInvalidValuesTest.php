@@ -91,6 +91,9 @@ foreach (['2026', '2026-01', '2026-01-31', '20260131', '2026-01-31T09:00', '2026
     $check('Article', 'datePublished', $date, true);
 }
 $check('Event', 'startDate', 'tomorrow', false);
+$check('Article', 'datePublished', '2026-01-31T24:00:00Z', true);
+$check('CreativeWork', 'expires', 'tomorrow', false);
+$check('EmployerAggregateRating', 'ratingValue', 11, false);
 $check('Offer', 'priceValidUntil', '31-12-2026', false);
 foreach ([11, '11', 0, 'good', '4,5', '150%', '6/5'] as $rating) {
     $check('AggregateRating', 'ratingValue', $rating, false);

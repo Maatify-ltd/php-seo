@@ -74,9 +74,13 @@ $records = [
 foreach ($records as $table => [$create, $delete, $update, $read]) {
     $id = $create('first');
     $delete($id);
+    $pdo->exec("UPDATE {$table} SET created_at = '2001-01-01 00:00:00' WHERE id = {$id}");
     recreateSoftDeletedAssertSame("{$table}: update of a deleted record", false, $update($id, 'lost'));
     recreateSoftDeletedAssertSame("{$table}: the same row", $id, $create('second'));
     recreateSoftDeletedAssertSame("{$table}: the new value", 'second', $read());
+    /** @var PDOStatement $old */
+    $old = $pdo->query("SELECT COUNT(*) FROM {$table} WHERE created_at < '2002-01-01'");
+    recreateSoftDeletedAssertSame("{$table}: a new creation date", 0, (int) $old->fetchColumn());
 
     try {
         $create('third');

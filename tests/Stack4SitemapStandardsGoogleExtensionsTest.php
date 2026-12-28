@@ -1320,6 +1320,9 @@ foreach ([
     ['2026-07-08', 'info', 'within_window'],
     ['2026-07-07', 'info', 'within_window', '2026-07-10T11:59:59Z'],
     ['2026-07-07', 'warning', 'outside_window'],
+    // The day starts first in the time zone +14:00.
+    ['2026-07-11', 'info', 'within_window', '2026-07-10T10:00:00Z'],
+    ['2026-07-11', 'info', 'unknown', '2026-07-10T09:59:59Z'],
     ['2026-07-12', 'info', 'unknown'],
     ['not a date', 'info', 'unknown'],
     [null, 'info', 'unknown'],

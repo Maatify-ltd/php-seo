@@ -81,6 +81,7 @@ testBatch3HreflangHeadLinkBuilderTestAssertThrowsException(fn() => (new Hreflang
 testBatch3HreflangHeadLinkBuilderTestAssertThrowsException(fn() => (new HreflangLinkBuilder())->addMany([['hreflang' => 'en']]), SeoInvalidArgumentException::class, 'Invalid addMany row should throw');
 
 $renderer = new HreflangLinkRenderer();
+testBatch3HreflangHeadLinkBuilderTestAssertSameValue('<link rel="alternate" hreflang="en&quot;&gt;" href="https://example.com/">', $renderer->render(new HreflangLinkDTO('en">', 'https://example.com/')), 'The language code should be escaped');
 $escaped = $renderer->render(new HreflangLinkDTO('en', 'https://example.com/en/page?q="test"&sort=asc'));
 testBatch3HreflangHeadLinkBuilderTestAssertSameValue('<link rel="alternate" hreflang="en" href="https://example.com/en/page?q=&quot;test&quot;&amp;sort=asc">', $escaped, 'Rendered HTML should be escaped');
 

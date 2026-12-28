@@ -150,6 +150,8 @@ foreach ([
 }
 
 unicodeUrlAssertSame('only the first # starts a fragment', 'https://example.com/a#b%23c', SitemapUrlMapper::toSitemapUrl('https://example.com/a#b#c'));
+$uploaderVideo = new SitemapVideoDTO('https://example.com/t.jpg', 'Title', 'Description', 'https://example.com/v.mp4', uploader: 'Mary', uploaderInfo: 'https://example.com/ماري');
+unicodeUrlAssertSame('the address of an uploader is encoded', 1, substr_count($renderer->renderUrlSet([new SitemapUrlDTO('https://example.com/', videos: [$uploaderVideo])]), 'info="https://example.com/%D9%85%D8%A7%D8%B1%D9%8A"'));
 
 // An empty date is a missing one, as in a raw array.
 foreach (['', ' ', "\u{A0}"] as $lastmod) {
