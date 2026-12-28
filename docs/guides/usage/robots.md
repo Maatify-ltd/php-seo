@@ -132,6 +132,9 @@ Both validators return `SeoCompanionValidationResultDTO`. The RFC 9309 results a
 
 - `RobotsTxtDTO` accepts absolute HTTP or HTTPS sitemap URLs without a fragment (`#…`), non-ASCII ones too, and rejects control characters in every value.
 - The Google check accepts absolute Unicode sitemap URLs, and rejects relative, malformed, and `data:` values.
+- A crawler with its own group ignores the `*` group. The RFC check gives `robots_rfc9309_group_without_wildcard_rules` / info when such a
+  group leaves out paths that `*` blocks, and names up to three of them. This can be on purpose. It gives nothing for a path that the group
+  allows with the same text, or for the rule `Disallow: /` of `*`.
 - An unencoded `#` starts a comment, so a fragment is not part of the URL.
 - `crawl-delay` is neither in the RFC nor supported by Google.
 

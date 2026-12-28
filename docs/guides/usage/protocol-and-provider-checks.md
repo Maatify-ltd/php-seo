@@ -97,6 +97,14 @@ Each robots.txt validator stops after 1,000 line diagnostics and adds
 Its message names the first unchecked line. The result is then incomplete: the
 other lines can hold errors, even when the list has only warnings.
 
+`SeoMetaValidator` also reports these values as warnings, and they lower the score. The package does not open the image:
+
+| Code | Value |
+| --- | --- |
+| `og_image_svg`, `twitter_image_svg` | An SVG file, which sharing apps may not show |
+| `og_image_too_small` | An Open Graph image whose given width is under 300 pixels, or whose given height is under 200 |
+| `invalid_twitter_card` | A card other than `summary`, `summary_large_image`, `app`, or `player` |
+
 An Open Graph image without alt text gives `missing_og_image_alt` / info. Give the
 alt text as `['url' => …, 'alt' => …]`, `og:image:alt`, or `openGraphImageAlt`.
 The last two describe one image, so several images need the first form.

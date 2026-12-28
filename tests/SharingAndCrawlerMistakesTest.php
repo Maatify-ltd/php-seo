@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/bootstrap.php';
+
+use Maatify\Seo\Exception\SeoErrorCode;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
+use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
+use Maatify\Seo\Robots\Mapper\RobotsTxtRenderer;
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
+use Maatify\Seo\Social\Builder\TwitterCardBuilder;
+use Maatify\Seo\Social\ValueObject\SocialAudio;
+use Maatify\Seo\Social\ValueObject\SocialImage;
+use Maatify\Seo\Social\ValueObject\SocialVideo;
+use Maatify\Seo\Validation\DTO\RobotsTxtValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
+use Maatify\Seo\Validation\Service\Rfc9309RobotsValidator;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+
+function mistakesAssertSame(string $label, mixed $expected, mixed $actual): void
+{
+    if ($expected !== $actual) {
+        fwrite(STDERR, "Assertion failed: {$label}\nExpected:\n" . var_export($expected, true) . "\nActual:\n" . var_export($actual, true) . "\n");
+        exit(1);
+    }
+}
+
+/**
+ * @param array<string, mixed>|FluentSeoBuilder $meta
+ * @return list<string>
+ */
+function mistakesCodes(array|FluentSeoBuilder $meta): array
+{
+    $codes = [];
+    foreach (SeoMetaValidator::validate($meta)->issues as $issue) {
+        $codes[] = "{$issue->severity} {$issue->code} {$issue->field}";
+    }
+
+    return $codes;
+}
+
+// 1. A sharing URL that no app can open is refused where it is set.
+$page = static fn(): FluentSeoBuilder => (new FluentSeoBuilder())->title('Blue shirt')->withoutSocialDefaults();
+/** @var array<string, array{string, callable(string): mixed}> $setters */
+$setters = [
+    'openGraphImage' => ['openGraphImage', static fn(string $url): mixed => $page()->openGraphImage($url)],
+    'openGraphUrl' => ['openGraphUrl', static fn(string $url): mixed => $page()->openGraphUrl($url)],
+    'twitterImage' => ['twitterImage', static fn(string $url): mixed => $page()->twitterImage($url)],
+    'OpenGraphBuilder url' => ['og:url', static fn(string $url): mixed => (new OpenGraphBuilder())->setUrl($url)],
+    'OpenGraphBuilder image' => ['image', static fn(string $url): mixed => (new OpenGraphBuilder())->addImage($url)],
+    'OpenGraphBuilder video' => ['video', static fn(string $url): mixed => (new OpenGraphBuilder())->addVideo($url)],
+    'OpenGraphBuilder audio' => ['audio', static fn(string $url): mixed => (new OpenGraphBuilder())->addAudio($url)],
+    'TwitterCardBuilder image' => ['image', static fn(string $url): mixed => (new TwitterCardBuilder())->setImage($url)],
+    'TwitterCardBuilder player' => ['twitter:player', static fn(string $url): mixed => (new TwitterCardBuilder())->setPlayer($url)],
+    'SocialImage secureUrl' => ['image secureUrl', static fn(string $url): mixed => (new SocialImage('https://example.com/a.jpg'))->setSecureUrl($url)],
+    'SocialVideo secureUrl' => ['video secureUrl', static fn(string $url): mixed => new SocialVideo('https://example.com/a.mp4', $url)],
+    'SocialAudio secureUrl' => ['audio secureUrl', static fn(string $url): mixed => new SocialAudio('https://example.com/a.mp3', $url)],
+];
+foreach ($setters as $label => [$field, $set]) {
+    foreach (['/a.jpg', 'a.jpg', '//example.com/a.jpg', 'ftp://example.com/a.jpg', 'data:image/png;base64,AA==', 'https://example.com/a b.jpg'] as $url) {
+        $error = null;
+        try {
+            $set($url);
+        } catch (SeoInvalidArgumentException $exception) {
+            $error = [str_starts_with($exception->getMessage(), "Field [{$field}]: URL [{$url}] is invalid"), $exception->getCode()];
+        }
+        mistakesAssertSame("{$label} refuses {$url}", [true, SeoErrorCode::INVALID_URL], $error);
+    }
+    foreach (['https://example.com/a.jpg', 'http://example.com/a.jpg?v=2', 'https://example.com/صورة.jpg', '', ' '] as $url) {
+        $set($url);
+    }
+}
+$meta = $page()->openGraphImage(" https://example.com/a.jpg\n")->openGraphUrl("\u{200B}https://example.com/a")->twitterImage(null)->buildMetaTags();
+mistakesAssertSame('spaces around a URL are removed', ['https://example.com/a.jpg', 'https://example.com/a', null], [$meta->openGraphImage, $meta->openGraphUrl, $meta->twitterImage]);
+
+// 2. The validator reports values that apps ignore.
+$good = static fn(): FluentSeoBuilder => (new FluentSeoBuilder())
+    ->title('Blue cotton shirt')
+    ->description(str_repeat('A clear description. ', 4))
+    ->canonical('https://example.com/shirts/blue')
+    ->openGraphImage('https://example.com/blue.jpg', 1200, 630);
+$svg = ['warning og_image_svg og:image', 'warning twitter_image_svg twitter.image'];
+mistakesAssertSame('good page', [], mistakesCodes($good()));
+foreach (['https://example.com/a.svg', 'https://example.com/A.SVG?v=2#x', 'https://example.com/a.svgz'] as $url) {
+    mistakesAssertSame($url, $svg, mistakesCodes($good()->openGraphImage($url)));
+}
+foreach (['https://example.com/a.svg.png', 'https://example.com/image?file=a.svg', 'https://example.com/svg'] as $url) {
+    mistakesAssertSame($url, [], mistakesCodes($good()->openGraphImage($url)));
+}
+$small = ['warning og_image_too_small og:image'];
+foreach ([[299, 200], [300, 199], [100, null], [null, 50]] as [$width, $height]) {
+    mistakesAssertSame("size {$width}x{$height}", $small, mistakesCodes($good()->openGraphImage('https://example.com/a.jpg', $width, $height)));
+}
+foreach ([[300, 200], [300, null], [null, null]] as [$width, $height]) {
+    mistakesAssertSame("size {$width}x{$height}", [], mistakesCodes($good()->openGraphImage('https://example.com/a.jpg', $width, $height)));
+}
+foreach (['summary', 'summary_large_image', 'app', 'player', ''] as $card) {
+    mistakesAssertSame("card {$card}", [], array_values(array_diff(mistakesCodes($good()->twitterCard($card)), ['warning missing_twitter_card twitter.card'])));
+}
+mistakesAssertSame('unknown card', ['warning invalid_twitter_card twitter.card'], mistakesCodes($good()->twitterCard('summary_big')));
+
+$text = ['title' => 'Blue cotton shirt', 'description' => str_repeat('A clear description. ', 4)];
+foreach ([
+    'nested tags' => ['og:image' => 'https://example.com/a.svg', 'og:image:width' => '100'],
+    'nested image' => ['image' => ['url' => 'https://example.com/a.svg', 'width' => 100]],
+    'list of images' => ['image' => ['https://example.com/a.jpg', ['url' => 'https://example.com/a.svg', 'height' => 10]]],
+] as $label => $image) {
+    mistakesAssertSame($label, ['warning og_image_svg og:image', ...$small], mistakesCodes($text + ['openGraph' => $text + $image]));
+}
+mistakesAssertSame('nested Twitter values', ['warning twitter_image_svg twitter.image', 'warning invalid_twitter_card twitter.card'], mistakesCodes($text + ['twitter' => $text + ['card' => 'big', 'image' => 'https://example.com/a.svg']]));
+
+// 3. A crawler with its own group does not follow the rules of `*`.
+/** @return list<array{string, int|null, string}> */
+$notes = static fn(string $robots): array => array_values(array_map(
+    static fn(SeoCompanionDiagnosticDTO $item): array => [$item->severity, $item->target->line, preg_match('/blocks: (.*?)\. Repeat/', $item->message, $match) === 1 ? $match[1] : ''],
+    array_filter(
+        (new Rfc9309RobotsValidator())->validate(new RobotsTxtValidationInputDTO($robots))->diagnostics,
+        static fn(SeoCompanionDiagnosticDTO $item): bool => $item->code === 'robots_rfc9309_group_without_wildcard_rules',
+    ),
+));
+$rendered = static fn(RobotsRuleDTO ...$rules): string => (new RobotsTxtRenderer())->render(new RobotsTxtDTO(rules: array_values($rules)));
+$all = new RobotsRuleDTO('*', disallow: ['/admin/']);
+mistakesAssertSame('forgotten path', [['info', 4, '/admin/']], $notes($rendered($all, new RobotsRuleDTO('GPTBot', disallow: ['/blog/']))));
+mistakesAssertSame('group that allows all', [['info', 4, '/admin/']], $notes($rendered($all, new RobotsRuleDTO('GPTBot', allow: ['/']))));
+mistakesAssertSame('group without rules', [['info', 3, '/admin/']], $notes("User-agent: *\nDisallow: /admin/\nUser-agent: GPTBot"));
+mistakesAssertSame('named group first, with other lines between', [['info', 1, '/admin/']], $notes("user-agent: GPTBot\nCrawl-delay: 5\nDisallow: /blog/\nSitemap: https://example.com/s.xml\nUSER-AGENT: *\nDisallow: /admin/"));
+mistakesAssertSame('shared group', [['info', 3, '/admin/'], ['info', 4, '/admin/']], $notes("User-agent: *\nDisallow: /admin/\nUser-agent: a\nUser-agent: b\nDisallow: /blog/"));
+mistakesAssertSame('long list', [['info', 6, '/a, /b, /c, and 1 more']], $notes("User-agent: *\nDisallow: /a\nDisallow: /b\nDisallow: /c\nDisallow: /d\nUser-agent: x\nDisallow: /z"));
+foreach ([
+    'repeated path' => "User-agent: *\nDisallow: /admin/\nUser-agent: GPTBot\nDisallow: /admin/\nDisallow: /blog/",
+    'closed site' => "User-agent: *\nDisallow: /admin/\nUser-agent: GPTBot\nDisallow: /",
+    'closed site with a wildcard' => "User-agent: *\nDisallow: /admin/\nUser-agent: GPTBot\nDisallow: *",
+    'shorter path' => "User-agent: *\nDisallow: /admin/\nUser-agent: GPTBot\nDisallow: /adm*",
+    'path allowed on purpose' => "User-agent: *\nDisallow: /admin/\nUser-agent: GPTBot\nAllow: /admin/",
+    'site open only for some crawlers' => "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /",
+    'two groups of one crawler' => "User-agent: *\nDisallow: /admin/\nUser-agent: GPTBot\nDisallow: /blog/\nUser-agent: gptbot\nDisallow: /admin/",
+    'crawler that shares the * group' => "User-agent: *\nUser-agent: GPTBot\nDisallow: /admin/",
+    'no * group' => "User-agent: GPTBot\nDisallow: /blog/",
+    '* blocks nothing' => "User-agent: *\nDisallow:\nUser-agent: GPTBot\nDisallow: /blog/",
+    'path open again for *' => "User-agent: *\nDisallow: /admin/\nAllow: /admin/\nUser-agent: GPTBot\nDisallow: /blog/",
+] as $label => $robots) {
+    mistakesAssertSame($label, [], $notes($robots));
+}
+mistakesAssertSame('path that is not UTF-8', [['info', 3, '/caf%E9/']], $notes("User-agent: *\nDisallow: /caf\xE9/\nUser-agent: GPTBot"));
+$many = "User-agent: *\nDisallow: /admin/\n";
+for ($i = 0; $i < 1001; $i++) {
+    $many .= 'User-agent: ' . strtr((string) $i, '0123456789', 'abcdefghij') . "\nDisallow: /blog/\n";
+}
+$diagnostics = (new Rfc9309RobotsValidator())->validate(new RobotsTxtValidationInputDTO($many))->diagnostics;
+$last = end($diagnostics);
+mistakesAssertSame('list of groups is limited', [1001, 'robots_rfc9309_diagnostics_limit_reached'], [count($diagnostics), $last === false ? '' : $last->code]);
+
+echo "Sharing and crawler mistakes tests passed\n";

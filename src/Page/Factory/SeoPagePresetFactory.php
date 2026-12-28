@@ -339,9 +339,7 @@ final class SeoPagePresetFactory
         }
         $imageUrl = self::stringOption($options, 'imageUrl');
         $imageAlt = self::stringOption($options, 'imageAlt');
-        if ($imageUrl !== null && !BlankText::isBlank($imageUrl)) {
-            DomainSeoPresetFactoryHelper::expectImageUrl($imageUrl, 'imageUrl');
-        } else {
+        if ($imageUrl === null || BlankText::isBlank($imageUrl)) {
             $imageAlt = null;
         }
         $twitterCard = self::twitterCard($options);
@@ -517,6 +515,7 @@ final class SeoPagePresetFactory
 
         $imageUrl = self::stringOption($options, 'imageUrl');
         if ($imageUrl !== null && !BlankText::isBlank($imageUrl)) {
+            DomainSeoPresetFactoryHelper::expectImageUrl($imageUrl, 'imageUrl');
             $imageAlt = self::stringOption($options, 'imageAlt');
             $image = $imageAlt === null ? SocialImageFactory::fromUrl($imageUrl) : SocialImageFactory::fromUrlWithAlt($imageUrl, $imageAlt);
             $width = DomainSeoPresetFactoryHelper::imageSize($options, 'imageWidth');

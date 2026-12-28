@@ -25,6 +25,7 @@ migration.
 | `FluentSeoBuilder` wrote only the Open Graph and Twitter values that you set | It fills the missing ones from the title, description, and canonical URL | Pass an empty string to leave out one tag, or call `withoutSocialDefaults()` to keep the old output |
 | A page could print `SocialPreviewBuilder::toHtml()` beside `FluentSeoBuilder::render()` | Both write the Open Graph and Twitter tags, so the page has them twice | Set the values on `FluentSeoBuilder` and print only it, or call `withoutSocialDefaults()` and set no sharing value on it |
 | `canonical('/about')` was written in the page | It throws, because a canonical URL must be absolute | Pass an absolute URL, or join the base URL and the path with `CanonicalUrlBuilder` |
+| `openGraphImage('/a.jpg')`, `openGraphUrl('/about')`, and `twitterImage('/a.jpg')` were written in the page. `OpenGraphBuilder`, `TwitterCardBuilder`, `SocialImage`, `SocialVideo`, and `SocialAudio` did the same | They throw `SeoInvalidArgumentException`, because apps need a full URL. A blank value still leaves out the tag of `FluentSeoBuilder` | Pass an absolute HTTP or HTTPS URL |
 | `CanonicalUrlBuilder` with the base `https://example.com/` gave `https://example.com`, and it put a path after the query of the base URL | It keeps the slash, and puts the path before the query | Compare your canonical URLs, also those of presets with `canonicalBaseUrl` |
 | `title()` and `robots()` accepted a text of spaces only, and the page had no such tag, or a blank one for non-breaking spaces | They throw | Pass a real title. Do not call `robots()` to get the default |
 | The JSON of `MetaTagsDTO` had 13 keys, and the JSON of a page payload or preset had no language links | `MetaTagsDTO` has twelve more keys, such as `open_graph_site_name`. The payload and preset have `hreflang_links` | Change code that compares or stores the whole JSON |
@@ -98,6 +99,7 @@ migration.
 | An unknown option was ignored | It throws and lists the options | Use the correct name |
 | A page with a wrong price, date, robots rule, or relative image could get a score of 100 | The problem is reported, and the score is lower | Fix the page. Check the limits that you set in CI |
 | A page of `FluentSeoBuilder` without social values had no social issues | A missing image or description is reported | Add an image and a description |
+| An SVG sharing image, a very small one, or an unknown `twitter:card` had no issue | Each one is a warning, and the score is lower | Use a JPG or PNG image of 1200 x 630 pixels, and a known card |
 | Validating a `SeoHeadHtmlDTO` reported a missing title | It throws, because the object holds only HTML | Pass the builder, preset result, or payload |
 
 The validators of Google, hreflang, and robots rules also report more problems

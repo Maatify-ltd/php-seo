@@ -260,6 +260,9 @@ All notable changes to this project will be documented in this file.
 - **Added:** An [AI crawlers guide](docs/guides/usage/ai-crawlers.md) for ChatGPT, Perplexity, Claude, Gemini, and Apple, with an example.
 - **Added:** A [link previews guide](docs/guides/usage/link-previews.md) for WhatsApp, X, LinkedIn, and Telegram, with an example.
 - **Added:** `BingWebmasterReportService` reads search queries, pages, traffic, crawl statistics, and crawl problems from Bing Webmaster Tools through your own transport. A click position that Bing does not have is `null`.
+- **Changed (breaking):** `openGraphImage()`, `openGraphUrl()`, and `twitterImage()` of `FluentSeoBuilder`, `OpenGraphBuilder::setUrl()`, `TwitterCardBuilder::setPlayer()`, and the URLs of `SocialImage`, `SocialVideo`, and `SocialAudio` now throw `SeoInvalidArgumentException` for a URL that is not an absolute HTTP or HTTPS URL. They also remove spaces around it.
+- **Changed (breaking):** `SeoMetaValidator` reports `og_image_svg`, `twitter_image_svg`, `og_image_too_small`, and `invalid_twitter_card` as warnings, which lower the score.
+- **Added:** `Rfc9309RobotsValidator` reports `robots_rfc9309_group_without_wildcard_rules` / info when a crawler with its own group can open paths that the `*` group blocks.
 
 ## [1.0.0-rc.2] - 2026-09-14
 - **Summary:** Corrected Release Candidate for the `maatify/php-seo` package identity, with the current SEO ownership boundary, expanded validation capabilities, hardened CI, real MySQL persistence verification, consumer verification, and synchronized release-facing documentation.

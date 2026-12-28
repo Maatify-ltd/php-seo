@@ -4,22 +4,29 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\ValueObject;
 
+use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
+
 /** A social image and its optional properties, such as the size and the alt text. */
 final class SocialImage
 {
+    private readonly string $url;
     private ?string $secureUrl = null;
     private ?string $type = null;
     private ?int $width = null;
     private ?int $height = null;
     private ?string $alt = null;
 
-    public function __construct(
-        private readonly string $url,
-    ) {}
+    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
+    public function __construct(string $url)
+    {
+        $this->url = HttpUrlValidator::requireValidOrBlank($url, 'image');
+    }
 
+    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
     public function setSecureUrl(string $secureUrl): static
     {
-        $this->secureUrl = $secureUrl;
+        $this->secureUrl = HttpUrlValidator::requireValidOrBlank($secureUrl, 'image secureUrl');
 
         return $this;
     }

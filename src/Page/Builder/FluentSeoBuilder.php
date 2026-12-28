@@ -164,19 +164,24 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
     public function openGraphUrl(?string $url): self
     {
-        $this->openGraphUrl = $url;
+        $this->openGraphUrl = HttpUrlValidator::requireValidOrBlank($url, 'openGraphUrl');
 
         return $this;
     }
 
-    /** Sets the sharing image. With its width and height in pixels, Facebook can show it on the first share. */
+    /**
+     * Sets the sharing image. With its width and height in pixels, Facebook can show it on the first share.
+     *
+     * @throws SeoInvalidArgumentException When the image is not a valid absolute HTTP or HTTPS URL, or a size is not positive.
+     */
     public function openGraphImage(?string $image, ?int $width = null, ?int $height = null): self
     {
         ImageSize::requirePositive($width, 'width');
         ImageSize::requirePositive($height, 'height');
-        $this->openGraphImage = $image;
+        $this->openGraphImage = HttpUrlValidator::requireValidOrBlank($image, 'openGraphImage');
         $this->openGraphImageWidth = $width;
         $this->openGraphImageHeight = $height;
 
@@ -204,9 +209,10 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
     public function twitterImage(?string $image): self
     {
-        $this->twitterImage = $image;
+        $this->twitterImage = HttpUrlValidator::requireValidOrBlank($image, 'twitterImage');
 
         return $this;
     }
