@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\Common\Service\StoredValue;
 use Maatify\Seo\Exception\SeoErrorCode;
 use Maatify\Seo\Exception\SeoPersistenceException;
 use Maatify\Seo\MetadataTransfer\Service\SeoMetadataImporter;
@@ -73,25 +74,37 @@ foreach ([
     ['maa_seo_redirects', 'http_status', 'NULL'],
     ['maa_seo_redirects', 'http_status', '200'],
     ['maa_seo_redirects', 'created_at', 'NULL'],
+    ['maa_seo_overrides', 'entity_type', 'NULL'],
+    ['maa_seo_overrides', 'language_id', "'1x'"],
+    ['maa_seo_overrides', 'meta_title', '1.5'],
+    ['maa_seo_overrides', 'created_at', 'NULL'],
     ['maa_seo_overrides', 'entity_id', 'NULL'],
     ['maa_seo_overrides', 'updated_at', 'NULL'],
 ] as [$table, $column, $value]) {
     $pdo->beginTransaction();
     $pdo->exec("UPDATE {$table} SET {$column} = {$value}");
     $find = $table === 'maa_seo_redirects' ? static fn(): mixed => $redirects->findById($redirectId) : static fn(): mixed => $overrides->findById($overrideId);
-    storedValueAssertSame("{$column} = {$value}", "The column [{$column}] of a row of [{$table}] is missing or holds a wrong value.", storedValueError($find));
+    storedValueAssertSame("{$column} = {$value}", "The column [{$column}] of row [1] of [{$table}] is missing or holds a wrong value.", storedValueError($find));
     $pdo->rollBack();
 }
 
 foreach (['0', '', '-1', 'abc', '01', '4294967296', '99999999999999999999'] as $index => $id) {
     $pdo->reportedId = $id;
     storedValueAssertSame("the inserted ID [{$id}]", 'The database returned no valid ID for the new row of [maa_seo_redirects].', storedValueError(static fn(): int => $redirects->create(new CreateRedirectCommand('page', 1, '/id-' . $index, 'page', '7'))));
+    storedValueAssertSame("the inserted ID [{$id}] of an override", 'The database returned no valid ID for the new row of [maa_seo_overrides].', storedValueError(static fn(): int => $overrides->create(new CreateSeoOverrideCommand('page', 'id-' . $index, 1, null, null))));
 }
 $pdo->reportedId = null;
 
 // Another broken constraint is no duplicate, although its SQLSTATE is 23000 too.
 storedValueAssertSame('a refused redirect', 'PDOException', storedValueError(static fn(): int => $redirects->create(new CreateRedirectCommand('page', 1, '/refused', 'page', '7'))));
 storedValueAssertSame('a refused override', 'PDOException', storedValueError(static fn(): int => $overrides->create(new CreateSeoOverrideCommand('page', 'refused', 1, null, null))));
+
+// The server names the key at the end of its message.
+foreach (["Duplicate entry '5' for key 'maa_seo_redirects.PRIMARY'" => false, "Duplicate entry '5' for key 'PRIMARY'" => false, "Duplicate entry 'PRIMARY' for key 'uq_maa_seo_redirects'" => true] as $message => $isDuplicate) {
+    $error = new PDOException($message);
+    $error->errorInfo = ['23000', 1062, $message];
+    storedValueAssertSame($message, $isDuplicate, StoredValue::isDuplicateRecord($error));
+}
 
 // The import reports a wrong row, and lets a database error through.
 $importer = new SeoMetadataImporter($overrides, $redirects);
@@ -100,6 +113,8 @@ $payload = static fn(string $slug, int $status): array => ['schema_version' => '
 $result = $importer->importArray($payload('/wrong', 308));
 storedValueAssertSame('a wrong row is reported', [1, 1], [$result->failed, $result->created]);
 storedValueAssertSame('a database error stops the import', 'PDOException', storedValueError(static fn(): mixed => $importer->importArray($payload('/refused', 301))));
+$override = ['entity_type' => 'page', 'entity_id' => 'refused', 'language_id' => 1, 'meta_title' => null, 'meta_description' => null];
+storedValueAssertSame('a database error of an override stops the import', 'PDOException', storedValueError(static fn(): mixed => $importer->importArray(['schema_version' => '2.0', 'data' => ['seo_overrides' => [$override], 'redirects' => []]])));
 storedValueAssertSame('no row after the error', null, $redirects->findActiveByRequestedSlug('page', 1, '/refused-next'));
 
 echo "Stored value tests passed\n";

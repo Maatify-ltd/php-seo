@@ -131,6 +131,13 @@ testPhase14ASocialMetaFoundationTestAssertSameValue('og:title', $tags[2]->getNam
 testPhase14ASocialMetaFoundationTestAssertSameValue('Collection Title', $tags[0]->getContent(), 'SocialMetaCollection tags[0] content (duplicate test)');
 testPhase14ASocialMetaFoundationTestAssertSameValue('Second Title', $tags[2]->getContent(), 'SocialMetaCollection tags[2] content (duplicate test)');
 
+testPhase14ASocialMetaFoundationTestAssertSameValue([0], array_keys((new SocialMetaCollection(['og:title' => new SocialMetaTag('og:title', 'T')]))->all()), 'SocialMetaCollection drops the keys');
+try {
+    (new ReflectionClass(SocialMetaCollection::class))->newInstance(['bad']);
+    throw new RuntimeException('SocialMetaCollection must refuse a text.');
+} catch (TypeError) {
+}
+
 // 4. SocialMetaRenderOutput tests
 $renderOutput = new SocialMetaRenderOutput($collection);
 testPhase14ASocialMetaFoundationTestAssertSameValue($collection, $renderOutput->getCollection(), 'SocialMetaRenderOutput getCollection');

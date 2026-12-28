@@ -36,7 +36,7 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
             $stmt->bindValue('meta_description', $command->metaDescription);
             $stmt->execute();
         } catch (\PDOException $e) {
-            if (StoredValue::isDuplicateKey($e)) {
+            if (StoredValue::isDuplicateRecord($e)) {
                 $restoredId = $this->replaceSoftDeleted($command);
                 if ($restoredId !== null) {
                     return $restoredId;

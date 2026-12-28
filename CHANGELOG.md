@@ -91,7 +91,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - Guides for [Pinterest](docs/guides/usage/pinterest.md) and for [Yandex, Seznam, and Baidu](docs/guides/usage/regional-search-engines.md), with an example.
 - More product tags for Pinterest in `OpenGraphBuilder`: `setProductRating()`, `addProductColor()`, `setProductShippingCountries()`, `setProductRelatedUrls()`, `setProductReferencedUrls()`, `setProductExpirationTime()`, and `useSalePriceForPinterest()`, which writes the reduced price where Pinterest reads the price of today. The product presets read them from the new key `pinterest`.
 - `SeoPersistenceException` with the code `SeoErrorCode::INVALID_STORED_VALUE` (6001). The repositories throw it for a row with a missing or wrong value, and for a new row without a valid ID.
-- Every DTO implements `JsonSerializable`. The JSON of `IndexNowRequestDTO` leaves out the key.
+- Every DTO implements `JsonSerializable`. The JSON of `IndexNowRequestDTO` leaves out the key, also in the address of the key file.
 - The package is tested on PHP 8.6.
 
 ### Changed
@@ -247,7 +247,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - **Breaking:** The values that you pass to the Google services are criteria: `SearchConsoleInspectionCriteria` in `SearchConsole\Criteria`, and `MerchantCenterProductCriteria` and `MerchantCenterAggregateCriteria` in `MerchantCenter\Criteria`. They replace `SearchConsoleInspectionRequestDTO`, `MerchantCenterProductRequestDTO`, and `MerchantCenterAggregateRequestDTO`.
 - **Breaking:** `SocialImage` cannot change after it is created. Its constructor takes `secureUrl`, `type`, `width`, `height`, and `alt`, and the setters are removed.
 - **Breaking:** `SocialMetaCollection` cannot change after it is created. Its constructor takes the list of tags, and `add()` and `addTag()` are removed.
-- **Breaking:** `setPrice()`, `setLowPrice()`, `setHighPrice()`, and the page presets write every price as text, such as `"price":"19.99"`. A float keeps at most six decimals, and `INF` and `NAN` throw `SeoInvalidArgumentException`. A sale price and a price are compared digit by digit.
+- **Breaking:** `setPrice()`, `setLowPrice()`, `setHighPrice()`, and the page presets write every price as text, such as `"price":"19.99"`. A float keeps at most six decimals, and `INF` and `NAN` throw `SeoInvalidArgumentException`. A sale price and a price are compared digit by digit. An offer that you write as an array stays as given.
 
 ### Removed
 
@@ -337,7 +337,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - A page preset with a relative `canonicalUrl` names this option in the exception, not `og:url`.
 - The comparison of robots.txt groups no longer reports `__usage_ai-training`, which is not a crawler.
 - `ItemListJsonLdBuilder::addItem()`, `FAQPageJsonLdBuilder::addQuestion()`, and `HowToJsonLdBuilder::addStep()` are much faster for long lists.
-- **Breaking:** Only the duplicate key error of MySQL and MariaDB gives `SeoCodeAlreadyExistsException`, which now has the `PDOException` as its previous exception. Before, a missing required value or another broken constraint was also reported as a duplicate.
+- **Breaking:** Only the duplicate key error of MySQL and MariaDB gives `SeoCodeAlreadyExistsException`, which now has the `PDOException` as its previous exception. Before, a missing required value or another broken constraint was also reported as a duplicate. An ID that is already used is not a duplicate of the record either.
 - **Breaking:** A row with a missing or wrong value throws `SeoPersistenceException`. Before, the repositories read it as `0` or an empty text.
 - **Breaking:** `SeoMetadataImporter` lets a database error through. Before, it reported a lost connection as a wrong row and continued.
 

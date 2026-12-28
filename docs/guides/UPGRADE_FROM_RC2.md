@@ -105,7 +105,7 @@ compare text exactly, so step 3 is needed also for empty tables.
 | `SeoMetadataExporter` accepted rows that the import refuses, and any key | It converts an integer ID, and throws for another wrong value or an unknown key | Pass only the columns of the table |
 | `HostUrlGeneratorInterface` had `generateHomeUrl()` | The method is gone, and so are `HostEntityProviderInterface` and `HostSearchContextInterface` | Remove `implements` of the two interfaces. Your generator may keep its method |
 | Every broken constraint gave `SeoCodeAlreadyExistsException` | Only a duplicate does. Other errors are a `PDOException` | Handle `PDOException` where you handle other database errors |
-| A row with a missing value, or a wrong one such as status `200`, was read as `0`, an empty text, or a permanent redirect | It throws `SeoPersistenceException` | Repair rows that were changed outside the package |
+| A row with a missing value, or a wrong one such as status `200`, was read as `0`, an empty text, or a permanent redirect | It throws `SeoPersistenceException` | Repair rows that were changed outside the package. The message names the table, the column, and the ID of the row |
 | `SeoMetadataImporter` reported a database error as a wrong row and continued | The error stops the import and reaches you | Run the import in a transaction when you need all rows or none |
 
 ### Change the tables

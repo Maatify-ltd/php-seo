@@ -8,6 +8,7 @@ Product structured data supports both scalar offer setters for simple cases and 
 
 Setting price and currency directly on `ProductJsonLdBuilder` (for example, `setPrice('10.00')`) maintains an implicit `Offer` array and remains supported.
 The JSON holds each price as text, such as `"10.00"`. Pass a price as text too: a float keeps at most six decimals, and `19.90` as a float becomes `"19.9"`.
+An offer that you write as an array stays as given.
 
 However, if you need typed `Offer` objects, multiple offers, or an `AggregateOffer`, use the **Explicit Offers API**: `setOffers()` and `addOffer()`.
 

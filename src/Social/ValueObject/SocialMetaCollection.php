@@ -7,8 +7,15 @@ namespace Maatify\Seo\Social\ValueObject;
 /** An ordered list of social meta tags. */
 final readonly class SocialMetaCollection
 {
-    /** @param list<SocialMetaTag> $tags in the order of the output */
-    public function __construct(private array $tags = []) {}
+    /** @var list<SocialMetaTag> */
+    private array $tags;
+
+    /** @param array<array-key, SocialMetaTag> $tags in the order of the output. The keys are not used. */
+    public function __construct(array $tags = [])
+    {
+        // PHP throws a TypeError for an entry of another type.
+        $this->tags = array_map(static fn(SocialMetaTag $tag): SocialMetaTag => $tag, array_values($tags));
+    }
 
     /**
      * @return list<SocialMetaTag>

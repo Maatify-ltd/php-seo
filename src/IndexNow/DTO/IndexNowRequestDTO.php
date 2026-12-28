@@ -27,7 +27,7 @@ final readonly class IndexNowRequestDTO implements \JsonSerializable
     }
 
     /**
-     * Leaves out the key, so the result can go to a log. toRequestBody() has it.
+     * Leaves out the key, also in the address of the key file, so the result can go to a log. toRequestBody() has it.
      *
      * @return array<string, mixed>
      */
@@ -37,7 +37,7 @@ final readonly class IndexNowRequestDTO implements \JsonSerializable
             'endpoint' => $this->endpoint,
             'host' => $this->host,
             'urls' => $this->urls,
-            'key_location' => $this->keyLocation,
+            'key_location' => $this->keyLocation === null ? null : str_replace($this->key, '[key]', $this->keyLocation),
         ];
     }
 }

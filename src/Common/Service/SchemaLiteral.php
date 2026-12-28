@@ -30,10 +30,15 @@ final class SchemaLiteral
             throw SeoInvalidArgumentException::invalidValue($field, 'Expected a price such as 19.99, but the value is INF or NAN.');
         }
 
-        // A cast could write an exponent, such as 1.0E+15.
-        $text = rtrim(rtrim(number_format($price, 6, '.', ''), '0'), '.');
+        // A cast could write an exponent, such as 1.0E+15, and six decimals of a large float show digits that nobody wrote.
+        for ($decimals = 0; $decimals < 6; $decimals++) {
+            $text = number_format($price, $decimals, '.', '');
+            if ((float) $text === $price) {
+                return $text;
+            }
+        }
 
-        return $text === '-0' ? '0' : $text;
+        return rtrim(rtrim(number_format($price, 6, '.', ''), '0'), '.');
     }
 
     /** Compares two values that isPrice() accepts, digit by digit. Returns a number below, equal to, or above 0. */
