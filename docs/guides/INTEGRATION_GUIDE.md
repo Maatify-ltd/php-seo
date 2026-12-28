@@ -374,6 +374,12 @@ responses. Search Console results remain separate from generic SEO validation,
 scores, and reports; an absent rich-results result remains absent rather than
 being treated as a pass.
 
+`SearchConsoleAnalyticsService` reads the performance report in the same way, through
+`SearchConsoleAnalyticsTransportInterface`. `IndexNowService` submits changed pages
+through `IndexNowTransportInterface`, and needs a key file on your site instead of
+OAuth. See [Search Console](usage/search-console.md#performance-reports) and
+[IndexNow](usage/index-now.md).
+
 For Merchant Center, use `MerchantCenterDiagnosticsService`,
 `MerchantCenterResponseMapper`, and a Host implementation of
 `MerchantCenterTransportInterface`. The service returns typed product or

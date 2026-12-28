@@ -1,6 +1,11 @@
-# Search Console Inspection
+# Search Console
 
 [Back to the usage guide](../USAGE_GUIDE.md)
+
+- [Inspect a URL](#inspect-a-url): what Google knows about one page.
+- [Performance reports](#performance-reports): clicks, impressions, and positions of your pages and search queries.
+
+## Inspect a URL
 
 The optional Search Console boundary inspects Google's indexed version of a URL
 through the URL Inspection API. The library does not perform HTTP, OAuth, or
@@ -173,3 +178,78 @@ requests, malformed required response shape, and non-2xx transport responses
 have distinct package exception types. The Host chooses retry/backoff policy,
 maps package exceptions into its own application behavior, and never treats a
 provider HTTP code as an application HTTP status automatically.
+
+## Performance reports
+
+`SearchConsoleAnalyticsService` reads the performance report through the
+[Search Analytics API](https://developers.google.com/webmaster-tools/v1/searchanalytics/query). Your application implements
+`SearchConsoleAnalyticsTransportInterface` with its HTTP client and an OAuth token with the `webmasters.readonly` scope:
+
+```php
+use Maatify\Seo\SearchConsole\Contract\SearchConsoleAnalyticsTransportInterface;
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleAnalyticsRequestDTO;
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
+
+final class CurlSearchConsoleAnalyticsTransport implements SearchConsoleAnalyticsTransportInterface
+{
+    public function __construct(private string $accessToken)
+    {
+    }
+
+    public function query(SearchConsoleAnalyticsRequestDTO $request): SearchConsoleTransportResponseDTO
+    {
+        $curl = curl_init('https://www.googleapis.com/webmasters/v3/sites/' . rawurlencode($request->siteUrl) . '/searchAnalytics/query');
+        curl_setopt_array($curl, [
+            CURLOPT_POSTFIELDS => json_encode($request->toRequestBody(), JSON_THROW_ON_ERROR),
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $this->accessToken],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 30,
+        ]);
+        $json = curl_exec($curl);
+        if (!is_string($json)) {
+            throw new RuntimeException('Search Console could not be reached: ' . curl_error($curl));
+        }
+        $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+        $body = json_decode($json, true);
+        if ($status === 200 && !is_array($body)) {
+            throw new RuntimeException('Search Console sent a response that is not JSON.');
+        }
+
+        return new SearchConsoleTransportResponseDTO($status, is_array($body) ? $body : []);
+    }
+}
+```
+
+Ask for the ten best search queries of one week:
+
+```php
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleAnalyticsRequestDTO;
+use Maatify\Seo\SearchConsole\Service\SearchConsoleAnalyticsService;
+
+$report = (new SearchConsoleAnalyticsService(new CurlSearchConsoleAnalyticsTransport($accessToken)))->query(
+    new SearchConsoleAnalyticsRequestDTO(
+        siteUrl: 'https://example.com/',
+        startDate: '2026-12-01',
+        endDate: '2026-12-07',
+        dimensions: ['query'],
+        rowLimit: 10,
+    ),
+);
+
+foreach ($report->rows as $row) {
+    echo $row->keys['query'], ': ', $row->clicks, ' clicks, position ', $row->position, "\n";
+}
+```
+
+- **Groups:** each name in `dimensions` is a key in `$row->keys`. Without dimensions, one row holds the totals.
+- **Bad responses:** let the transport throw when it cannot read a response, as above. An empty body would look like a report without rows.
+- **Filters:** pass a list of `SearchConsoleAnalyticsFilterDTO`, such as `new SearchConsoleAnalyticsFilterDTO('page', '/blog/', 'contains')`. A row must match all of them. The `filterLists` of Google are not supported.
+- **Long reports:** Google returns at most 25,000 rows in one response. Raise `startRow` by `rowLimit` until a response has no rows. Google does not promise to return every row.
+- **Fresh data:** with `dataState: 'all'`, the newest numbers can still change. Google gives the first such day in `firstIncompleteDate` only when `date` is one of the dimensions, and the first such hour in `firstIncompleteHour` only with `dataState: 'hourly_all'` and the `hour` dimension. Without them, `null` does not mean that the numbers are final.
+- **No position:** `position` is `null` where Google does not report it, such as in Discover.
+
+The service checks the property, the dates, the limits, and that no name is empty. Google checks the rest, such as which
+dimensions and types go together, and answers a wrong combination with status 400, which becomes a
+`SearchConsoleTransportException`. This report has not been tested against a live Google response.
+
+[`search-console-analytics.php`](../../../examples/search-console-analytics.php) runs with a sample response.
