@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\Builder;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\ProductCode;
+use Maatify\Seo\Common\Service\ReadableText;
+use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Social\ValueObject\SocialAudio;
 use Maatify\Seo\Social\ValueObject\SocialImage;
@@ -16,6 +20,12 @@ use Maatify\Seo\Social\ValueObject\SocialVideo;
 /** Builds the Open Graph tags of a page, apart from the rest of its head. */
 final class OpenGraphBuilder
 {
+    /** The colors that Pinterest knows, for addProductColor(). */
+    public const PRODUCT_COLORS = [
+        'beige', 'black', 'blue', 'bronze', 'brown', 'gold', 'green', 'gray', 'metallic', 'multicolored', 'off-white', 'orange',
+        'pink', 'purple', 'red', 'silver', 'transparent', 'turquoise', 'white', 'yellow',
+    ];
+
     private ?string $title = null;
     private ?string $description = null;
     private ?string $type = null;
@@ -67,6 +77,23 @@ final class OpenGraphBuilder
     /** @var list<string> */
     private array $productCustomLabels = [];
     private ?string $facebookAppId = null;
+
+    /** @var array{value: string, scale: string, count: string}|null */
+    private ?array $productRating = null;
+
+    /** @var list<array{name: string, map: string, image: string|null}> */
+    private array $productColors = [];
+    private ?string $productExpirationTime = null;
+
+    /** @var list<string> */
+    private array $productShippingCountries = [];
+
+    /** @var list<string> */
+    private array $productRelatedUrls = [];
+
+    /** @var list<string> */
+    private array $productReferencedUrls = [];
+    private bool $isSalePriceForPinterest = false;
 
     public function __construct() {}
 
@@ -295,9 +322,16 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** @param string $gtin the barcode number, digits only */
+    /**
+     * @param string $gtin the barcode number: 8, 12, 13, or 14 digits
+     * @throws SeoInvalidArgumentException When it is not such a number, or its last digit does not fit the others.
+     */
     public function setProductGtin(string $gtin): static
     {
+        if (!ProductCode::isGtin($gtin)) {
+            throw SeoInvalidArgumentException::invalidValue('product GTIN', '[' . ReadableText::from($gtin, 100) . '] is not a barcode number of 8, 12, 13, or 14 digits with a correct last digit.');
+        }
+
         $this->productGtin = $gtin;
 
         return $this;
@@ -319,9 +353,16 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** @param string $isbn 13 digits, without dashes */
+    /**
+     * @param string $isbn 13 digits, without dashes
+     * @throws SeoInvalidArgumentException When it is not such a number, or its last digit does not fit the others.
+     */
     public function setProductIsbn(string $isbn): static
     {
+        if (!ProductCode::isIsbn13($isbn)) {
+            throw SeoInvalidArgumentException::invalidValue('product ISBN', '[' . ReadableText::from($isbn, 100) . '] is not an ISBN of 13 digits without dashes, with a correct last digit.');
+        }
+
         $this->productIsbn = $isbn;
 
         return $this;
@@ -351,6 +392,134 @@ final class OpenGraphBuilder
     public function setProductRetailerItemId(string $id): static
     {
         $this->productRetailerItemId = $id;
+
+        return $this;
+    }
+
+    /**
+     * Writes the rating of a product for Pinterest, as `og:rating`, `og:rating_scale`, and `og:rating_count`.
+     *
+     * @param int|float $value the average rating, such as 4.5
+     * @param int $count the number of ratings
+     * @param int $scale the highest rating that a person can give
+     * @throws SeoInvalidArgumentException When the count or scale is below 1, or the value is not between 0 and the scale.
+     */
+    public function setProductRating(int|float $value, int $count, int $scale = 5): static
+    {
+        if ($count < 1) {
+            throw SeoInvalidArgumentException::invalidValue('product rating count', "Expected a number from 1 up, [{$count}] given.");
+        }
+        if ($scale < 1) {
+            throw SeoInvalidArgumentException::invalidValue('product rating scale', "Expected a number from 1 up, [{$scale}] given.");
+        }
+        if (!($value >= 0 && $value <= $scale)) {
+            throw SeoInvalidArgumentException::invalidValue('product rating', "Expected a number from 0 to {$scale}.");
+        }
+
+        $this->productRating = [
+            'value' => is_float($value) ? rtrim(rtrim(number_format($value, 6, '.', ''), '0'), '.') : (string) $value,
+            'scale' => (string) $scale,
+            'count' => (string) $count,
+        ];
+
+        return $this;
+    }
+
+    /**
+     * Adds a color of a product for Pinterest, as `product:color`, `product:color:map`, and `product:color:image`.
+     *
+     * @param string $name the name in your shop, such as `Hazel`
+     * @param string $map the closest color of PRODUCT_COLORS, such as `brown`
+     * @param string|null $imageUrl an image of the product in this color, or null for none
+     * @throws SeoInvalidArgumentException When the name is blank, the map is not a color of Pinterest, or the URL is not a full HTTP or HTTPS URL.
+     */
+    public function addProductColor(string $name, string $map, ?string $imageUrl = null): static
+    {
+        if (BlankText::isBlank($name)) {
+            throw SeoInvalidArgumentException::emptyField('product color');
+        }
+        if (!in_array($map, self::PRODUCT_COLORS, true)) {
+            throw SeoInvalidArgumentException::invalidValue('product color map', '[' . ReadableText::from($map, 100) . '] is not one of ' . implode(', ', self::PRODUCT_COLORS) . '.');
+        }
+
+        if ($imageUrl !== null && !HttpUrlValidator::isValid($imageUrl)) {
+            throw SeoInvalidArgumentException::invalidValue('product color image', '[' . ReadableText::from($imageUrl, 200) . '] is not an absolute HTTP or HTTPS URL.');
+        }
+
+        $this->productColors[] = ['name' => $name, 'map' => $map, 'image' => $imageUrl];
+
+        return $this;
+    }
+
+    /**
+     * @param string $time the ISO 8601 date when the product is no longer sold, such as `2027-01-31`, for Pinterest
+     * @throws SeoInvalidArgumentException When it is not such a date.
+     */
+    public function setProductExpirationTime(string $time): static
+    {
+        if (!SchemaLiteral::isDate($time)) {
+            throw SeoInvalidArgumentException::invalidValue('product expiration time', '[' . ReadableText::from($time, 100) . '] is not an ISO 8601 date such as 2027-01-31 or 2027-01-31T09:00:00+02:00.');
+        }
+
+        $this->productExpirationTime = $time;
+
+        return $this;
+    }
+
+    /**
+     * Writes where the product can be shipped to, for Pinterest: one `og:availability:destinations` for each country.
+     *
+     * @param list<string> $countries two-letter ISO 3166-1 codes in capital letters, such as `EG`, or only `All`
+     * @throws SeoInvalidArgumentException When a value is not such a code.
+     */
+    public function setProductShippingCountries(array $countries): static
+    {
+        $countries = self::textList($countries, 'product shipping countries');
+        foreach ($countries as $country) {
+            if (preg_match('/\A[A-Z]{2}\z/', $country) !== 1 && $countries !== ['All']) {
+                throw SeoInvalidArgumentException::invalidValue('product shipping countries', '[' . ReadableText::from($country, 100) . '] is not a two-letter country code in capital letters. For every country, pass only All.');
+            }
+        }
+
+        $this->productShippingCountries = $countries;
+
+        return $this;
+    }
+
+    /**
+     * Writes the pages of related products on the same domain, for Pinterest, as `og:see_also`.
+     *
+     * @param list<string> $urls at most six full HTTP or HTTPS URLs
+     * @throws SeoInvalidArgumentException When there are more, or a URL is not valid.
+     */
+    public function setProductRelatedUrls(array $urls): static
+    {
+        $this->productRelatedUrls = self::pinterestUrls($urls, 'product related URLs');
+
+        return $this;
+    }
+
+    /**
+     * Writes pages that tell more about the product, for Pinterest, as `og:referenced`. They can be on another domain.
+     *
+     * @param list<string> $urls at most six full HTTP or HTTPS URLs
+     * @throws SeoInvalidArgumentException When there are more, or a URL is not valid.
+     */
+    public function setProductReferencedUrls(array $urls): static
+    {
+        $this->productReferencedUrls = self::pinterestUrls($urls, 'product referenced URLs');
+
+        return $this;
+    }
+
+    /**
+     * Writes the reduced price of setProductSalePrice() in `og:price:amount` and `product:price:amount`, where Pinterest reads the price of today.
+     * Facebook wants the price without the discount there, so do not use it on a page that a Facebook catalog reads.
+     * Use it only while the sale runs.
+     */
+    public function useSalePriceForPinterest(bool $use = true): static
+    {
+        $this->isSalePriceForPinterest = $use;
 
         return $this;
     }
@@ -442,6 +611,25 @@ final class OpenGraphBuilder
     }
 
     /**
+     * @param array<array-key, mixed> $urls
+     * @return list<string>
+     */
+    private static function pinterestUrls(array $urls, string $field): array
+    {
+        if (count($urls) > 6) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'Expected at most 6 URLs.');
+        }
+
+        return array_map(static function (string $url) use ($field): string {
+            if (!HttpUrlValidator::isValid($url)) {
+                throw SeoInvalidArgumentException::invalidValue($field, '[' . ReadableText::from($url, 200) . '] is not an absolute HTTP or HTTPS URL.');
+            }
+
+            return $url;
+        }, self::textList($urls, $field));
+    }
+
+    /**
      * PHP checks only that a list is an array, so its values are checked here.
      *
      * @param array<array-key, mixed> $values
@@ -479,11 +667,14 @@ final class OpenGraphBuilder
         $this->addTagWhenPresent($collection, 'product:brand', $this->productBrand);
         $this->addTagWhenPresent($collection, 'product:availability', $this->productAvailability);
         $this->addTagWhenPresent($collection, 'product:condition', $this->productCondition);
+        $isReducedPrice = $this->isSalePriceForPinterest && $this->productSalePriceAmount !== null;
+        $priceAmount = $isReducedPrice ? $this->productSalePriceAmount : $this->productPriceAmount;
+        $priceCurrency = $isReducedPrice ? $this->productSalePriceCurrency : $this->productPriceCurrency;
         // The Facebook catalog reference requires the price under both names.
-        $this->addTagWhenPresent($collection, 'og:price:amount', $this->productPriceAmount);
-        $this->addTagWhenPresent($collection, 'og:price:currency', $this->productPriceCurrency);
-        $this->addTagWhenPresent($collection, 'product:price:amount', $this->productPriceAmount);
-        $this->addTagWhenPresent($collection, 'product:price:currency', $this->productPriceCurrency);
+        $this->addTagWhenPresent($collection, 'og:price:amount', $priceAmount);
+        $this->addTagWhenPresent($collection, 'og:price:currency', $priceCurrency);
+        $this->addTagWhenPresent($collection, 'product:price:amount', $priceAmount);
+        $this->addTagWhenPresent($collection, 'product:price:currency', $priceCurrency);
         $this->addTagWhenPresent($collection, 'product:sale_price:amount', $this->productSalePriceAmount);
         $this->addTagWhenPresent($collection, 'product:sale_price:currency', $this->productSalePriceCurrency);
         $this->addTagWhenPresent($collection, 'product:sale_price_dates:start', $this->productSaleStart);
@@ -510,6 +701,39 @@ final class OpenGraphBuilder
             $this->addTagWhenPresent($collection, 'og:price:standard_amount', $this->productPriceAmount);
             $this->addTagWhenPresent($collection, 'og:price:start_date', $this->productSaleStart);
             $this->addTagWhenPresent($collection, 'og:price:end_date', $this->productSaleEnd);
+        }
+
+        // Pinterest asks for one of the three codes.
+        $codeTag = match (true) {
+            $this->productIsbn !== null => 'og:isbn',
+            preg_match('/\A\d{12}\z/', (string) $this->productGtin) === 1 => 'og:upc',
+            preg_match('/\A(?:\d{8}|\d{13})\z/', (string) $this->productGtin) === 1 => 'og:ean',
+            default => null,
+        };
+        if ($codeTag !== null) {
+            $this->addTagWhenPresent($collection, $codeTag, $this->productIsbn ?? $this->productGtin);
+        }
+
+        $rating = $this->productRating;
+        if ($rating !== null) {
+            $this->addTagWhenPresent($collection, 'og:rating', $rating['value']);
+            $this->addTagWhenPresent($collection, 'og:rating_scale', $rating['scale']);
+            $this->addTagWhenPresent($collection, 'og:rating_count', $rating['count']);
+        }
+        foreach ($this->productColors as $color) {
+            $this->addTagWhenPresent($collection, 'product:color', $color['name']);
+            $this->addTagWhenPresent($collection, 'product:color:map', $color['map']);
+            $this->addTagWhenPresent($collection, 'product:color:image', $color['image']);
+        }
+        $this->addTagWhenPresent($collection, 'product:expiration_time', $this->productExpirationTime);
+        foreach ($this->productShippingCountries as $country) {
+            $this->addTagWhenPresent($collection, 'og:availability:destinations', $country);
+        }
+        foreach ($this->productRelatedUrls as $url) {
+            $this->addTagWhenPresent($collection, 'og:see_also', $url);
+        }
+        foreach ($this->productReferencedUrls as $url) {
+            $this->addTagWhenPresent($collection, 'og:referenced', $url);
         }
     }
 

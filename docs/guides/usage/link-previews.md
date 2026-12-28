@@ -60,7 +60,7 @@ yourself. `SeoMetaValidator` reports only an SVG file, and an image whose size i
 |---|---|
 | [WhatsApp](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews) | Smaller than 600 KB, at least 300 pixels wide, and at most four times as wide as it is high |
 | [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a521928) | At least 1200 x 627 pixels, and at most 5 MB. It recommends the shape 1.91:1. An image 400 pixels wide or less is shown only as a small picture |
-| [X](https://developer.x.com/en/docs/x-for-websites/cards/overview/markup) | JPG, PNG, WebP, or GIF, smaller than 5 MB. No SVG |
+| X | JPG, PNG, WebP, or GIF, smaller than 5 MB. No SVG. X no longer publishes this rule, see [the end of this page](#check-the-result) |
 | Telegram | We found no official limits |
 
 An image of 2 MB is within the limits of Facebook and LinkedIn, but too large for WhatsApp, which may then show a small preview or none.
@@ -114,8 +114,9 @@ Test the public URL of the page, because an app cannot open a page on your compu
 | X | Publish a post and look at it. We did not test this |
 | Telegram | Send the link to yourself in Saved Messages |
 
-This page follows the documentation of WhatsApp and LinkedIn on December 28, 2026. The pages of X did not open for our check, so its rules come
-from what a search engine shows of them. The advice to use @WebpageBot is a tip from 2019 on the official bug tracker
+This page follows the documentation of WhatsApp and LinkedIn on December 28, 2026. X no longer publishes its page about cards: on that
+day the old address led to its general documentation, which does not name `twitter:card` or `Twitterbot`. So the rules of X here come from what a
+search engine still showed of the old page, and can change without notice. The advice to use @WebpageBot is a tip from 2019 on the official bug tracker
 of Telegram.
 
 On the same day, we tested a page with images of 1200 x 630 pixels and `noindex` in the four Android apps, and a second page without Open

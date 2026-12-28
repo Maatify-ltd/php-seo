@@ -6,6 +6,7 @@ namespace Maatify\Seo\Page\Factory;
 
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\ProductCode;
 use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
@@ -646,8 +647,8 @@ final class SeoPagePresetFactory
             }
         }
 
-        // The tag accepts only digits, but the JSON-LD keeps the value as it is.
-        if (isset($product['gtin']) && is_string($product['gtin']) && ctype_digit($product['gtin'])) {
+        // The tag accepts only a real barcode number, but the JSON-LD keeps the value as it is.
+        if (isset($product['gtin']) && is_string($product['gtin']) && ProductCode::isGtin($product['gtin'])) {
             $openGraph->setProductGtin($product['gtin']);
         }
 
@@ -658,7 +659,7 @@ final class SeoPagePresetFactory
         if (isset($product['isbn'])) {
             // The tag needs 13 digits, so an older ISBN of 10 characters writes none.
             $isbn = preg_replace('/[\s\p{Pd}]+/u', '', self::expectString($product['isbn'], 'product.isbn'));
-            if ($isbn !== null && preg_match('/\A\d{13}\z/', $isbn) === 1) {
+            if ($isbn !== null && ProductCode::isIsbn13($isbn)) {
                 $openGraph->setProductIsbn($isbn);
             }
         }
@@ -674,6 +675,67 @@ final class SeoPagePresetFactory
                 }
             }
             $openGraph->setProductCustomLabels($labels);
+        }
+
+        $rating = isset($product['aggregateRating']) ? self::normalizeRating($product['aggregateRating']) : null;
+        // The tag holds only a scale that is a whole number. A database can give it as `5.0`, and a count as `012`.
+        $best = $rating['bestRating'] ?? 5;
+        $scale = is_numeric($best) ? filter_var((float) $best, FILTER_VALIDATE_INT) : false;
+        $count = $rating['ratingCount'] ?? $rating['reviewCount'] ?? null;
+        $count = is_string($count) ? filter_var(ltrim($count, '0'), FILTER_VALIDATE_INT) : $count;
+        if ($rating !== null && is_numeric($rating['ratingValue']) && is_int($scale) && $scale > 0 && is_int($count)) {
+            $openGraph->setProductRating((float) $rating['ratingValue'], $count, $scale);
+        }
+
+        if (isset($product['pinterest']) && $product['pinterest'] !== []) {
+            self::addPinterestTags($openGraph, DomainSeoPresetFactoryHelper::associativeArray($product['pinterest'], 'product.pinterest'));
+        }
+    }
+
+    /** @param array<string, mixed> $data */
+    private static function addPinterestTags(OpenGraphBuilder $openGraph, array $data): void
+    {
+        $keys = ['colors', 'expirationTime', 'shippingCountries', 'relatedUrls', 'referencedUrls', 'useSalePrice'];
+        $unknown = array_diff(array_keys($data), $keys);
+        if ($unknown !== []) {
+            throw SeoInvalidArgumentException::invalidValue('product.pinterest', 'Unknown key [' . implode(', ', $unknown) . ']. The keys are ' . implode(', ', $keys) . '.');
+        }
+
+        $colors = $data['colors'] ?? [];
+        if (!is_array($colors) || !array_is_list($colors)) {
+            throw SeoInvalidArgumentException::invalidValue('product.pinterest.colors', 'Expected a list of arrays with name, map, and an optional image.');
+        }
+        foreach ($colors as $index => $color) {
+            $field = 'product.pinterest.colors.' . $index;
+            $color = DomainSeoPresetFactoryHelper::associativeArray($color, $field);
+            $unknown = array_diff(array_keys($color), ['name', 'map', 'image']);
+            if ($unknown !== []) {
+                throw SeoInvalidArgumentException::invalidValue($field, 'Unknown key [' . implode(', ', $unknown) . ']. The keys are name, map, image.');
+            }
+            $openGraph->addProductColor(
+                self::requireString($color, 'name', $field . '.name'),
+                self::requireString($color, 'map', $field . '.map'),
+                isset($color['image']) ? DomainSeoPresetFactoryHelper::expectImageUrl($color['image'], $field . '.image') : null,
+            );
+        }
+
+        if (isset($data['expirationTime'])) {
+            $openGraph->setProductExpirationTime(DomainSeoPresetFactoryHelper::expectDate($data['expirationTime'], 'product.pinterest.expirationTime'));
+        }
+        if (isset($data['shippingCountries'])) {
+            $openGraph->setProductShippingCountries(self::normalizeStringList($data['shippingCountries'], 'product.pinterest.shippingCountries'));
+        }
+        if (isset($data['relatedUrls'])) {
+            $openGraph->setProductRelatedUrls(self::normalizeStringList($data['relatedUrls'], 'product.pinterest.relatedUrls'));
+        }
+        if (isset($data['referencedUrls'])) {
+            $openGraph->setProductReferencedUrls(self::normalizeStringList($data['referencedUrls'], 'product.pinterest.referencedUrls'));
+        }
+        if (isset($data['useSalePrice'])) {
+            if (!is_bool($data['useSalePrice'])) {
+                throw SeoInvalidArgumentException::invalidValue('product.pinterest.useSalePrice', 'Expected true or false.');
+            }
+            $openGraph->useSalePriceForPinterest($data['useSalePrice']);
         }
     }
 
