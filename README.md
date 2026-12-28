@@ -11,7 +11,7 @@
 [![Status](https://img.shields.io/badge/Status-Release%20Candidate-orange)](CHANGELOG.md)
 [![Version](https://img.shields.io/badge/Version-1.0.0--rc.2-blue)](https://packagist.org/packages/maatify/php-seo)
 [![PHP](https://img.shields.io/badge/PHP-%5E8.4-8892BF)](composer.json)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![License](https://img.shields.io/badge/License-Proprietary-green)](LICENSE)
 [![PHPStan](https://img.shields.io/badge/PHPStan-Level%20Max-4E8CAE)](https://github.com/Maatify-ltd/php-seo/blob/main/docs/CI.md)
 
 [![Packagist](https://img.shields.io/badge/Packagist-maatify%2Fphp--seo-F28D1A)](https://packagist.org/packages/maatify/php-seo)
@@ -30,6 +30,8 @@ SEO tools for any PHP application: page metadata, social tags, JSON-LD, sitemaps
 You describe a page in PHP, and the library returns the finished HTML, JSON-LD, or XML as a string. It works with any framework, or without one.
 
 ## Installation
+
+This package is proprietary. Before you use it, [ask for the free license](#license).
 
 There is no stable release yet, so the command needs a version. This page describes the `main` branch:
 
@@ -123,8 +125,7 @@ php vendor/maatify/php-seo/examples/basic-head-render.php
 ## Requirements
 
 - PHP `^8.4` with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`
-- `maatify/exceptions ^1.0`, which Composer installs for you
-- `maatify/php-persistence ^1.0`, only for the [lists of an admin page](docs/guides/usage/redirects-and-admin.md#list-the-records). It has its own license.
+- `maatify/exceptions ^1.0` and `maatify/php-persistence ^1.0`, which Composer installs for you. The second one needs `ext-pdo_mysql`.
 - A MySQL-compatible database, only for redirects and SEO overrides. CI tests MySQL `8.4.11`; this is not a declared minimum version.
 
 ## Public Runtime API
@@ -183,7 +184,15 @@ These are configured checks. Their presence does not establish that a particular
 
 ## License
 
-This package is licensed under the [MIT License](LICENSE).
+This package is proprietary. Obtain written authorization before use by
+requesting a free license from [support@maatify.dev](mailto:support@maatify.dev).
+Include your organization name, if applicable, and an email address for the person who should
+receive security advisories and critical update notices. Maatify Ltd. uses those
+details to administer licenses and send those notices. See [LICENSE](LICENSE)
+for the terms.
+
+The same request can cover `maatify/php-persistence`, which this package requires and which has the same terms.
+Published versions carry their own license file: `v1.0.0-rc.1` and `v1.0.0-rc.2` stay under the MIT License.
 
 ## 👤 Author
 

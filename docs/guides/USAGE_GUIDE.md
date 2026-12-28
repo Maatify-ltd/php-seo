@@ -19,8 +19,8 @@ implement [`HostUrlGeneratorInterface`](usage/service-setup.md#3-say-how-your-ur
 ### Requirements
 
 - PHP 8.4 or a later PHP 8 version, with the `ctype`, `filter`, `json`, `pdo`, and `xmlwriter` extensions.
-- `maatify/exceptions`, which Composer installs with the package.
-- `maatify/php-persistence`, only for the [lists of an admin page](usage/redirects-and-admin.md#list-the-records).
+- A free license: this package and `maatify/php-persistence` are proprietary, so [ask for the authorization](../../README.md#license) before you use them.
+- `maatify/exceptions` and `maatify/php-persistence`, which Composer installs with the package. The second one needs the `pdo_mysql` extension.
 - MySQL, only if you store SEO titles or redirects. Everything else works without a database.
 
 ### What the package does not do

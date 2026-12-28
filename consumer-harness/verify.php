@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Composer\InstalledVersions;
-use Maatify\Seo\Exception\SeoConfigurationException;
 use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
@@ -211,13 +210,8 @@ try {
         'The consumer renderer exposes host fallback metadata after soft deletion.',
     );
 
-    // The admin list needs an optional package, and says so when it is missing.
-    try {
-        $filtered = (new PdoAdminSeoOverrideListRepository($pdo))->list(new AdminSeoOverrideListCriteria(search: 'override <title>', includeDeleted: true))->filtered;
-    } catch (SeoConfigurationException) {
-        $filtered = null;
-    }
-    consumerHarnessAssertSame(InstalledVersions::isInstalled('maatify/php-persistence') ? 1 : null, $filtered, 'The admin list works only with maatify/php-persistence.');
+    $page = (new PdoAdminSeoOverrideListRepository($pdo))->list(new AdminSeoOverrideListCriteria(search: 'override <title>', includeDeleted: true));
+    consumerHarnessAssertSame(1, $page->filtered, 'The admin list finds the deleted override.');
 
     consumerHarnessAssertNoTransaction($pdo, 'Consumer verification completed with an unexpected open transaction.');
 } finally {

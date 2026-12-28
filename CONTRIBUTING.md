@@ -22,9 +22,9 @@ composer update --no-interaction --prefer-dist --no-progress
 composer check-platform-reqs
 ```
 
-The development packages include `maatify/php-persistence`, which has a [proprietary license](https://github.com/Maatify-ltd/php-persistence/blob/main/LICENSE). It is free of charge, but you need a written authorization before you use it. Ask support@maatify.dev for it.
+This package and `maatify/php-persistence`, which Composer installs, are proprietary. The [license](LICENSE) is free of charge, but you need a written authorization before use. Ask support@maatify.dev for it. By contributing, you agree that your contribution is licensed under the terms in [LICENSE](LICENSE).
 
-Use PHP 8.4 or newer with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`, Composer 2, Bash, `curl`, `tar`, `rsync`, and `sha256sum` or `shasum`. The runtime Composer requirements are also listed in [composer.json](composer.json). The tests also need `ext-dom`, `ext-pdo_mysql`, `ext-pdo_sqlite`, and `ext-simplexml`.
+Use PHP 8.4 or newer with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`, Composer 2, Bash, `curl`, `tar`, `rsync`, and `sha256sum` or `shasum`. The runtime Composer requirements are also listed in [composer.json](composer.json). `maatify/php-persistence` needs `ext-pdo_mysql`. The tests also need `ext-dom`, `ext-pdo_sqlite`, and `ext-simplexml`.
 
 ## Local Verification
 

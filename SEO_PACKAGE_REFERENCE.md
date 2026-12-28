@@ -6,9 +6,9 @@ This document describes the current repository/package contract for Maatify SEO.
 
 - Composer package: **maatify/php-seo**
 - PHP: **^8.4**
-- Runtime requirements: **ext-ctype**, **ext-filter**, **ext-json**, **ext-pdo**, **ext-xmlwriter**, and **maatify/exceptions ^1.0**
+- Runtime requirements: **ext-ctype**, **ext-filter**, **ext-json**, **ext-pdo**, **ext-xmlwriter**, **maatify/exceptions ^1.0**, and **maatify/php-persistence ^1.0**
 - Optional integration: **spatie/schema-org**, suggested for adapting Spatie schema objects
-- Optional package: **maatify/php-persistence ^1.0**, only for PdoAdminRedirectListRepository and PdoAdminSeoOverrideListRepository. It needs **ext-pdo_mysql** and has its own proprietary license. Without it, creating one of the two throws SeoConfigurationException, and everything else works. A Host can implement AdminRedirectListRepositoryInterface or AdminSeoOverrideListRepositoryInterface instead.
+- License: [Maatify Proprietary License](LICENSE), free of charge, with a written authorization from Maatify Ltd. before use. **maatify/php-persistence** has the same terms. It also needs **ext-pdo_mysql**, so every installation does
 - PSR-4 namespace prefix `Maatify\Seo\` maps to `src/`
 
 The package is standalone and framework-neutral. It has no Laravel, Symfony, Slim, or PHP-DI dependency. It computes SEO values and returns DTOs, arrays, HTML/XML strings, or typed results. It does not own host controllers, routes, HTTP requests or responses, templates, credentials, or application data.
@@ -60,7 +60,7 @@ Each capability is a directory under `src/`, divided by responsibility: for exam
 
 Four responsibilities are package-wide and sit directly under `src/`: `Common/` for the HTTP URL rule, encoding, and comparison, the PDO settings check, the page of a list, and the Google API error reader that several capabilities share, `Contract/` for Host integration ports, `Exception/` for the SEO exception families and error codes, and `Factory/` for the framework-neutral service bindings. Any capability may use `Common/`, `Contract/`, and `Exception/`.
 
-**SeoBindings** supplies reusable service maps for shared, admin, web, or combined bindings. `adminLists()` is separate, because it needs maatify/php-persistence. The host supplies a configured PDO instance and may supply HostUrlGeneratorInterface; a host container can adapt the maps to its own resolution mechanism. This does not couple the package to a specific container.
+**SeoBindings** supplies reusable service maps for shared, admin, web, or combined bindings. The host supplies a configured PDO instance and may supply HostUrlGeneratorInterface; a host container can adapt the maps to its own resolution mechanism. This does not couple the package to a specific container.
 
 Services, builders, and renderers return values for the host to use. The host decides how to route requests, emit HTTP responses, render templates, deliver files, and integrate its own entities and application lifecycle.
 

@@ -93,12 +93,13 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - `SeoPersistenceException` with the code `SeoErrorCode::INVALID_STORED_VALUE` (6001). The repositories throw it for a row with a missing or wrong value, and for a new row without a valid ID.
 - Every DTO implements `JsonSerializable`. The JSON of `IndexNowRequestDTO` leaves out the key, also in the address of the key file.
 - The package is tested on PHP 8.6.
-- `AdminRedirectListService` and `AdminSeoOverrideListService` list the records of an admin page with filters, search, order, and pages. The included repositories need the optional package `maatify/php-persistence`, which has its own license. `SeoBindings::adminLists()` creates the services. See the [guide](docs/guides/usage/redirects-and-admin.md#list-the-records).
+- `AdminRedirectListService` and `AdminSeoOverrideListService` list the records of an admin page with filters, search, order, and pages. `SeoBindings` creates the services. See the [guide](docs/guides/usage/redirects-and-admin.md#list-the-records).
 
 ### Changed
 
 - **Breaking:** The package needs PHP 8.4 or later. Before, it was 8.2.
-- The copyright holder in the license is Maatify Ltd. The license is still MIT.
+- **Breaking:** The package requires `maatify/php-persistence`, and with it the `pdo_mysql` extension.
+- **Breaking:** The license is the [Maatify Proprietary License](LICENSE) of Maatify Ltd., no longer MIT. It is free of charge, but you need a [written authorization](README.md#license) before use. `v1.0.0-rc.1` and `v1.0.0-rc.2` stay under the MIT License.
 - The support address, also for private security reports, is now `support@maatify.dev`. `composer.json` names the security policy.
 - The repository moved to `https://github.com/Maatify-ltd/php-seo`. The Composer package is still `maatify/php-seo`, and old links redirect to the new address.
 - **Breaking:** The tables now compare entity IDs and redirect slugs exactly (`utf8mb4_bin`). IDs such as `aB3xK9` and `Ab3Xk9` shared one record before, so one page got the title of another. Run the `ALTER TABLE` statements in the [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md#change-the-tables).

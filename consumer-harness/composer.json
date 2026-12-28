@@ -1,7 +1,7 @@
 {
     "name": "maatify/php-seo-consumer-harness",
     "description": "Disposable external-consumer verification fixture for maatify/php-seo.",
-    "license": "MIT",
+    "license": "proprietary",
     "repositories": [
         {
             "type": "path",

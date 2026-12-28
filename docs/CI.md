@@ -4,9 +4,7 @@ CI validates the library against current Composer dependencies, the declared pla
 
 ## Prerequisites
 
-Local parity requires PHP 8.4 or newer with the extensions that [composer.json](../composer.json) requires, plus `dom`, `pdo_mysql`, `pdo_sqlite`, and `simplexml` for the development packages and the tests, Composer 2, Bash, `curl`, `tar`, `rsync`, and either `sha256sum` or `shasum`. Running real persistence Integration or Consumer Verification additionally requires Docker with Compose. The repository does not track `composer.lock`; dependency checks resolve a fresh compatible set.
-
-The development packages include `maatify/php-persistence`, which has a [proprietary license](https://github.com/Maatify-ltd/php-persistence/blob/main/LICENSE). It is free of charge, but you need a written authorization before you use it. Ask support@maatify.dev for it.
+Local parity requires PHP 8.4 or newer with the extensions that [composer.json](../composer.json) requires, plus `dom`, `pdo_mysql`, `pdo_sqlite`, and `simplexml` for `maatify/php-persistence` and the tests, Composer 2, Bash, `curl`, `tar`, `rsync`, and either `sha256sum` or `shasum`. Running real persistence Integration or Consumer Verification additionally requires Docker with Compose. The repository does not track `composer.lock`; dependency checks resolve a fresh compatible set.
 
 ## Current dependencies
 
@@ -142,7 +140,7 @@ The command does not judge the meaning of the text. The Lead reviews the items t
 
 ## External consumer verification
 
-The consumer harness proves installation and runtime use from two fresh consumer directories. Each run resolves the package through Composer's non-symlink path repository, installs without development dependencies, loads only the consumer's Composer autoloader, and uses the installed package's shipped override schema with real local MySQL. The second consumer also installs the optional `maatify/php-persistence`, so the harness proves that the package works without it and that the admin lists work with it. The harness exercises override creation, metadata generation, HTML escaping, soft deletion, fallback metadata, and table cleanup.
+The consumer harness proves installation and runtime use from two fresh consumer directories. Each run resolves the package through Composer's non-symlink path repository, installs without development dependencies, loads only the consumer's Composer autoloader, and uses the installed package's shipped override schema with real local MySQL. It also reads an admin list through the installed `maatify/php-persistence`. The harness exercises override creation, metadata generation, HTML escaping, soft deletion, fallback metadata, and table cleanup.
 
 It uses the same MySQL setup as the Integration test:
 

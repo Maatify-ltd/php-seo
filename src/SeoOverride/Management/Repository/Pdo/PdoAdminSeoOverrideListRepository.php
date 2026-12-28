@@ -13,7 +13,7 @@ use Maatify\Seo\SeoOverride\Repository\Pdo\PdoSeoOverrideRepository;
 use PDO;
 
 /**
- * Lists the SEO overrides of the `maa_seo_overrides` table. It needs the package maatify/php-persistence.
+ * Lists the SEO overrides of the `maa_seo_overrides` table.
  *
  * It counts and reads in separate queries, so a write between them can change the numbers. Start a transaction with
  * REPEATABLE READ around the call when they must agree.
@@ -22,7 +22,7 @@ final readonly class PdoAdminSeoOverrideListRepository implements AdminSeoOverri
 {
     private PdoPageReader $reader;
 
-    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when maatify/php-persistence is not installed, or the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER */
+    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER */
     public function __construct(PDO $pdo)
     {
         $this->reader = new PdoPageReader($pdo);

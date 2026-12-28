@@ -83,7 +83,7 @@ final class SeoBindings
     }
 
     /**
-     * The services of an admin screen. They need the services of shared().
+     * The services of an admin screen. They need PDO and the services of shared().
      *
      * @return BindingMap
      */
@@ -94,17 +94,7 @@ final class SeoBindings
             AdminSeoOverrideQueryService::class => static fn(array $services): AdminSeoOverrideQueryService => new AdminSeoOverrideQueryService(self::get($services, SeoOverrideQueryService::class)),
             AdminRedirectCommandService::class => static fn(array $services): AdminRedirectCommandService => new AdminRedirectCommandService(self::get($services, RedirectCommandService::class)),
             AdminRedirectQueryService::class => static fn(array $services): AdminRedirectQueryService => new AdminRedirectQueryService(self::get($services, RedirectQueryService::class)),
-        ];
-    }
 
-    /**
-     * The lists of an admin screen. They need PDO and the package maatify/php-persistence, so all() leaves them out.
-     *
-     * @return BindingMap
-     */
-    public static function adminLists(): array
-    {
-        return [
             PdoAdminRedirectListRepository::class => static fn(array $services): PdoAdminRedirectListRepository => new PdoAdminRedirectListRepository(self::get($services, PDO::class)),
             AdminRedirectListRepositoryInterface::class => static fn(array $services): AdminRedirectListRepositoryInterface => self::get($services, PdoAdminRedirectListRepository::class),
             AdminRedirectListService::class => static fn(array $services): AdminRedirectListService => new AdminRedirectListService(self::get($services, AdminRedirectListRepositoryInterface::class)),
@@ -131,11 +121,7 @@ final class SeoBindings
         ];
     }
 
-    /**
-     * Everything except adminLists().
-     *
-     * @return BindingMap
-     */
+    /** @return BindingMap */
     public static function all(): array
     {
         return self::shared() + self::admin() + self::web();

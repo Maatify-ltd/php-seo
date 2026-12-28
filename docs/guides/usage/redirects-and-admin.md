@@ -143,16 +143,7 @@ up its ID.
 ## List the records
 
 `AdminRedirectListService` and `AdminSeoOverrideListService` give the list of an admin page: with filters, a search, an
-order, and pages. The included repositories need one more package:
-
-```bash
-composer require "maatify/php-persistence:^1.0"
-```
-
-This package has its own license. It is free of charge, but you need to
-[ask for it](https://github.com/Maatify-ltd/php-persistence/blob/main/LICENSE) before you use it. Everything else in
-`maatify/php-seo` works without it, under the MIT License. You can also write your own
-`AdminRedirectListRepositoryInterface` or `AdminSeoOverrideListRepositoryInterface`, which needs no other package.
+order, and pages.
 
 ```php
 use Maatify\Seo\Redirect\Management\Criteria\AdminRedirectListCriteria;
@@ -187,7 +178,7 @@ echo $page->page, ' of ', $page->totalPages;
 - `filtered` counts the records that match, and `total` counts the records without the filters. `hasNext` and `hasPrevious` tell you which links to show.
 - A list throws `SeoPersistenceException` when a row on the page has a missing or wrong value. The message names the row.
 - To read several pages as one state, for example for a file, use a transaction as in the [backup](#metadata-importexport).
-- Without the package, `PdoAdminRedirectListRepository` and `PdoAdminSeoOverrideListRepository` throw `SeoConfigurationException` when you create them. `SeoBindings::adminLists()` has the services for your container.
+- `SeoBindings` has the services for your container. To read the records from another place, write your own `AdminRedirectListRepositoryInterface` or `AdminSeoOverrideListRepositoryInterface`.
 
 ## Redirect resolution
 

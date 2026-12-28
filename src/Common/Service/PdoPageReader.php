@@ -15,18 +15,15 @@ use Maatify\Seo\Exception\SeoConfigurationException;
 use PDO;
 
 /**
- * Reads a page of a package table with maatify/php-persistence, which is optional.
+ * Reads a page of a package table with maatify/php-persistence.
  *
  * @internal
  */
 final readonly class PdoPageReader
 {
-    /** @throws SeoConfigurationException when maatify/php-persistence is not installed, or the connection has a wrong setting */
+    /** @throws SeoConfigurationException when the connection has a wrong setting */
     public function __construct(private PDO $pdo)
     {
-        if (!class_exists(PdoPaginator::class)) {
-            throw SeoConfigurationException::missingPackage('maatify/php-persistence', '^1.0');
-        }
         PdoSettings::requireSupported($pdo);
     }
 

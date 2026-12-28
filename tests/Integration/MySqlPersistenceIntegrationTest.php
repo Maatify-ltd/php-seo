@@ -513,13 +513,13 @@ function mysqlPersistenceVerifyLists(PDO $pdo): void
     $pdo->exec('DELETE FROM maa_seo_overrides');
 
     $services = [PDO::class => $pdo];
-    foreach (SeoBindings::adminLists() as $id => $factory) {
+    foreach (SeoBindings::all() as $id => $factory) {
         $services[$id] = $factory($services);
     }
     $redirectList = $services[AdminRedirectListService::class] ?? null;
     $overrideList = $services[AdminSeoOverrideListService::class] ?? null;
     if (!$redirectList instanceof AdminRedirectListService || !$overrideList instanceof AdminSeoOverrideListService) {
-        throw new RuntimeException('SeoBindings::adminLists() has both list services.');
+        throw new RuntimeException('SeoBindings::all() has both list services.');
     }
 
     $empty = $redirectList->list(new AdminRedirectListCriteria(page: 3));

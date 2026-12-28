@@ -13,7 +13,7 @@ use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
 use PDO;
 
 /**
- * Lists the redirects of the `maa_seo_redirects` table. It needs the package maatify/php-persistence.
+ * Lists the redirects of the `maa_seo_redirects` table.
  *
  * It counts and reads in separate queries, so a write between them can change the numbers. Start a transaction with
  * REPEATABLE READ around the call when they must agree.
@@ -22,7 +22,7 @@ final readonly class PdoAdminRedirectListRepository implements AdminRedirectList
 {
     private PdoPageReader $reader;
 
-    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when maatify/php-persistence is not installed, or the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER */
+    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER */
     public function __construct(PDO $pdo)
     {
         $this->reader = new PdoPageReader($pdo);

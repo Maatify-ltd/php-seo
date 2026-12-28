@@ -21,11 +21,6 @@ final class SeoConfigurationException extends SystemMaatifyException implements 
         return new self("SEO binding dependency [{$id}] has an invalid instance type.", SeoErrorCode::INVALID_CONFIGURATION);
     }
 
-    public static function missingPackage(string $package, string $constraint): self
-    {
-        return new self("This capability needs the package [{$package}] {$constraint}. Install it with Composer, or use your own repository.", SeoErrorCode::INVALID_CONFIGURATION);
-    }
-
     public static function pdoExceptionsRequired(): self
     {
         return new self('The PDO connection must use PDO::ERRMODE_EXCEPTION.', SeoErrorCode::INVALID_CONFIGURATION);
