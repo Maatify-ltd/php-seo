@@ -614,27 +614,43 @@ function mysqlPersistenceVerifyGuideBackup(PDO $pdo, PDO $otherConnection): void
     $redirects->softDelete($ids[4]);
     $overrideId = (new PdoSeoOverrideRepository($pdo))->create(new CreateSeoOverrideCommand('backup', '1', 1, 'Title', null));
 
-    $redirectList = new AdminRedirectListService(new class (new PdoAdminRedirectListRepository($pdo), $otherConnection, $ids[0]) implements AdminRedirectListRepositoryInterface {
-        public function __construct(private readonly AdminRedirectListRepositoryInterface $inner, private readonly PDO $otherConnection, private readonly int $deletedId) {}
+    $redirectList = static fn(int $deleteAfterPage): AdminRedirectListService => new AdminRedirectListService(new class (new PdoAdminRedirectListRepository($pdo), $otherConnection, $ids[$deleteAfterPage - 1], $deleteAfterPage) implements AdminRedirectListRepositoryInterface {
+        public function __construct(private readonly AdminRedirectListRepositoryInterface $inner, private readonly PDO $otherConnection, private readonly int $deletedId, private readonly int $deleteAfterPage) {}
 
         public function list(AdminRedirectListCriteria $criteria): PageDTO
         {
             $page = $this->inner->list(new AdminRedirectListCriteria(includeDeleted: $criteria->includeDeleted, page: $criteria->page, perPage: 2, sortDirection: $criteria->sortDirection));
-            (new PdoRedirectRepository($this->otherConnection))->hardDelete($this->deletedId);
+            if ($criteria->page === $this->deleteAfterPage) {
+                (new PdoRedirectRepository($this->otherConnection))->hardDelete($this->deletedId);
+            }
 
             return $page;
         }
     });
     $overrideList = new AdminSeoOverrideListService(new PdoAdminSeoOverrideListRepository($pdo));
     $exporter = new SeoMetadataExporter();
-    $json = (static function (string $code) use ($pdo, $redirectList, $overrideList, $exporter): mixed {
+    $run = static function (string $code, array $variables): mixed {
+        extract($variables);
+
         return eval($code . 'return $json;');
-    })($match[1]);
+    };
+    $json = $run($match[1], ['pdo' => $pdo, 'redirectList' => $redirectList(1), 'overrideList' => $overrideList, 'exporter' => $exporter]);
     $export = is_string($json) ? json_decode($json, true) : null;
     $data = is_array($export) && is_array($export['data'] ?? null) ? $export['data'] : [];
     mysqlPersistenceAssertSame($ids, array_column(is_array($data['redirects'] ?? null) ? $data['redirects'] : [], 'id'), 'The backup has every redirect once');
     mysqlPersistenceAssertSame([$overrideId], array_column(is_array($data['seo_overrides'] ?? null) ? $data['seo_overrides'] : [], 'id'), 'The backup has every override once');
     mysqlPersistenceAssertTrue(!$pdo->inTransaction(), 'The backup closes its transaction');
+
+    // Without the transaction, a delete after page 2 of 3 leaves two pages, and page 3 would be the first one again.
+    $redirects->create(new CreateRedirectCommand('backup', 1, '/6', 'article', '1'));
+    $withoutTransaction = str_replace(['$pdo->beginTransaction();', '$pdo->rollBack();'], '', $match[1]);
+    $message = '';
+    try {
+        $run($withoutTransaction, ['pdo' => $pdo, 'redirectList' => $redirectList(2), 'overrideList' => $overrideList, 'exporter' => $exporter]);
+    } catch (RuntimeException $exception) {
+        $message = $exception->getMessage();
+    }
+    mysqlPersistenceAssertSame('The records changed during the backup. Start it again.', $message, 'The backup stops when the records change');
 
     $pdo->exec('DELETE FROM maa_seo_redirects');
     $pdo->exec('DELETE FROM maa_seo_overrides');

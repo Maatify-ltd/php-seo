@@ -432,7 +432,7 @@ their text, and a key that is no column of the table throws. The error names the
 at most, for example a `301` without a target. A row that the list cannot read, for example with status `200`, stops earlier, with a
 `SeoPersistenceException` that names this one row. Repair or delete these rows, and export again until no error is left.
 
-Read all pages in one transaction. Otherwise, a record that somebody deletes in the meantime moves the others to another page, and
+Read all pages in one transaction, on the connection of the lists and without another open transaction. Otherwise, a record that somebody deletes in the meantime moves the others to another page, and
 the backup misses one:
 
 ```php
