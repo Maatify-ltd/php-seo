@@ -66,6 +66,44 @@ A `#` in an `allow` or `disallow` path is rendered as `%23`, because crawlers
 read an unencoded `#` as the start of a comment. URL fragments never reach the
 server, so a rule such as `/#/admin` cannot block a client-side route.
 
+### The crawlers of Meta
+
+Meta, the company of Facebook, has [several crawlers](https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers):
+
+| Crawler | What it reads your pages for |
+|---|---|
+| `facebookexternalhit` | The preview of a link that someone shares. Do not block it |
+| `meta-webindexer` | Search results and citations in the AI products of Meta |
+| `meta-externalagent` | Training AI models, and other products of Meta |
+| `meta-externalads` | Ads and other business products |
+| `meta-externalfetcher` | A link that a user of an AI product asks for |
+
+Meta says that `facebookexternalhit`, for security checks, and `meta-externalfetcher` may ignore `robots.txt`. This file keeps your
+content out of `meta-externalagent`, and the other crawlers follow the first group:
+
+```php
+use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
+use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
+use Maatify\Seo\Robots\Mapper\RobotsTxtRenderer;
+
+echo (new RobotsTxtRenderer())->render(new RobotsTxtDTO(
+    rules: [
+        new RobotsRuleDTO(userAgent: '*', disallow: ['/admin/']),
+        new RobotsRuleDTO(userAgent: 'meta-externalagent', disallow: ['/']),
+    ],
+));
+```
+
+```text
+User-agent: *
+Disallow: /admin/
+
+User-agent: meta-externalagent
+Disallow: /
+```
+
+A crawler follows only the group with its own name, so repeat in it the paths that it must not open. A change can take up to 24 hours.
+
 `Crawl-delay` is emitted as supplied for compatibility. It is not part of the
 RFC 9309 core rules or Google's supported robots directives. The separate RFC
 and Google candidate validators report their own profile diagnostics; rendering

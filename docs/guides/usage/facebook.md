@@ -119,15 +119,28 @@ brand, availability, condition, price, and `retailerItemId`. The other keys are 
 | `itemGroupId` | One ID for all variants of a product, such as its sizes and colors |
 | `gtin` | The barcode number. Its tag is written only for a value of digits |
 | `googleProductCategory` | The name or ID of a category in the [product taxonomy of Google](https://support.google.com/merchants/answer/6324436). It is not the `category` key, which is your own name for the JSON-LD |
+| `mpn` | The part number from the manufacturer, also written in the JSON-LD |
+| `gender` | `female`, `male`, or `unisex` |
+| `isbn` | The number of a book. Its tag is written only for 13 digits, with or without dashes and spaces |
+| `facebookCondition` | A more exact word than `condition`: `new`, `refurbished`, `used`, `used_like_new`, `used_good`, `used_fair`, `open_box_new`, or `cpo`, a certified used vehicle. The JSON-LD still uses `condition`, so pass both |
+| `customLabels` | A list of at most five texts for your ads, such as `Summer sale`. The first one is `product:custom_label_0`. Visitors can read them in the page, so do not write internal notes |
+
+Each image can also be an array with its text for people who cannot see it, such as
+`['url' => 'https://example.com/shirts/blue.jpg', 'alt' => 'A folded blue shirt']`.
 
 These keys are for the product page presets, not for `offerLanding()` or the items of a list page.
 
 Facebook does not say which price `product:price:amount` has during a sale. This package keeps the full price there, because the
 reference describes a sale price as lower than the full price.
 
-Without the presets, use `OpenGraphBuilder`: `setProductSalePrice()`, `setProductItemGroupId()`, `setProductGtin()`, and
-`setProductCategory()` beside the methods in [Social metadata](social-metadata.md). Facebook can also read a product from its JSON-LD. There
+Without the presets, use `OpenGraphBuilder`: `setProductSalePrice()`, `setProductItemGroupId()`, `setProductGtin()`,
+`setProductCategory()`, `setProductMfrPartNo()`, `setProductGender()`, `setProductIsbn()`, and `setProductCustomLabels()` beside the methods in [Social metadata](social-metadata.md). Facebook can also read a product from its JSON-LD. There
 it takes your ID from `productID`, so call `setProductID()` on `ProductJsonLdBuilder`. The presets do this for you.
+
+## Let Facebook read the page
+
+`facebookexternalhit` reads your page when someone shares its link, so do not block it in `robots.txt` or in your firewall. Meta also has
+crawlers for AI and ads, which you can block without it. See [the crawlers of Meta](robots.md#the-crawlers-of-meta).
 
 ## Check the result
 

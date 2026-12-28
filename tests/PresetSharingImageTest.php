@@ -89,6 +89,25 @@ foreach ([
     }
 }
 
+$described = SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'image' => [['url' => $a, 'alt' => 'Front'], ['url' => $b, 'alt' => 'Back']]]);
+$otherFirst = SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'image' => [['url' => $a, 'alt' => 'Front'], ['url' => $b, 'alt' => null]]], ['imageUrl' => $b, 'imageAlt' => 'Shared']);
+$one = SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'image' => ['url' => $a, 'alt' => 'Front']]);
+$imageTags = static fn(SeoPagePresetOutputDTO $page): array => array_column(array_filter($page->socialTags, static fn(array $tag): bool => str_starts_with($tag['name'], 'og:image')), 'content');
+foreach ([
+    'each image has its text' => [[$a, 'Front', $b, 'Back'], $imageTags($described)],
+    'the text of the sharing image, in the meta tags' => [['Front', 'Front'], [$described->metaTags->openGraphImageAlt, $described->metaTags->twitterImageAlt]],
+    'the option describes the sharing image' => [[$b, 'Shared', $a, 'Front'], $imageTags($otherFirst)],
+    'the JSON-LD has only the URLs' => [[$a, $b], $described->schemas[0]->jsonSerialize()['image'] ?? null],
+    'the first text of a repeated image' => [[$a, 'Front', $b, 'Back'], $imageTags(SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'image' => [['url' => $a, 'alt' => 'Front'], ['url' => $b, 'alt' => ''], ['url' => $b, 'alt' => 'Back'], ['url' => $b, 'alt' => 'Other']]]))],
+    'one image' => [[[$a, 'Front'], $a], [$imageTags($one), $one->schemas[0]->jsonSerialize()['image'] ?? null]],
+    'the text of the product image that is shared' => [[$b, 'Back', $a], $imageTags(SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'image' => [$a, ['url' => $b, 'alt' => 'Back']]], ['imageUrl' => $b]))],
+] as $label => [$expected, $actual]) {
+    if ($expected !== $actual) {
+        fwrite(STDERR, "Assertion failed: {$label}\nExpected: " . json_encode($expected) . "\nActual: " . json_encode($actual) . "\n");
+        exit(1);
+    }
+}
+
 foreach ([['imageWidth' => 0], ['imageHeight' => -1], ['imageWidth' => '1200'], ['alternateLocales' => 'en_US']] as $options) {
     try {
         SeoPagePresetFactory::generic('Page', null, $options + ['imageUrl' => $a]);

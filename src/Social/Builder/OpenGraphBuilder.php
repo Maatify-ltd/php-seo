@@ -58,6 +58,12 @@ final class OpenGraphBuilder
     private ?string $productItemGroupId = null;
     private ?string $productGtin = null;
     private ?string $productCategory = null;
+    private ?string $productMfrPartNo = null;
+    private ?string $productGender = null;
+    private ?string $productIsbn = null;
+
+    /** @var list<string> */
+    private array $productCustomLabels = [];
     private ?string $facebookAppId = null;
 
     public function __construct() {}
@@ -237,7 +243,7 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** @param string $condition such as `new`, `refurbished`, or `used` */
+    /** @param string $condition `new`, `refurbished`, `used`, `used_like_new`, `used_good`, `used_fair`, `open_box_new`, or `cpo` */
     public function setProductCondition(string $condition): static
     {
         $this->productCondition = $condition;
@@ -290,6 +296,38 @@ final class OpenGraphBuilder
     public function setProductGtin(string $gtin): static
     {
         $this->productGtin = $gtin;
+
+        return $this;
+    }
+
+    /** @param string $partNumber the part number that the manufacturer gave the product */
+    public function setProductMfrPartNo(string $partNumber): static
+    {
+        $this->productMfrPartNo = $partNumber;
+
+        return $this;
+    }
+
+    /** @param string $gender `female`, `male`, or `unisex` */
+    public function setProductGender(string $gender): static
+    {
+        $this->productGender = $gender;
+
+        return $this;
+    }
+
+    /** @param string $isbn 13 digits, without dashes */
+    public function setProductIsbn(string $isbn): static
+    {
+        $this->productIsbn = $isbn;
+
+        return $this;
+    }
+
+    /** @param list<string> $labels texts for your ads, such as `Summer sale`, at most five of 100 characters each; visitors can read them in the page */
+    public function setProductCustomLabels(array $labels): static
+    {
+        $this->productCustomLabels = $labels;
 
         return $this;
     }
@@ -419,6 +457,12 @@ final class OpenGraphBuilder
         $this->addTagWhenPresent($collection, 'product:item_group_id', $this->productItemGroupId);
         $this->addTagWhenPresent($collection, 'product:gtin', $this->productGtin);
         $this->addTagWhenPresent($collection, 'product:category', $this->productCategory);
+        $this->addTagWhenPresent($collection, 'product:mfr_part_no', $this->productMfrPartNo);
+        $this->addTagWhenPresent($collection, 'product:gender', $this->productGender);
+        $this->addTagWhenPresent($collection, 'product:isbn', $this->productIsbn);
+        foreach ($this->productCustomLabels as $index => $label) {
+            $this->addTagWhenPresent($collection, 'product:custom_label_' . $index, $label);
+        }
     }
 
     private function addTagWhenPresent(SocialMetaCollection $collection, string $name, ?string $content): void

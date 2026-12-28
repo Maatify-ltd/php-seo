@@ -250,6 +250,9 @@ All notable changes to this project will be documented in this file.
 - **Added:** `ProductJsonLdBuilder::setProductID()`. The product page presets write it from `retailerItemId`, and write `product:gtin` from `gtin`.
 - **Fixed:** A date with an impossible offset, such as `+25:00`, is no longer accepted.
 - **Added:** A [Facebook guide](docs/guides/usage/facebook.md) for sharing links and filling a product catalog.
+- **Changed (breaking):** The product page presets now also read `gender`, `isbn`, `customLabels`, and `facebookCondition`, which they ignored before, and write `product:mfr_part_no` from `mpn`. `OpenGraphBuilder` has `setProductMfrPartNo()`, `setProductGender()`, `setProductIsbn()`, and `setProductCustomLabels()`.
+- **Added:** An image of a product in the page presets can be an array with `url` and `alt`, so that each `og:image` has its own text.
+- **Added:** The [robots guide](docs/guides/usage/robots.md#the-crawlers-of-meta) lists the crawlers of Meta.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
