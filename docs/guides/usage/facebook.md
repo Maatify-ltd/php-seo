@@ -46,6 +46,8 @@ For a page that shows several languages at the same URL, name the other ones: `s
 `?fb_locale=ar_AR`. [Meta described this in 2013](https://developers.facebook.com/blog/post/2013/11/11/605/): your application should
 answer with the tags in that language. In our check, Facebook sent such a request, but we did not test a translated preview.
 
+For WhatsApp, X, LinkedIn, and Telegram, see [Link previews](link-previews.md). WhatsApp needs a smaller image file.
+
 For an article, a video, more images, or `fb:app_id`, see [`openGraphTags()`](page-head.md#fluentseobuilder).
 
 ## Fill a product catalog

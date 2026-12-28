@@ -258,6 +258,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `FluentSeoBuilder::crawlerRobots()` and the page preset option `crawlerRobots` write a robots tag for one crawler, such as `bingbot`. `SeoMetaValidator` checks each of these tags alone. It also reads a `MetaRobotsBuilder` in a metadata array. The JSON of `MetaTagsDTO` has the new key `crawler_robots`.
 - **Added:** A [Bing guide](docs/guides/usage/bing.md).
 - **Added:** An [AI crawlers guide](docs/guides/usage/ai-crawlers.md) for ChatGPT, Perplexity, Claude, Gemini, and Apple, with an example.
+- **Added:** A [link previews guide](docs/guides/usage/link-previews.md) for WhatsApp, X, LinkedIn, and Telegram, with an example.
 - **Added:** `BingWebmasterReportService` reads search queries, pages, traffic, crawl statistics, and crawl problems from Bing Webmaster Tools through your own transport. A click position that Bing does not have is `null`.
 
 ## [1.0.0-rc.2] - 2026-09-14
