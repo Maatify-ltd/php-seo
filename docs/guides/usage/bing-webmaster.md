@@ -77,10 +77,10 @@ Write the address of the site as it stands in Bing Webmaster Tools.
 | `crawlIssues()` | The pages with a problem, such as `Code4xx`, `DnsErrors`, or `BlockedByRobotsTxt` | A fixed page can stay for a few days |
 
 - **Dates:** each row of the first four reports belongs to one `date`. Bing takes no dates in the request, so filter the rows yourself.
-- **Weekly reports:** `queries()` and `pages()` have one row per name and week, so one query comes back many times.
+- **Weekly reports:** `queries()` and `pages()` have one row per name and week, so the same query can come back for several weeks.
 - **Positions:** `averageClickPosition` is `null` when Bing has no value. In our check it was `null` in every row, also in rows with clicks, so
   use `averageImpressionPosition`.
-- **Long lists:** `crawlIssues()` returned exactly 2,000 pages for a large site, so the list may not be complete.
+- **Long lists:** in our check, `crawlIssues()` returned exactly 2,000 rows, so the list may not be complete.
 - **Several problems:** `issues` is a list, because a page can have more than one. `issueFlags` is the number that Bing sent. It also holds a
   problem that the package does not know yet.
 

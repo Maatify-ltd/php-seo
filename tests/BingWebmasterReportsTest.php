@@ -165,6 +165,11 @@ foreach (['2011-09-16', '/Date(x)/', '/Date(1316156400000-9900)/', "/Date(131615
 // The live service sends -1 for a click position that it does not have, and dates without a time zone.
 $live = bingReport('queries', new BingReportsTestTransport(['d' => [[...$search, 'AvgClickPosition' => -1, 'Date' => '/Date(1316131200000)/']]]))[0]->jsonSerialize();
 bingReportsAssertSame('no click position', [...$searchResult, 'average_click_position' => null], $live);
+// Only -1 means no click position. Every other value stays as Bing sends it.
+foreach ([[0, 0, 0.0, 0.0], [-2, -1, -2.0, -1.0]] as [$click, $impression, $clickPosition, $impressionPosition]) {
+    $row = bingReport('queries', new BingReportsTestTransport(['d' => [[...$search, 'AvgClickPosition' => $click, 'AvgImpressionPosition' => $impression]]]))[0]->jsonSerialize();
+    bingReportsAssertSame("positions {$click} and {$impression}", [...$searchResult, 'average_click_position' => $clickPosition, 'average_impression_position' => $impressionPosition], $row);
+}
 // Microsoft documents whole positions. A fraction is accepted too.
 bingReportsAssertSame('a position with a fraction', 3.5, (new BingWebmasterReportService(new BingReportsTestTransport(['d' => [[...$search, 'AvgClickPosition' => 3.5]]])))->queries('http://example.com')[0]->averageClickPosition);
 
