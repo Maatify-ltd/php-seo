@@ -71,6 +71,8 @@ bingAssertSame(
 bingAssertSame('a repeated training value', 'ai-training:disallow', (new MetaRobotsBuilder())->aiTraining('allow')->aiTraining('disallow')->build());
 bingAssertSame('spaces around a colon', 'ai-grounding:disallow, max-snippet:5', (new MetaRobotsBuilder())->aiGrounding('allow')->add('AI-Grounding : Disallow')->maxSnippet(9)->add('max-snippet : 5')->build());
 bingAssertSame('a date with spaces before the colon', 'unavailable_after: Sat, 1 Dec 2029', (new MetaRobotsBuilder())->unavailableAfter('2029-01-01')->add('Unavailable_After : Sat, 1 Dec 2029')->build());
+bingAssertSame('a date with a comma is one rule', ['unavailable_after: Sat, 1 Dec 2029'], (new MetaRobotsBuilder())->add('Unavailable_After : Sat, 1 Dec 2029')->toArray());
+bingAssertSame('a date after another rule', ['noindex', 'unavailable_after: Sat, 1 Dec 2029'], (new MetaRobotsBuilder())->add('noindex, unavailable_after: Sat, 1 Dec 2029')->toArray());
 bingAssertSame('another rule stays as given', 'My-Rule : X', (new MetaRobotsBuilder())->add('My-Rule : X')->build());
 bingAssertThrows('a wrong training value', 'allow, disallow', static fn() => (new MetaRobotsBuilder())->aiTraining('disallowextended'));
 bingAssertThrows('a wrong grounding value', 'disallowextended', static fn() => (new MetaRobotsBuilder())->aiGrounding('dissallow'));
@@ -151,7 +153,8 @@ bingAssertSame('the JSON of a DTO', $expected, bingRobotsIssues($typo->buildMeta
 bingAssertSame('a preset', $expected, bingRobotsIssues(SeoPagePresetFactory::generic('Report', null, ['crawlerRobots' => ['bingbot' => 'ai-grounding:dissallow', 'googlebot' => 'noindex, index']])));
 bingAssertSame('other rules for one crawler', [], bingRobotsIssues($page()->crawlerRobots('googlebot', 'noindex, nofollow')->crawlerRobots('bingbot', 'ai-training:disallow')));
 bingAssertSame('the follow rules of one crawler', ['robots_follow_conflict crawlerRobots.googlebot'], bingRobotsIssues($page()->crawlerRobots('googlebot', 'follow, nofollow')));
-foreach (['noidex', ['noidex']] as $rules) {
+foreach (['noidex', ['noidex'], (new MetaRobotsBuilder())->add('noidex')] as $rules) {
+    bingAssertSame('the general rules', ['robots_unknown_directive robots'], bingRobotsIssues(['title' => 'Report', 'robots' => $rules]));
     bingAssertSame('the form of the preset option', ['robots_unknown_directive crawlerRobots.bingbot'], bingRobotsIssues(['title' => 'Report', 'crawlerRobots' => ['bingbot' => $rules]]));
 }
 $messages = array_column(array_map(static fn($issue): array => $issue->jsonSerialize(), SeoMetaValidator::validate($typo)->issues), 'message');
