@@ -1,0 +1,146 @@
+{
+  "provenance": {
+    "provider": "Google Search Console",
+    "capability": "Search Analytics API v3, searchanalytics.query",
+    "source_kind": "REAL_PROVIDER_CAPTURE",
+    "environment": "production, a Domain property, read-only scope webmasters.readonly",
+    "capture_date": "2026-12-28",
+    "verified_revision": "0272f7847e6cf9434f899f2ab4c30db5bc2fa6e5",
+    "outcome": "MATCH",
+    "contains_real_secrets": false,
+    "sanitization": [
+      "The property, the page URLs, and all numbers are placeholders.",
+      "The first case is shortened from four rows to two, and the second from three rows to two.",
+      "Field names, structure, value types, missing fields, date and hour formats, and enum values follow the responses."
+    ],
+    "limitations": [
+      "The requests were sent from Google APIs Explorer, so they do not prove a Host transport.",
+      "The responses were read from the screen of APIs Explorer and written here by hand. No raw file was kept.",
+      "Some long values were only partly visible. responseAggregationType in the hourly and filtered cases, the end of the hours, and the value of firstIncompleteHour are completed from the documented values and formats.",
+      "No response had an error, and no request used the search appearance or branded dimensions, a type other than web, or the generativeAi scope.",
+      "The cases do not prove that Google always sends a field."
+    ]
+  },
+  "cases": {
+    "fresh_days": {
+      "request": {
+        "startDate": "2026-12-24",
+        "endDate": "2026-12-28",
+        "dimensions": ["date"],
+        "dataState": "all"
+      },
+      "body": {
+        "rows": [
+          {
+            "keys": ["2026-12-24"],
+            "clicks": 10,
+            "impressions": 300,
+            "ctr": 0.03333333333333333,
+            "position": 7.123456789012345
+          },
+          {
+            "keys": ["2026-12-27"],
+            "clicks": 6,
+            "impressions": 200,
+            "ctr": 0.03,
+            "position": 8.234567890123456
+          }
+        ],
+        "responseAggregationType": "byProperty",
+        "metadata": {
+          "firstIncompleteDate": "2026-12-27"
+        }
+      }
+    },
+    "hours": {
+      "request": {
+        "startDate": "2026-12-27",
+        "endDate": "2026-12-28",
+        "dimensions": ["hour"],
+        "rowLimit": 3,
+        "dataState": "hourly_all"
+      },
+      "body": {
+        "rows": [
+          {
+            "keys": ["2026-12-27T00:00:00-08:00"],
+            "clicks": 0,
+            "impressions": 20,
+            "ctr": 0,
+            "position": 8.5
+          },
+          {
+            "keys": ["2026-12-27T02:00:00-08:00"],
+            "clicks": 1,
+            "impressions": 30,
+            "ctr": 0.03333333333333333,
+            "position": 9.012345678901234
+          }
+        ],
+        "responseAggregationType": "byProperty",
+        "metadata": {
+          "firstIncompleteHour": "2026-12-27T00:00:00-08:00"
+        }
+      }
+    },
+    "filtered_pages": {
+      "request": {
+        "startDate": "2026-12-20",
+        "endDate": "2026-12-24",
+        "dimensions": ["page", "device", "country"],
+        "dimensionFilterGroups": [
+          {
+            "groupType": "and",
+            "filters": [
+              { "dimension": "page", "operator": "contains", "expression": "/" },
+              { "dimension": "device", "operator": "equals", "expression": "MOBILE" }
+            ]
+          }
+        ],
+        "type": "web",
+        "rowLimit": 2,
+        "startRow": 1,
+        "dataState": "final",
+        "aggregationType": "byPage",
+        "scope": "overall"
+      },
+      "body": {
+        "rows": [
+          {
+            "keys": ["https://www.example.com/en", "MOBILE", "egy"],
+            "clicks": 3,
+            "impressions": 15,
+            "ctr": 0.2,
+            "position": 1.7333333333333334
+          },
+          {
+            "keys": ["https://www.example.com/ar/page", "MOBILE", "egy"],
+            "clicks": 2,
+            "impressions": 400,
+            "ctr": 0.005,
+            "position": 4.4399999999999995
+          }
+        ],
+        "responseAggregationType": "byPage"
+      }
+    },
+    "nothing_found": {
+      "request": {
+        "startDate": "2026-12-20",
+        "endDate": "2026-12-24",
+        "dimensions": ["query"],
+        "dimensionFilterGroups": [
+          {
+            "groupType": "and",
+            "filters": [
+              { "dimension": "query", "operator": "equals", "expression": "zzqqxx-no-such-query" }
+            ]
+          }
+        ]
+      },
+      "body": {
+        "responseAggregationType": "byProperty"
+      }
+    }
+  }
+}

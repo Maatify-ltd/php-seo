@@ -15,7 +15,8 @@ use Maatify\Seo\SearchConsole\Service\SearchConsoleAnalyticsService;
 
 /*
  * The Search Analytics request and response mapping.
- * The payloads are SYNTHETIC_CONTRACT_CASE: they follow the Google reference, and no captured response is recorded.
+ * The payloads in this file are SYNTHETIC_CONTRACT_CASE: they follow the Google reference.
+ * The sanitized Google responses, with their provenance and limits, are in Fixtures/SearchConsole/search-analytics.json.
  */
 
 function analyticsAssertSame(string $label, mixed $expected, mixed $actual): void
@@ -184,6 +185,51 @@ try {
     analyticsAssertSame('a failed response', 'an exception', 'no exception');
 } catch (SearchConsoleTransportException $exception) {
     analyticsAssertSame('a failed response', [429, true, 'quotaExceeded'], [$exception->httpStatus, $exception->isRetryable(), $exception->getMeta()['provider_reason'] ?? null]);
+}
+
+/**
+ * @var array{
+ *     provenance: array{source_kind: string, contains_real_secrets: bool},
+ *     cases: array<string, array{
+ *         request: array{
+ *             startDate: string, endDate: string, dimensions: list<string>, type?: string, rowLimit?: int, startRow?: int,
+ *             dataState?: string, aggregationType?: string, scope?: string,
+ *             dimensionFilterGroups?: list<array{filters: list<array{dimension: string, operator: string, expression: string}>}>
+ *         },
+ *         body: array{
+ *             rows?: list<array{keys: list<string>, clicks: int, impressions: int, ctr: int|float, position: int|float}>,
+ *             responseAggregationType: string,
+ *             metadata?: array{firstIncompleteDate?: string, firstIncompleteHour?: string}
+ *         }
+ *     }>
+ * } $fixture
+ */
+$fixture = json_decode((string) file_get_contents(__DIR__ . '/Fixtures/SearchConsole/search-analytics.json'), true, 512, JSON_THROW_ON_ERROR);
+analyticsAssertSame('the source of the fixture', ['REAL_PROVIDER_CAPTURE', false], [$fixture['provenance']['source_kind'], $fixture['provenance']['contains_real_secrets']]);
+preg_match_all('~(?:[a-z0-9_-]+\.)+[a-z][a-z0-9-]+~i', rawurldecode(json_encode($fixture['cases'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)), $domains);
+analyticsAssertSame('placeholder domains only', ['www.example.com'], array_values(array_unique($domains[0])));
+analyticsAssertSame('the cases of the fixture', ['fresh_days', 'hours', 'filtered_pages', 'nothing_found'], array_keys($fixture['cases']));
+
+foreach ($fixture['cases'] as $name => ['request' => $sent, 'body' => $body]) {
+    $filters = array_map(
+        static fn(array $filter): SearchConsoleAnalyticsFilterDTO => new SearchConsoleAnalyticsFilterDTO($filter['dimension'], $filter['expression'], $filter['operator']),
+        $sent['dimensionFilterGroups'][0]['filters'] ?? [],
+    );
+    $request = analyticsRequest(['siteUrl' => 'sc-domain:example.com', 'filters' => $filters, ...array_diff_key($sent, ['dimensionFilterGroups' => true])]);
+    analyticsAssertSame("{$name}: the request that Google accepted", $sent, $request->toRequestBody());
+    analyticsAssertSame("{$name}: the mapped result", [
+        'provider_identity' => 'Google Search Console',
+        'rows' => array_map(static fn(array $row): array => [
+            'keys' => array_combine($sent['dimensions'], $row['keys']),
+            'clicks' => (float) $row['clicks'],
+            'impressions' => (float) $row['impressions'],
+            'ctr' => (float) $row['ctr'],
+            'position' => (float) $row['position'],
+        ], $body['rows'] ?? []),
+        'response_aggregation_type' => $body['responseAggregationType'],
+        'first_incomplete_date' => $body['metadata']['firstIncompleteDate'] ?? null,
+        'first_incomplete_hour' => $body['metadata']['firstIncompleteHour'] ?? null,
+    ], (new SearchConsoleAnalyticsService(new AnalyticsTestTransport($body)))->query($request)->jsonSerialize());
 }
 
 echo "Search Console analytics tests passed\n";
