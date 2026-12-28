@@ -48,6 +48,12 @@ foreach ($alts as $label => [$builder, $expected]) {
     fluentSocialFieldsAssertSame($label, $expected, $builder->buildMetaTags()->twitterImageAlt);
 }
 
+// A text without an image is left out.
+$noImage = (new FluentSeoBuilder())->title('Title')->openGraphImageAlt('OG')->twitterImageAlt('X');
+fluentSocialFieldsAssertSame('no image', [null, null], [$noImage->buildMetaTags()->openGraphImageAlt, $noImage->buildMetaTags()->twitterImageAlt]);
+$noImage->twitterImage('https://example.com/x.jpg');
+fluentSocialFieldsAssertSame('only a Twitter image', [null, 'X'], [$noImage->buildMetaTags()->openGraphImageAlt, $noImage->buildMetaTags()->twitterImageAlt]);
+
 $preset = SeoPagePresetFactory::article('Title', 'Text', ['author' => 'Sara', 'datePublished' => '2026-01-01'], [
     'canonicalUrl' => 'https://example.com/a',
     'siteName' => 'Site',

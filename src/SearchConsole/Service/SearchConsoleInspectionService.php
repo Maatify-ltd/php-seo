@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SearchConsole\Service;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlEncoder;
 use Maatify\Seo\Common\Service\HttpUrlNormalizer;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
@@ -44,8 +45,8 @@ final readonly class SearchConsoleInspectionService
     private function trimmedRequest(SearchConsoleInspectionRequestDTO $request): SearchConsoleInspectionRequestDTO
     {
         $trimmed = new SearchConsoleInspectionRequestDTO(
-            inspectionUrl: trim($request->inspectionUrl),
-            siteUrl: trim($request->siteUrl),
+            inspectionUrl: BlankText::trimUrl($request->inspectionUrl),
+            siteUrl: BlankText::trimUrl($request->siteUrl),
             languageCode: $request->languageCode === null ? null : trim($request->languageCode),
         );
 

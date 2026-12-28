@@ -78,14 +78,8 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int|string, mixed>|JsonLdBuilderInterface $productGroup */
     public function setIsVariantOf(string|array|JsonLdBuilderInterface $productGroup): static
     {
-        if (is_string($productGroup)) {
-            $productGroup = [
-                '@type' => 'ProductGroup',
-                'productGroupID' => $productGroup,
-            ];
-        }
-
-        return $this->set('isVariantOf', $productGroup);
+        /** @var string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $productGroup */
+        return $this->set('isVariantOf', $this->normalizeTypedValues($productGroup, 'ProductGroup', 'productGroupID'));
     }
 
     public function setInProductGroupWithID(string $productGroupID): static
@@ -232,6 +226,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
             $nodes = $first;
         }
 
+        $nodes = (array) $this->typeOffers($nodes);
         $this->set('offers', count($nodes) === 1 ? $nodes[0] : $nodes);
         $this->hasExplicitOffers = true;
 
@@ -243,6 +238,8 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     {
         $offers = $this->hasImplicitOffer ? [] : $this->existingValues('offers');
         $this->hasExplicitOffers = true;
+
+        $offer = $this->typeOffers($offer);
 
         return $this->set('offers', $offers === [] ? $offer : [...$offers, $offer]);
     }

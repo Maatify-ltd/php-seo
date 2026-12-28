@@ -52,6 +52,8 @@ final readonly class MetaGeneratorService
 
         $canonicalUrl = $this->resolveCanonicalUrl($command);
         $social = $command->social;
+        // A text without an image describes nothing.
+        $imageAlt = $social?->imageUrl === null ? null : $social->imageAlt;
 
         return new MetaTagsDTO(
             title: $title,
@@ -69,17 +71,17 @@ final readonly class MetaGeneratorService
             twitterImage: $social?->imageUrl,
             openGraphSiteName: $social?->siteName,
             openGraphLocale: $social?->locale,
-            openGraphImageAlt: $social?->imageAlt,
+            openGraphImageAlt: $imageAlt,
             twitterSite: $social?->twitterSite,
             twitterCreator: $social?->twitterCreator,
-            twitterImageAlt: $social?->imageAlt,
+            twitterImageAlt: $imageAlt,
         );
     }
 
     private function resolveCanonicalUrl(GenerateMetaTagsCommand $command): ?string
     {
-        $canonicalUrl = $this->normalizeNullableString($command->canonicalUrl);
-        if ($canonicalUrl !== null) {
+        $canonicalUrl = BlankText::trimUrl($command->canonicalUrl ?? '');
+        if ($canonicalUrl !== '') {
             return $canonicalUrl;
         }
 

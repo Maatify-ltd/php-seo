@@ -49,7 +49,10 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
     /** Returns null when no soft-deleted row has the identity, so an active row is never changed. */
     private function replaceSoftDeleted(CreateSeoOverrideCommand $command): ?int
     {
-        $stmt = $this->pdo->prepare('UPDATE maa_seo_overrides SET meta_title = :meta_title, meta_description = :meta_description, created_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP, deleted_at = NULL WHERE entity_type = :entity_type AND entity_id = :entity_id AND language_id = :language_id AND deleted_at IS NOT NULL');
+        $stmt = $this->pdo->prepare('UPDATE maa_seo_overrides SET entity_type = :new_entity_type, entity_id = :new_entity_id, meta_title = :meta_title, meta_description = :meta_description, created_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP, deleted_at = NULL WHERE entity_type = :entity_type AND entity_id = :entity_id AND language_id = :language_id AND deleted_at IS NOT NULL');
+        // The collation may match another spelling, such as `Abc` for `abc`.
+        $stmt->bindValue('new_entity_type', $command->entityType);
+        $stmt->bindValue('new_entity_id', $command->entityId);
         $stmt->bindValue('meta_title', $command->metaTitle);
         $stmt->bindValue('meta_description', $command->metaDescription);
         $stmt->bindValue('entity_type', $command->entityType);

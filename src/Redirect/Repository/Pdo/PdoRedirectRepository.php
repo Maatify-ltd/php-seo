@@ -50,7 +50,8 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
     /** Returns null when no soft-deleted row has the identity, so an active row is never changed. */
     private function replaceSoftDeleted(CreateRedirectCommand $command): ?int
     {
-        $stmt = $this->pdo->prepare('UPDATE maa_seo_redirects SET requested_slug = :new_requested_slug, target_entity_type = :target_entity_type, target_entity_id = :target_entity_id, http_status = :http_status, created_at = CURRENT_TIMESTAMP, deleted_at = NULL WHERE entity_type = :entity_type AND language_id = :language_id AND requested_slug = :requested_slug AND deleted_at IS NOT NULL');
+        $stmt = $this->pdo->prepare('UPDATE maa_seo_redirects SET entity_type = :new_entity_type, requested_slug = :new_requested_slug, target_entity_type = :target_entity_type, target_entity_id = :target_entity_id, http_status = :http_status, created_at = CURRENT_TIMESTAMP, deleted_at = NULL WHERE entity_type = :entity_type AND language_id = :language_id AND requested_slug = :requested_slug AND deleted_at IS NOT NULL');
+        $stmt->bindValue('new_entity_type', $command->entityType);
         $stmt->bindValue('new_requested_slug', $command->requestedSlug);
         $stmt->bindValue('target_entity_type', $command->targetEntityType);
         $stmt->bindValue('target_entity_id', $command->targetEntityId);

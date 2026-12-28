@@ -24,13 +24,13 @@ final readonly class SitemapImageDTO implements \JsonSerializable
         ?string $geoLocation = null,
         ?string $license = null,
     ) {
-        $normalizedLoc = trim($loc);
+        $normalizedLoc = BlankText::trimUrl($loc);
         if (BlankText::isBlank($normalizedLoc)) {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
         SitemapUrlMapper::toSitemapUrl($normalizedLoc, 'loc');
 
-        $normalizedLicense = self::nullableNonEmptyString($license);
+        $normalizedLicense = $license === null || BlankText::isBlank($license) ? null : BlankText::trimUrl($license);
         if ($normalizedLicense !== null) {
             SitemapUrlMapper::toSitemapUrl($normalizedLicense, 'license');
         }

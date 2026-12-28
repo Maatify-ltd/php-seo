@@ -70,6 +70,37 @@ trait HasTypedValueNormalization
     }
 
     /**
+     * Adds `Offer` to offers without a type, or `AggregateOffer` when they have a property that only that type has.
+     *
+     * @param array<array-key, mixed>|JsonLdBuilderInterface $offers
+     * @return string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface
+     */
+    protected function typeOffers(array|JsonLdBuilderInterface $offers): string|array|JsonLdBuilderInterface
+    {
+        if (is_array($offers)) {
+            $offers = $this->reindexList($offers);
+            $offers = array_is_list($offers) ? array_map($this->typeAggregateOffer(...), $offers) : $this->typeAggregateOffer($offers);
+        }
+
+        /** @var array<string, mixed>|list<mixed>|JsonLdBuilderInterface $offers */
+        return $this->typeNodesAndKeepText($offers, 'Offer');
+    }
+
+    private function typeAggregateOffer(mixed $offer): mixed
+    {
+        if (!is_array($offer)) {
+            return $offer;
+        }
+
+        /** @var array<string, mixed> $offer */
+        if ($this->isContainer($offer)) {
+            return $this->mapContainer($offer, fn(array $item): array => (array) $this->typeAggregateOffer($item));
+        }
+
+        return isset($offer['lowPrice']) || isset($offer['highPrice']) || isset($offer['offerCount']) ? $this->defaultTypedValue($offer, 'AggregateOffer') : $offer;
+    }
+
+    /**
      * @param string|array<string, mixed>|JsonLdBuilderInterface $value
      * @return array<string, mixed>|JsonLdBuilderInterface
      */

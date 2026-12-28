@@ -11,6 +11,8 @@ use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 /** One page of a sitemap, with its optional images, videos, news, and language versions. */
 final readonly class SitemapUrlDTO implements \JsonSerializable
 {
+    public ?string $lastmod;
+
     /** @var list<SitemapAlternateUrlDTO> */
     public array $alternates;
 
@@ -31,7 +33,7 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
      */
     public function __construct(
         public string $loc,
-        public ?string $lastmod = null,
+        ?string $lastmod = null,
         public ?string $changefreq = null,
         public ?float $priority = null,
         array $alternates = [],
@@ -43,6 +45,8 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
             throw SeoInvalidArgumentException::emptyField('loc');
         }
         SitemapUrlMapper::toSitemapLoc($this->loc, 'loc');
+        // An empty date from a form or a database column is a missing one.
+        $this->lastmod = $lastmod === null || BlankText::isBlank($lastmod) ? null : $lastmod;
         if ($this->lastmod !== null && !self::isValidLastmod($this->lastmod)) {
             throw SeoInvalidArgumentException::invalidValue('lastmod', 'must be YYYY-MM-DD or a full date and time with a time zone.');
         }
@@ -180,7 +184,7 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
         }
 
         return [
-            'loc' => trim($this->loc),
+            'loc' => BlankText::trimUrl($this->loc),
             'lastmod' => $this->lastmod === null ? null : trim($this->lastmod),
             'changefreq' => $this->changefreq,
             'priority' => $this->priority,

@@ -29,7 +29,7 @@ The validator natively covers:
 * **Title:** Presence, minimum length, maximum length, in characters.
 * **Description:** Presence, minimum length, maximum length, in characters.
 * **Canonical:** Presence (optional), and absolute HTTP or HTTPS URL format. Non-ASCII URLs are accepted.
-* **Robots:** Conflicts between `index` and `noindex` or between `follow` and `nofollow`, and directives that Google does not document, such as the typo `noidex`.
+* **Robots:** Conflicts between `index` and `noindex` or between `follow` and `nofollow`, where `none` means `noindex, nofollow` and `all` means `index, follow`, and directives that Google does not document, such as the typo `noidex`.
 * **OpenGraph Missing Fields:** Validates `og:title`, `og:description`, and `og:image` are provided when an OpenGraph context is requested, and that `og:url` and `og:image` are absolute HTTP or HTTPS URLs.
 * **Twitter Missing Fields:** Validates `card`, `title`, and `description` are provided when a Twitter context is requested, and that the image is an absolute HTTP or HTTPS URL.
 * **JSON-LD structural validation:** Checks JSON-LD nodes and numeric node lists,

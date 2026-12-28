@@ -318,6 +318,10 @@ final class FluentSeoBuilder
             $openGraphType ??= 'website';
         }
 
+        // A text without an image describes nothing. X also uses the Open Graph image when it has no image of its own.
+        $hasOpenGraphImage = self::firstFilled($this->openGraphImage) !== null;
+        $hasTwitterImage = $hasOpenGraphImage || self::firstFilled($twitterImage) !== null;
+
         return new MetaTagsDTO(
             title: $title,
             description: $this->description,
@@ -334,10 +338,10 @@ final class FluentSeoBuilder
             twitterImage: $twitterImage,
             openGraphSiteName: $this->openGraphSiteName,
             openGraphLocale: $this->openGraphLocale,
-            openGraphImageAlt: $this->openGraphImageAlt,
+            openGraphImageAlt: $hasOpenGraphImage ? $this->openGraphImageAlt : null,
             twitterSite: $this->twitterSite,
             twitterCreator: $this->twitterCreator,
-            twitterImageAlt: $twitterImageAlt,
+            twitterImageAlt: $hasTwitterImage ? $twitterImageAlt : null,
         );
     }
 

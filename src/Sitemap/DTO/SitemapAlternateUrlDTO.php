@@ -35,7 +35,7 @@ final readonly class SitemapAlternateUrlDTO implements \JsonSerializable
     {
         return [
             'hreflang' => HreflangTagNormalizer::normalize($this->hreflang),
-            'url' => trim($this->url),
+            'url' => BlankText::trimUrl($this->url),
         ];
     }
 

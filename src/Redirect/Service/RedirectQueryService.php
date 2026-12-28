@@ -31,8 +31,10 @@ final readonly class RedirectQueryService
         return $this->repository->findByEntity($entityType, $languageId, $includeDeleted);
     }
 
+    /** Finds the slug without spaces at its ends, as CreateRedirectCommand stores it. */
     public function getActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): RedirectDTO
     {
+        $requestedSlug = trim($requestedSlug);
         $redirect = $this->repository->findActiveByRequestedSlug($entityType, $languageId, $requestedSlug);
 
         if ($redirect === null) {

@@ -66,8 +66,8 @@ $rawBrand = [
     '@context' => 'https://example.com/raw-brand-context',
 ];
 assertSameValue13OProductGroup(
-    'raw brand is preserved without type injection',
-    $rawBrand,
+    'raw brand keeps its keys and gets the type Brand',
+    [...$rawBrand, '@type' => 'Brand'],
     (new ProductGroupJsonLdBuilder())->setBrand($rawBrand)->toArray()['brand'],
 );
 

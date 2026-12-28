@@ -66,7 +66,7 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
         ?bool $live = null,
         array $tags = [],
     ) {
-        $normalizedThumbnailLoc = trim($thumbnailLoc);
+        $normalizedThumbnailLoc = BlankText::trimUrl($thumbnailLoc);
         if (BlankText::isBlank($normalizedThumbnailLoc)) {
             throw SeoInvalidArgumentException::emptyField('thumbnailLoc');
         }
@@ -82,12 +82,12 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
             throw SeoInvalidArgumentException::emptyField('description');
         }
 
-        $normalizedContentLoc = self::nullableNonEmptyString($contentLoc);
+        $normalizedContentLoc = self::nullableUrl($contentLoc);
         if ($normalizedContentLoc !== null) {
             SitemapUrlMapper::toSitemapUrl($normalizedContentLoc, 'contentLoc');
         }
 
-        $normalizedPlayerLoc = self::nullableNonEmptyString($playerLoc);
+        $normalizedPlayerLoc = self::nullableUrl($playerLoc);
         if ($normalizedPlayerLoc !== null) {
             SitemapUrlMapper::toSitemapUrl($normalizedPlayerLoc, 'playerLoc');
         }
@@ -139,7 +139,7 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
             throw SeoInvalidArgumentException::invalidValue('uploader', 'must be at most 255 characters.');
         }
 
-        $normalizedUploaderInfo = self::nullableNonEmptyString($uploaderInfo);
+        $normalizedUploaderInfo = self::nullableUrl($uploaderInfo);
         if ($normalizedUploaderInfo !== null) {
             if ($normalizedUploader === null) {
                 throw SeoInvalidArgumentException::invalidValue('uploaderInfo', 'needs an uploader name.');
@@ -218,6 +218,11 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
         }
 
         return $strings;
+    }
+
+    private static function nullableUrl(?string $value): ?string
+    {
+        return $value === null || BlankText::isBlank($value) ? null : BlankText::trimUrl($value);
     }
 
     private static function nullableNonEmptyString(?string $value): ?string

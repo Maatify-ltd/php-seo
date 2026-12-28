@@ -62,6 +62,8 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
             $nodes = $first;
         }
 
+        $nodes = (array) $this->typeOffers($nodes);
+
         return $this->set('offers', count($nodes) === 1 ? $nodes[0] : $nodes);
     }
 
@@ -69,6 +71,8 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
     public function addOffer(array|JsonLdBuilderInterface $offer): static
     {
         $offers = $this->existingValues('offers');
+
+        $offer = $this->typeOffers($offer);
 
         return $this->set('offers', $offers === [] ? $offer : [...$offers, $offer]);
     }
