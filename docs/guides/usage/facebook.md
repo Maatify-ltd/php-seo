@@ -109,6 +109,11 @@ echo $page->html;
 <meta property="product:item_group_id" content="shirt">
 <meta property="product:gtin" content="4011200296908">
 <meta property="product:category" content="212">
+<meta property="og:brand" content="Example">
+<meta property="og:availability" content="instock">
+<meta property="og:price:standard_amount" content="15.00">
+<meta property="og:price:start_date" content="2026-11-20T08:00+00:00">
+<meta property="og:price:end_date" content="2026-11-30T23:59+00:00">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Blue Shirt">
 <meta name="twitter:description" content="A cotton shirt in four sizes.">

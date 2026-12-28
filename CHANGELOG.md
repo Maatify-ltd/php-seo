@@ -264,6 +264,10 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `SeoMetaValidator` reports `og_image_svg`, `twitter_image_svg`, `og_image_too_small`, and `invalid_twitter_card` as warnings, which lower the score.
 - **Added:** `Rfc9309RobotsValidator` reports `robots_rfc9309_group_without_wildcard_rules` / info when a crawler with its own group does not block paths that the `*` group blocks.
 - **Changed (breaking):** `MetaGeneratorService::generate()` throws `SeoInvalidArgumentException` when the canonical URL of the command or of `HostUrlGeneratorInterface` is not an absolute HTTP or HTTPS URL. It removes the spaces around the URL of the generator, and a blank one gives `null`.
+- **Added:** `RobotsTxtDTO` has `cleanParams`, the `Clean-param` lines of Yandex, and `RobotsRuleDTO` has `requestRate`, the `Request-rate` line of Seznam. `GoogleRobotsTxtValidator` no longer reports these lines as unknown.
+- **Changed (breaking):** `OpenGraphBuilder` and the product page presets also write `og:brand`, `og:availability`, and, for a sale, `og:price:standard_amount`, `og:price:start_date`, and `og:price:end_date` for Pinterest. The other tags stay the same.
+- **Changed (breaking):** `SeoMetaValidator` reports `yandex_robots_conflict` and `seznambot_rule_unsupported` as warnings, which lower the score. It now knows `nopin` for `pinterest`, `nofeaturedsnippet` for `seznambot`, and `archive` for `yandex`.
+- **Added:** Guides for [Pinterest](docs/guides/usage/pinterest.md) and for [Yandex, Seznam, and Baidu](docs/guides/usage/regional-search-engines.md), with an example.
 
 ## [1.0.0-rc.2] - 2026-09-14
 - **Summary:** Corrected Release Candidate for the `maatify/php-seo` package identity, with the current SEO ownership boundary, expanded validation capabilities, hardened CI, real MySQL persistence verification, consumer verification, and synchronized release-facing documentation.

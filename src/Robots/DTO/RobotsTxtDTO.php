@@ -12,6 +12,9 @@ use Maatify\Seo\Robots\Service\RobotsTxtText;
 /** The content of a robots.txt file: rule groups, sitemap URLs, and comments. */
 final readonly class RobotsTxtDTO
 {
+    /** Yandex reads a whole Clean-param line of at most 500 characters. */
+    private const MAX_CLEAN_PARAM_LENGTH = 500 - 13;
+
     /** @var list<string> */
     public array $sitemaps;
 
@@ -19,11 +22,13 @@ final readonly class RobotsTxtDTO
      * @param list<RobotsRuleDTO> $rules
      * @param list<string> $sitemaps
      * @param list<string> $comments
+     * @param list<string> $cleanParams Query parameters that Yandex ignores, joined with `&`, with an optional start of the path, such as `ref&sort /shop/`. Without a path, the rule is for the whole site.
      */
     public function __construct(
         public array $rules = [],
         array $sitemaps = [],
         public array $comments = [],
+        public array $cleanParams = [],
     ) {
         foreach ($this->rules as $index => $rule) {
             self::assertRule($rule, "rule {$index}");
@@ -45,6 +50,21 @@ final readonly class RobotsTxtDTO
 
         foreach ($this->comments as $index => $comment) {
             RobotsTxtText::requireLine($comment, "comment {$index}");
+        }
+
+        foreach ($this->cleanParams as $index => $cleanParam) {
+            self::assertCleanParam($cleanParam, "cleanParam {$index}");
+        }
+    }
+
+    private static function assertCleanParam(mixed $cleanParam, string $field): void
+    {
+        $cleanParam = RobotsTxtText::requireLine($cleanParam, $field);
+        if (preg_match('/\A[!-~]+(?: [!-~]+)?\z/', $cleanParam) !== 1 || preg_match('~\A[^\s&#?=/]+(?:&[^\s&#?=/]+)*(?: /[^\s#?]*)?\z~', $cleanParam) !== 1) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be names joined with &, and an optional path after one space, such as ref&sort /shop/. Encode other letters than English ones.');
+        }
+        if (strlen($cleanParam) > self::MAX_CLEAN_PARAM_LENGTH) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'must have at most ' . self::MAX_CLEAN_PARAM_LENGTH . ' characters. Split the names into more rules.');
         }
     }
 

@@ -43,6 +43,7 @@ openGraphTagsAssertSame(
 <meta property="og:image:alt" content="A mug">
 <meta property="og:image" content="https://example.com/b.jpg">
 <meta property="product:brand" content="A &amp; B">
+<meta property="og:brand" content="A &amp; B">
 <meta property="fb:app_id" content="123">',
     $page()->openGraphImage($image, 1200, 630)->openGraphImageAlt('A mug')
         ->openGraphTags((new OpenGraphBuilder())->addImage('https://example.com/b.jpg')->setProductBrand('A & B')->setFacebookAppId('123'))

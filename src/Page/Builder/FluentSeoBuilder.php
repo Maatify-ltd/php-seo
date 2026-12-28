@@ -117,6 +117,7 @@ final class FluentSeoBuilder
     /**
      * Adds rules that only one crawler follows, such as `crawlerRobots('bingbot', 'ai-grounding:disallow')`. They add to
      * the rules of `robots()`, which every crawler reads. A second call for the same crawler replaces the first.
+     * To keep a page out of Yandex only, also call `robots()` with a text without `index` and `follow`, such as `max-image-preview:large`.
      *
      * @param string $crawler the name of the crawler, such as `bingbot` or `googlebot`
      *

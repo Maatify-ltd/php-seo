@@ -28,6 +28,7 @@ migration.
 | `openGraphImage('/a.jpg')`, `openGraphUrl('/about')`, and `twitterImage('/a.jpg')` were written in the page. `OpenGraphBuilder`, `TwitterCardBuilder`, `SocialImage`, `SocialVideo`, and `SocialAudio` did the same | They throw `SeoInvalidArgumentException`, because apps need a full URL. A blank value still leaves out the tag of `FluentSeoBuilder` | Pass an absolute HTTP or HTTPS URL |
 | `MetaGeneratorService` wrote a `canonicalUrl` such as `/about`, and any text from `HostUrlGeneratorInterface` | It throws `SeoInvalidArgumentException` for a URL that is not an absolute HTTP or HTTPS URL. It removes spaces around the URL of the generator, and a blank one gives `null` | Return the full URL from `generateEntityUrl()`, and encode the slug with `rawurlencode()` |
 | `CanonicalUrlBuilder` with the base `https://example.com/` gave `https://example.com`, and it put a path after the query of the base URL | It keeps the slash, and puts the path before the query | Compare your canonical URLs, also those of presets with `canonicalBaseUrl` |
+| `SeoMetaValidator` did not check whether Yandex and Seznam follow the rules in `crawlerRobots` | It reports `yandex_robots_conflict` and `seznambot_rule_unsupported` as warnings, which lower the score | See [what they follow](usage/regional-search-engines.md) |
 | `title()` and `robots()` accepted a text of spaces only, and the page had no such tag, or a blank one for non-breaking spaces | They throw | Pass a real title. Do not call `robots()` to get the default |
 | The JSON of `MetaTagsDTO` had 13 keys, and the JSON of a page payload or preset had no language links | `MetaTagsDTO` has twelve more keys, such as `open_graph_site_name`. The payload and preset have `hreflang_links` | Change code that compares or stores the whole JSON |
 | A schema that JSON cannot represent threw `JsonException` | It throws `JsonLdBuildException` | Catch `JsonLdBuildException` or `SeoExceptionInterface` |
@@ -37,6 +38,7 @@ migration.
 | Before | Now | What to do |
 | --- | --- | --- |
 | A product preset wrote only the first image of the product as `og:image` | It writes all of them, each once, with the sharing image first | Usually nothing. For one shared image, pass only one in the `image` key, which also leaves the others out of the `Product` schema |
+| A product page had no `og:brand`, `og:availability`, `og:price:standard_amount`, `og:price:start_date`, or `og:price:end_date` | It has them for Pinterest, when the data is there. `OpenGraphBuilder` writes them too | Remove these tags from your template if you write them there |
 | An unknown option, such as `canonical`, was ignored | It throws and lists the options | Use the correct name, such as `canonicalUrl` |
 | A price such as `19,99 $`, a wrong currency or date, or a relative image URL was written | It throws | Pass `19.99`, `EUR`, an ISO 8601 date, and an absolute URL |
 | A relative `canonicalUrl`, or a `canonicalPath` without `canonicalBaseUrl`, was written | It throws | Pass the full `canonicalUrl`, or both `canonicalBaseUrl` and `canonicalPath` |

@@ -111,6 +111,8 @@ php vendor/maatify/php-seo/examples/basic-head-render.php
 - **Link previews:** the tags for WhatsApp, X, LinkedIn, and Telegram. See [Link previews](docs/guides/usage/link-previews.md).
 - **Bing and Copilot:** the Bing tags, and the rules for AI answers and AI training. See the [Bing guide](docs/guides/usage/bing.md).
 - **AI crawlers:** stay in the answers of ChatGPT, Claude, and others, but not in their training. See [AI crawlers](docs/guides/usage/ai-crawlers.md).
+- **Pinterest:** the tags of product and article Pins. See [Pinterest](docs/guides/usage/pinterest.md).
+- **Yandex, Seznam, and Baidu:** their own robots rules, and what they read differently. See [the guide](docs/guides/usage/regional-search-engines.md).
 - **JSON-LD:** typed builders for products, articles, events, organizations, recipes, and other Schema.org types.
 - **Sitemaps and robots.txt:** URL sets, indexes, images, videos, news, and crawler rules.
 - **Validation:** issues, scores, and reports for your metadata, plus separate checks for Google and protocol rules.

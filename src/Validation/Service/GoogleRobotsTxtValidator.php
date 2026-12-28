@@ -61,8 +61,8 @@ final class GoogleRobotsTxtValidator
                 break;
             }
 
-            // Crawl-delay is a real field that Google does not use, so it is not a mistake to report.
-            if (!in_array($record['name'], ['user-agent', 'allow', 'disallow', 'sitemap', 'crawl-delay'], true)) {
+            // The last three are real fields of other companies that Google does not use, so they are not a mistake to report.
+            if (!in_array($record['name'], ['user-agent', 'allow', 'disallow', 'sitemap', 'crawl-delay', 'clean-param', 'request-rate'], true)) {
                 $diagnostics[] = new SeoCompanionDiagnosticDTO(
                     code: 'robots_google_line_unknown',
                     severity: 'warning',

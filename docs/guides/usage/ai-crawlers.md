@@ -5,7 +5,7 @@
 Choose whether ChatGPT, Perplexity, Claude, Gemini, and Apple may show your pages in their answers, and whether they may train AI models with
 them. These are two choices, because most of these companies use a separate name for each.
 
-For Copilot, see the [Bing guide](bing.md#choose-how-ai-uses-your-pages). For Meta AI, see [the crawlers of Meta](robots.md#the-crawlers-of-meta).
+For Yandex and Seznam, see [their guide](regional-search-engines.md). For Copilot, see the [Bing guide](bing.md#choose-how-ai-uses-your-pages). For Meta AI, see [the crawlers of Meta](robots.md#the-crawlers-of-meta).
 
 ## The names
 

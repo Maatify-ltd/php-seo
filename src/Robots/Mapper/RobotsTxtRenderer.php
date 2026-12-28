@@ -22,7 +22,7 @@ final class RobotsTxtRenderer
             }
         }
 
-        if (count($lines) > 0 && (count($robotsTxt->rules) > 0 || count($robotsTxt->sitemaps) > 0)) {
+        if (count($lines) > 0 && (count($robotsTxt->rules) > 0 || $robotsTxt->cleanParams !== [] || count($robotsTxt->sitemaps) > 0)) {
             $lines[] = '';
         }
 
@@ -33,6 +33,15 @@ final class RobotsTxtRenderer
 
         if (count($ruleBlocks) > 0) {
             $lines[] = implode("\n\n", $ruleBlocks);
+        }
+
+        if ($robotsTxt->cleanParams !== []) {
+            if (count($lines) > 0 && end($lines) !== '') {
+                $lines[] = '';
+            }
+            foreach ($robotsTxt->cleanParams as $cleanParam) {
+                $lines[] = "Clean-param: {$cleanParam}";
+            }
         }
 
         if (count($robotsTxt->sitemaps) > 0) {
@@ -65,6 +74,10 @@ final class RobotsTxtRenderer
 
         if ($rule->crawlDelay !== null) {
             $lines[] = "Crawl-delay: {$rule->crawlDelay}";
+        }
+
+        if ($rule->requestRate !== null) {
+            $lines[] = "Request-rate: {$rule->requestRate}";
         }
 
         foreach ($rule->allow as $allow) {

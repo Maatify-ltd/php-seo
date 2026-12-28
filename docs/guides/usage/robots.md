@@ -71,6 +71,11 @@ server, so a rule such as `/#/admin` cannot block a client-side route.
 [AI crawlers](ai-crawlers.md) lists the names of ChatGPT, Perplexity, Claude, Gemini, and Apple, and shows how to stay out of their training and
 still be in most of their answers. Gemini has one name for both.
 
+### Yandex and Seznam
+
+`cleanParams` of `RobotsTxtDTO` writes `Clean-param` for Yandex, and `requestRate` of `RobotsRuleDTO` writes `Request-rate` for Seznam. See
+[Yandex, Seznam, and Baidu](regional-search-engines.md), which also says how Baidu reads the order of the lines.
+
 ### The crawlers of Meta
 
 Meta, the company of Facebook, has [several crawlers](https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers):
@@ -138,7 +143,7 @@ Both validators return `SeoCompanionValidationResultDTO`. The RFC 9309 results a
   a path of more than 2,000 bytes. It also skips a crawler whose name is not valid in the RFC, such as `GPTBot/1.0`, but reports that name
   as an error.
 - An unencoded `#` starts a comment, so a fragment is not part of the URL.
-- `crawl-delay` is neither in the RFC nor supported by Google.
+- `crawl-delay`, `clean-param`, and `request-rate` are neither in the RFC nor supported by Google, and the Google check does not report them.
 
 ## Meta robots directives
 

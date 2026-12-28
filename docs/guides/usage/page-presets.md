@@ -156,6 +156,7 @@ Product presets also write the tags that a [Facebook catalog](https://developers
 | `product:mfr_part_no` | `mpn` |
 | `product:gender` | `gender`: `female`, `male`, or `unisex` |
 | `product:isbn` | `isbn`, only when it has 13 digits; dashes and spaces are removed |
+| `og:brand`, `og:availability`, `og:price:standard_amount`, `og:price:start_date`, `og:price:end_date` | the same keys as above, for [Pinterest](pinterest.md). The last three only with a `salePrice` |
 | `product:custom_label_0` to `product:custom_label_4` | `customLabels`, a list of at most five texts of 100 characters |
 
 An image of a product is a URL, or an array with a `url` and an `alt`, the text for people who cannot see it. The text is written as
