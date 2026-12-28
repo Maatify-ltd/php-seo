@@ -675,6 +675,61 @@ final class SeoPagePresetFactory
             }
             $openGraph->setProductCustomLabels($labels);
         }
+
+        $rating = isset($product['aggregateRating']) ? self::normalizeRating($product['aggregateRating']) : null;
+        // The tag holds only a scale that is a whole number.
+        $scale = filter_var($rating['bestRating'] ?? 5, FILTER_VALIDATE_INT);
+        $count = filter_var($rating['ratingCount'] ?? $rating['reviewCount'] ?? null, FILTER_VALIDATE_INT);
+        if ($rating !== null && is_numeric($rating['ratingValue']) && is_int($scale) && $scale > 0 && is_int($count)) {
+            $openGraph->setProductRating((float) $rating['ratingValue'], $count, $scale);
+        }
+
+        if (isset($product['pinterest']) && $product['pinterest'] !== []) {
+            self::addPinterestTags($openGraph, DomainSeoPresetFactoryHelper::associativeArray($product['pinterest'], 'product.pinterest'));
+        }
+    }
+
+    /** @param array<string, mixed> $data */
+    private static function addPinterestTags(OpenGraphBuilder $openGraph, array $data): void
+    {
+        $keys = ['colors', 'expirationTime', 'shippingCountries', 'relatedUrls', 'referencedUrls', 'useSalePrice'];
+        $unknown = array_diff(array_keys($data), $keys);
+        if ($unknown !== []) {
+            throw SeoInvalidArgumentException::invalidValue('product.pinterest', 'Unknown key [' . implode(', ', $unknown) . ']. The keys are ' . implode(', ', $keys) . '.');
+        }
+
+        $colors = $data['colors'] ?? [];
+        if (!is_array($colors) || !array_is_list($colors)) {
+            throw SeoInvalidArgumentException::invalidValue('product.pinterest.colors', 'Expected a list of arrays with name, map, and an optional image.');
+        }
+        foreach ($colors as $index => $color) {
+            $field = 'product.pinterest.colors.' . $index;
+            $color = DomainSeoPresetFactoryHelper::associativeArray($color, $field);
+            $openGraph->addProductColor(
+                self::requireString($color, 'name', $field . '.name'),
+                self::requireString($color, 'map', $field . '.map'),
+                isset($color['image']) ? DomainSeoPresetFactoryHelper::expectImageUrl($color['image'], $field . '.image') : null,
+            );
+        }
+
+        if (isset($data['expirationTime'])) {
+            $openGraph->setProductExpirationTime(DomainSeoPresetFactoryHelper::expectDate($data['expirationTime'], 'product.pinterest.expirationTime'));
+        }
+        if (isset($data['shippingCountries'])) {
+            $openGraph->setProductShippingCountries(self::normalizeStringList($data['shippingCountries'], 'product.pinterest.shippingCountries'));
+        }
+        if (isset($data['relatedUrls'])) {
+            $openGraph->setProductRelatedUrls(self::normalizeStringList($data['relatedUrls'], 'product.pinterest.relatedUrls'));
+        }
+        if (isset($data['referencedUrls'])) {
+            $openGraph->setProductReferencedUrls(self::normalizeStringList($data['referencedUrls'], 'product.pinterest.referencedUrls'));
+        }
+        if (isset($data['useSalePrice'])) {
+            if (!is_bool($data['useSalePrice'])) {
+                throw SeoInvalidArgumentException::invalidValue('product.pinterest.useSalePrice', 'Expected true or false.');
+            }
+            $openGraph->useSalePriceForPinterest($data['useSalePrice']);
+        }
     }
 
     /** @param non-empty-list<string> $words */

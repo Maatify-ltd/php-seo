@@ -57,8 +57,55 @@ The last five tags are only for Pinterest. The others are also for a [Facebook c
 
 **A sale:** Pinterest reads the price of today from `product:price:amount`, but Facebook wants the price without the discount there, and the
 package writes that one. So a Pin may show the old price during a sale. The JSON-LD of a product preset has the reduced price, but Pinterest does
-not say which one it prefers. If you need the reduced price on Pinterest and do not use a Facebook catalog, give the reduced price as `price`, and
-no `salePrice`.
+not say which one it prefers. If you need the reduced price on Pinterest and do not use a Facebook catalog, call `useSalePriceForPinterest()`, or pass
+`'useSalePrice' => true` in the `pinterest` key below, while the sale runs. The package then writes the reduced price there, and the old one stays
+in `og:price:standard_amount`.
+
+## More product data
+
+Pinterest documents more optional tags. The product presets write these from the keys that you already pass:
+
+| Tag | Data key |
+|---|---|
+| `og:rating`, `og:rating_scale`, `og:rating_count` | `aggregateRating`. The scale is `bestRating`, or 5. A `bestRating` that is not a whole number writes no tag |
+| `og:isbn`, `og:upc`, or `og:ean` | One of them: `isbn`, or a `gtin` of 12 digits, or one of 8 or 13 digits |
+
+The key `pinterest` holds the rest. All its keys are optional:
+
+```php
+use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
+
+$page = SeoPagePresetFactory::product('Blue Shirt', 'A cotton shirt.', [
+    'name' => 'Blue Shirt',
+    'price' => '15.00',
+    'currency' => 'USD',
+    'salePrice' => '10.00',
+    'aggregateRating' => ['ratingValue' => 4.5, 'ratingCount' => 113],
+    'pinterest' => [
+        'colors' => [
+            ['name' => 'Sky', 'map' => 'blue', 'image' => 'https://example.com/shirt-sky.jpg'],
+            ['name' => 'Hazel', 'map' => 'brown'],
+        ],
+        'shippingCountries' => ['EG', 'SA'],
+        'relatedUrls' => ['https://example.com/trousers'],
+        'referencedUrls' => ['https://example.org/cotton'],
+        'expirationTime' => '2027-01-31',
+        'useSalePrice' => true,
+    ],
+], ['canonicalUrl' => 'https://example.com/shirt']);
+```
+
+| Key | Method of `OpenGraphBuilder` | Tag |
+|---|---|---|
+| `colors` | `addProductColor()` | `product:color`, `product:color:map`, `product:color:image`. The `map` is the closest color of `OpenGraphBuilder::PRODUCT_COLORS` |
+| `shippingCountries` | `setProductShippingCountries()` | `og:availability:destinations`, one for each country. Two capital letters, or only `All` |
+| `relatedUrls` | `setProductRelatedUrls()` | `og:see_also`, at most six pages on the same domain |
+| `referencedUrls` | `setProductReferencedUrls()` | `og:referenced`, at most six pages, also on other domains |
+| `expirationTime` | `setProductExpirationTime()` | `product:expiration_time`, the date when you stop selling the product |
+| `useSalePrice` | `useSalePriceForPinterest()` | The reduced price in `og:price:amount` and `product:price:amount` |
+
+For the rating, the method is `setProductRating()`. Pinterest reads at most six images. The package writes all images of the product, with the
+sharing image first.
 
 ## Own the site
 

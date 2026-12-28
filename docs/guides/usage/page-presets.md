@@ -106,7 +106,7 @@ description of the page come from the `$title` and `$description` parameters, no
 
 | Data | Required keys | Optional keys |
 |---|---|---|
-| product | `name` | `sku`, `retailerItemId`, `itemGroupId`, `gtin`, `mpn`, `brand`, `category`, `googleProductCategory`, `gender`, `isbn`, `customLabels`, `facebookCondition`, `price`, `currency`, `salePrice`, `salePriceStart`, `salePriceEnd`, `availability`, `condition`, `image`, `aggregateRating` |
+| product | `name` | `sku`, `retailerItemId`, `itemGroupId`, `gtin`, `mpn`, `brand`, `category`, `googleProductCategory`, `gender`, `isbn`, `customLabels`, `facebookCondition`, `price`, `currency`, `salePrice`, `salePriceStart`, `salePriceEnd`, `availability`, `condition`, `image`, `aggregateRating`, `pinterest` |
 | offer | — | `price`, `currency`, `availability`, `condition`, `seller` |
 | article, blog post, news article | `author`, `datePublished` | `type`, `publisher`, `dateModified`, `image`, `section` |
 | author | — | `name` |
@@ -122,7 +122,7 @@ throws. A count of `0` leaves the rating out. For reviews and other
 product details, build the schema with `ProductJsonLdBuilder`.
 
 A title, or a text directly in these arrays, that is empty or holds only spaces, also non-breaking ones, throws `SeoInvalidArgumentException`.
-Pass `null` for a missing `gtin`, `mpn`, `retailerItemId`, `itemGroupId`, `googleProductCategory`, `gender`, `isbn`, `customLabels`, `facebookCondition`, `salePrice`, `salePriceStart`, `salePriceEnd`, `aggregateRating`, or item `name`, and leave any other key out.
+Pass `null` for a missing `gtin`, `mpn`, `retailerItemId`, `itemGroupId`, `googleProductCategory`, `gender`, `isbn`, `customLabels`, `facebookCondition`, `salePrice`, `salePriceStart`, `salePriceEnd`, `aggregateRating`, `pinterest`, or item `name`, and leave any other key out.
 
 A value in a wrong format also throws: a `price` is a plain number such as `19.99` (the
 [merchant listings](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing) of Google need one above `0`), a
@@ -157,6 +157,7 @@ Product presets also write the tags that a [Facebook catalog](https://developers
 | `product:gender` | `gender`: `female`, `male`, or `unisex` |
 | `product:isbn` | `isbn`, only when it has 13 digits; dashes and spaces are removed |
 | `og:brand`, `og:availability`, `og:price:standard_amount`, `og:price:start_date`, `og:price:end_date` | the same keys as above, for [Pinterest](pinterest.md). The last three only with a `salePrice` |
+| `og:rating`, `og:rating_scale`, `og:rating_count`, and `og:isbn`, `og:upc`, or `og:ean` | `aggregateRating`, and `isbn` or `gtin`, for [Pinterest](pinterest.md#more-product-data). Its colors, shipping countries, and other data are in the key `pinterest` |
 | `product:custom_label_0` to `product:custom_label_4` | `customLabels`, a list of at most five texts of 100 characters |
 
 An image of a product is a URL, or an array with a `url` and an `alt`, the text for people who cannot see it. The text is written as

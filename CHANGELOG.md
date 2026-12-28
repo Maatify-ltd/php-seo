@@ -282,6 +282,8 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** The comparison of robots.txt groups no longer reports `__usage_ai-training`, which is not a crawler.
 - **Fixed:** `ItemListJsonLdBuilder::addItem()`, `FAQPageJsonLdBuilder::addQuestion()`, and `HowToJsonLdBuilder::addStep()` are much faster for long lists.
 - **Changed:** Codes added since `1.0.0-rc.2` that the entries above do not name: `robots_unknown_directive` and `invalid_twitter_image` of `SeoMetaValidator`, and `robots_meta_unknown_rule`, `robots_meta_invalid_value`, and `robots_meta_rule_unused_by_google` of `GoogleRobotsMetaValidator`.
+- **Added:** More product tags for Pinterest in `OpenGraphBuilder`: `setProductRating()`, `addProductColor()`, `setProductShippingCountries()`, `setProductRelatedUrls()`, `setProductReferencedUrls()`, `setProductExpirationTime()`, and `useSalePriceForPinterest()`, which writes the reduced price where Pinterest reads the price of today. The product presets read them from the new key `pinterest`.
+- **Changed (breaking):** The product presets also write `og:rating`, `og:rating_scale`, and `og:rating_count` from `aggregateRating`. The presets and `OpenGraphBuilder` also write `og:isbn`, `og:upc`, or `og:ean` from the ISBN or GTIN.
 
 ## [1.0.0-rc.2] - 2026-09-14
 - **Summary:** Corrected Release Candidate for the `maatify/php-seo` package identity, with the current SEO ownership boundary, expanded validation capabilities, hardened CI, real MySQL persistence verification, consumer verification, and synchronized release-facing documentation.
