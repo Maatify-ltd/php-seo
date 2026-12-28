@@ -21,7 +21,7 @@ function priceTextAssertSame(string $label, mixed $expected, mixed $actual): voi
     }
 }
 
-foreach ([[19.99, '19.99'], [0.1 + 0.2, '0.3'], [20, '20'], ['19.90', '19.90'], [1.0E+15, '1000000000000000'], [-0.0, '0'], [100.0, '100'], [0.0000001, '0']] as [$price, $expected]) {
+foreach ([[19.99, '19.99'], [0.1 + 0.2, '0.3'], [20, '20'], ['19.90', '19.90'], [1.0E+15, '1000000000000000'], [-0.0, '0'], [100.0, '100'], [0.0000001, '0'], [1234567890123.45, '1234567890123.45'], [8589934592.33, '8589934592.33'], [98765432109.87, '98765432109.87'], [1.2345678, '1.234568'], [19.9, '19.9']] as [$price, $expected]) {
     priceTextAssertSame('Offer ' . $expected, $expected, (new OfferJsonLdBuilder())->setPrice($price)->toArray()['price'] ?? null);
     $offers = (new ProductJsonLdBuilder())->setPrice($price)->toArray()['offers'] ?? null;
     priceTextAssertSame('Product ' . $expected, $expected, is_array($offers) ? $offers['price'] ?? null : null);

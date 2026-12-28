@@ -38,7 +38,7 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
             $stmt->bindValue('http_status', $command->httpStatus, PDO::PARAM_INT);
             $stmt->execute();
         } catch (\PDOException $e) {
-            if (StoredValue::isDuplicateKey($e)) {
+            if (StoredValue::isDuplicateRecord($e)) {
                 $restoredId = $this->replaceSoftDeleted($command);
                 if ($restoredId !== null) {
                     return $restoredId;
@@ -172,6 +172,6 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
     {
         $status = StoredValue::id($row, 'http_status', self::TABLE);
 
-        return in_array($status, [301, 302, 307, 410], true) ? $status : throw SeoPersistenceException::malformedColumn(self::TABLE, 'http_status');
+        return in_array($status, [301, 302, 307, 410], true) ? $status : throw SeoPersistenceException::malformedColumn(self::TABLE, 'http_status', StoredValue::id($row, 'id', self::TABLE));
     }
 }

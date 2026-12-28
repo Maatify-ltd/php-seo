@@ -20,10 +20,15 @@ final class StoredValue
     /** The largest value of the ID columns, INT UNSIGNED. */
     private const MAX_ID = 4_294_967_295;
 
-    /** SQLSTATE 23000 alone is not enough, because every broken constraint has it. */
-    public static function isDuplicateKey(PDOException $exception): bool
+    /**
+     * SQLSTATE 23000 alone is not enough, because every broken constraint has it. An ID that is there twice, for example when
+     * the IDs of the table are used up, is not a duplicate of the record.
+     */
+    public static function isDuplicateRecord(PDOException $exception): bool
     {
-        return ($exception->errorInfo[1] ?? null) === self::DUPLICATE_KEY;
+        $message = $exception->errorInfo[2] ?? null;
+
+        return ($exception->errorInfo[1] ?? null) === self::DUPLICATE_KEY && !(is_string($message) && preg_match('/[\'."`]PRIMARY[\'"`]*\z/', $message) === 1);
     }
 
     /** @throws SeoPersistenceException when the ID is not a number that the ID column can hold */
@@ -40,7 +45,7 @@ final class StoredValue
      */
     public static function id(array $row, string $column, string $table): int
     {
-        return self::toId($row[$column] ?? null) ?? throw SeoPersistenceException::malformedColumn($table, $column);
+        return self::toId($row[$column] ?? null) ?? throw SeoPersistenceException::malformedColumn($table, $column, self::toId($row['id'] ?? null));
     }
 
     /**
@@ -49,7 +54,7 @@ final class StoredValue
      */
     public static function text(array $row, string $column, string $table): string
     {
-        return self::nullableText($row, $column, $table) ?? throw SeoPersistenceException::malformedColumn($table, $column);
+        return self::nullableText($row, $column, $table) ?? throw SeoPersistenceException::malformedColumn($table, $column, self::toId($row['id'] ?? null));
     }
 
     /**
@@ -62,7 +67,7 @@ final class StoredValue
     {
         $value = array_key_exists($column, $row) ? $row[$column] : false;
         if ($value !== null && !is_string($value) && !is_int($value)) {
-            throw SeoPersistenceException::malformedColumn($table, $column);
+            throw SeoPersistenceException::malformedColumn($table, $column, self::toId($row['id'] ?? null));
         }
 
         return $value === null ? null : (string) $value;

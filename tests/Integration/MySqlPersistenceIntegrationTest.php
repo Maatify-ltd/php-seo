@@ -199,7 +199,7 @@ function mysqlPersistenceVerifyErrorsAndWrongRows(PDO $pdo): void
         throw new RuntimeException('A NULL slug must throw.');
     } catch (PDOException $exception) {
         mysqlPersistenceAssertSame('23000', $exception->getCode(), 'A NULL slug has the SQLSTATE of a duplicate.');
-        mysqlPersistenceAssertSame(false, StoredValue::isDuplicateKey($exception), 'A NULL slug is no duplicate.');
+        mysqlPersistenceAssertSame(false, StoredValue::isDuplicateRecord($exception), 'A NULL slug is no duplicate.');
     }
 
     $pdo->exec('UPDATE maa_seo_redirects SET http_status = 200 WHERE id = ' . $redirectId);
