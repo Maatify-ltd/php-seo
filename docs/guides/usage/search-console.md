@@ -250,6 +250,7 @@ foreach ($report->rows as $row) {
 
 The service checks the property, the dates, the limits, and that no name is empty. Google checks the rest, such as which
 dimensions and types go together, and answers a wrong combination with status 400, which becomes a
-`SearchConsoleTransportException`. This report has not been tested against a live Google response.
+`SearchConsoleTransportException`.
+The mapping was checked against four live Google responses on 2026-12-28; the transport above was not.
 
 [`search-console-analytics.php`](../../../examples/search-console-analytics.php) runs with a sample response.
