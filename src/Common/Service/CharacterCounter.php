@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Common\Service;
 
-/** @internal */
+/**
+ * Counts the characters of a UTF-8 text.
+ *
+ * @internal
+ */
 final class CharacterCounter
 {
     /**

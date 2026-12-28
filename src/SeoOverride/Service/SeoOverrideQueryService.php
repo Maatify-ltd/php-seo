@@ -23,6 +23,7 @@ final readonly class SeoOverrideQueryService
         return $override;
     }
 
+    /** Finds the override of one entity in one language. Throws SeoNotFoundException when there is no active one. */
     public function getActiveForEntity(string $entityType, string $entityId, int $languageId): SeoOverrideDTO
     {
         $override = $this->repository->findActiveForEntity($entityType, $entityId, $languageId);

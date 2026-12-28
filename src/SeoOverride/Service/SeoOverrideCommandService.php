@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SeoOverride\Service;
 
+use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
@@ -14,11 +15,17 @@ final readonly class SeoOverrideCommandService
 {
     public function __construct(private SeoOverrideRepositoryInterface $repository) {}
 
+    /**
+     * Saves an override and returns its ID. The identity of a soft-deleted override is used again, with the same ID.
+     *
+     * @throws SeoCodeAlreadyExistsException When an active override has the same entity type, entity ID, and language.
+     */
     public function create(CreateSeoOverrideCommand $command): int
     {
         return $this->repository->create($command);
     }
 
+    /** Replaces the title and the description. The entity and language stay. Throws SeoNotFoundException when no active row has this ID. */
     public function update(UpdateSeoOverrideCommand $command): void
     {
         if (! $this->repository->update($command)) {

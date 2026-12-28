@@ -15,8 +15,9 @@ This guide lists the changes that most applications meet. The
    written before now throw an exception, so also render one page of each type.
 5. Compare the head of these pages before and after the upgrade.
 
-The database tables have the same columns and indexes. You do not need a
-migration.
+The database tables have the same columns and indexes, but three columns now
+compare text exactly. If you store redirects or overrides, run the
+[table change](#change-the-tables).
 
 ## Page head
 

@@ -7,7 +7,11 @@ namespace Maatify\Seo\Common\Service;
 use Maatify\Seo\Exception\SeoConfigurationException;
 use PDO;
 
-/** @internal */
+/**
+ * Refuses a PDO connection with settings that the repositories cannot work with.
+ *
+ * @internal
+ */
 final class PdoSettings
 {
     /**

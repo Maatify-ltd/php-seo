@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Redirect\Service;
 
+use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
@@ -14,11 +15,17 @@ final readonly class RedirectCommandService
 {
     public function __construct(private RedirectRepositoryInterface $repository) {}
 
+    /**
+     * Saves a redirect and returns its ID. The identity of a soft-deleted redirect is used again, with the same ID.
+     *
+     * @throws SeoCodeAlreadyExistsException When an active redirect has the same entity type, language, and slug.
+     */
     public function create(CreateRedirectCommand $command): int
     {
         return $this->repository->create($command);
     }
 
+    /** Replaces the target and the status. The entity type, language, and slug stay. Throws SeoNotFoundException when no active row has this ID. */
     public function update(UpdateRedirectCommand $command): void
     {
         if (! $this->repository->update($command)) {

@@ -46,6 +46,7 @@ final class SocialPreviewBuilder
         return $this;
     }
 
+    /** Sets `og:url`. X has no tag for the URL. */
     public function setUrl(string $url): static
     {
         $this->openGraph->setUrl($url);

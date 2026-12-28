@@ -25,6 +25,7 @@ final class CanonicalUrlBuilder
         $this->baseUrl = $baseUrl;
     }
 
+    /** Sets the start of the URL, such as `https://example.com/en`. build() does not check it. */
     public function setBaseUrl(string $baseUrl): static
     {
         $this->baseUrl = $baseUrl;
@@ -32,6 +33,7 @@ final class CanonicalUrlBuilder
         return $this;
     }
 
+    /** Sets the path after the base URL. It goes before a query of the base URL. */
     public function setPath(string $path): static
     {
         $this->path = $path;
@@ -49,6 +51,7 @@ final class CanonicalUrlBuilder
         return $this;
     }
 
+    /** Sets one parameter, and replaces the one with the same name. Null removes it from the path and the base URL. */
     public function addQueryParam(string $key, string|int|float|bool|null $value): static
     {
         $this->queryParams[$key] = $value;

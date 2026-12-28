@@ -74,6 +74,33 @@ The host supplies a configured **PDO**. It must use `PDO::ERRMODE_EXCEPTION`, th
 
 These schemas use MySQL semantics, InnoDB, utf8mb4, and utf8mb4_unicode_ci; entity IDs and requested slugs use utf8mb4_bin, so they compare exactly. The repositories operate on these package-owned tables; they do not require Host foreign keys or Host-table joins. Host data remains Host-owned, and the Host does not need to implement a parallel ORM persistence layer. The package uses deleted_at for soft-delete state where applicable; command services expose soft-delete and explicit hard-delete operations.
 
+### Field roles
+
+A generic update never changes the identity of a record.
+
+| Field role | maa_seo_redirects | maa_seo_overrides |
+| --- | --- | --- |
+| Record ID | id | id |
+| Stable identity, unique together | entity_type, language_id, requested_slug | entity_type, entity_id, language_id |
+| Business fields that an update changes | target_entity_type, target_entity_id, http_status | meta_title, meta_description |
+| Lifecycle fields | created_at, deleted_at | created_at, updated_at, deleted_at |
+| Ordering fields | none; lists are sorted by id, newest first | none; lists are sorted by id, newest first |
+
+- To change the identity, delete the record and create another one.
+- A soft-deleted record keeps its identity in the unique key. Creating a record with that identity takes the old row: it keeps the ID, gets the new values, and becomes active. There is no other restore operation.
+- A hard delete removes the row, active or soft-deleted.
+
+### Operational read and reporting
+
+This capability is **in scope**, because the package owns persisted records: redirects and SEO overrides.
+
+- **Records with operational value:** which redirects and overrides exist, their targets and texts, and whether they are active or soft-deleted.
+- **Public read contracts:** `AdminRedirectQueryService` and `AdminSeoOverrideQueryService` for management, with filters for language and deleted records. `RedirectManagerService` and `MetaGeneratorService` are the consumer side, and use active records only. `SeoMetadataExporter` writes rows that the Host passes to it.
+- **Not supported:** counts, time windows, and usage numbers. The package does not record how often a redirect is used.
+- **Boundary:** the results hold Host IDs as they were saved. Names, permissions, and joins with Host tables belong to the Host.
+
+### Schema delivery
+
 The SQL files are shipped assets for deployment/integration. The package does not claim that a schema is installed automatically. CI uses mysql:8.4.11 as a reproducibility fixture; this is not the package's minimum supported MySQL product version.
 
 See the [integration guide](docs/guides/INTEGRATION_GUIDE.md) for wiring and schema setup.

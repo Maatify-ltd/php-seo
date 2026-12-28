@@ -26,6 +26,8 @@ final readonly class AdminRedirectCommandService
     {
         return $this->commandService->create(new CreateRedirectCommand($command->entityType, $command->languageId, $command->requestedSlug, $command->targetEntityType, $command->targetEntityId, $command->httpStatus));
     }
+
+    /** Replaces the target and the status. The entity type, language, and slug stay. Throws SeoNotFoundException when no active row has this ID. */
     public function update(UpdateAdminRedirectCommand $command): void
     {
         $this->commandService->update(new UpdateRedirectCommand($command->id, $command->targetEntityType, $command->targetEntityId, $command->httpStatus));

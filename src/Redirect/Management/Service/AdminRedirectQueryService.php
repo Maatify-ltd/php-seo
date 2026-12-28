@@ -18,6 +18,8 @@ final readonly class AdminRedirectQueryService
     {
         return AdminRedirectDTO::fromShared($this->queryService->getById($id));
     }
+
+    /** Finds the slug without spaces at its ends. Throws SeoNotFoundException when no active redirect has it. */
     public function getActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): AdminRedirectDTO
     {
         return AdminRedirectDTO::fromShared($this->queryService->getActiveByRequestedSlug($entityType, $languageId, $requestedSlug));

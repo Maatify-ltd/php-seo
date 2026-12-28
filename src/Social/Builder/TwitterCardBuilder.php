@@ -72,6 +72,7 @@ final class TwitterCardBuilder
         return $this;
     }
 
+    /** Sets the image. Its alt text is used too, unless you call setImageAlt(). */
     public function setImage(string|SocialImage $image): static
     {
         $this->image = $this->normalizeImage($image);
@@ -83,6 +84,7 @@ final class TwitterCardBuilder
         return $this;
     }
 
+    /** Sets the alt text, which stays when setImage() is called later. */
     public function setImageAlt(string $alt): static
     {
         $this->imageAlt = $alt;

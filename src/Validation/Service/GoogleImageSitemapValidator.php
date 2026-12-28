@@ -12,6 +12,7 @@ use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
 /** Checks the images of a sitemap against Google's rules. */
 final class GoogleImageSitemapValidator
 {
+    /** Returns the problems of the images. A sitemap index has none. */
     public function validate(
         SitemapValidationDocumentDTO $document,
         ?SeoValidationContextDTO $context = null,

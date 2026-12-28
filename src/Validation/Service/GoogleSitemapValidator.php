@@ -13,6 +13,7 @@ use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
 /** Checks a sitemap against Google's rules. Use SitemapProtocolValidator for the sitemaps.org rules. */
 final class GoogleSitemapValidator
 {
+    /** Returns the problems and notes of the file. One note about the host is always there, with the evidence that you pass in $context. */
     public function validate(
         SitemapValidationDocumentDTO $document,
         ?SeoValidationContextDTO $context = null,

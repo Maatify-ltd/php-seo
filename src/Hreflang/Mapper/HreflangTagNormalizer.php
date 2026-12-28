@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Hreflang\Mapper;
 
-/** @internal */
+/**
+ * Writes a language tag in its usual case, such as `ar-EG`, and checks its form. It does not check whether the language exists.
+ *
+ * @internal
+ */
 final class HreflangTagNormalizer
 {
     public static function normalize(string $value): string

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Common\Service;
 
-/** @internal */
+/**
+ * Finds blank texts and trims URLs, also with Unicode spaces.
+ *
+ * @internal
+ */
 final class BlankText
 {
     /** Whether a text is empty or holds only spaces. trim() alone keeps a Unicode space, such as a non-breaking space. */

@@ -25,6 +25,13 @@ final readonly class MerchantCenterDiagnosticsService
         private MerchantCenterResponseMapper $responseMapper,
     ) {}
 
+    /**
+     * Asks Google, through your transport, for the status and issues of one product. It sends one request.
+     *
+     * @throws MerchantCenterInvalidRequestException Before the request, when a value is wrong.
+     * @throws MerchantCenterTransportException When the status of the response is not 2xx.
+     * @throws \Maatify\Seo\MerchantCenter\Exception\MerchantCenterMalformedResponseException When the response has another shape.
+     */
     public function getProductDiagnostics(
         MerchantCenterProductRequestDTO $request,
     ): MerchantCenterProductStatusResultDTO {
@@ -37,6 +44,13 @@ final readonly class MerchantCenterDiagnosticsService
         return $this->responseMapper->mapProductResponse($response->decodedBody);
     }
 
+    /**
+     * Asks Google, through your transport, for one page of product counts and issues. Pass the page token of the result to get the next page.
+     *
+     * @throws MerchantCenterInvalidRequestException Before the request, when a value is wrong.
+     * @throws MerchantCenterTransportException When the status of the response is not 2xx.
+     * @throws \Maatify\Seo\MerchantCenter\Exception\MerchantCenterMalformedResponseException When the response has another shape.
+     */
     public function listAggregateProductDiagnostics(
         MerchantCenterAggregateRequestDTO $request,
     ): MerchantCenterAggregateStatusListResultDTO {

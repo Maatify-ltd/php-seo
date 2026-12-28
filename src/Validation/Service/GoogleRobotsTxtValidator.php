@@ -15,6 +15,7 @@ final class GoogleRobotsTxtValidator
 {
     private const GOOGLE_PARSE_LIMIT_BYTES = 512000;
 
+    /** Returns the problems of the file. It does not throw for a wrong line. */
     public function validate(
         RobotsTxtValidationInputDTO $input,
         ?SeoValidationContextDTO $context = null,

@@ -16,7 +16,11 @@ use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapVideoDTO;
 use XMLWriter;
 
-/** @internal */
+/**
+ * Writes the XML of every sitemap and sitemap index of the package, and refuses a file above the limits of the protocol.
+ *
+ * @internal
+ */
 final class SitemapCanonicalXmlWriter
 {
     /** The limits of one file in the Sitemaps protocol, for a URL set and for an index. */

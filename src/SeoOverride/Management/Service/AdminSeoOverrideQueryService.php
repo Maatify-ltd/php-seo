@@ -19,6 +19,7 @@ final readonly class AdminSeoOverrideQueryService
         return AdminSeoOverrideDTO::fromShared($this->queryService->getById($id));
     }
 
+    /** Finds the override of one entity in one language. Throws SeoNotFoundException when there is no active one. */
     public function getActiveForEntity(string $entityType, string $entityId, int $languageId): AdminSeoOverrideDTO
     {
         return AdminSeoOverrideDTO::fromShared($this->queryService->getActiveForEntity($entityType, $entityId, $languageId));

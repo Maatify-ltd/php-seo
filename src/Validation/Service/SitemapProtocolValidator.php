@@ -18,6 +18,7 @@ final class SitemapProtocolValidator
     private const MAX_UNCOMPRESSED_SIZE_BYTES = 52428800;
     private const LOC_MEASURE_BOUNDARY_BYTES = 2048;
 
+    /** Returns the problems of the file, or none for a correct one. It does not throw for a wrong entry. */
     public function validate(
         SitemapValidationDocumentDTO $document,
         ?SeoValidationContextDTO $context = null,

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Common\Service;
 
-/** @internal */
+/**
+ * Keeps a list a list in JSON, also when its keys have gaps.
+ *
+ * @internal
+ */
 final class ListKeys
 {
     /**
