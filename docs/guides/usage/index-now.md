@@ -68,5 +68,6 @@ folder and below.
 | `IndexNowInvalidRequestException` | A value is wrong. The message names it, and nothing was sent. |
 | `IndexNowTransportException` | The search engine refused the request. The message gives the status and its meaning, and `isRetryable()` is `true` for 429 and 503 only. |
 
-The package has not been tested against a live IndexNow server.
+On 2026-12-28, `api.indexnow.org` accepted one page from this package with status 202, so `isKeyPending` was `true`. Bing read the key file
+two seconds later. The refusals in the table follow the IndexNow documentation and were not tested with the live service.
 [`index-now.php`](../../../examples/index-now.php) shows a request without sending it.
