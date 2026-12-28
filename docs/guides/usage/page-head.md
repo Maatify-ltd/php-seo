@@ -194,7 +194,7 @@ For other rules, pass them to `robots()`, such as `robots('noindex, nofollow')`.
 `['robots' => 'noindex']`. [Robots](robots.md#meta-robots-directives) explains the rules.
 
 For rules that only one crawler follows, call `crawlerRobots()`, such as `crawlerRobots('bingbot', 'nosnippet')`, or use the `crawlerRobots`
-option of a page preset. They add to the general rules.
+option of a page preset. They add to the general rules. The search preview and the `robots` value of a preset show only the general rules.
 
 Do not block the page in `robots.txt`: a crawler that cannot open the page never reads its `noindex`.
 

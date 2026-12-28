@@ -254,8 +254,8 @@ All notable changes to this project will be documented in this file.
 - **Added:** An image of a product in the page presets can be an array with `url` and `alt`, so that each `og:image` has its own text.
 - **Added:** The [robots guide](docs/guides/usage/robots.md#the-crawlers-of-meta) lists the crawlers of Meta.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
-- **Added:** `MetaRobotsBuilder` has `aiTraining()` and `aiGrounding()`, the rules of Microsoft for AI training and AI answers. `RobotsRuleDTO::AI_TRAINING` is the user agent for the same training rule in robots.txt. The validators know these rules, and report one with another value.
-- **Added:** `FluentSeoBuilder::crawlerRobots()` and the page preset option `crawlerRobots` write a robots tag for one crawler, such as `bingbot`. The JSON of `MetaTagsDTO` has the new key `crawler_robots`.
+- **Added:** `MetaRobotsBuilder` has `aiTraining()` and `aiGrounding()`, the rules of Microsoft for AI training and AI answers. `RobotsRuleDTO::AI_TRAINING` is the user agent for the same training rule in robots.txt. `GoogleRobotsMetaValidator` and `SeoMetaValidator` know these rules, and report one with another value.
+- **Added:** `FluentSeoBuilder::crawlerRobots()` and the page preset option `crawlerRobots` write a robots tag for one crawler, such as `bingbot`. `SeoMetaValidator` checks each of these tags alone. The JSON of `MetaTagsDTO` has the new key `crawler_robots`.
 - **Added:** A [Bing guide](docs/guides/usage/bing.md).
 
 ## [1.0.0-rc.2] - 2026-09-14

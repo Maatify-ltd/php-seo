@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\Metadata\Mapper\MetaTagsHtmlRenderer;
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
@@ -38,6 +40,22 @@ function bingAssertThrows(string $label, string $message, callable $call): void
     bingAssertSame($label, 'an exception', 'no exception');
 }
 
+/**
+ * @param array<string, mixed>|object $meta
+ * @return list<string> the code and field of each robots issue
+ */
+function bingRobotsIssues(array|object $meta): array
+{
+    $codes = [];
+    foreach (SeoMetaValidator::validate($meta)->issues as $issue) {
+        if (str_starts_with($issue->code, 'robots_')) {
+            $codes[] = $issue->code . ' ' . $issue->field;
+        }
+    }
+
+    return $codes;
+}
+
 // The two rules are independent, and a second value replaces the first, however it was given.
 foreach (['allow', 'disallow'] as $value) {
     bingAssertSame("training {$value}", "ai-training:{$value}", (new MetaRobotsBuilder())->aiTraining($value)->build());
@@ -50,6 +68,9 @@ bingAssertSame(
     '<meta name="bingbot" content="noindex, ai-training:disallow, ai-grounding:disallowextended">',
     (new MetaRobotsBuilder())->noIndex()->aiTraining('allow')->add('AI-Grounding:Disallow')->add('AI-Training:Disallow')->aiGrounding('disallowextended')->toHtml('bingbot'),
 );
+bingAssertSame('a repeated training value', 'ai-training:disallow', (new MetaRobotsBuilder())->aiTraining('allow')->aiTraining('disallow')->build());
+bingAssertSame('spaces around a colon', 'ai-grounding:disallow, max-snippet:5', (new MetaRobotsBuilder())->aiGrounding('allow')->add('AI-Grounding : Disallow')->maxSnippet(9)->add('max-snippet : 5')->build());
+bingAssertSame('another rule stays as given', 'My-Rule : X', (new MetaRobotsBuilder())->add('My-Rule : X')->build());
 bingAssertThrows('a wrong training value', 'allow, disallow', static fn() => (new MetaRobotsBuilder())->aiTraining('disallowextended'));
 bingAssertThrows('a wrong grounding value', 'disallowextended', static fn() => (new MetaRobotsBuilder())->aiGrounding('dissallow'));
 
@@ -69,6 +90,13 @@ foreach (['', 'robots', 'Robots', 'bing bot', 'bingbot">', "bingbot\n"] as $name
     bingAssertThrows("the name {$name}", 'crawler', static fn() => $page()->crawlerRobots($name, 'nosnippet'));
 }
 
+bingAssertSame('a name with other characters', 1, substr_count($page()->crawlerRobots('My_bot-2', 'nosnippet')->render(), '<meta name="My_bot-2" content="nosnippet">'));
+bingAssertSame(
+    'the values of a DTO',
+    "<title>Report</title>\n<meta name=\"robots\" content=\"index,follow\">\n<meta name=\"a&quot;&gt;&lt;b\" content=\"x\">",
+    (new MetaTagsHtmlRenderer())->render(new MetaTagsDTO('Report', null, null, crawlerRobots: [['name' => 'a"><b', 'content' => 'x'], ['name' => 'bingbot', 'content' => ' ']])),
+);
+
 // A preset takes the same values as its robots option.
 foreach (['ai-training:disallow, nosnippet', ['ai-training:disallow', 'nosnippet'], (new MetaRobotsBuilder())->aiTraining('disallow')->noSnippet()] as $rules) {
     $preset = SeoPagePresetFactory::generic('Report', null, ['crawlerRobots' => ['bingbot' => $rules]]);
@@ -81,6 +109,7 @@ foreach ([
     'a list' => [['ai-training:disallow'], 'name of a crawler'],
     'a wrong type' => [['bingbot' => 5], 'crawlerRobots.bingbot'],
     'a blank value' => [['bingbot' => ' '], 'crawlerRobots.bingbot'],
+    'a blank rule in a list' => [['bingbot' => ['']], 'crawlerRobots.bingbot'],
     'an empty list' => [['bingbot' => []], 'crawlerRobots'],
     'the general name' => [['robots' => 'noindex'], 'crawler'],
 ] as $label => [$value, $message]) {
@@ -105,12 +134,23 @@ foreach (['ai-training:allow', 'ai-training:disallow', 'ai-grounding:allow', 'AI
 foreach (['ai-training', 'ai-training:disallowextended', 'ai-grounding:dissallow'] as $rule) {
     bingAssertSame("Google and {$rule}", ['robots_meta_unknown_rule'], $codes($rule));
 }
-bingAssertSame('a rule inside a date', true, in_array('robots_meta_rule_inside_unavailable_after', $codes('unavailable_after: 2030-01-01, ai-training:disallow'), true));
-$issues = static fn(string $robots): array => array_values(array_filter(
-    array_map(static fn($issue): string => $issue->code, (new SeoMetaValidator())->validate(['title' => 'Report', 'robots' => $robots])->issues),
-    static fn(string $code): bool => str_starts_with($code, 'robots_'),
-));
+foreach (['ai-training:disallow', 'ai-grounding:disallow'] as $rule) {
+    bingAssertSame("a date and {$rule}", true, in_array('robots_meta_rule_inside_unavailable_after', $codes('unavailable_after: 2030-01-01, ' . $rule), true));
+}
+$issues = static fn(string $robots): array => bingRobotsIssues(['title' => 'Report', 'robots' => $robots]);
 bingAssertSame('the page check accepts the rules', [], $issues('index, ai-training:disallow, AI-Grounding : DisallowExtended'));
-bingAssertSame('the page check finds a wrong value', ['robots_unknown_directive'], $issues('index, ai-training:dissallow'));
+bingAssertSame('the page check finds a wrong value', ['robots_unknown_directive robots'], $issues('index, ai-training:dissallow'));
+
+// The page check reads the tag of each crawler alone, in every page object.
+$typo = $page()->crawlerRobots('bingbot', 'ai-grounding:dissallow')->crawlerRobots('googlebot', 'noindex, index');
+$expected = ['robots_unknown_directive crawlerRobots.bingbot', 'robots_index_conflict crawlerRobots.googlebot'];
+bingAssertSame('a builder', $expected, bingRobotsIssues($typo));
+bingAssertSame('a DTO', $expected, bingRobotsIssues($typo->buildMetaTags()));
+bingAssertSame('the JSON of a DTO', $expected, bingRobotsIssues($typo->buildMetaTags()->jsonSerialize()));
+bingAssertSame('a preset', $expected, bingRobotsIssues(SeoPagePresetFactory::generic('Report', null, ['crawlerRobots' => ['bingbot' => 'ai-grounding:dissallow', 'googlebot' => 'noindex, index']])));
+bingAssertSame('other rules for one crawler', [], bingRobotsIssues($page()->crawlerRobots('googlebot', 'noindex, nofollow')->crawlerRobots('bingbot', 'ai-training:disallow')));
+foreach (['text', ['text'], [['name' => 5]], [['content' => 'noidex']], [['name' => 'bingbot']]] as $other) {
+    bingAssertSame('other data', [], bingRobotsIssues(['title' => 'Report', 'crawlerRobots' => $other]));
+}
 
 echo "Bing AI preference tests passed\n";

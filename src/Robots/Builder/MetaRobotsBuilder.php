@@ -246,7 +246,8 @@ final class MetaRobotsBuilder
     /** Crawlers read rule names without regard to case. A custom directive stays as given. */
     private function withKnownNameInLowerCase(string $directive): string
     {
-        $lowerCase = strtolower($directive);
+        // `ai-training : allow` is the same rule as `ai-training:allow`.
+        $lowerCase = strtolower((string) preg_replace('/\A([a-z-]+)\s*:\s*/i', '$1:', $directive));
         if (str_starts_with($lowerCase, self::PREFIX_UNAVAILABLE_AFTER)) {
             return self::PREFIX_UNAVAILABLE_AFTER . substr($directive, strlen(self::PREFIX_UNAVAILABLE_AFTER));
         }

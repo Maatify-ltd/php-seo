@@ -47,7 +47,7 @@ echo (new FluentSeoBuilder())
 ```
 
 `aiTraining()` and `aiGrounding()` refuse a wrong value. A text such as `crawlerRobots('bingbot', 'ai-grounding:disallow')` is written as you
-give it. A page preset has the same as its [`crawlerRobots` option](page-presets.md#page-presets).
+give it, but the [page check](validation.md) reports a wrong value in it. A page preset has the same as its [`crawlerRobots` option](page-presets.md#page-presets).
 
 A file such as a PDF has no tags. Send a header instead:
 
@@ -87,12 +87,13 @@ Microsoft says that the syntax can still change.
 
 ### If you use `noarchive` or `nocache`
 
-Until now, `noarchive` kept a page out of the answers and the training, and `nocache` limited both to its URL, title, and snippet.
-From March 1, 2027, they no longer do. Before that day:
+Until March 1, 2027, `noarchive` keeps a page out of the answers and the training, and `nocache` limits both to its URL, title, and snippet.
+A page with both counts as `nocache`. After that day, they are only about the cached copy of a page. Before it:
 
 1. Write the new rules in your pages, and the training rule in robots.txt if you prefer.
-2. For `ai-grounding`, also save your choice in Bing Webmaster Tools. It counts until Bing visits the page again, at the latest until
-   September 30, 2027.
+2. For `ai-grounding`, also save your choice in Bing Webmaster Tools, which offers this only to sites that used the old rules on
+   December 15, 2026. It counts until Bing visits the page again, at the latest until September 30, 2027. Without it, AI answers may use
+   the page from March 1 until that visit.
 
 When Microsoft finds one of the new rules on a site, it ignores `noarchive` and `nocache` on that site, so write every rule that you need.
 
