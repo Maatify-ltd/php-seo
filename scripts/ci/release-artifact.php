@@ -44,7 +44,9 @@ function readFiles(string $directory): array
     $files = [];
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS));
     foreach ($iterator as $file) {
-        $files[substr($file->getPathname(), strlen($directory) + 1)] = (string) file_get_contents($file->getPathname());
+        if ($file instanceof SplFileInfo) {
+            $files[substr($file->getPathname(), strlen($directory) + 1)] = (string) file_get_contents($file->getPathname());
+        }
     }
     ksort($files);
 
@@ -54,7 +56,9 @@ function readFiles(string $directory): array
 function removeDirectory(string $directory): void
 {
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) {
-        $file->isDir() && !$file->isLink() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+        if ($file instanceof SplFileInfo) {
+            $file->isDir() && !$file->isLink() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+        }
     }
     rmdir($directory);
 }
@@ -166,7 +170,7 @@ try {
     $review = [];
     if ($target !== null) {
         $checks = [...$checks, 'RP-ID-TARGET', 'RP-INSTALL', 'RP-SEC-LIFECYCLE'];
-        if (isset($manifest['version']) && $manifest['version'] !== $target) {
+        if (is_array($manifest) && isset($manifest['version']) && $manifest['version'] !== $target) {
             $problems['RP-MANIFEST'][] = "composer.json has another version than {$target}.";
         }
 

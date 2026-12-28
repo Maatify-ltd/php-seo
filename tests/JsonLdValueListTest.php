@@ -401,8 +401,8 @@ $jsonLdFields = static function (mixed $schemas): array {
 $webPage = ['@context' => 'https://schema.org', '@type' => 'WebPage', 'name' => 'Page'];
 jsonLdValueListAssertSame('the validator reads schemas with gaps in the keys as a list', [], $jsonLdFields([1 => $webPage, 4 => new JsonLdSchemaDTO($webPage)]));
 jsonLdValueListAssertSame('and names an entry by its own key', ['json_ld_missing_type jsonLd.4.@type'], $jsonLdFields([1 => $webPage, 4 => ['@context' => 'https://schema.org', 'name' => 'Page']]));
-// @phpstan-ignore-next-line argument.type (a schema has names as keys, but nothing stops other keys)
-jsonLdValueListAssertSame('one schema with such keys has no type, as in its script', ['json_ld_missing_type jsonLd.@type'], $jsonLdFields(new JsonLdSchemaDTO([1 => $webPage])));
+// A schema has names as keys, but nothing stops other keys.
+jsonLdValueListAssertSame('one schema with such keys has no type, as in its script', ['json_ld_missing_type jsonLd.@type'], $jsonLdFields((new ReflectionClass(JsonLdSchemaDTO::class))->newInstance([1 => $webPage])));
 jsonLdValueListAssertSame('one schema array stays one script', $articleScript, $scriptRenderer->render(['@type' => 'Article']));
 
 $offers = ['a' => ['@type' => 'Offer', 'price' => 1], 'b' => ['@type' => 'Offer', 'price' => 2]];

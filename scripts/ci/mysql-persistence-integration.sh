@@ -8,7 +8,7 @@ for variable in \
   MAATIFY_SEO_TEST_DB_PASSWORD
 do
   if [[ -z "${!variable:-}" ]]; then
-    printf 'Required MySQL Integration environment variable [%s] is missing or empty.\n' "$variable" >&2
+    printf 'Required MySQL Integration environment variable [%s] is missing or empty. Run this script with scripts/integration/with-mysql.sh.\n' "$variable" >&2
     exit 1
   fi
 done
@@ -21,3 +21,5 @@ php tests/Integration/MySqlPersistenceIntegrationTest.php
 
 printf 'MySQL persistence Integration run 2 of 2.\n'
 php tests/Integration/MySqlPersistenceIntegrationTest.php
+
+php scripts/ci/pdo-example.php

@@ -20,7 +20,8 @@ use Maatify\Seo\JsonLd\Adapter\Spatie\SpatieSchemaAdapter;
 use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
 use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
 
-function printSection(string $title, mixed $output): void
+/** @param bool|string|array<array-key, mixed>|JsonSerializable $output */
+function printSection(string $title, bool|string|array|JsonSerializable $output): void
 {
     echo "\n==============================\n";
     echo $title . "\n";
@@ -33,7 +34,7 @@ function printSection(string $title, mixed $output): void
         echo json_encode($output, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n";
         return;
     }
-    echo (string) $output . "\n";
+    echo $output . "\n";
 }
 
 final class ObservableOutputToArraySchema
@@ -100,12 +101,8 @@ printSection('SeoHeadHtmlRenderer::render()', $headRenderer->render($metaTags, $
 $headDto = $headRenderer->renderDto($metaTags, $schemas);
 printSection('SeoHeadHtmlRenderer::renderDto()', $headDto);
 $payload = new SeoPagePayloadDTO($metaTags, [$schemaDto]);
-if (method_exists($headRenderer, 'renderPayload')) {
-    printSection('SeoHeadHtmlRenderer::renderPayload()', $headRenderer->renderPayload($payload));
-}
-if (method_exists($headRenderer, 'renderPayloadDto')) {
-    printSection('SeoHeadHtmlRenderer::renderPayloadDto()', $headRenderer->renderPayloadDto($payload));
-}
+printSection('SeoHeadHtmlRenderer::renderPayload()', $headRenderer->renderPayload($payload));
+printSection('SeoHeadHtmlRenderer::renderPayloadDto()', $headRenderer->renderPayloadDto($payload));
 
 printSection('SeoHeadHtmlDTO::$metaHtml', $headDto->metaHtml);
 printSection('SeoHeadHtmlDTO::$openGraphHtml', $headDto->openGraphHtml);
@@ -137,9 +134,7 @@ printSection('FluentSeoBuilder::renderDto()', $builder->renderDto());
 printSection('FluentSeoBuilder::clearSchemas()', $builder->clearSchemas()->render());
 
 $spatieAdapter = new SpatieSchemaAdapter();
-if (method_exists($builder, 'spatieSchema')) {
-    printSection('FluentSeoBuilder::spatieSchema()', $builder->spatieSchema(new ObservableOutputToArraySchema(), $spatieAdapter)->render());
-}
+printSection('FluentSeoBuilder::spatieSchema()', $builder->spatieSchema(new ObservableOutputToArraySchema(), $spatieAdapter)->render());
 
 $fakeToArray = new ObservableOutputToArraySchema();
 $fakeJsonSerialize = new ObservableOutputJsonSerializeSchema();

@@ -138,8 +138,7 @@ testBatch1BSeoPagePresetFactoryTestAssertSameValue('BreadcrumbList', ((array) ((
 assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::generic('', 'Missing title'), 'Empty title is rejected');
 assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::product('Bad Product', null, []), 'Broken product required data is rejected');
 assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::article('Bad Article', null, ['author' => 'Jane']), 'Broken article required data is rejected');
-/** @phpstan-ignore argument.type */
-assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::breadcrumb('Bad Breadcrumb', null, [['name' => 'Home']]), 'Invalid breadcrumb shape is rejected');
+assertThrowsSeoInvalidArgument(static fn(): mixed => (new ReflectionMethod(SeoPagePresetFactory::class, 'breadcrumb'))->invoke(null, 'Bad Breadcrumb', null, [['name' => 'Home']]), 'Invalid breadcrumb shape is rejected');
 $openBreadcrumb = (array) ((array) SeoPagePresetFactory::breadcrumb('Shirt', null, [
     ['name' => 'Home', 'url' => 'https://example.com'],
     ['name' => 'Shirt', 'url' => null],

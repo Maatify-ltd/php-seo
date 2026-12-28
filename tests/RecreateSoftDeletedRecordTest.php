@@ -17,11 +17,6 @@ use Maatify\Seo\SeoOverride\Repository\Pdo\PdoSeoOverrideRepository;
  * create() takes the row of a soft-deleted record. SQLite stands in for MySQL, which the integration test covers.
  */
 
-if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
-    echo "Recreate soft-deleted record tests skipped: no SQLite driver\n";
-    exit(0);
-}
-
 function recreateSoftDeletedAssertSame(string $label, mixed $expected, mixed $actual): void
 {
     if ($expected !== $actual) {

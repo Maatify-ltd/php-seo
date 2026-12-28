@@ -36,7 +36,7 @@ $redirects = [
 $exportDto = $exporter->export($seoOverrides, $redirects);
 
 // Representing the export as JSON for file storage or transmission
-$exportJson = json_encode($exportDto->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+$exportJson = json_encode($exportDto->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 echo $exportJson . "\n\n";
 
 echo "--- SEO Metadata Import (Dry Run) ---\n";

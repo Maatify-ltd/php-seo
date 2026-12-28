@@ -92,6 +92,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - More product tags for Pinterest in `OpenGraphBuilder`: `setProductRating()`, `addProductColor()`, `setProductShippingCountries()`, `setProductRelatedUrls()`, `setProductReferencedUrls()`, `setProductExpirationTime()`, and `useSalePriceForPinterest()`, which writes the reduced price where Pinterest reads the price of today. The product presets read them from the new key `pinterest`.
 - `SeoPersistenceException` with the code `SeoErrorCode::INVALID_STORED_VALUE` (6001). The repositories throw it for a row with a missing or wrong value, and for a new row without a valid ID.
 - Every DTO implements `JsonSerializable`. The JSON of `IndexNowRequestDTO` leaves out the key, also in the address of the key file.
+- The package is tested on PHP 8.6.
 
 ### Changed
 

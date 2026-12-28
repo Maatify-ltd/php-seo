@@ -6,11 +6,6 @@ declare(strict_types=1);
  * The steps of the service setup guide run in order. SQLite stands in for the connection step.
  */
 
-if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
-    echo "Service setup guide tests skipped: no SQLite driver\n";
-    exit(0);
-}
-
 $guide = file_get_contents(__DIR__ . '/../docs/guides/usage/service-setup.md');
 preg_match_all('/^```php\n(.*?)^```/ms', $guide === false ? '' : $guide, $matches);
 [$connection, $generator, $services, $page, $save, $send] = array_pad($matches[1], 6, '');

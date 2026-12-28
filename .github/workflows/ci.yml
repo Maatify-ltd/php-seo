@@ -32,24 +32,24 @@ jobs:
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
           php-version: '8.2'
-          extensions: dom, simplexml, xmlwriter
+          extensions: dom, pdo_sqlite, simplexml, xmlwriter
           tools: composer:v2
           coverage: none
+
+      - name: Verify the PHP interpreter
+        run: php scripts/ci/verify-php.php '8.2'
 
       - name: Validate and resolve current dependencies
         run: |
           set -euo pipefail
           composer validate --strict
+          composer config --unset platform.php
           composer update --no-interaction --prefer-dist --no-progress
           composer check-platform-reqs
           composer audit --no-interaction --abandoned=fail
 
       - name: Check PHP syntax
-        run: |
-          set -euo pipefail
-          while IFS= read -r -d '' file; do
-            php -l "$file"
-          done < <(find src tests examples consumer-harness -type f -name '*.php' -print0 | sort -z)
+        run: bash scripts/ci/php-syntax.sh
 
       - name: Check changed-range whitespace
         env:
@@ -86,10 +86,8 @@ jobs:
           FORMAT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: composer format:check
 
-      - name: Analyze source and tests with PHPStan
-        run: |
-          set -euo pipefail
-          vendor/bin/phpstan analyse
+      - name: Analyze every PHP path with PHPStan
+        run: composer analyse
 
   test-matrix:
     name: Standalone tests (PHP ${{ matrix.php-version }})
@@ -98,7 +96,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.2', '8.3', '8.4', '8.5']
+        php-version: ['8.2', '8.3', '8.4', '8.5', '8.6']
     steps:
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -109,23 +107,21 @@ jobs:
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
           php-version: ${{ matrix.php-version }}
-          extensions: dom, simplexml, xmlwriter
+          extensions: dom, pdo_sqlite, simplexml, xmlwriter
           tools: composer:v2
           coverage: none
+
+      - name: Verify the PHP interpreter
+        run: php scripts/ci/verify-php.php '${{ matrix.php-version }}'
 
       - name: Resolve dependencies and run maintained standalone suite
         run: |
           set -euo pipefail
+          composer config --unset platform.php
           composer update --no-interaction --prefer-dist --no-progress
           composer check-platform-reqs
           composer audit --no-interaction --abandoned=fail
-          find tests \
-            -type f \
-            -name '*Test.php' \
-            ! -path 'tests/Integration/*' \
-            -print0 \
-            | sort -z \
-            | xargs -0 -n1 php
+          composer test:standalone
 
   lowest-dependencies:
     name: Lowest dependencies (PHP 8.2)
@@ -141,9 +137,12 @@ jobs:
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
           php-version: '8.2'
-          extensions: dom, simplexml, xmlwriter
+          extensions: dom, pdo_sqlite, simplexml, xmlwriter
           tools: composer:v2
           coverage: none
+
+      - name: Verify the PHP interpreter
+        run: php scripts/ci/verify-php.php '8.2'
 
       - name: Resolve lowest supported dependencies
         run: |
@@ -156,14 +155,8 @@ jobs:
             --no-progress
           composer check-platform-reqs
           composer audit --no-interaction --abandoned=fail
-          vendor/bin/phpstan analyse
-          find tests \
-            -type f \
-            -name '*Test.php' \
-            ! -path 'tests/Integration/*' \
-            -print0 \
-            | sort -z \
-            | xargs -0 -n1 php
+          composer analyse
+          composer test:standalone
 
   persistence-integration:
     name: Persistence integration (PHP ${{ matrix.php-version }} / ${{ matrix.dependencies }} dependencies)
@@ -175,30 +168,10 @@ jobs:
         include:
           - php-version: '8.2'
             dependencies: current
-          - php-version: '8.5'
+          - php-version: '8.6'
             dependencies: current
           - php-version: '8.2'
             dependencies: lowest
-    services:
-      mysql:
-        image: mysql:8.4.11
-        env:
-          MYSQL_DATABASE: maatify_seo_test
-          MYSQL_USER: maatify_seo
-          MYSQL_PASSWORD: maatify_seo_test_password
-          MYSQL_ROOT_PASSWORD: maatify_seo_root_password
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=12
-          --health-start-period=20s
-    env:
-      MAATIFY_SEO_TEST_DB_DSN: 'mysql:host=127.0.0.1;port=3306;dbname=maatify_seo_test;charset=utf8mb4'
-      MAATIFY_SEO_TEST_DB_USER: maatify_seo
-      MAATIFY_SEO_TEST_DB_PASSWORD: maatify_seo_test_password
     steps:
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -213,9 +186,15 @@ jobs:
           tools: composer:v2
           coverage: none
 
+      - name: Verify the PHP interpreter
+        run: php scripts/ci/verify-php.php '${{ matrix.php-version }}'
+
       - name: Resolve current dependencies
         if: matrix.dependencies == 'current'
-        run: composer update --no-interaction --prefer-dist --no-progress
+        run: |
+          set -euo pipefail
+          composer config --unset platform.php
+          composer update --no-interaction --prefer-dist --no-progress
 
       - name: Resolve lowest supported dependencies
         if: matrix.dependencies == 'lowest'
@@ -233,7 +212,7 @@ jobs:
           set -euo pipefail
           composer check-platform-reqs
           composer audit --no-interaction --abandoned=fail
-          bash scripts/ci/mysql-persistence-integration.sh
+          composer test:integration
 
   consumer-verification:
     name: Consumer verification (PHP ${{ matrix.php-version }})
@@ -242,27 +221,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.2', '8.5']
-    services:
-      mysql:
-        image: mysql:8.4.11
-        env:
-          MYSQL_DATABASE: maatify_seo_consumer_test
-          MYSQL_USER: maatify_seo_consumer
-          MYSQL_PASSWORD: maatify_seo_consumer_test_password
-          MYSQL_ROOT_PASSWORD: maatify_seo_consumer_root_password
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=12
-          --health-start-period=20s
-    env:
-      MAATIFY_SEO_TEST_DB_DSN: 'mysql:host=127.0.0.1;port=3306;dbname=maatify_seo_consumer_test;charset=utf8mb4'
-      MAATIFY_SEO_TEST_DB_USER: maatify_seo_consumer
-      MAATIFY_SEO_TEST_DB_PASSWORD: maatify_seo_consumer_test_password
+        php-version: ['8.2', '8.6']
     steps:
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -277,8 +236,11 @@ jobs:
           tools: composer:v2
           coverage: none
 
+      - name: Verify the PHP interpreter
+        run: php scripts/ci/verify-php.php '${{ matrix.php-version }}'
+
       - name: Verify installed-package consumer workflow
-        run: bash scripts/ci/consumer-verification.sh
+        run: bash scripts/integration/with-mysql.sh bash scripts/ci/consumer-verification.sh
 
   workflow-lint:
     name: Workflow lint
@@ -309,6 +271,9 @@ jobs:
           php-version: '8.2'
           tools: composer:v2
           coverage: none
+
+      - name: Verify the PHP interpreter
+        run: php scripts/ci/verify-php.php '8.2'
 
       - name: Check the package archives and the prepared version
         run: php scripts/ci/release-artifact.php

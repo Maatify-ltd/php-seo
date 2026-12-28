@@ -14,6 +14,7 @@ use Maatify\Seo\JsonLd\Builder\EventJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\FAQPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\HowToJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ItemListJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\MathSolverJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\MovieJsonLdBuilder;
@@ -31,6 +32,18 @@ use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
+
+/**
+ * Calls a method as a caller without PHPStan can.
+ *
+ * @return array<string, mixed>
+ */
+function singleNodeCall(JsonLdBuilderInterface $builder, string $method, mixed ...$arguments): array
+{
+    (new ReflectionMethod($builder, $method))->invoke($builder, ...$arguments);
+
+    return $builder->toArray();
+}
 
 function singleNodeAssertSame(string $label, mixed $expected, mixed $actual): void
 {
@@ -84,12 +97,12 @@ singleNodeAssertSame('size', ['name' => 'XL', 'sizeSystem' => 'US', '@type' => '
 singleNodeAssertSame('text size', 'XL', (new ProductJsonLdBuilder())->setSize('XL')->get('size'));
 singleNodeAssertSame('half servings', 4.5, (new RecipeJsonLdBuilder())->setRecipeYield(4.5)->get('recipeYield'));
 singleNodeAssertThrows('unknown object', static fn() => (new ArticleJsonLdBuilder())->setAuthor([new stdClass()]));
-singleNodeAssertThrows('null servings', static fn() => (new RecipeJsonLdBuilder())->setRecipeYield([null, 4])); // @phpstan-ignore argument.type (a caller without PHPStan)
+singleNodeAssertThrows('null servings', static fn() => singleNodeCall(new RecipeJsonLdBuilder(), 'setRecipeYield', [null, 4]));
 singleNodeAssertSame('step images', [$typedImage, $typedImage], [
-    (new HowToJsonLdBuilder())->setSteps([['name' => 'S', 'image' => $image]])->toArray()['step'][0]['image'] ?? null, // @phpstan-ignore offsetAccess.nonOffsetAccessible, offsetAccess.nonOffsetAccessible
-    (new RecipeJsonLdBuilder())->addRecipeInstruction(['text' => 'S', 'image' => $image])->toArray()['recipeInstructions'][0]['image'] ?? null, // @phpstan-ignore offsetAccess.nonOffsetAccessible, offsetAccess.nonOffsetAccessible
+    ...array_column((array) (new HowToJsonLdBuilder())->setSteps([['name' => 'S', 'image' => $image]])->get('step'), 'image'),
+    ...array_column((array) (new RecipeJsonLdBuilder())->addRecipeInstruction(['text' => 'S', 'image' => $image])->get('recipeInstructions'), 'image'),
 ]);
-singleNodeAssertSame('one image for setImages()', $typedImage, (new ArticleJsonLdBuilder())->setImages($image)->get('image')); // @phpstan-ignore argument.type (a caller without PHPStan)
+singleNodeAssertSame('one image for setImages()', $typedImage, singleNodeCall(new ArticleJsonLdBuilder(), 'setImages', $image)['image'] ?? null);
 singleNodeAssertSame('images with gaps', ['a', 'b'], (new ArticleJsonLdBuilder())->setImages([1 => 'a', 3 => 'b'])->get('image'));
 singleNodeAssertSame('suggested answer', [['name' => 'Q', 'suggestedAnswer' => ['@type' => 'Answer', 'text' => 'A'], '@type' => 'Question']], (new FAQPageJsonLdBuilder())->addQuestionArray(['name' => 'Q', 'suggestedAnswer' => 'A'])->get('mainEntity'));
 singleNodeAssertSame('servings', 4, (new RecipeJsonLdBuilder())->setRecipeYield(4)->get('recipeYield'));
@@ -98,9 +111,9 @@ singleNodeAssertSame('text answer', [['name' => 'Q', 'acceptedAnswer' => ['@type
 // Values that no list of nodes can hold.
 singleNodeAssertThrows('null author', static fn() => (new ArticleJsonLdBuilder())->setAuthor(['A', null]));
 singleNodeAssertThrows('boolean seller', static fn() => (new OfferJsonLdBuilder())->setSeller([true]));
-singleNodeAssertThrows('null question type', static fn() => (new MathSolverJsonLdBuilder())->addSolveMathAction('https://example.com/?q={math_expression_string}', [null, 'X'] /* @phpstan-ignore argument.type */));
+singleNodeAssertThrows('null question type', static fn() => singleNodeCall(new MathSolverJsonLdBuilder(), 'addSolveMathAction', 'https://example.com/?q={math_expression_string}', [null, 'X']));
 singleNodeAssertSame('enum in a list', [ItemAvailabilityEnum::InStock], (new ServiceJsonLdBuilder())->setAreaServed([ItemAvailabilityEnum::InStock])->get('areaServed'));
-$action = (new MathSolverJsonLdBuilder())->addSolveMathAction('https://example.com/?q={math_expression_string}', ['a' => 'X', 'b' => 'Y'])->get('potentialAction'); // @phpstan-ignore argument.type (a caller without PHPStan)
+$action = singleNodeCall(new MathSolverJsonLdBuilder(), 'addSolveMathAction', 'https://example.com/?q={math_expression_string}', ['a' => 'X', 'b' => 'Y'])['potentialAction'] ?? null;
 singleNodeAssertSame('question types with string keys', ['X', 'Y'], is_array($action) && is_array($action[0]) ? $action[0]['eduQuestionType'] : null);
 
 // Steps inside a container and a section.
