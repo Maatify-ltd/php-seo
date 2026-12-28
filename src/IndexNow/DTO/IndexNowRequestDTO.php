@@ -19,11 +19,10 @@ final readonly class IndexNowRequestDTO
     /** @return array{host: string, key: string, keyLocation?: string, urlList: list<string>} */
     public function toRequestBody(): array
     {
-        return [
-            'host' => $this->host,
-            'key' => $this->key,
-            ...($this->keyLocation === null ? [] : ['keyLocation' => $this->keyLocation]),
-            'urlList' => $this->urls,
-        ];
+        if ($this->keyLocation === null) {
+            return ['host' => $this->host, 'key' => $this->key, 'urlList' => $this->urls];
+        }
+
+        return ['host' => $this->host, 'key' => $this->key, 'keyLocation' => $this->keyLocation, 'urlList' => $this->urls];
     }
 }
