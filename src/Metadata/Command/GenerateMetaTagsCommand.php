@@ -22,10 +22,10 @@ final readonly class GenerateMetaTagsCommand
         public string $robots = 'index,follow',
         public ?SocialDefaultsDTO $social = null,
     ) {
-        if (trim($this->entityType) === '') {
+        if (BlankText::isBlank($this->entityType)) {
             throw SeoInvalidArgumentException::emptyField('entityType');
         }
-        if (trim($this->entityId) === '') {
+        if (BlankText::isBlank($this->entityId)) {
             throw SeoInvalidArgumentException::emptyField('entityId');
         }
         if ($this->languageId < 1) {

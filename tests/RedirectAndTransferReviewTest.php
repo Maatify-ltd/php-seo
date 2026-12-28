@@ -7,16 +7,20 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\Contract\HostUrlGeneratorInterface;
 use Maatify\Seo\Exception\SeoConfigurationException;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
 use Maatify\Seo\MetadataTransfer\Service\SeoMetadataExporter;
 use Maatify\Seo\MetadataTransfer\Service\SeoMetadataImporter;
+use Maatify\Seo\Page\Command\RenderSeoPageCommand;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\ResolveRedirectCommand;
 use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
 use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;
+use Maatify\Seo\Redirect\Management\Command\UpdateAdminRedirectCommand;
 use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
 use Maatify\Seo\Redirect\Service\RedirectManagerService;
 use Maatify\Seo\Redirect\Service\RedirectQueryService;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Management\Command\CreateSeoOverrideCommand as CreateAdminSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Repository\Pdo\PdoSeoOverrideRepository;
 
 function transferAssertSame(string $label, mixed $expected, mixed $actual): void
@@ -70,14 +74,28 @@ foreach (['entityType' => ["\u{A0}", '/a', 'page', '7'], 'requestedSlug' => ['pa
     transferAssertThrows("blank {$field}", SeoInvalidArgumentException::class, $field, static fn() => new CreateRedirectCommand($type, 1, $slug, $targetType, $targetId));
 }
 
+$blank = "\u{A0}";
 foreach ([
-    'targetEntityId' => static fn() => new UpdateRedirectCommand(1, 'page', "\u{A0}", 301),
-    'targetEntityType' => static fn() => new UpdateRedirectCommand(1, "\u{A0}", '7', 301),
-    'entityId' => static fn() => new CreateSeoOverrideCommand('page', "\u{A0}", 1, 'T', null),
-    'entityType' => static fn() => new CreateSeoOverrideCommand("\u{A0}", '7', 1, 'T', null),
-    'requestedSlug' => static fn() => new CreateAdminRedirectCommand('page', 1, "\u{A0}", 'page', '7'),
-] as $field => $call) {
-    transferAssertThrows("blank {$field} of another command", SeoInvalidArgumentException::class, $field, $call);
+    ['targetEntityType', static fn() => new UpdateRedirectCommand(1, $blank, '7', 301)],
+    ['targetEntityId', static fn() => new UpdateRedirectCommand(1, 'page', $blank, 301)],
+    ['entityType', static fn() => new ResolveRedirectCommand($blank, 1, '/a')],
+    ['entityType', static fn() => new CreateAdminRedirectCommand($blank, 1, '/a', 'page', '7')],
+    ['requestedSlug', static fn() => new CreateAdminRedirectCommand('page', 1, $blank, 'page', '7')],
+    ['targetEntityType', static fn() => new CreateAdminRedirectCommand('page', 1, '/a', $blank, '7')],
+    ['targetEntityId', static fn() => new CreateAdminRedirectCommand('page', 1, '/a', 'page', $blank)],
+    ['targetEntityType', static fn() => new UpdateAdminRedirectCommand(1, $blank, '7', 301)],
+    ['targetEntityId', static fn() => new UpdateAdminRedirectCommand(1, 'page', $blank, 301)],
+    ['entityType', static fn() => new CreateSeoOverrideCommand($blank, '7', 1, 'T', null)],
+    ['entityId', static fn() => new CreateSeoOverrideCommand('page', $blank, 1, 'T', null)],
+    ['entityType', static fn() => new CreateAdminSeoOverrideCommand($blank, '7', 1, 'T', null)],
+    ['entityId', static fn() => new CreateAdminSeoOverrideCommand('page', $blank, 1, 'T', null)],
+    ['entityType', static fn() => new GenerateMetaTagsCommand($blank, '7', 1, 'T', null)],
+    ['entityId', static fn() => new GenerateMetaTagsCommand('page', $blank, 1, 'T', null)],
+    ['entityType', static fn() => new RenderSeoPageCommand($blank, '7', 1, 'T', null)],
+    ['entityId', static fn() => new RenderSeoPageCommand('page', $blank, 1, 'T', null)],
+    ['slug', static fn() => new RenderSeoPageCommand('page', '7', 1, 'T', null, $blank)],
+] as $index => [$field, $call]) {
+    transferAssertThrows("blank {$field} of command {$index}", SeoInvalidArgumentException::class, "[{$field}]", $call);
 }
 
 // MySQL cannot compare such a text, so the lookup must not reach the table, even when a record is there.

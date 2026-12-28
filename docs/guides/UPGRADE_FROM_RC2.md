@@ -95,7 +95,7 @@ migration.
 | The tables compared entity IDs and slugs without case and accents, so `aB3` and `Ab3` shared one record | New tables compare the exact text | Run the [table change](#change-the-tables), and write slugs in lower case if your URLs ignore the case |
 | A blank URL from `generateEntityUrl()` gave a redirect to an empty address | The decision has no `targetUrl` | Answer `404` when `targetUrl` is `null` |
 | A target URL of a redirect such as `/new`, from `generateEntityUrl()`, was returned | `RedirectManagerService` throws `SeoInvalidArgumentException`, as `MetaGeneratorService` does | Return the full URL |
-| The commands and the import of redirects and overrides accepted a type, ID, or slug of only non-breaking spaces | It throws | Pass a real value |
+| The commands and the import accepted an entity type, ID, or slug of only non-breaking spaces | The commands throw, and the import reports an error | Pass a real value |
 | `ResolveRedirectCommand` threw for a blank slug or path | It finds no redirect | Remove your own check |
 | A connection with `PDO::CASE_UPPER` was accepted, and records were empty | The PDO repositories throw `SeoConfigurationException` | Remove this setting from the connection |
 | `SeoMetadataExporter` accepted rows that the import refuses, and any key | It converts an integer ID, and throws for another wrong value or an unknown key | Pass only the columns of the table |

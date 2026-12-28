@@ -37,10 +37,10 @@ final readonly class RenderSeoPageCommand
     ) {
         $this->hreflangLinks = (new HreflangLinkBuilder())->addMany($hreflangLinks)->all();
 
-        if (trim($this->entityType) === '') {
+        if (BlankText::isBlank($this->entityType)) {
             throw SeoInvalidArgumentException::emptyField('entityType');
         }
-        if (trim($this->entityId) === '') {
+        if (BlankText::isBlank($this->entityId)) {
             throw SeoInvalidArgumentException::emptyField('entityId');
         }
         if ($this->languageId < 1) {
@@ -52,7 +52,7 @@ final readonly class RenderSeoPageCommand
         if (BlankText::isBlank($this->robots)) {
             throw SeoInvalidArgumentException::emptyField('robots');
         }
-        if ($this->slug !== null && trim($this->slug) === '') {
+        if ($this->slug !== null && BlankText::isBlank($this->slug)) {
             throw SeoInvalidArgumentException::emptyField('slug');
         }
         if ($this->canonicalUrl !== null && BlankText::isBlank($this->canonicalUrl)) {
