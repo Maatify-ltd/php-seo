@@ -57,6 +57,9 @@ final readonly class RobotsRuleDTO
         if ($this->crawlDelay !== null && $this->crawlDelay < 0) {
             throw SeoInvalidArgumentException::invalidValue('crawlDelay', 'must be greater than or equal to 0.');
         }
+        if (is_float($this->crawlDelay) && !is_finite($this->crawlDelay)) {
+            throw SeoInvalidArgumentException::invalidValue('crawlDelay', 'must be a finite number.');
+        }
 
         $time = '(?:[01]\d|2[0-3])[0-5]\d|2400';
         if ($this->requestRate !== null && preg_match("#\A0*[1-9]\d*/0*[1-9]\d*[smhd](?: (?:{$time})-(?:{$time}))?\z#", $this->requestRate) !== 1) {

@@ -17,6 +17,9 @@ use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
 /** Reads the status and issues of products from Google Merchant Center through your transport. */
 final readonly class MerchantCenterDiagnosticsService
 {
+    /** One part of a resource name. The transport puts it in the URL as it is, so it cannot hold a character that changes which resource the URL names. A space does not. */
+    private const SEGMENT = '(?!\.{1,2}(?:/|\z))[^/?#%\\\\\x00-\x1F\x7F]+';
+
     public function __construct(
         private MerchantCenterTransportInterface $transport,
         private MerchantCenterResponseMapper $responseMapper,
@@ -76,10 +79,10 @@ final readonly class MerchantCenterDiagnosticsService
             );
         }
 
-        if (preg_match('~\Aaccounts/[^/]+/products/[^/]+\z~', $request->name) !== 1) {
+        if (preg_match('~\Aaccounts/' . self::SEGMENT . '/products/' . self::SEGMENT . '\z~', $request->name) !== 1) {
             throw MerchantCenterInvalidRequestException::forField(
                 'name',
-                'the format accounts/{account}/products/{product} is required; a product ID with a slash must be base64url encoded',
+                'the format accounts/{account}/products/{product} is required; a product ID with one of / ? # % \\ must be base64url encoded',
             );
         }
     }
@@ -93,7 +96,7 @@ final readonly class MerchantCenterDiagnosticsService
             );
         }
 
-        if (preg_match('~\Aaccounts/[^/]+\z~', $request->parent) !== 1) {
+        if (preg_match('~\Aaccounts/' . self::SEGMENT . '\z~', $request->parent) !== 1) {
             throw MerchantCenterInvalidRequestException::forField('parent', 'the format accounts/{account} is required');
         }
 

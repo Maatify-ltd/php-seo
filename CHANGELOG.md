@@ -264,6 +264,12 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `SeoMetaValidator` reports `og_image_svg`, `twitter_image_svg`, `og_image_too_small`, and `invalid_twitter_card` as warnings, which lower the score.
 - **Added:** `Rfc9309RobotsValidator` reports `robots_rfc9309_group_without_wildcard_rules` / info when a crawler with its own group does not block paths that the `*` group blocks.
 - **Changed (breaking):** `MetaGeneratorService::generate()` throws `SeoInvalidArgumentException` when the canonical URL of the command or of `HostUrlGeneratorInterface` is not an absolute HTTP or HTTPS URL. It removes the spaces around the URL of the generator, and a blank one gives `null`.
+- **Changed (breaking):** The commands that create or change redirects and SEO overrides throw `SeoInvalidArgumentException` for a language ID above 4294967295, the limit of its column, and for text that is not valid UTF-8.
+- **Changed (breaking):** `MerchantCenterDiagnosticsService` refuses a product name or account with a control character, `%`, `?`, `#`, or `\`, or with `.` or `..` as a segment, because the transport puts it in the URL as it is.
+- **Changed (breaking):** `RobotsRuleDTO` refuses a `crawlDelay` of `INF` or `NAN`, and the renderer writes a small one as `0.00001`, not `1.0E-5`.
+- **Fixed:** The sitemap and robots.txt validators no longer report a valid URL of several thousand characters as invalid.
+- **Fixed:** `SeoMetadataImporter` reads a large file with many errors in linear time, and `SeoMetadataExporter` throws `SeoInvalidArgumentException`, not a PHP `TypeError`, for a row that is not an array or a DTO.
+- **Fixed:** A `NAN` value in the page data no longer causes a PHP warning in the validators.
 - **Added:** `RobotsTxtDTO` has `cleanParams`, the `Clean-param` lines of Yandex, and `RobotsRuleDTO` has `requestRate`, the `Request-rate` line of Seznam. `GoogleRobotsTxtValidator` no longer reports these lines as unknown.
 - **Changed (breaking):** `OpenGraphBuilder` and the product page presets also write `og:brand`, `og:availability`, and, for a sale, `og:price:standard_amount`, `og:price:start_date`, and `og:price:end_date` for Pinterest. The other tags stay the same.
 - **Changed (breaking):** `SeoMetaValidator` reports `yandex_robots_conflict` and `seznambot_rule_unsupported` as warnings, which lower the score. It now knows `nopin` for `pinterest`, `nofeaturedsnippet` for `seznambot`, and `archive` for `yandex`.

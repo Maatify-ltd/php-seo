@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SeoOverride\Management\Command;
 
+use Maatify\Seo\Common\Service\FieldLength;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** The data of a new SEO override that an admin enters. */
@@ -22,8 +23,6 @@ final readonly class CreateSeoOverrideCommand
         if (trim($this->entityId) === '') {
             throw SeoInvalidArgumentException::emptyField('entityId');
         }
-        if ($this->languageId < 1) {
-            throw SeoInvalidArgumentException::invalidId('languageId');
-        }
+        FieldLength::requireLanguageId($this->languageId, 'languageId');
     }
 }

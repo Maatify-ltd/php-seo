@@ -24,9 +24,7 @@ final readonly class CreateRedirectCommand
         if (trim($this->entityType) === '') {
             throw SeoInvalidArgumentException::emptyField('entityType');
         }
-        if ($this->languageId < 1) {
-            throw SeoInvalidArgumentException::invalidId('languageId');
-        }
+        FieldLength::requireLanguageId($this->languageId, 'languageId');
         $this->requestedSlug = trim($requestedSlug);
         if ($this->requestedSlug === '') {
             throw SeoInvalidArgumentException::emptyField('requestedSlug');

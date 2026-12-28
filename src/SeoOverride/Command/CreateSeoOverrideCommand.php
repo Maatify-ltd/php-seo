@@ -23,9 +23,7 @@ final readonly class CreateSeoOverrideCommand
         if (trim($this->entityId) === '') {
             throw SeoInvalidArgumentException::emptyField('entityId');
         }
-        if ($this->languageId < 1) {
-            throw SeoInvalidArgumentException::invalidId('languageId');
-        }
+        FieldLength::requireLanguageId($this->languageId, 'languageId');
 
         FieldLength::requireAtMost($this->entityType, 50, 'entityType');
         FieldLength::requireAtMost($this->entityId, 36, 'entityId');

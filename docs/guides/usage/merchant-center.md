@@ -79,7 +79,10 @@ called.
 
 The transport puts the product name in the URL as it is. If a part of the
 product ID, such as the offer ID, contains `/`, `%`, or `~`, Google requires the
-last segment in unpadded base64url. Google recommends this form for every
+last segment in unpadded base64url. The service also refuses a name or parent
+with a control character, `%`, `?`, `#`, or `\`, or with `.` or `..` as a
+segment, because the URL would name something else. It accepts a space, which your
+HTTP client must encode, and it cannot detect an extra `~`. Google recommends this form for every
 product:
 
 ```php

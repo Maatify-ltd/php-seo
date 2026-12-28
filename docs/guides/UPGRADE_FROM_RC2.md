@@ -74,6 +74,7 @@ migration.
 | `AdminRedirectCommandService` had `createManualRedirect()` next to `create()` | The method is gone | Call `create()`. It saves the status of the command, 301 by default. The old method always saved 301 |
 | Creating a record again after a soft delete threw `SeoCodeAlreadyExistsException` | The old row is used again, with the same ID | Remove your workaround. A repository of your own should do the same |
 | A value longer than its column reached the database | The command throws `SeoInvalidArgumentException` | Check the length in your form |
+| A language ID above 4294967295, or a text that is not valid UTF-8, reached the database | The command throws `SeoInvalidArgumentException` | Convert old slugs and texts to UTF-8 first |
 | `resolve()` with a path did not find a redirect that was stored under a slug | It tries the path, then the slug | Check old redirects that had no effect before |
 | `SeoMetadataExporter::toJson()` threw `JsonException` for a value that JSON cannot hold | It throws `SeoInvalidArgumentException` with the path of the value | Catch the package exception |
 | An import dry run counted a row that the import rejects, such as status 308, as created | It counts the row as failed | Check the errors of the dry run |
@@ -94,6 +95,7 @@ migration.
 | A `Sitemap` URL of robots.txt with a fragment was written | It throws | Remove the part from `#` on |
 | `priority` was rounded to one decimal | It is written as given | Round it yourself if you need to |
 | Image and news elements had another order, such as `image:title` before `image:caption` | They follow the order of Google's schemas | Change a test that compares the exact XML |
+| A `crawlDelay` of `INF` or `NAN` was written | It throws | Use a number |
 | A robots.txt path such as `admin` was written | It throws, because no crawler matches it | Write `/admin` |
 
 ## Validation
@@ -114,4 +116,6 @@ than before. The [changelog](../../CHANGELOG.md) names the new codes.
 
 - Both services throw for a wrong request before they call your transport, for
   example a URL outside the Search Console property, or a wrong account name.
+- A Merchant Center name with `%`, `?`, `#`, or `\` is also refused. Encode
+  the product ID as the [Merchant Center guide](usage/merchant-center.md) shows.
 - `isRetryable()` of a transport exception returns `true` for status 429 and 503.

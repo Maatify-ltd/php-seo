@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Redirect\Management\Command;
 
+use Maatify\Seo\Common\Service\FieldLength;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** The data of a new redirect that an admin enters. */
@@ -14,9 +15,7 @@ final readonly class CreateAdminRedirectCommand
         if (trim($this->entityType) === '') {
             throw SeoInvalidArgumentException::emptyField('entityType');
         }
-        if ($this->languageId < 1) {
-            throw SeoInvalidArgumentException::invalidId('languageId');
-        }
+        FieldLength::requireLanguageId($this->languageId, 'languageId');
         if (trim($this->requestedSlug) === '') {
             throw SeoInvalidArgumentException::emptyField('requestedSlug');
         }
