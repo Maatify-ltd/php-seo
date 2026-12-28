@@ -66,13 +66,13 @@ final readonly class SeoHeadHtmlRenderer
     /** Renders the result of SeoPageRenderService as one string. */
     public function renderPayload(SeoPagePayloadDTO $payload): string
     {
-        return $this->render($payload->metaTags, $payload->schemas, $payload->hreflangLinks);
+        return $this->render($payload->metaTags, array_values($payload->schemas), $payload->hreflangLinks);
     }
 
     /** Renders the result of SeoPageRenderService as separate sections. */
     public function renderPayloadDto(SeoPagePayloadDTO $payload): SeoHeadHtmlDTO
     {
-        return $this->renderDto($payload->metaTags, $payload->schemas, $payload->hreflangLinks);
+        return $this->renderDto($payload->metaTags, array_values($payload->schemas), $payload->hreflangLinks);
     }
 
     /** @param list<string> $sections */
