@@ -18,11 +18,20 @@ final class RobotsGroupComparison
     /** Keeps the comparison of a large file under about a second. */
     private const MAX_STEPS = 1_500_000;
 
+    /** No real page has a longer address, and long paths would make each comparison slow. */
+    private const MAX_PATH_LENGTH = 2_000;
+
+    /** Each crawler repeats the paths in its message. */
+    private const MAX_SHOWN_LENGTH = 200;
+
     /** @var array<array-key, array{name: string, line: int, groups: array<int, true>}> each crawler, by its name in lower case */
     private array $crawlers = [];
 
     /** @var array<int, array<string, array{allow: bool, pattern: string, path: string}>> */
     private array $rules = [];
+
+    /** @var array<int, int> the length of all rules of a group */
+    private array $sizes = [];
 
     private int $group = 0;
     private bool $groupHasRules = true;
@@ -44,12 +53,13 @@ final class RobotsGroupComparison
     public function addRule(bool $allow, string $path): void
     {
         $this->groupHasRules = true;
-        if (!str_starts_with($path, '/') && !str_starts_with($path, '*')) {
+        if (strlen($path) > self::MAX_PATH_LENGTH || (!str_starts_with($path, '/') && !str_starts_with($path, '*'))) {
             return;
         }
 
         $pattern = self::pattern($path);
         $this->rules[$this->group][($allow ? '+' : '-') . $pattern] ??= ['allow' => $allow, 'pattern' => $pattern, 'path' => $path];
+        $this->sizes[$this->group] = ($this->sizes[$this->group] ?? 0) + strlen($pattern);
     }
 
     /** @return list<SeoCompanionDiagnosticDTO> */
@@ -59,7 +69,7 @@ final class RobotsGroupComparison
         $diagnostics = [];
         $results = [];
         $resultKeys = [];
-        foreach ($blocked === [] ? [] : $this->crawlers as $crawler) {
+        foreach ($blocked === [] && !$this->isTooLong() ? [] : $this->crawlers as $crawler) {
             if (preg_match('/\A[-A-Za-z_]+\z/', $crawler['name']) !== 1) {
                 continue;
             }
@@ -72,11 +82,11 @@ final class RobotsGroupComparison
                 $results[$resultKeys[$groupKey]] ??= $this->openPaths($blocked, $rules);
             }
             $open = $results[$resultKeys[$groupKey]];
-            if ($this->steps > self::MAX_STEPS || ($open['count'] > 0 && count($diagnostics) >= $limit)) {
+            if ($this->isTooLong() || ($open['count'] > 0 && count($diagnostics) >= $limit)) {
                 $diagnostics[] = new SeoCompanionDiagnosticDTO(
                     code: 'robots_rfc9309_diagnostics_limit_reached',
                     severity: 'info',
-                    message: "The document is too large to compare all of its groups. The group of line {$crawler['line']} and the groups after it were not compared with the * group.",
+                    message: "The document has too many problems or rules to compare all of its groups. The group of line {$crawler['line']} and the groups after it were not compared with the * group.",
                     field: 'document',
                     origin: 'protocol',
                     profile: 'rfc9309',
@@ -109,10 +119,14 @@ final class RobotsGroupComparison
     {
         $rules = $this->rulesOf($this->crawlers['*']['groups'] ?? []);
         $allowed = array_filter($rules, static fn(array $rule): bool => $rule['allow']);
+        $longestAllow = self::longestAllow($rules);
         $blocked = [];
         foreach ($rules as $rule) {
+            if ($this->isTooLong()) {
+                break;
+            }
             // Closing the whole site and opening it for some crawlers is a choice, not a forgotten rule.
-            if (!$rule['allow'] && rtrim($rule['pattern'], '*') !== '/' && !$this->isOpenedAgain($rule['pattern'], $allowed)) {
+            if (!$rule['allow'] && rtrim($rule['pattern'], '*') !== '/' && ($longestAllow < strlen($rule['pattern']) || !$this->isOpenedAgain($rule['pattern'], $allowed))) {
                 $blocked[] = $rule;
             }
         }
@@ -125,6 +139,10 @@ final class RobotsGroupComparison
     {
         $sample = self::samplePath($pattern);
         foreach ($allowed as $rule) {
+            $this->steps++;
+            if ($this->isTooLong()) {
+                break;
+            }
             if (strlen($rule['pattern']) >= strlen($pattern) && $this->matches($rule['pattern'], $sample)) {
                 return true;
             }
@@ -141,9 +159,13 @@ final class RobotsGroupComparison
     {
         $rules = [];
         foreach (array_keys($groups) as $group) {
+            // Putting many rules together, and making a key from them, also takes time.
+            $this->steps += 1 + count($this->rules[$group] ?? []) + intdiv($this->sizes[$group] ?? 0, 50);
+            if ($this->isTooLong()) {
+                break;
+            }
             $rules += $this->rules[$group] ?? [];
         }
-        $this->steps += count($rules);
 
         return $rules;
     }
@@ -157,19 +179,19 @@ final class RobotsGroupComparison
     {
         $count = 0;
         $paths = [];
-        $hasAllow = array_filter($rules, static fn(array $rule): bool => $rule['allow']) !== [];
         foreach ($blocked as $rule) {
-            if ($this->steps > self::MAX_STEPS) {
+            $this->steps++;
+            if ($this->isTooLong()) {
                 break;
             }
-            if (!$hasAllow && isset($rules['-' . $rule['pattern']])) {
-                $this->steps++;
+            // The crawler has the same rule. Only an Allow that is at least as long wins against it, and that is a choice.
+            if (isset($rules['-' . $rule['pattern']])) {
                 continue;
             }
             if ($this->isForgotten($rule['pattern'], $rules)) {
                 $count++;
                 if ($count <= 3) {
-                    $paths[] = ReadableText::from($rule['path']);
+                    $paths[] = ReadableText::from($rule['path'], self::MAX_SHOWN_LENGTH);
                 }
             }
         }
@@ -188,6 +210,10 @@ final class RobotsGroupComparison
         $length = -1;
         $isAllowed = true;
         foreach ($rules as $rule) {
+            $this->steps++;
+            if ($this->isTooLong()) {
+                break;
+            }
             $ruleLength = strlen($rule['pattern']);
             if (($ruleLength > $length || ($ruleLength === $length && $rule['allow'])) && $this->matches($rule['pattern'], $sample)) {
                 $length = $ruleLength;
@@ -212,19 +238,31 @@ final class RobotsGroupComparison
         return (string) preg_replace('/\*{2,}/', '*', str_starts_with($path, '*') ? '/' . $path : $path);
     }
 
-    /** One path that the pattern matches. */
+    /** @param array<string, array{allow: bool, pattern: string, path: string}> $rules */
+    private static function longestAllow(array $rules): int
+    {
+        $longest = -1;
+        foreach ($rules as $rule) {
+            $longest = $rule['allow'] ? max($longest, strlen($rule['pattern'])) : $longest;
+        }
+
+        return $longest;
+    }
+
+    private function isTooLong(): bool
+    {
+        return $this->steps > self::MAX_STEPS;
+    }
+
+    /** One path that the pattern matches. No pattern holds the character \x01, so no rule names this path by chance. */
     private static function samplePath(string $pattern): string
     {
-        return str_replace('*', 'x', str_ends_with($pattern, '$') ? substr($pattern, 0, -1) : $pattern . 'x');
+        return str_replace('*', "\x01", str_ends_with($pattern, '$') ? substr($pattern, 0, -1) : $pattern . "\x01");
     }
 
     private function matches(string $pattern, string $path): bool
     {
         $this->steps += 1 + intdiv(strlen($pattern) + strlen($path), str_contains($pattern, '*') ? 10 : 50);
-        if ($this->steps > self::MAX_STEPS) {
-            return false;
-        }
-
         $toEnd = str_ends_with($pattern, '$');
         $parts = explode('*', $toEnd ? substr($pattern, 0, -1) : $pattern);
         $first = array_shift($parts);

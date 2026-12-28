@@ -134,8 +134,8 @@ Both validators return `SeoCompanionValidationResultDTO`. The RFC 9309 results a
 - The Google check accepts absolute Unicode sitemap URLs, and rejects relative, malformed, and `data:` values.
 - A crawler with its own group ignores the `*` group. The RFC check gives `robots_rfc9309_group_without_wildcard_rules` / info when such a
   group does not block paths that `*` blocks, and names up to three of them. This can be on purpose. It gives nothing for a path that the
-  group allows by its own name, or for the rule `Disallow: /` of `*`. For a rule with `*` inside, it checks one example path. It skips a
-  crawler whose name is not valid in the RFC, such as `GPTBot/1.0`, and reports the name.
+  group opens with an `Allow` rule that is at least as long, or for the rule `Disallow: /` of `*`. For a rule with `*` inside, it checks one example path. It skips
+  a path of more than 2,000 characters, and a crawler whose name is not valid in the RFC, such as `GPTBot/1.0`, and reports the name.
 - An unencoded `#` starts a comment, so a fragment is not part of the URL.
 - `crawl-delay` is neither in the RFC nor supported by Google.
 

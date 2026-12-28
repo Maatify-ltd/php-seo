@@ -150,6 +150,7 @@ foreach ([
     'path that is not valid' => "User-agent: *\nDisallow: admin\nUser-agent: G\nDisallow: /b",
     'crawler name that is not valid' => "User-agent: *\nDisallow: /admin/\nUser-agent: GPTBot/1.0\nDisallow: /b",
     'end of the path' => "User-agent: *\nDisallow: /*/a$\nUser-agent: G\nDisallow: /*a$",
+    'exact path that an Allow also names' => "User-agent: *\nDisallow: /admin/*\nUser-agent: G\nDisallow: /admin/*\nAllow: /admin/",
     'no * group' => "User-agent: GPTBot\nDisallow: /blog/",
     '* blocks nothing' => "User-agent: *\nDisallow:\nUser-agent: GPTBot\nDisallow: /blog/",
     'path open again for *' => "User-agent: *\nDisallow: /admin/\nAllow: /admin/\nUser-agent: GPTBot\nDisallow: /blog/",
@@ -163,9 +164,14 @@ foreach ([
     'only the exact address' => 'Disallow: /admin/$',
     'only a part of the folder' => 'Disallow: /admin/users/',
     'other end' => 'Disallow: /*.pdf$',
+    'one page of the folder' => 'Disallow: /admin/x',
 ] as $label => $rules) {
     mistakesAssertSame($label, [['info', 3, '/admin/']], $notes("User-agent: *\nDisallow: /admin/\nUser-agent: G\n{$rules}"));
 }
+mistakesAssertSame('parts of a wildcard do not overlap', [['info', 3, '/a$']], $notes("User-agent: *\nDisallow: /a$\nUser-agent: G\nDisallow: /a*a$"));
+mistakesAssertSame('shorter Allow of *', [['info', 4, '/admin/']], $notes("User-agent: *\nDisallow: /admin/\nAllow: /admin\nUser-agent: G\nDisallow: /b"));
+mistakesAssertSame('Allow of * for one page', [['info', 4, '/admin/']], $notes("User-agent: *\nDisallow: /admin/\nAllow: /admin/x\nUser-agent: G\nDisallow: /b"));
+mistakesAssertSame('long path is cut', [['info', 3, '/' . str_repeat('é', 99) . '…']], $notes("User-agent: *\nDisallow: /" . str_repeat('é', 500) . "\nUser-agent: G"));
 $many = "User-agent: *\nDisallow: /admin/\n";
 for ($i = 0; $i < 1001; $i++) {
     $many .= 'User-agent: ' . strtr((string) $i, '0123456789', 'abcdefghij') . "\nDisallow: /blog/\n";
@@ -182,15 +188,19 @@ $groups = implode('', array_map(static fn(int $number): string => 'User-agent: '
 $large = [
     'shared group' => ["{$agents}User-agent: *\n{$paths}", 0],
     'many groups' => ["User-agent: *\n{$paths}{$groups}", null],
-    'long path' => ["User-agent: *\nDisallow: /" . str_repeat('a', 500_000) . "\nUser-agent: x\nDisallow: /z", 1],
-    'long wildcards' => ["User-agent: *\nDisallow: /" . str_repeat('a', 200_000) . "b\nUser-agent: x\nDisallow: /" . str_repeat('*a', 100_000) . 'c', 1],
+    'path that is too long' => ["User-agent: *\nDisallow: /" . str_repeat('a', 500_000) . "\nUser-agent: x\nDisallow: /z", 0],
+    'long paths for many crawlers' => ["User-agent: *\n" . implode('', array_map(static fn(string $letter): string => 'Disallow: /' . str_repeat($letter, 1_990) . "\n", ['a', 'b', 'c'])) . $agents, 1001],
+    'many Allow rules of *' => ["User-agent: *\n{$paths}" . str_replace(['Disallow', '/folder'], ['Allow', '/another-folder'], $paths) . "User-agent: x\nDisallow: /z", null],
+    'many longer Allow rules' => ["User-agent: *\n{$paths}User-agent: x\n" . str_replace(['Disallow', '/folder'], ['Allow', '/another-folder'], $paths), null],
+    'one large group shared in different ways' => ["User-agent: *\nDisallow: /q\n" . $agents . str_replace('folder', str_repeat('f', 100), $paths) . $groups, null],
+    'long wildcards' => ["User-agent: *\nDisallow: /" . str_repeat('a', 1_900) . "b\nUser-agent: x\n" . implode('', array_map(static fn(int $number): string => 'Disallow: /' . str_repeat('*a', 900) . "c{$number}\n", range(1, 250))), 1],
 ];
 foreach ($large as $label => [$robots, $expected]) {
     memory_reset_peak_usage();
     $memory = memory_get_usage();
     $start = hrtime(true);
     $diagnostics = (new Rfc9309RobotsValidator())->validate(new RobotsTxtValidationInputDTO($robots))->diagnostics;
-    mistakesAssertSame("{$label} is fast", true, hrtime(true) - $start < 30_000_000_000);
+    mistakesAssertSame("{$label} is fast", true, hrtime(true) - $start < 10_000_000_000);
     mistakesAssertSame("{$label} uses little memory", true, memory_get_peak_usage() - $memory < 60_000_000);
     mistakesAssertSame("{$label} findings", $expected ?? count($diagnostics), count($diagnostics));
     if ($expected === null) {
