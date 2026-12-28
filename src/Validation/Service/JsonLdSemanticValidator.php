@@ -167,6 +167,9 @@ final class JsonLdSemanticValidator
                 case 'sku':
                     self::validateProperty($issues, $value, $field . '.sku', ['Text']);
                     break;
+                case 'productID':
+                    self::validateProperty($issues, $value, $field . '.productID', ['Text']);
+                    break;
                 case 'gtin':
                     self::validateProperty($issues, $value, $field . '.gtin', ['Text', 'URL']);
                     break;

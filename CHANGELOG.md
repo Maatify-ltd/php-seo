@@ -246,6 +246,10 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** Product page presets now write every image of the product as `og:image`, not only the first. The JSON of `MetaTagsDTO` also has `open_graph_image_width`, `open_graph_image_height`, and `open_graph_tags`.
 - **Added:** The size of the sharing image, which lets Facebook show it on the first share: `FluentSeoBuilder::openGraphImage()` takes a width and height, `SocialDefaultsDTO` has `imageWidth` and `imageHeight`, and the page presets have options with the same names.
 - **Added:** `FluentSeoBuilder::openGraphTags()` adds the tags of an `OpenGraphBuilder` that have no method of their own, such as product prices, article dates, videos, and `fb:app_id`. The page presets have the `alternateLocales` option for `og:locale:alternate`.
+- **Changed (breaking):** Sale prices and optional catalog data for Facebook. The product page presets, which ignored these keys before, now read `salePrice`, `salePriceStart`, `salePriceEnd`, `itemGroupId`, and `googleProductCategory`, and `OpenGraphBuilder` has `setProductSalePrice()`, `setProductItemGroupId()`, `setProductGtin()`, and `setProductCategory()`. With a sale price, the JSON-LD offer has the reduced price and the old one, as Google expects.
+- **Added:** `ProductJsonLdBuilder::setProductID()`. The product page presets write it from `retailerItemId`, and write `product:gtin` from `gtin`.
+- **Fixed:** A date with an impossible offset, such as `+25:00`, is no longer accepted.
+- **Added:** A [Facebook guide](docs/guides/usage/facebook.md) for sharing links and filling a product catalog.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

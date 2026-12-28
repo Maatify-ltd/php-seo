@@ -133,6 +133,50 @@ final class DomainSeoPresetFactoryHelper
         return $date;
     }
 
+    /**
+     * Reads the discount of a product: its price, and its start and end when the product has them. A price of 0 means no discount.
+     *
+     * @param array<string, mixed> $product
+     * @return array{price: string|int|float, start: ?string, end: ?string}|null
+     */
+    public static function sale(array $product): ?array
+    {
+        if (!isset($product['salePrice'])) {
+            return null;
+        }
+
+        $sale = self::expectPrice($product['salePrice'], 'product.salePrice');
+        // Shops store 0 for a product without a discount, and Google refuses a price of 0.
+        if ((float) $sale === 0.0) {
+            return null;
+        }
+        if (!isset($product['price'], $product['currency'])) {
+            throw SeoInvalidArgumentException::invalidValue('product.salePrice', 'It needs product.price, the price without the discount, and product.currency.');
+        }
+        if ((float) $sale >= (float) self::expectPrice($product['price'], 'product.price')) {
+            throw SeoInvalidArgumentException::invalidValue('product.salePrice', 'It must be lower than product.price, the price without the discount.');
+        }
+
+        $start = isset($product['salePriceStart']) ? self::expectDateTime($product['salePriceStart'], 'product.salePriceStart') : null;
+        $end = isset($product['salePriceEnd']) ? self::expectDateTime($product['salePriceEnd'], 'product.salePriceEnd') : null;
+        if ($start !== null && $end !== null && new \DateTimeImmutable($end) <= new \DateTimeImmutable($start)) {
+            throw SeoInvalidArgumentException::invalidValue('product.salePriceEnd', 'It must be later than product.salePriceStart.');
+        }
+
+        return ['price' => $sale, 'start' => $start, 'end' => $end];
+    }
+
+    /** Reads a date with a time and an offset, because both Google and Facebook need the exact moment. */
+    private static function expectDateTime(mixed $value, string $field): string
+    {
+        $date = self::expectDate($value, $field);
+        if (preg_match('/\A\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):\d{2}(?::[0-5]\d)?(?:Z|[+-]\d{2}:\d{2})\z/', $date) !== 1) {
+            throw SeoInvalidArgumentException::invalidValue($field, "[{$date}] is not a date with a time and an offset such as 2026-01-31T09:00+02:00.");
+        }
+
+        return $date;
+    }
+
     /** Sharing sites and search engines read an image only from its full URL. */
     public static function expectImageUrl(mixed $value, string $field): string
     {

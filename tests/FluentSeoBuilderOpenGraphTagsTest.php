@@ -63,6 +63,8 @@ $expected = '<meta property="og:image" content="https://example.com/a.jpg">
 openGraphTagsAssertSame('the main image is written once', $expected, $page()->openGraphImage($image)->openGraphTags($sameImage)->renderDto()->openGraphHtml);
 openGraphTagsAssertSame('the main image is written once, in the other order', $expected, $page()->openGraphTags($sameImage)->openGraphImage($image)->renderDto()->openGraphHtml);
 openGraphTagsAssertSame('a blank tag is left out', [], $page()->openGraphTags((new OpenGraphBuilder())->setFacebookAppId(' '))->buildMetaTags()->openGraphTags);
+openGraphTagsAssertRefused('blank video', '[og:video] is empty', static fn() => $page()->openGraphTags((new OpenGraphBuilder())->addVideo(' ')));
+openGraphTagsAssertRefused('blank audio', '[og:audio] is empty', static fn() => $page()->openGraphTags((new OpenGraphBuilder())->addAudio(' ')));
 openGraphTagsAssertRefused('blank image', '[og:image] is empty', static fn() => $page()->openGraphImage($image)->openGraphTags((new OpenGraphBuilder())->addImage((new SocialImage(' '))->setWidth(5))));
 
 $tagsWithMethod = [

@@ -105,7 +105,7 @@ description of the page come from the `$title` and `$description` parameters, no
 
 | Data | Required keys | Optional keys |
 |---|---|---|
-| product | `name` | `sku`, `retailerItemId`, `gtin`, `mpn`, `brand`, `category`, `price`, `currency`, `availability`, `condition`, `image`, `aggregateRating` |
+| product | `name` | `sku`, `retailerItemId`, `itemGroupId`, `gtin`, `mpn`, `brand`, `category`, `googleProductCategory`, `price`, `currency`, `salePrice`, `salePriceStart`, `salePriceEnd`, `availability`, `condition`, `image`, `aggregateRating` |
 | offer | — | `price`, `currency`, `availability`, `condition`, `seller` |
 | article, blog post, news article | `author`, `datePublished` | `type`, `publisher`, `dateModified`, `image`, `section` |
 | author | — | `name` |
@@ -121,9 +121,10 @@ throws. A count of `0` leaves the rating out. For reviews and other
 product details, build the schema with `ProductJsonLdBuilder`.
 
 A title, or a text directly in these arrays, that is empty or holds only spaces, also non-breaking ones, throws `SeoInvalidArgumentException`.
-Pass `null` for a missing `gtin`, `mpn`, `retailerItemId`, `aggregateRating`, or item `name`, and leave any other key out.
+Pass `null` for a missing `gtin`, `mpn`, `retailerItemId`, `itemGroupId`, `googleProductCategory`, `salePrice`, `salePriceStart`, `salePriceEnd`, `aggregateRating`, or item `name`, and leave any other key out.
 
-A value in a wrong format also throws: a `price` is a plain number such as `19.99`, a
+A value in a wrong format also throws: a `price` is a plain number such as `19.99` (the
+[merchant listings](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing) of Google need one above `0`), a
 `currency` is a three-letter code such as `USD`, `datePublished` and `dateModified` are ISO 8601 dates such as
 `2026-01-31` or `2026-01-31T09:00:00+02:00`, and an `image`, a `logo`, and the URL of a
 breadcrumb or list item are full HTTP or HTTPS URLs. In PHP, `$date->format(DATE_ATOM)` gives the right date format.
@@ -145,10 +146,15 @@ Product presets also write the tags that a [Facebook catalog](https://developers
 | `product:availability` | `availability`, in the words of Facebook: `in stock` (also for `LimitedAvailability` and `OnlineOnly`), `out of stock` (also for `SoldOut`), `preorder` (also for `PreSale`), `available for order` (for `BackOrder` and `MadeToOrder`), or `discontinued`. `InStoreOnly` and `Reserved` have no such word, so they write no tag |
 | `product:condition` | `condition`, as `new`, `refurbished`, or `used`. `DamagedCondition` writes no tag |
 | `og:price:amount`, `og:price:currency`, `product:price:amount`, `product:price:currency` | `price` and `currency`, only when both are there |
-| `product:retailer_item_id` | `retailerItemId`, your own ID of the product, as in your Facebook catalog. The `sku` is not used for it |
+| `product:retailer_item_id` | `retailerItemId`, your own ID of the product, as in your Facebook catalog. The `sku` is not used for it. The JSON-LD has it as `productID` |
+| `product:sale_price:amount`, `product:sale_price:currency` | `salePrice` and `currency`. A `salePrice` of `0` means no sale. With a sale, the JSON-LD has the reduced price, and the old one beside it |
+| `product:sale_price_dates:start`, `product:sale_price_dates:end` | `salePriceStart` and `salePriceEnd` |
+| `product:item_group_id` | `itemGroupId`, which is `inProductGroupWithID` in the JSON-LD |
+| `product:gtin` | `gtin`, only when it has digits only |
+| `product:category` | `googleProductCategory` |
 
-Facebook builds a catalog from pages that use its Meta Pixel, which this package does not write. It requires all of these tags, and a
-description, a canonical URL, and an image. Without a key, its tag is left out. Sharing a link does not need the tags in the table.
+Facebook builds a catalog from pages that use its Meta Pixel, which this package does not write. It requires the tags
+up to `product:retailer_item_id`, and a description, a canonical URL, and an image. See the [Facebook guide](facebook.md) for an example. Without a key, its tag is left out. Sharing a link does not need the tags in the table.
 
 `social_html` and `html` are newline-separated rendered strings. The runnable
 [`seo-page-presets.php`](../../../examples/seo-page-presets.php) prints their full

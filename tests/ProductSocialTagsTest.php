@@ -40,6 +40,15 @@ function productSocialTags(array $product, array $options = []): array
     return $tags;
 }
 
+/**
+ * @param array<string, mixed> $product
+ * @return array<string, mixed>
+ */
+function productSocialSchema(array $product): array
+{
+    return EcommerceSeoPresetFactory::productDetail('Mug', null, ['name' => 'Mug', ...$product])->schemas[0]->jsonSerialize();
+}
+
 productSocialAssertSame('the tags of the builder', implode("\n", [
     '<meta property="og:title" content="Mug">',
     '<meta property="product:brand" content="Black &amp; White">',
@@ -73,6 +82,74 @@ $tags = [
     'product:retailer_item_id' => 'mug-1',
 ];
 productSocialAssertSame('the product page', $tags, productSocialTags($product));
+$catalog = ['itemGroupId' => 'mugs', 'gtin' => '4011200296908', 'googleProductCategory' => 'Home & Garden', 'category' => 'Mugs'];
+$sale = ['salePrice' => 1200.5, 'salePriceStart' => '2026-11-20T08:00:30Z', 'salePriceEnd' => '2026-11-30T23:59:59+14:00'];
+productSocialAssertSame('a sale and the optional catalog tags', [
+    ...array_diff_key($tags, ['product:retailer_item_id' => '']),
+    'product:sale_price:amount' => '1200.5',
+    'product:sale_price:currency' => 'EGP',
+    'product:sale_price_dates:start' => '2026-11-20T08:00+00:00',
+    'product:sale_price_dates:end' => '2026-11-30T23:59+14:00',
+    'product:retailer_item_id' => 'mug-1',
+    'product:item_group_id' => 'mugs',
+    'product:gtin' => '4011200296908',
+    'product:category' => 'Home & Garden',
+], productSocialTags([...$product, ...$catalog, ...$sale]));
+productSocialAssertSame('a gtin with a dash has no tag', $tags, productSocialTags([...$product, 'gtin' => '978-3-16-148410-0']));
+productSocialAssertSame('a sale without dates', [...array_diff_key($tags, ['product:retailer_item_id' => '']), 'product:sale_price:amount' => '1200', 'product:sale_price:currency' => 'EGP', 'product:retailer_item_id' => 'mug-1'], productSocialTags([...$product, 'salePrice' => '1200', 'salePriceStart' => null, 'salePriceEnd' => null]));
+
+$withSale = productSocialSchema([...$product, ...$catalog, ...$sale]);
+productSocialAssertSame('the IDs in the JSON-LD', ['mug-1', 'mugs', 'Mugs'], [$withSale['productID'] ?? null, $withSale['inProductGroupWithID'] ?? null, $withSale['category'] ?? null]);
+productSocialAssertSame('the offer of a sale', [
+    '@type' => 'Offer',
+    'priceCurrency' => 'EGP',
+    'price' => 1200.5,
+    'availability' => 'https://schema.org/InStock',
+    'itemCondition' => 'https://schema.org/NewCondition',
+    'validFrom' => '2026-11-20T08:00:30Z',
+    'priceValidUntil' => '2026-11-30T23:59:59+14:00',
+    'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'priceType' => 'https://schema.org/StrikethroughPrice', 'price' => '1500.00', 'priceCurrency' => 'EGP'],
+], $withSale['offers']);
+foreach (['currency' => ['currency' => 'EGP'], 'price' => ['price' => 10]] as $given => $data) {
+    $message = '';
+    try {
+        productSocialTags(['salePrice' => 9, ...$data]);
+    } catch (SeoInvalidArgumentException $exception) {
+        $message = $exception->getMessage();
+    }
+    productSocialAssertSame("a sale with only the {$given}", true, str_contains($message, 'It needs product.price'));
+}
+$plainOffer = ['@type' => 'Offer', 'priceCurrency' => 'EGP', 'price' => '1500.00', 'availability' => 'https://schema.org/InStock', 'itemCondition' => 'https://schema.org/NewCondition'];
+productSocialAssertSame('the offer of a sale without dates', [...$plainOffer, 'price' => 9, 'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'priceType' => 'https://schema.org/StrikethroughPrice', 'price' => '1500.00', 'priceCurrency' => 'EGP']], productSocialSchema([...$product, 'salePrice' => 9])['offers']);
+foreach ([0, '0.00', null] as $none) {
+    $data = [...$product, 'salePrice' => $none, 'salePriceEnd' => '2026-11-30T23:59Z'];
+    productSocialAssertSame('no sale, in the tags', $tags, productSocialTags($data));
+    productSocialAssertSame('no sale, in the JSON-LD', $plainOffer, productSocialSchema($data)['offers']);
+}
+productSocialAssertSame('a large sale price', '1000000000000000', productSocialTags([...$product, 'price' => 2.0E+15, 'salePrice' => 1.0E+15])['product:sale_price:amount'] ?? null);
+// The end is later as a moment, but not as text.
+productSocialAssertSame('dates with different offsets', '2026-11-20T08:00+00:00', productSocialTags([...$product, 'salePrice' => 9, 'salePriceStart' => '2026-11-20T10:00+05:00', 'salePriceEnd' => '2026-11-20T08:00+00:00'])['product:sale_price_dates:end'] ?? null);
+productSocialAssertSame('the offer without a sale', ['@type' => 'Offer', 'priceCurrency' => 'EGP', 'price' => '1500.00', 'availability' => 'https://schema.org/InStock', 'itemCondition' => 'https://schema.org/NewCondition'], productSocialSchema($product)['offers']);
+
+foreach ([
+    'salePrice' => ['salePrice' => '1500'],
+    'salePrice, higher' => ['salePrice' => 2000],
+    'salePriceEnd' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30'],
+    'salePriceEnd, hour 24' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30T24:00Z'],
+    'salePriceEnd, second 60' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30T23:59:60Z'],
+    'salePriceEnd, offset of 25 hours' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30T23:59+25:00'],
+    'salePriceEnd, offset of 75 minutes' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30T23:59+02:75'],
+    'salePriceEnd, no offset' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30T23:59'],
+    'salePriceEnd, not later' => ['salePrice' => 9, 'salePriceStart' => '2026-11-30T23:59Z', 'salePriceEnd' => '2026-11-30T23:59Z'],
+] as $case => $wrong) {
+    $message = '';
+    try {
+        productSocialTags([...$product, ...$wrong]);
+    } catch (SeoInvalidArgumentException $exception) {
+        $message = $exception->getMessage();
+    }
+    productSocialAssertSame("refused: {$case}", true, str_contains($message, '[product.' . explode(',', $case)[0] . ']'));
+}
 productSocialAssertSame('the product page with an app', [...$tags, 'fb:app_id' => '123'], productSocialTags($product, ['facebookAppId' => '123']));
 productSocialAssertSame('another page with an app', ['fb:app_id'], array_values(array_filter(
     array_column(SeoPagePresetFactory::generic('Home', null, ['facebookAppId' => '123'])->socialTags, 'name'),

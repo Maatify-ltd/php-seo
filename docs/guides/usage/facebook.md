@@ -1,0 +1,136 @@
+# Facebook
+
+[Back to the usage guide](../USAGE_GUIDE.md)
+
+Facebook and the other apps of Meta read tags in the head of your page. This page shows which tags to write for [sharing a link](#share-a-link) and for [a product catalog](#fill-a-product-catalog).
+
+## Share a link
+
+A link shows the title, description, and image of the page. `FluentSeoBuilder` takes them from the page:
+
+```php
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+
+echo (new FluentSeoBuilder())
+    ->title('Blue Shirt')
+    ->description('A cotton shirt in four sizes.')
+    ->canonical('https://example.com/shirts/blue')
+    ->siteName('Example Store')
+    ->locale('en_US')
+    ->openGraphImage('https://example.com/shirts/blue.jpg', width: 1200, height: 630)
+    ->openGraphImageAlt('A folded blue shirt')
+    ->renderDto()->openGraphHtml;
+```
+
+```html
+<meta property="og:title" content="Blue Shirt">
+<meta property="og:description" content="A cotton shirt in four sizes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://example.com/shirts/blue">
+<meta property="og:site_name" content="Example Store">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://example.com/shirts/blue.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A folded blue shirt">
+```
+
+Facebook has [these rules for the image](https://developers.facebook.com/docs/sharing/webmasters/images). The package does not open the image, so check them yourself:
+
+- At least 200 x 200 pixels and at most 8 MB. For the best display, use 1200 x 630 pixels or a larger image of the same shape.
+- Write its width and height. Without them, the first person who shares the page may see no image.
+- To change an image, give it a new URL, because Facebook keeps the old one.
+
+For an article, a video, more images, or `fb:app_id`, see [`openGraphTags()`](page-head.md#fluentseobuilder).
+
+## Fill a product catalog
+
+Facebook can read your products from their pages into a catalog for ads and shops. It does this only on pages with the Meta Pixel, which
+this package does not write. The [product page presets](page-presets.md#page-presets) write the tags from your product data:
+
+```php
+use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
+
+$page = EcommerceSeoPresetFactory::productDetail(
+    'Blue Shirt',
+    'A cotton shirt in four sizes.',
+    [
+        'name' => 'Blue Shirt',
+        'retailerItemId' => 'shirt-blue-m',
+        'itemGroupId' => 'shirt',
+        'brand' => 'Example',
+        'gtin' => '4011200296908',
+        'googleProductCategory' => '212',
+        'price' => '15.00',
+        'currency' => 'USD',
+        'salePrice' => '10.00',
+        'salePriceStart' => '2026-11-20T08:00+00:00',
+        'salePriceEnd' => '2026-11-30T23:59+00:00',
+        'availability' => 'InStock',
+        'condition' => 'NewCondition',
+        'image' => ['https://example.com/shirts/blue.jpg', 'https://example.com/shirts/blue-back.jpg'],
+    ],
+    ['canonicalUrl' => 'https://example.com/shirts/blue'],
+);
+
+echo $page->html;
+```
+
+```html
+<title>Blue Shirt</title>
+<meta name="description" content="A cotton shirt in four sizes.">
+<link rel="canonical" href="https://example.com/shirts/blue">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Blue Shirt">
+<meta property="og:description" content="A cotton shirt in four sizes.">
+<meta property="og:type" content="product">
+<meta property="og:url" content="https://example.com/shirts/blue">
+<meta property="og:image" content="https://example.com/shirts/blue.jpg">
+<meta property="og:image" content="https://example.com/shirts/blue-back.jpg">
+<meta property="product:brand" content="Example">
+<meta property="product:availability" content="in stock">
+<meta property="product:condition" content="new">
+<meta property="og:price:amount" content="15.00">
+<meta property="og:price:currency" content="USD">
+<meta property="product:price:amount" content="15.00">
+<meta property="product:price:currency" content="USD">
+<meta property="product:sale_price:amount" content="10.00">
+<meta property="product:sale_price:currency" content="USD">
+<meta property="product:sale_price_dates:start" content="2026-11-20T08:00+00:00">
+<meta property="product:sale_price_dates:end" content="2026-11-30T23:59+00:00">
+<meta property="product:retailer_item_id" content="shirt-blue-m">
+<meta property="product:item_group_id" content="shirt">
+<meta property="product:gtin" content="4011200296908">
+<meta property="product:category" content="212">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blue Shirt">
+<meta name="twitter:description" content="A cotton shirt in four sizes.">
+<meta name="twitter:image" content="https://example.com/shirts/blue.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Blue Shirt","description":"A cotton shirt in four sizes.","url":"https://example.com/shirts/blue","productID":"shirt-blue-m","inProductGroupWithID":"shirt","gtin":"4011200296908","brand":{"@type":"Brand","name":"Example"},"offers":{"@type":"Offer","priceCurrency":"USD","price":"10.00","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","validFrom":"2026-11-20T08:00+00:00","priceValidUntil":"2026-11-30T23:59+00:00","priceSpecification":{"@type":"UnitPriceSpecification","priceType":"https://schema.org/StrikethroughPrice","price":"15.00","priceCurrency":"USD"}},"image":["https://example.com/shirts/blue.jpg","https://example.com/shirts/blue-back.jpg"]}</script>
+```
+
+The [catalog reference](https://developers.facebook.com/documentation/ads-commerce/catalog/reference) requires the description, URL, image,
+brand, availability, condition, price, and `retailerItemId`. The other keys are optional:
+
+| Key | Use |
+|---|---|
+| `salePrice` | The reduced price. Pass it only while the page shows it, and keep `price` as the price without the discount. The JSON-LD then has the reduced price as the price of the offer, and the old one beside it, [as Google expects](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing). It must be lower than `price`. A price of `0` means no sale |
+| `salePriceStart`, `salePriceEnd` | The start and end of the sale, with a time and an offset such as `+02:00` or `Z`. The tags leave out the seconds. Without a sale, both keys are ignored |
+| `itemGroupId` | One ID for all variants of a product, such as its sizes and colors |
+| `gtin` | The barcode number. Its tag is written only for a value of digits |
+| `googleProductCategory` | The name or ID of a category in the [product taxonomy of Google](https://support.google.com/merchants/answer/6324436). It is not the `category` key, which is your own name for the JSON-LD |
+
+These keys are for the product page presets, not for `offerLanding()` or the items of a list page.
+
+Facebook does not say which price `product:price:amount` has during a sale. This package keeps the full price there, because the
+reference describes a sale price as lower than the full price.
+
+Without the presets, use `OpenGraphBuilder`: `setProductSalePrice()`, `setProductItemGroupId()`, `setProductGtin()`, and
+`setProductCategory()` beside the methods in [Social metadata](social-metadata.md). Facebook can also read a product from its JSON-LD. There
+it takes your ID from `productID`, so call `setProductID()` on `ProductJsonLdBuilder`. The presets do this for you.
+
+## Check the result
+
+Facebook reads only a page that is open on the internet. After you publish, enter its URL in the
+[Sharing Debugger](https://developers.facebook.com/tools/debug/), which shows what Facebook found and can read the page again after a change.
+The tags of this package follow the documentation of Meta, but they were not tested with its tools.

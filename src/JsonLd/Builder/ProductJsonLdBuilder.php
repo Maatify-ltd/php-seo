@@ -45,6 +45,12 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('sku', $sku);
     }
 
+    /** Sets your own ID of the product. A Facebook catalog reads it from here, not from the SKU. */
+    public function setProductID(string $productID): static
+    {
+        return $this->set('productID', $productID);
+    }
+
     public function setGtin(string $gtin): static
     {
         return $this->set('gtin', $gtin);

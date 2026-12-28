@@ -81,6 +81,14 @@ final class SeoPagePresetFactory
             $builder->setSku(self::expectString($product['sku'], 'product.sku'));
         }
 
+        if (isset($product['retailerItemId'])) {
+            $builder->setProductID(DomainSeoPresetFactoryHelper::expectString($product['retailerItemId'], 'product.retailerItemId'));
+        }
+
+        if (isset($product['itemGroupId'])) {
+            $builder->setInProductGroupWithID(DomainSeoPresetFactoryHelper::expectString($product['itemGroupId'], 'product.itemGroupId'));
+        }
+
         if (isset($product['gtin'])) {
             $builder->setGtin(DomainSeoPresetFactoryHelper::expectString($product['gtin'], 'product.gtin'));
         }
@@ -111,6 +119,24 @@ final class SeoPagePresetFactory
 
         if (array_key_exists('condition', $product)) {
             $builder->setCondition(DomainSeoPresetFactoryHelper::expectSchemaOrgEnum($product['condition'], OfferItemConditionEnum::class, 'product.condition'));
+        }
+
+        $sale = DomainSeoPresetFactoryHelper::sale($product);
+        $offer = $builder->get('offers');
+        if ($sale !== null && is_array($offer)) {
+            // Google reads the price that the buyer pays, and the old price beside it.
+            $builder->set('offers', array_filter([
+                ...$offer,
+                'price' => $sale['price'],
+                'validFrom' => $sale['start'],
+                'priceValidUntil' => $sale['end'],
+                'priceSpecification' => [
+                    '@type' => 'UnitPriceSpecification',
+                    'priceType' => 'https://schema.org/StrikethroughPrice',
+                    'price' => $offer['price'] ?? null,
+                    'priceCurrency' => $offer['priceCurrency'] ?? null,
+                ],
+            ], static fn(mixed $value): bool => $value !== null));
         }
 
         if (isset($product['aggregateRating'])) {
@@ -528,7 +554,13 @@ final class SeoPagePresetFactory
     /** @param array<string, mixed> $product */
     private static function addProductTags(OpenGraphBuilder $openGraph, array $product): void
     {
-        foreach (['brand' => $openGraph->setProductBrand(...), 'retailerItemId' => $openGraph->setProductRetailerItemId(...)] as $key => $setter) {
+        $setters = [
+            'brand' => $openGraph->setProductBrand(...),
+            'retailerItemId' => $openGraph->setProductRetailerItemId(...),
+            'itemGroupId' => $openGraph->setProductItemGroupId(...),
+            'googleProductCategory' => $openGraph->setProductCategory(...),
+        ];
+        foreach ($setters as $key => $setter) {
             if (isset($product[$key])) {
                 $setter(self::expectString($product[$key], 'product.' . $key));
             }
@@ -564,13 +596,26 @@ final class SeoPagePresetFactory
         }
 
         if (isset($product['price'], $product['currency'])) {
-            $price = DomainSeoPresetFactoryHelper::expectPrice($product['price'], 'product.price');
-            // A cast can write a float with an exponent, such as 1.0E+15.
-            $openGraph->setProductPrice(
-                is_float($price) ? rtrim(rtrim(number_format($price, 6, '.', ''), '0'), '.') : (string) $price,
-                DomainSeoPresetFactoryHelper::expectCurrency($product['currency'], 'product.currency'),
-            );
+            $currency = DomainSeoPresetFactoryHelper::expectCurrency($product['currency'], 'product.currency');
+            $openGraph->setProductPrice(self::priceText(DomainSeoPresetFactoryHelper::expectPrice($product['price'], 'product.price')), $currency);
+            $sale = DomainSeoPresetFactoryHelper::sale($product);
+            if ($sale !== null) {
+                // The tags have no seconds.
+                $date = static fn(?string $value): ?string => $value === null ? null : (new \DateTimeImmutable($value))->format('Y-m-d\TH:iP');
+                $openGraph->setProductSalePrice(self::priceText($sale['price']), $currency, $date($sale['start']), $date($sale['end']));
+            }
         }
+
+        // The tag accepts only digits, but the JSON-LD keeps the value as it is.
+        if (isset($product['gtin']) && is_string($product['gtin']) && ctype_digit($product['gtin'])) {
+            $openGraph->setProductGtin($product['gtin']);
+        }
+    }
+
+    /** A cast can write a float with an exponent, such as 1.0E+15. */
+    private static function priceText(string|int|float $price): string
+    {
+        return is_float($price) ? rtrim(rtrim(number_format($price, 6, '.', ''), '0'), '.') : (string) $price;
     }
 
     /**
