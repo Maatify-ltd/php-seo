@@ -377,8 +377,10 @@ being treated as a pass.
 `SearchConsoleAnalyticsService` reads the performance report in the same way, through
 `SearchConsoleAnalyticsTransportInterface`. `IndexNowService` submits changed pages
 through `IndexNowTransportInterface`, and needs a key file on your site instead of
-OAuth. See [Search Console](usage/search-console.md#performance-reports) and
-[IndexNow](usage/index-now.md).
+OAuth. `BingWebmasterReportService` reads the reports of Bing through
+`BingWebmasterTransportInterface`, with an API key or OAuth. See
+[Search Console](usage/search-console.md#performance-reports),
+[IndexNow](usage/index-now.md), and [Bing Webmaster reports](usage/bing-webmaster.md).
 
 For Merchant Center, use `MerchantCenterDiagnosticsService`,
 `MerchantCenterResponseMapper`, and a Host implementation of

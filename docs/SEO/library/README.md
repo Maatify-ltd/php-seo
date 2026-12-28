@@ -50,6 +50,7 @@ area without repeating that inventory.
 | Page presets and page rendering | [Page Presets](../../guides/usage/page-presets.md), [Integration Guide](../../guides/INTEGRATION_GUIDE.md) |
 | Search Console | [Search Console](../../guides/usage/search-console.md), [Integration Guide](../../guides/INTEGRATION_GUIDE.md) |
 | Merchant Center | [Merchant Center](../../guides/usage/merchant-center.md), [Integration Guide](../../guides/INTEGRATION_GUIDE.md) |
+| Bing Webmaster | [Bing Webmaster reports](../../guides/usage/bing-webmaster.md), [Integration Guide](../../guides/INTEGRATION_GUIDE.md) |
 | IndexNow | [IndexNow](../../guides/usage/index-now.md), [Integration Guide](../../guides/INTEGRATION_GUIDE.md) |
 | CI and local verification | [CI operations](https://github.com/Maatify/php-seo/blob/main/docs/CI.md) |
 | Future roadmap and active proposals | [Roadmap](https://github.com/Maatify/php-seo/blob/main/docs/roadmap/ROADMAP.md), [Optional Admin SEO Control Layer RFC](https://github.com/Maatify/php-seo/blob/main/docs/proposals/OPTIONAL_ADMIN_SEO_CONTROL_LAYER_RFC.md) |

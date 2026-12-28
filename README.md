@@ -113,7 +113,7 @@ php vendor/maatify/php-seo/examples/basic-head-render.php
 - **Sitemaps and robots.txt:** URL sets, indexes, images, videos, news, and crawler rules.
 - **Validation:** issues, scores, and reports for your metadata, plus separate checks for Google and protocol rules.
 - **Redirects and SEO overrides:** stored in the package's own tables through PDO.
-- **Search engine services (optional):** typed results from Search Console and Merchant Center responses, and IndexNow requests for changed pages.
+- **Search engine services (optional):** typed results from Search Console, Merchant Center, and Bing Webmaster responses, and IndexNow requests for changed pages.
 - **Spatie (optional):** use `spatie/schema-org` objects in the output.
 
 ## Requirements

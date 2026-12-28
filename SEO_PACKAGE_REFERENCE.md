@@ -33,6 +33,7 @@ Capabilities:
 - SearchConsole
 - MerchantCenter
 - IndexNow
+- BingWebmaster
 ```
 
 Each capability is a directory under `src/`, divided by responsibility: for example, `src/Redirect/Repository/Pdo/` or `src/Sitemap/DTO/`. The `Management/` directory inside Redirect and SeoOverride holds their host-facing admin commands, DTOs, and services.
@@ -54,6 +55,7 @@ Each capability is a directory under `src/`, divided by responsibility: for exam
 | SearchConsole | Search Console URL Inspection and Search Analytics mapping | — |
 | MerchantCenter | Merchant Center diagnostics mapping | — |
 | IndexNow | IndexNow requests and the meaning of their responses | — |
+| BingWebmaster | Bing Webmaster report requests and mapping | — |
 
 Four responsibilities are package-wide and sit directly under `src/`: `Common/` for the HTTP URL rule, encoding, and comparison, the PDO error mode check, and the Google API error reader that several capabilities share, `Contract/` for Host integration ports, `Exception/` for the SEO exception families and error codes, and `Factory/` for the framework-neutral service bindings. Any capability may use `Common/`, `Contract/`, and `Exception/`.
 
@@ -97,7 +99,7 @@ The core taxonomy is:
 | Conflict / code already exists | CONFLICT | CONFLICT | 409 | yes |
 | Configuration | MAATIFY_ERROR | SYSTEM | 500 | no |
 
-Search Console, Merchant Center, and IndexNow exceptions have separate catchable family bases:
+Search Console, Merchant Center, IndexNow, and Bing Webmaster exceptions have separate catchable family bases:
 
 - **SearchConsoleException**
   - SearchConsoleInvalidRequestException
@@ -110,6 +112,10 @@ Search Console, Merchant Center, and IndexNow exceptions have separate catchable
 - **IndexNowException**
   - IndexNowInvalidRequestException
   - IndexNowTransportException
+- **BingWebmasterException**
+  - BingWebmasterInvalidRequestException
+  - BingWebmasterMalformedResponseException
+  - BingWebmasterTransportException
 
 Provider invalid requests map to **INVALID_ARGUMENT / VALIDATION / 400 / safe**. Malformed provider responses and transport failures map to **MAATIFY_ERROR / SYSTEM / 500 / unsafe**. Each transport exception may also expose its provider response code through the readonly httpStatus property. That property is distinct from the shared application getHttpStatus(): a provider HTTP 403 does not by itself become an application HTTP 403.
 
@@ -236,6 +242,14 @@ This boundary maps product and aggregate product-status diagnostics from already
 
 **IndexNow** types live under **Maatify\Seo\IndexNow**: IndexNowService, IndexNowTransportInterface, IndexNowRequestDTO, IndexNowResultDTO, IndexNowException, and its invalid-request and transport subclasses. The service checks and encodes the URLs and the key, builds the request, and maps the HTTP status. The Host sends the request and publishes the key file. An accepted request does not mean that a page is indexed.
 
+**Bing Webmaster** types live under **Maatify\Seo\BingWebmaster**:
+
+- Service and transport boundary: BingWebmasterReportService, BingWebmasterTransportInterface, BingWebmasterResponseMapper.
+- Request/transport/result DTOs: BingWebmasterRequestDTO, BingWebmasterTransportResponseDTO, BingWebmasterSearchStatsDTO, BingWebmasterTrafficStatsDTO, BingWebmasterCrawlStatsDTO, BingWebmasterCrawlIssueDTO, and the enum BingWebmasterCrawlIssueEnum.
+- Exceptions: BingWebmasterException and its invalid-request, malformed-response, and transport subclasses.
+
+This boundary only reads. The Host supplies HTTP and the API key or OAuth token, which the package never holds. Every documented field is required. An unknown crawl problem stays in the number that Bing sent.
+
 **Provider verification status**
 
 The package owns the provider requests and the mapping of the responses to its DTOs and exceptions, so External Provider Verification applies to every boundary below.
@@ -245,6 +259,7 @@ The package owns the provider requests and the mapping of the responses to its D
 | Search Console | URL Inspection API v1, `urlInspection.index.inspect` | tests/Phase22SearchConsoleExternalVerificationTest.php and tests/SearchConsoleProviderFixtureTest.php | `MATCH` for the response mapping in three read-only scenarios (2026-12-26) |
 | Search Console | Search Analytics API v3, `searchanalytics.query` | tests/SearchConsoleAnalyticsTest.php | `MATCH` for the request fields and the response mapping in four read-only scenarios (2026-12-28) |
 | IndexNow | IndexNow protocol, `POST /indexnow` | tests/IndexNowTest.php | `MATCH` for one accepted submission with status 202 (2026-12-28) |
+| Bing Webmaster | Bing Webmaster API, JSON, `GetQueryStats`, `GetPageStats`, `GetRankAndTrafficStats`, `GetCrawlStats`, and `GetCrawlIssues` | tests/BingWebmasterReportsTest.php | Outstanding: it needs a site in Bing Webmaster Tools, an API key, and the authorization of its owner |
 | Merchant Center | Merchant API v1, `products.get` and `aggregateProductStatuses.list` | tests/Phase23MerchantCenterEligibilityDiagnosticsTest.php and tests/MerchantCenterProviderFixtureTest.php | `MATCH` for the response mapping of one disapproved product and one empty aggregate list in a test account (2026-12-27); a non-empty aggregate list is outstanding |
 
 - **Fixtures:** The payloads in the Phase22 and Phase23 tests and in the provider examples are classified as `SYNTHETIC_CONTRACT_CASE`. They use placeholder identifiers such as `example.com` and `accounts/123`, and no captured provider response is recorded for them (`contains_real_secrets = false`).
@@ -254,9 +269,10 @@ The package owns the provider requests and the mapping of the responses to its D
 - **Merchant Center live check (2026-12-27):** Requests in a Merchant Center test account read one placeholder product without an image, and the aggregate statuses of the account. The service and mapper at revision `1ece81e` accepted both response shapes, and no required field was missing. The product was disapproved in one country: Google left out `approvedCountries` and `pendingCountries`, and one of its two issues came without `attribute`. The product issues had the `resolution` value `merchant_action` in lowercase; the mapper passes this value on unchanged. The aggregate list came back as an empty object, also about 20 minutes after the product was added. The sanitized responses are in tests/Fixtures/MerchantCenter/merchant-api.json, classified as `REAL_PROVIDER_CAPTURE` with their provenance and limits. The requests were sent from Google APIs Explorer, so they prove nothing about a Host transport or a live account.
 - **Documentation check (2026-12-25):** The names and JSON types of the fields read by both mappers match the official Google references for the [URL Inspection method](https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect) and its [result](https://developers.google.com/webmaster-tools/v1/urlInspection.index/UrlInspectionResult), [products](https://developers.google.com/merchant/api/reference/rest/products_v1/accounts.products), [aggregate product statuses](https://developers.google.com/merchant/api/reference/rest/issueresolution_v1/accounts.aggregateProductStatuses), and their [list method](https://developers.google.com/merchant/api/reference/rest/issueresolution_v1/accounts.aggregateProductStatuses/list). This is a documentation comparison, not an observed provider response.
 - **Documentation check (2026-12-28):** The Search Analytics request and response fields match the [Google reference](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) and the public API definition of Google (revision `20261216`). The two spell the fields of `metadata` differently, `first_incomplete_date` and `firstIncompleteDate`, so the mapper reads both. The IndexNow request, key rules, and status codes match the [IndexNow documentation](https://www.indexnow.org/documentation). The payloads written in tests/SearchConsoleAnalyticsTest.php and tests/IndexNowTest.php are `SYNTHETIC_CONTRACT_CASE`.
+- **Bing Webmaster documentation check (2026-12-28):** The method names, address, fields, crawl problems, and error codes match the [API reference](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi) and the [protocol page](https://learn.microsoft.com/en-us/bingwebmaster/api-protocols) of Microsoft. The sample responses in tests/BingWebmasterReportsTest.php are `OFFICIAL_PROVIDER_EXAMPLE`, and its other payloads and those of the example are `SYNTHETIC_CONTRACT_CASE`. Microsoft does not say whether every field is always present, or what a position is when nobody clicked.
 - **Why live verification matters:** The mappers reject a response that lacks a field they require, but the Google references do not say whether every such field is always present. An example is the `items` list of each Search Console detected item. A real response shows whether Google sends them in the scenario it covers; it cannot prove that they are always present. An aggregate status with a zero count is still unobserved: the mapper reads a missing count in `stats` as `"0"`, because JSON APIs based on Protocol Buffers [can omit fields that hold default values](https://protobuf.dev/programming-guides/json/), but it is not confirmed that Google omits it.
 - **IndexNow live check (2026-12-28):** With the authorization of the site owner, the service at revision `8415bd0` submitted one published page, with an encoded non-ASCII path, to `api.indexnow.org` through the cURL transport of the guide, with a longer timeout. The response was status 202 with an empty body, and the service returned `is_key_pending = true`. The server log shows that `bingbot` read the root key file two seconds later; the reverse and forward DNS of its address match `search.msn.com`. The temporary key file was then deleted. The check covers no status 200, error response, `keyLocation`, or list of several URLs, and does not show that the key was confirmed or the page was indexed.
-- **What stays open:** No IndexNow status 200, error response, `keyLocation`, or list of several URLs was checked against the live service. No aggregate status with `stats` or issues, no page token, and no provider error mapping was checked against a real Merchant Center response. The Merchant Center cases need an account whose aggregate statuses are filled, OAuth credentials, and authorization for that account and scenario.
+- **What stays open:** No Bing Webmaster request was sent to the live service. No IndexNow status 200, error response, `keyLocation`, or list of several URLs was checked against the live service. No aggregate status with `stats` or issues, no page token, and no provider error mapping was checked against a real Merchant Center response. The Merchant Center cases need an account whose aggregate statuses are filled, OAuth credentials, and authorization for that account and scenario.
 
 Baseline CI does not call a provider. Repeat the affected checks when a provider changes one of these contracts or the package changes its mapping.
 
