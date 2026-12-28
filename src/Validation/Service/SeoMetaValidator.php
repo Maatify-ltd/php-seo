@@ -8,6 +8,7 @@ use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\CharacterCounter;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\JsonDepth;
+use Maatify\Seo\Common\Service\ListKeys;
 use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
@@ -359,6 +360,9 @@ final class SeoMetaValidator
             return;
         }
 
+        // JsonLdScriptRenderer reads an array with gaps in its integer keys as a list, but writes the content of one schema as it is.
+        $isSchemaList = is_array($jsonLd) && array_is_list(ListKeys::reindex($jsonLd));
+
         try {
             $jsonLd = self::jsonLdSchemaContent($jsonLd);
         } catch (JsonLdBuildException) {
@@ -371,7 +375,7 @@ final class SeoMetaValidator
             return;
         }
 
-        if (!array_is_list($jsonLd)) {
+        if (!$isSchemaList && !array_is_list($jsonLd)) {
             $jsonLd = self::readJsonLdSchema($jsonLd);
             if ($jsonLd === null) {
                 $issues[] = self::unwritableJsonLdIssue('jsonLd');
