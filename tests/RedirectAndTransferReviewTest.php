@@ -91,6 +91,7 @@ foreach ([
     ['entityId', static fn() => new CreateAdminSeoOverrideCommand('page', $blank, 1, 'T', null)],
     ['entityType', static fn() => new GenerateMetaTagsCommand($blank, '7', 1, 'T', null)],
     ['entityId', static fn() => new GenerateMetaTagsCommand('page', $blank, 1, 'T', null)],
+    ['slug', static fn() => new GenerateMetaTagsCommand('page', '7', 1, 'T', null, $blank)],
     ['entityType', static fn() => new RenderSeoPageCommand($blank, '7', 1, 'T', null)],
     ['entityId', static fn() => new RenderSeoPageCommand('page', $blank, 1, 'T', null)],
     ['slug', static fn() => new RenderSeoPageCommand('page', '7', 1, 'T', null, $blank)],

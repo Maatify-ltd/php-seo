@@ -96,6 +96,7 @@ migration.
 | A blank URL from `generateEntityUrl()` gave a redirect to an empty address | The decision has no `targetUrl` | Answer `404` when `targetUrl` is `null` |
 | A target URL of a redirect such as `/new`, from `generateEntityUrl()`, was returned | `RedirectManagerService` throws `SeoInvalidArgumentException`, as `MetaGeneratorService` does | Return the full URL |
 | The commands and the import accepted an entity type, ID, or slug of only non-breaking spaces | The commands throw, and the import reports an error | Pass a real value |
+| `GenerateMetaTagsCommand` accepted an empty slug | It throws, as `RenderSeoPageCommand` does | Pass `null` for a page without a slug, such as the home page |
 | `ResolveRedirectCommand` threw for a blank slug or path | It finds no redirect | Remove your own check |
 | A connection with `PDO::CASE_UPPER` was accepted, and records were empty | The PDO repositories throw `SeoConfigurationException` | Remove this setting from the connection |
 | `SeoMetadataExporter` accepted rows that the import refuses, and any key | It converts an integer ID, and throws for another wrong value or an unknown key | Pass only the columns of the table |

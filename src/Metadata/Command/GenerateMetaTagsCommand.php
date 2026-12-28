@@ -28,6 +28,9 @@ final readonly class GenerateMetaTagsCommand
         if (BlankText::isBlank($this->entityId)) {
             throw SeoInvalidArgumentException::emptyField('entityId');
         }
+        if ($this->slug !== null && BlankText::isBlank($this->slug)) {
+            throw SeoInvalidArgumentException::emptyField('slug');
+        }
         if ($this->languageId < 1) {
             throw SeoInvalidArgumentException::invalidId('languageId');
         }
