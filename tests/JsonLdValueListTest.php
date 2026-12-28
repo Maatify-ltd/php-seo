@@ -20,8 +20,10 @@ use Maatify\Seo\JsonLd\DTO\GenericSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\OrganizationSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\ProductSchemaDTO;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
 function jsonLdValueListAssertSame(string $label, mixed $expected, mixed $actual): void
 {
@@ -372,6 +374,16 @@ foreach ([
 ] as $case => [$schemas, $expected]) {
     jsonLdValueListAssertSame("the schemas of a page payload with {$case}", $expected, (new SeoPagePayloadDTO(new MetaTagsDTO('Page', null, null), $schemas))->jsonSerialize()['schemas']);
 }
+
+$product = new JsonLdSchemaDTO(['@type' => 'Product']);
+$articleScript = '<script type="application/ld+json">{"@type":"Article"}</script>';
+$productScript = '<script type="application/ld+json">{"@type":"Product"}</script>';
+$scriptRenderer = new JsonLdScriptRenderer();
+$headRenderer = new SeoHeadHtmlRenderer();
+$metaTags = new MetaTagsDTO('Page', null, null);
+jsonLdValueListAssertSame('schemas with gaps in the keys get a script each', $articleScript . "\n" . $productScript, $scriptRenderer->render([1 => $article, 4 => $product]));
+jsonLdValueListAssertSame('and so do those of a page payload', $articleScript . "\n" . $productScript, $headRenderer->renderPayloadDto(new SeoPagePayloadDTO($metaTags, [1 => $article, 4 => $product]))->jsonLdHtml);
+jsonLdValueListAssertSame('one schema array stays one script', $articleScript, $scriptRenderer->render(['@type' => 'Article']));
 
 $offers = ['a' => ['@type' => 'Offer', 'price' => 1], 'b' => ['@type' => 'Offer', 'price' => 2]];
 $variants = ['a' => ['@type' => 'Product', 'name' => 'A'], 'b' => ['@type' => 'Product', 'name' => 'B']];
