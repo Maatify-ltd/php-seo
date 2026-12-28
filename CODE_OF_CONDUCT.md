@@ -1,7 +1,7 @@
 # Code of Conduct — maatify/php-seo
 
 [![Maatify SEO](https://img.shields.io/badge/Maatify-SEO-blue?style=for-the-badge)](https://github.com/Maatify/php-seo)
-[![Maatify Ecosystem](https://img.shields.io/badge/Maatify-Ecosystem-9C27B0?style=for-the-badge)](https://github.com/Maatify)
+[![Maatify Ecosystem](https://img.shields.io/badge/Maatify-Ecosystem-9C27B0?style=for-the-badge)](https://github.com/Maatify-ltd)
 
 ## Scope
 
