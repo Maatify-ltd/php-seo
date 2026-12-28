@@ -108,6 +108,7 @@ php vendor/maatify/php-seo/examples/basic-head-render.php
 
 - **Page head:** title, description, canonical, robots, hreflang, Open Graph, and Twitter Card tags.
 - **Facebook:** sharing tags, and the product tags of a Facebook catalog. See the [Facebook guide](docs/guides/usage/facebook.md).
+- **Link previews:** the tags for WhatsApp, X, LinkedIn, and Telegram. See [Link previews](docs/guides/usage/link-previews.md).
 - **Bing and Copilot:** the Bing tags, and the rules for AI answers and AI training. See the [Bing guide](docs/guides/usage/bing.md).
 - **AI crawlers:** stay in the answers of ChatGPT, Claude, and others, but not in their training. See [AI crawlers](docs/guides/usage/ai-crawlers.md).
 - **JSON-LD:** typed builders for products, articles, events, organizations, recipes, and other Schema.org types.

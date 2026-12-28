@@ -52,6 +52,7 @@ Each task has a page that explains it, and a file that you can run.
 | compose hreflang links | [Hreflang generation](usage/canonical-and-hreflang.md) | [`hreflang-generation.php`](../../examples/hreflang-generation.php) |
 | render Open Graph and Twitter-compatible tags | [Social metadata](usage/social-metadata.md) | [`social-builders.php`](../../examples/social-builders.php) |
 | share pages on Facebook, or fill a Facebook product catalog | [Facebook](usage/facebook.md) | the code in that page |
+| show a title and image when someone shares a link in WhatsApp, X, LinkedIn, or Telegram | [Link previews](usage/link-previews.md) | [`link-previews.php`](../../examples/link-previews.php) |
 | compose common page metadata and schemas | [Page presets](usage/page-presets.md#page-presets) | [`seo-page-presets.php`](../../examples/seo-page-presets.php) |
 | compose one page payload and then render it | [Page rendering](usage/page-presets.md#page-rendering) | [`seo-page-render.php`](../../examples/seo-page-render.php) |
 | save SEO titles or redirects in the database | [Service setup](usage/service-setup.md) | [`pdo-persistence-wiring.php`](../../examples/pdo-persistence-wiring.php) |

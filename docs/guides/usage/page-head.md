@@ -379,5 +379,5 @@ use `render()` when the Host wants one complete head string. The runnable
 example prints the complete field values.
 
 > **Twitter/X:** The Open Graph tags were checked against the Open Graph protocol.
-> The Twitter Card tags were not checked against the documentation of X, so test
-> how X shows your page.
+> The Twitter Card tags were not checked against the documentation of X, so [test
+> how X shows your page](link-previews.md#check-the-result).
