@@ -207,7 +207,7 @@ final class MetaRobotsBuilder
     public function add(string $directive): static
     {
         $date = [];
-        if (preg_match('/(?:^|,)\s*unavailable_after:/i', $directive, $match, PREG_OFFSET_CAPTURE) === 1) {
+        if (preg_match('/(?:^|,)\s*unavailable_after\s*:/i', $directive, $match, PREG_OFFSET_CAPTURE) === 1) {
             $date = [ltrim(substr($directive, $match[0][1]), ',')];
             $directive = substr($directive, 0, $match[0][1]);
         }
@@ -248,8 +248,8 @@ final class MetaRobotsBuilder
     {
         // `ai-training : allow` is the same rule as `ai-training:allow`.
         $lowerCase = strtolower((string) preg_replace('/\A([a-z-]+)\s*:\s*/i', '$1:', $directive));
-        if (str_starts_with($lowerCase, self::PREFIX_UNAVAILABLE_AFTER)) {
-            return self::PREFIX_UNAVAILABLE_AFTER . substr($directive, strlen(self::PREFIX_UNAVAILABLE_AFTER));
+        if (preg_match('/\Aunavailable_after\s*:/i', $directive, $match) === 1) {
+            return self::PREFIX_UNAVAILABLE_AFTER . substr($directive, strlen($match[0]));
         }
 
         $isKnown = in_array($lowerCase, [

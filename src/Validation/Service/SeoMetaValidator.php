@@ -72,9 +72,12 @@ final class SeoMetaValidator
 
         self::validateRobots($issues, self::value($meta, ['robots']));
         $crawlerRobots = self::value($meta, ['crawlerRobots', 'crawler_robots']);
-        foreach (is_array($crawlerRobots) ? $crawlerRobots : [] as $tag) {
+        foreach (is_array($crawlerRobots) ? $crawlerRobots : [] as $crawler => $tag) {
             // A crawler may have other rules than the general tag, so each tag is checked alone.
-            if (is_array($tag) && is_string($tag['name'] ?? null)) {
+            if (is_string($crawler)) {
+                // The form of the preset option, such as `['bingbot' => 'nosnippet']`.
+                self::validateRobots($issues, $tag, $crawler);
+            } elseif (is_array($tag) && is_string($tag['name'] ?? null)) {
                 self::validateRobots($issues, $tag['content'] ?? null, $tag['name']);
             }
         }
