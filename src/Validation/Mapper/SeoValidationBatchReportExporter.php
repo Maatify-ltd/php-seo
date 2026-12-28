@@ -21,7 +21,7 @@ final class SeoValidationBatchReportExporter
         return $batch->toArray();
     }
 
-    /** Returns JSON that is easy to read. Your $flags replace the default ones. Throws SeoInvalidArgumentException when the encoding fails. */
+    /** Returns JSON that is easy to read. Your $flags replace the default ones. Throws SeoInvalidArgumentException when the encoding fails, or JsonException when your $flags have JSON_THROW_ON_ERROR. */
     public static function toJson(SeoValidationBatchReportDTO $batch, int $flags = 0): string
     {
         $encoded = json_encode($batch, $flags === 0 ? self::DEFAULT_JSON_FLAGS : $flags);

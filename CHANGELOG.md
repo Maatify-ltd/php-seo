@@ -51,7 +51,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - `ProductJsonLdBuilder` has `setPriceCurrency()`, `setItemCondition()`, and `setReview()`, and its `setBrand()` and `setAggregateRating()` accept an array or a builder, as the other builders do. The old names and arguments still work.
 - **Breaking:** The product presets accept `gtin`, `mpn`, and `aggregateRating`. These keys were ignored before, so data that already holds them now writes them, and a value of a wrong type throws. `null`, or a rating with a count of `0`, leaves the property out. A `ratingValue` that is negative or outside its scale, such as `87` without `bestRating`, throws `SeoInvalidArgumentException`.
 - **Breaking:** `FluentSeoBuilder` has `siteName()`, `locale()`, `openGraphImageAlt()`, `twitterSite()`, `twitterCreator()`, and `twitterImageAlt()`. `MetaTagsDTO` has the matching optional values at its end, so its JSON has six new keys.
-- The page head can hold the hreflang links. `FluentSeoBuilder` has `hreflang()` and `hreflangLinks()`, the page presets have the `hreflang` option, and `RenderSeoPageCommand` has `hreflangLinks`. The links are part of the meta section, and `SeoPagePayloadDTO` and `SeoPagePresetOutputDTO` have a new `hreflang_links` key.
+- **Breaking:** The page head can hold the hreflang links. `FluentSeoBuilder` has `hreflang()` and `hreflangLinks()`, the page presets have the `hreflang` option, and `RenderSeoPageCommand` has `hreflangLinks`. The links are part of the meta section, and `SeoPagePayloadDTO` and `SeoPagePresetOutputDTO` have a new `hreflang_links` key.
 - `GenerateMetaTagsCommand` and `RenderSeoPageCommand` accept `social`, a `SocialDefaultsDTO` with the sharing image and its text, `og:type`, the Twitter card, the site name, the locale, and the Twitter accounts. Before, a page of `MetaGeneratorService` or `SeoPageRenderService` could not have them.
 - The JSON-LD guide now has a table that names the builder for each kind of page, with examples for an article, breadcrumbs, an event, and an FAQ. It also states which rich results Google no longer shows.
 - The usage guide has a page that shows how to create the tables and the three database services, render a page with a saved title, and send a saved redirect.
@@ -250,7 +250,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 
 - A blank URL from `HostUrlGeneratorInterface` no longer gives a redirect to an empty address. The decision then has no `targetUrl`.
 - `SeoMetadataImporter::importJson()` reads a file that starts with a byte order mark.
-- `RobotsTxtRenderer` now writes a space in a path as `%20`. Crawlers compare the encoded URL, so a rule with a raw space blocked nothing.
+- **Breaking:** `RobotsTxtRenderer` now writes a space in a path as `%20`. Crawlers compare the encoded URL, so a rule with a raw space blocked nothing.
 - `zh_Hant_TW` and other hreflang codes with an underscore and a script now become `zh-Hant-TW`, not `zh-HANT-TW`. A variant is written in lower case, such as `ca-ES-valencia`, and an HTTP `Link` header accepts it. Sitemaps accept codes with an underscore too. A page with both spellings could keep the old URL or get two links for one language.
 - Page presets now round a calculated price, such as `0.1 + 0.2`, also in the JSON-LD. It was `0.3` in the tags and `0.30000000000000004` in the JSON-LD.
 - `HreflangLinkBuilder::addMany()` and preset errors now name the wrong entry of `hreflang`, such as `Entry [links.0]: Field [url]`, and of a list page, such as `items[1].name`.
@@ -263,7 +263,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - Updating a redirect or SEO override with its current values no longer throws `SeoNotFoundException`. `RedirectRepositoryInterface::update()` and `SeoOverrideRepositoryInterface::update()` now document that `false` means no active row has the given ID.
 - A robots.txt rule without `allow` or `disallow` paths is now rendered with an empty `Disallow:`, so the next group's rules no longer apply to its user agent. To give several user agents the same rules, use `additionalUserAgents`. `RobotsRuleDTO` accepts an empty string as a `disallow` path.
 - `RobotsTxtRenderer` now encodes `#` as `%23` in `allow` and `disallow` paths. Crawlers previously read the rest of the path as a comment, which widened the rule.
-- Sitemap generation now throws `SeoInvalidArgumentException` for text that is not valid UTF-8 or contains characters forbidden in XML 1.0. Previously one such value produced an unreadable sitemap without an error.
+- **Breaking:** Sitemap generation now throws `SeoInvalidArgumentException` for text that is not valid UTF-8 or contains characters forbidden in XML 1.0. Previously one such value produced an unreadable sitemap without an error.
 - JSON-LD builder setters that apply a default `@type` now accept a list of values and type each item. Previously a list, such as several job locations or recipe authors, was merged into one malformed object.
 - JSON-LD validation no longer reports `json_ld_missing_type` for nested `@id` references and `@value` objects, and accepts `@graph` with one node object or inside a top-level list.
 - JSON-LD validation no longer reports `json_ld_invalid_relationship` for Schema.org subtypes and other types it does not know, such as `Store` as an offer's seller. `variesBy` accepts `PropertyValue`.
@@ -271,7 +271,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - Title, description, and video description lengths are now measured in characters instead of bytes, so Arabic and other non-ASCII text no longer gets false "too long" warnings. Short non-ASCII text may now get a "too short" warning that its byte count used to hide.
 - Validation no longer reports `missing_og_image` when the Open Graph image is a list, an array or object with a `url`, or an `og:image:url` value.
 - The `html` of page presets now contains the same social tags as `socialHtml`. It previously left out `og:site_name`, `og:locale`, `twitter:site`, and `twitter:creator`. `socialHtml` and `socialTags` now leave out blank values, as `html` already did.
-- Image and news sitemap elements now follow the order that Google's XML schemas require. Any code that compares the exact XML must expect `image:caption` and `image:geo_location` before `image:title`, and `news:access` and `news:genres` before `news:publication_date`.
+- **Breaking:** Image and news sitemap elements now follow the order that Google's XML schemas require. Any code that compares the exact XML must expect `image:caption` and `image:geo_location` before `image:title`, and `news:access` and `news:genres` before `news:publication_date`.
 - An import dry run now rejects the rows that the import itself rejects, such as a 308 redirect or a 301 redirect without a target. It previously counted them as created.
 - `GoogleImageSitemapValidator` now reports an image without a `loc` as `google_image_loc_missing`, and a relative or `data:` image `loc` as `google_image_loc_invalid_url`.
 - `SitemapProtocolValidator` now reports a URL outside the Sitemap's location as `sitemap_location_scope_unverified` when there is no `sitemaps.cross_submission_authority` evidence for it. It previously reported nothing.
@@ -324,7 +324,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - The sitemap and robots.txt validators no longer report a valid URL of several thousand characters as invalid.
 - `SeoMetadataImporter` reads a large file with many errors in linear time, and `SeoMetadataExporter` throws `SeoInvalidArgumentException`, not a PHP `TypeError`, for a row that is not an array or a DTO.
 - A `NAN` value in the page data no longer causes a PHP warning in the validators.
-- A value of a wrong type in a list, such as `setArticleTags([2026])` or `setActors([1])`, throws `SeoInvalidArgumentException` instead of a PHP `TypeError`. The JSON-LD setters for a list of texts, such as `setSameAs()` and `setRecipeIngredient()`, also refuse `null`, a boolean, and an object that JSON cannot write as text or as a node.
+- **Breaking:** A value of a wrong type in a list, such as `setArticleTags([2026])` or `setActors([1])`, throws `SeoInvalidArgumentException` instead of a PHP `TypeError`. The JSON-LD setters for a list of texts, such as `setSameAs()` and `setRecipeIngredient()`, also refuse `null`, a boolean, and an object that JSON cannot write as text or as a node.
 - A page value that is not valid UTF-8, such as a robots rule or a JSON-LD property name, no longer stops the JSON of a validation report. The message and field show its bytes percent-encoded.
 - A page preset with a relative `canonicalUrl` names this option in the exception, not `og:url`.
 - The comparison of robots.txt groups no longer reports `__usage_ai-training`, which is not a crawler.

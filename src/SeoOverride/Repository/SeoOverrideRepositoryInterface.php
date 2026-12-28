@@ -30,7 +30,8 @@ interface SeoOverrideRepositoryInterface
     public function findActiveForEntity(string $entityType, string $entityId, int $languageId): ?SeoOverrideDTO;
 
     /**
-     * Returns the active overrides of an entity, or all of them with $includeDeleted.
+     * Returns the active overrides of an entity, or all of them with $includeDeleted. Null for the language gives every
+     * language. Return the newest ID first.
      *
      * @return list<SeoOverrideDTO>
      */

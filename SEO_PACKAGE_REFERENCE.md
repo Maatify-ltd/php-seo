@@ -87,7 +87,7 @@ A generic update never changes the identity of a record.
 | Ordering fields | none; lists are sorted by id, newest first | none; lists are sorted by id, newest first |
 
 - To change the identity, delete the record and create another one.
-- A soft-deleted record keeps its identity in the unique key. Creating a record with that identity takes the old row: it keeps the ID, gets the new values, and becomes active. There is no other restore operation.
+- A soft-deleted record keeps its identity in the unique key. Creating a record with that identity takes the old row: it keeps the ID, gets the new values and the current time as `created_at` (and as `updated_at` of an override), and becomes active. There is no other restore operation.
 - A hard delete removes the row, active or soft-deleted.
 
 ### Operational read and reporting
@@ -96,7 +96,7 @@ This capability is **in scope**, because the package owns persisted records: red
 
 - **Records with operational value:** which redirects and overrides exist, their targets and texts, and whether they are active or soft-deleted.
 - **Public read contracts:** `AdminRedirectQueryService` and `AdminSeoOverrideQueryService` for management, with filters for language and deleted records. `RedirectManagerService` and `MetaGeneratorService` are the consumer side, and use active records only. `SeoMetadataExporter` writes rows that the Host passes to it.
-- **Not supported:** counts, time windows, and usage numbers. The package does not record how often a redirect is used.
+- **Not supported:** paging, counts, time windows, and usage numbers. A list returns every matching record. A redirect list needs one entity type, and an override list needs one entity. The package does not record how often a redirect is used.
 - **Boundary:** the results hold Host IDs as they were saved. Names, permissions, and joins with Host tables belong to the Host.
 
 ### Schema delivery

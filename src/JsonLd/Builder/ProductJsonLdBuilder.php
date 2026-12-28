@@ -303,6 +303,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
     }
 
+    /** Adds one review after the ones that the product has. setReview() replaces them. */
     public function addReview(string $author, int|float $rating, string $reviewBody): static
     {
         return $this->appendValue('review', [

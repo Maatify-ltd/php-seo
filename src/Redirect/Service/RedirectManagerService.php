@@ -48,7 +48,7 @@ final readonly class RedirectManagerService
             : RedirectDecisionDTO::permanent($redirect, $targetUrl);
     }
 
-    /** Saves a 301 to the page of an entity, and returns its ID. Needs a RedirectCommandService in the constructor. */
+    /** Saves a 301 to the page of an entity, and returns its ID. Needs a RedirectCommandService in the constructor. Throws SeoCodeAlreadyExistsException when an active redirect has the same entity type, language, and slug. */
     public function recordPermanentRedirect(
         string $entityType,
         int $languageId,
@@ -72,6 +72,7 @@ final readonly class RedirectManagerService
 
     /**
      * Saves a temporary redirect to the page of an entity, and returns its ID. Needs a RedirectCommandService in the constructor.
+     * Throws SeoCodeAlreadyExistsException when an active redirect has the same entity type, language, and slug.
      *
      * @param int $httpStatus 302, or 307 when the client must repeat the request with the same method.
      */
@@ -100,7 +101,7 @@ final readonly class RedirectManagerService
         ));
     }
 
-    /** Saves status 410 for a page that is gone and has no replacement. Needs a RedirectCommandService in the constructor. */
+    /** Saves status 410 for a page that is gone and has no replacement. Needs a RedirectCommandService in the constructor. Throws SeoCodeAlreadyExistsException when an active redirect has the same entity type, language, and slug. */
     public function recordGoneRedirect(string $entityType, int $languageId, string $requestedSlug): int
     {
         if ($this->redirectCommandService === null) {

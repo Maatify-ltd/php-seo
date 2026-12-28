@@ -25,7 +25,12 @@ final readonly class RedirectQueryService
         return $redirect;
     }
 
-    /** @return list<RedirectDTO> */
+    /**
+     * Returns the redirects of one entity type, the newest ID first, without paging.
+     * Null for the language gives every language. Soft-deleted redirects come only with $includeDeleted.
+     *
+     * @return list<RedirectDTO>
+     */
     public function listByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array
     {
         return $this->repository->findByEntity($entityType, $languageId, $includeDeleted);

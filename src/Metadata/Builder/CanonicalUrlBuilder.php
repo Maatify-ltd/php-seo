@@ -42,6 +42,8 @@ final class CanonicalUrlBuilder
     }
 
     /**
+     * Replaces all parameters that you set before. Null as a value removes that parameter from the path and the base URL.
+     *
      * @param array<string, string|int|float|bool|null> $queryParams
      */
     public function setQueryParams(array $queryParams): static

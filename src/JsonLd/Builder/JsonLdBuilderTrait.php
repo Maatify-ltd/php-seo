@@ -95,7 +95,7 @@ trait JsonLdBuilderTrait
         return $value;
     }
 
-    /** Turns the builders inside a value into arrays, without the `@context` of a nested builder. Throws JsonLdBuildException when a value contains itself. */
+    /** Turns the builders inside a value into arrays, without the `@context` of a nested builder. Throws JsonLdBuildException when a value contains itself or has more than 512 levels. */
     protected function resolveNode(mixed $node): mixed
     {
         if ($node instanceof JsonLdBuilderInterface) {

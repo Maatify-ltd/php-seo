@@ -54,6 +54,7 @@ final class SocialPreviewBuilder
         return $this;
     }
 
+    /** Sets the image of both networks, and replaces every Open Graph image that you set before. */
     public function setImage(string|SocialImage $image): static
     {
         $this->openGraph->setImage($image);

@@ -24,7 +24,13 @@ final readonly class AdminRedirectQueryService
     {
         return AdminRedirectDTO::fromShared($this->queryService->getActiveByRequestedSlug($entityType, $languageId, $requestedSlug));
     }
-    /** @return list<AdminRedirectDTO> */
+
+    /**
+     * Returns the redirects of one entity type, the newest ID first, without paging.
+     * Null for the language gives every language. Soft-deleted redirects come only with $includeDeleted.
+     *
+     * @return list<AdminRedirectDTO>
+     */
     public function listByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array
     {
         return array_map(static fn(RedirectDTO $dto): AdminRedirectDTO => AdminRedirectDTO::fromShared($dto), $this->queryService->listByEntity($entityType, $languageId, $includeDeleted));
