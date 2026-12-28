@@ -78,7 +78,7 @@ It runs `scripts/integration/with-mysql.sh`, which:
 2. starts the MySQL of `scripts/integration/compose.yml` with a project name and a password for this run only, on a free port of `127.0.0.1`;
 3. waits for the health check;
 4. sets `MAATIFY_SEO_TEST_DB_DSN`, `MAATIFY_SEO_TEST_DB_USER`, and `MAATIFY_SEO_TEST_DB_PASSWORD`, and runs `scripts/ci/mysql-persistence-integration.sh`;
-5. removes the container, the network, and the data, also after a failure, and fails when something is left.
+5. removes the container, the network, and the data, also after a failure or a second Ctrl-C, and fails when something is left.
 
 The data is in memory, so each run starts empty. The runner executes the Integration test twice against the same database; each run creates the shipped schemas, verifies persistence, cleans the two package tables, and checks `information_schema` for residue. Then `scripts/ci/pdo-example.php` runs `examples/pdo-persistence-wiring.php` on the same server. Missing configuration, an unavailable service, or a failing assertion is an error, never a skip.
 

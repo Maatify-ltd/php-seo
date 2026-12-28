@@ -32,15 +32,24 @@ compose=(docker compose --project-name "$project" --file "${directory}/compose.y
 cleanup() {
   status=$?
   trap - EXIT
+  # A second Ctrl-C stops the Docker command that runs, but not this function.
+  trap ':' INT TERM HUP
   if [[ "$status" -ne 0 ]]; then
-    "${compose[@]}" logs --no-color --tail 50 >&2 || echo 'The log of the server is not available.' >&2
+    "${compose[@]}" logs --no-color --tail 50 2>&1 | grep -v 'GENERATED ROOT PASSWORD' >&2 || echo 'The log of the server is not available.' >&2
   fi
-  if ! "${compose[@]}" down --volumes --remove-orphans --timeout 5; then
-    printf 'The Docker project [%s] was not removed.\n' "$project" >&2
-    exit 1
-  fi
-  if [[ -n "$(docker ps --all --quiet --filter "label=com.docker.compose.project=${project}")$(docker volume ls --quiet --filter "label=com.docker.compose.project=${project}")" ]]; then
-    printf 'The Docker project [%s] left a container or a volume.\n' "$project" >&2
+  for attempt in 1 2 3; do
+    if "${compose[@]}" down --volumes --remove-orphans --timeout 5; then
+      break
+    fi
+    if [[ "$attempt" -eq 3 ]]; then
+      printf 'The Docker project [%s] was not removed.\n' "$project" >&2
+      exit 1
+    fi
+  done
+  label="label=com.docker.compose.project=${project}"
+  left="$(docker ps --all --quiet --filter "$label" && docker volume ls --quiet --filter "$label" && docker network ls --quiet --filter "$label")"
+  if [[ -n "$left" ]]; then
+    printf 'The Docker project [%s] left a container, a volume, or a network.\n' "$project" >&2
     exit 1
   fi
   exit "$status"
