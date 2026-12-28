@@ -143,18 +143,22 @@ $faqCopy->addQuestion('D', 'd');
 $names = static fn(FAQPageJsonLdBuilder $page): array => array_map(static fn(mixed $question): string => is_array($question) ? json_encode([$question['@type'] ?? null, $question['name'] ?? null], JSON_THROW_ON_ERROR) : '', (array) $page->toArray()['mainEntity']);
 refusalAssertSame('questions', [['["Question","B"]', '["Question","C"]'], ['["Question","A"]', '["Question","D"]']], [$names($faq), $names($faqCopy)]);
 
-// Long lists. Normalizing the whole list on every call took more than 20 seconds, so the limit leaves room for a slow computer.
-$start = hrtime(true);
+// Long lists. Copying or normalizing the whole list on every call takes far longer than this limit.
 $items = new ItemListJsonLdBuilder();
 $questions = new FAQPageJsonLdBuilder();
 $steps = new HowToJsonLdBuilder();
-for ($i = 0; $i < 5_000; $i++) {
-    $items->addItem('https://example.com/' . $i);
-    $questions->addQuestion('Question', 'Answer');
-    $steps->addStep('Step');
+foreach ([
+    'addItem()' => [40_000, static fn(): object => $items->addItem('https://example.com/1')],
+    'addQuestion()' => [5_000, static fn(): object => $questions->addQuestion('Question', 'Answer')],
+    'addStep()' => [10_000, static fn(): object => $steps->addStep('Step')],
+] as $method => [$times, $add]) {
+    $start = hrtime(true);
+    for ($i = 0; $i < $times; $i++) {
+        $add();
+    }
+    $seconds = (hrtime(true) - $start) / 1e9;
+    refusalAssertSame("{$method} stays fast: {$seconds}", true, $seconds < 5);
 }
-$seconds = (hrtime(true) - $start) / 1e9;
-refusalAssertSame("long lists stay fast: {$seconds}", true, $seconds < 10);
 
 // Bytes that are not UTF-8 do not stop the JSON of a report.
 $json = SeoValidationReportExporter::toJson(SeoValidationReportBuilder::build([

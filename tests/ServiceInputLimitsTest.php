@@ -86,12 +86,14 @@ foreach (['exportSeoOverrides' => 'seo_overrides', 'exportRedirects' => 'redirec
     limitsRefuses($method, $field, static fn() => (new ReflectionMethod(SeoMetadataExporter::class, $method))->invoke(new SeoMetadataExporter(), ['x']));
 }
 $row = ['entity_type' => '', 'language_id' => 0];
-$data = ['seo_overrides' => array_fill(0, 20_000, $row), 'redirects' => array_fill(0, 20_000, $row)];
-$start = hrtime(true);
-$errors = (new SeoMetadataImporter())->validate(['schema_version' => SeoMetadataExportDTO::SCHEMA_VERSION, 'data' => $data]);
-$seconds = (hrtime(true) - $start) / 1e9;
-limitsAssertSame('import errors', [140_000, 'seo_overrides[0].entity_type must be a non-empty string.'], [count($errors), $errors[0] ?? null]);
-limitsAssertSame("many import errors stay fast: {$seconds}", true, $seconds < 15);
+foreach (['seo_overrides' => 3, 'redirects' => 4] as $section => $errorsOfRow) {
+    $data = [...['seo_overrides' => [], 'redirects' => []], $section => array_fill(0, 40_000, $row)];
+    $start = hrtime(true);
+    $errors = (new SeoMetadataImporter())->validate(['schema_version' => SeoMetadataExportDTO::SCHEMA_VERSION, 'data' => $data]);
+    $seconds = (hrtime(true) - $start) / 1e9;
+    limitsAssertSame("{$section} errors", [40_000 * $errorsOfRow, "{$section}[0].entity_type must be a non-empty string."], [count($errors), $errors[0] ?? null]);
+    limitsAssertSame("many {$section} errors stay fast: {$seconds}", true, $seconds < 5);
+}
 
 // Merchant Center resource names.
 $transport = new class implements MerchantCenterTransportInterface {
