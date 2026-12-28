@@ -63,6 +63,7 @@ Each task has a page that explains it, and a file that you can run.
 | map Search Console inspection evidence | [Search Console](usage/search-console.md) | [`search-console-response-mapping.php`](../../examples/search-console-response-mapping.php) |
 | read clicks, impressions, and positions from Search Console | [Performance reports](usage/search-console.md#performance-reports) | [`search-console-analytics.php`](../../examples/search-console-analytics.php) |
 | appear in Bing, or choose how Copilot uses your pages | [Bing](usage/bing.md) | the code in that page |
+| choose how ChatGPT, Perplexity, Claude, Gemini, and Apple use your pages | [AI crawlers](usage/ai-crawlers.md) | [`ai-crawlers.php`](../../examples/ai-crawlers.php) |
 | read search queries, traffic, and crawl problems from Bing | [Bing Webmaster reports](usage/bing-webmaster.md) | [`bing-webmaster-reports.php`](../../examples/bing-webmaster-reports.php) |
 | tell Bing and other search engines about changed pages | [IndexNow](usage/index-now.md) | [`index-now.php`](../../examples/index-now.php) |
 | map Merchant Center product diagnostics | [Merchant Center](usage/merchant-center.md) | [`merchant-center-diagnostics.php`](../../examples/merchant-center-diagnostics.php) |
