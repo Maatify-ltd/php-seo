@@ -286,8 +286,9 @@ echo $markdown;
 This selected summary comes from the executed report output:
 
 ```text
-status=fail  valid=false  score=75  grade=C  warnings=0  errors=1
-json_ld_missing_type (error, field: jsonLd.0.offers.price.@type), deduction: -25
+status=fail  valid=false  score=70  grade=C  warnings=1  errors=1
+json_ld_invalid_property (error, field: jsonLd.0.offers.price), deduction: -25
+json_ld_missing_type (warning, field: jsonLd.0.offers.price.@type), deduction: -5
 ```
 
 `isValid` answers whether errors exist; warnings can coexist with a valid

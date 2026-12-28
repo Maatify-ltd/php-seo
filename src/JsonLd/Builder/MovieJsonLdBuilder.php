@@ -46,7 +46,7 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         /** @var list<array<string, mixed>|JsonLdBuilderInterface> $normalizedActors */
         $normalizedActors = [];
-        foreach ($actors as $actor) {
+        foreach ($this->requireItems($actors, 'actor') as $actor) {
             $normalizedActors[] = $this->normalizePerson($actor);
         }
 

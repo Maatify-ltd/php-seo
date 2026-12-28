@@ -15,6 +15,9 @@ use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
  */
 final class RobotsGroupComparison
 {
+    /** The name that sets a rule for AI training instead of naming a crawler. */
+    private const AI_TRAINING = '__usage_ai-training';
+
     /** Keeps the comparison of a large file to a few seconds at most. */
     private const MAX_STEPS = 1_500_000;
 
@@ -70,7 +73,8 @@ final class RobotsGroupComparison
         $results = [];
         $resultKeys = [];
         foreach ($blocked === [] && !$this->isTooLong() ? [] : $this->crawlers as $crawler) {
-            if (preg_match('/\A[-A-Za-z_]+\z/', $crawler['name']) !== 1) {
+            // This name sets a rule for AI training, and is not a crawler.
+            if (preg_match('/\A[-A-Za-z_]+\z/', $crawler['name']) !== 1 || strcasecmp($crawler['name'], self::AI_TRAINING) === 0) {
                 continue;
             }
 

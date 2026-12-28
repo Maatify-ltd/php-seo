@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Social\ValueObject;
 
 use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\ImageSize;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** An `og:video` file and its optional properties. */
@@ -13,7 +14,7 @@ final readonly class SocialVideo
     public string $url;
     public ?string $secureUrl;
 
-    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
+    /** @throws SeoInvalidArgumentException When a URL is not a valid absolute HTTP or HTTPS URL, or the width or height is below 1. */
     public function __construct(
         string $url,
         ?string $secureUrl = null,
@@ -24,5 +25,7 @@ final readonly class SocialVideo
     ) {
         $this->url = HttpUrlValidator::requireValidOrBlank($url, 'video');
         $this->secureUrl = HttpUrlValidator::requireValidOrBlank($secureUrl, 'video secureUrl');
+        ImageSize::requirePositive($width, 'video width');
+        ImageSize::requirePositive($height, 'video height');
     }
 }

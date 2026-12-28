@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\Builder\Concerns;
 
 use Maatify\Seo\Common\Service\JsonDepth;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
@@ -118,6 +119,28 @@ trait HasTypedValueNormalization
     }
 
     /**
+     * PHP checks only that a list is an array, so its values are checked here.
+     *
+     * @param array<array-key, mixed> $items
+     * @return list<string|array<string, mixed>|JsonLdBuilderInterface>
+     * @throws SeoInvalidArgumentException When a value is not text, an array, or a builder.
+     */
+    private function requireItems(array $items, string $property): array
+    {
+        $checked = [];
+        foreach ($items as $item) {
+            if (!is_string($item) && !is_array($item) && !$item instanceof JsonLdBuilderInterface) {
+                throw SeoInvalidArgumentException::invalidValue($property, 'Expected a list of strings, arrays, and builders, ' . get_debug_type($item) . ' given.');
+            }
+
+            /** @var string|array<string, mixed>|JsonLdBuilderInterface $item */
+            $checked[] = $item;
+        }
+
+        return $checked;
+    }
+
+    /**
      * Returns everything that a property holds now as a list, so that a new value can be added to it.
      *
      * @return list<mixed>
@@ -128,6 +151,9 @@ trait HasTypedValueNormalization
         if (!is_array($current)) {
             return $current === null ? [] : [$current];
         }
+        if (array_is_list($current)) {
+            return $current;
+        }
 
         // A string key means that the array is one node.
         return array_filter(array_keys($current), is_string(...)) === [] ? array_values($current) : [$current];
@@ -135,7 +161,17 @@ trait HasTypedValueNormalization
 
     private function appendValue(string $key, mixed $value): static
     {
-        return $this->set($key, [...$this->existingValues($key), $value]);
+        $current = $this->schema[$key] ?? null;
+        if (!is_array($current) || !array_is_list($current)) {
+            return $this->set($key, [...$this->existingValues($key), $value]);
+        }
+
+        // With no second copy of the list, PHP adds to it in place, so a long list stays fast. The key keeps its place.
+        $this->schema[$key] = null;
+        $current[] = $value;
+        $this->schema[$key] = $current;
+
+        return $this;
     }
 
     /**

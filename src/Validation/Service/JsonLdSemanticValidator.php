@@ -354,6 +354,11 @@ final class JsonLdSemanticValidator
             }
 
             if (!self::hasValidType($value)) {
+                // A node in place of text or a number is wrong whatever its type is.
+                if (!array_key_exists('@type', $value) && array_keys($value) !== ['@id'] && !self::containsNodeType($allowedTypes)) {
+                    self::invalidProperty($issues, $field, 'JSON-LD property expects a scalar value.');
+                }
+
                 return;
             }
 

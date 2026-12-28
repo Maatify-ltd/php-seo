@@ -63,7 +63,7 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
     {
         /** @var list<array<string, mixed>|JsonLdBuilderInterface> $normalizedTracks */
         $normalizedTracks = [];
-        foreach ($tracks as $track) {
+        foreach ($this->requireItems($tracks, 'track') as $track) {
             $normalizedTracks[] = $this->normalizeTrack($track);
         }
 

@@ -27,7 +27,8 @@ migration.
 | `canonical('/about')` was written in the page | It throws, because a canonical URL must be absolute | Pass an absolute URL, or join the base URL and the path with `CanonicalUrlBuilder` |
 | `openGraphImage('/a.jpg')`, `openGraphUrl('/about')`, and `twitterImage('/a.jpg')` were written in the page. `OpenGraphBuilder`, `TwitterCardBuilder`, `SocialImage`, `SocialVideo`, and `SocialAudio` did the same | They throw `SeoInvalidArgumentException`, because apps need a full URL. A blank value still leaves out the tag of `FluentSeoBuilder` | Pass an absolute HTTP or HTTPS URL |
 | `MetaGeneratorService` wrote a `canonicalUrl` such as `/about`, and any text from `HostUrlGeneratorInterface` | It throws `SeoInvalidArgumentException` for a URL that is not an absolute HTTP or HTTPS URL. It removes spaces around the URL of the generator, and a blank one gives `null` | Return the full URL from `generateEntityUrl()`, and encode the slug with `rawurlencode()` |
-| `CanonicalUrlBuilder` with the base `https://example.com/` gave `https://example.com`, and it put a path after the query of the base URL | It keeps the slash, and puts the path before the query | Compare your canonical URLs, also those of presets with `canonicalBaseUrl` |
+| `CanonicalUrlBuilder` without a path removed the slash at the end of the base URL, so `https://example.com/en/` gave `https://example.com/en`, and it put a path after the query of the base URL | It keeps the slash, and puts the path before the query | Compare your canonical URLs, also those of presets with `canonicalBaseUrl` |
+| `SocialImage` and `SocialVideo` accepted a width or height below 1. `setProductCustomLabels()` accepted more than 5 labels | They throw `SeoInvalidArgumentException` | Pass the real size, and at most 5 labels |
 | `SeoMetaValidator` did not check whether Yandex and Seznam follow the rules in `crawlerRobots` | It reports `yandex_robots_conflict` and `seznambot_rule_unsupported` as warnings, which lower the score | See [what they follow](usage/regional-search-engines.md) |
 | `title()` and `robots()` accepted a text of spaces only, and the page had no such tag, or a blank one for non-breaking spaces | They throw | Pass a real title. Do not call `robots()` to get the default |
 | The JSON of `MetaTagsDTO` had 13 keys, and the JSON of a page payload or preset had no language links | `MetaTagsDTO` has twelve more keys, such as `open_graph_site_name`. The payload and preset have `hreflang_links` | Change code that compares or stores the whole JSON |
@@ -37,7 +38,7 @@ migration.
 
 | Before | Now | What to do |
 | --- | --- | --- |
-| A product preset wrote only the first image of the product as `og:image` | It writes all of them, each once, with the sharing image first | Usually nothing. For one shared image, pass only one in the `image` key, which also leaves the others out of the `Product` schema |
+| A product preset wrote only the `imageUrl` option as `og:image`, and not the images of the product | It writes all of them, each once, with the sharing image first | Usually nothing. For one shared image, pass only one in the `image` key, which also leaves the others out of the `Product` schema |
 | A product page had no `og:brand`, `og:availability`, `og:price:standard_amount`, `og:price:start_date`, or `og:price:end_date` | It has them for Pinterest, when the data is there. `OpenGraphBuilder` writes them too | Remove these tags from your template if you write them there |
 | An unknown option, such as `canonical`, was ignored | It throws and lists the options | Use the correct name, such as `canonicalUrl` |
 | A price such as `19,99 $`, a wrong currency or date, or a relative image URL was written | It throws | Pass `19.99`, `EUR`, an ISO 8601 date, and an absolute URL |
@@ -47,7 +48,7 @@ migration.
 | An article had its dates and section only in the JSON-LD | It also has `article:published_time`, `article:modified_time`, and `article:section` | Remove your own copies of these tags |
 | A product had its brand, price, availability, and condition only in the JSON-LD | It also has `product:*` and `og:price:*` tags, such as `product:price:amount` | Remove your own copies of these tags |
 | The `condition` of an offer in `offerLanding()` was ignored | It is written as `itemCondition` | Check that it is correct |
-| The image of a product or article was only in the JSON-LD | It is also the sharing image of the page | Set `imageUrl` to use another image |
+| The image of a product or article was only in the JSON-LD | It is also the sharing image of the page | Set `imageUrl` to use another image. A product keeps its other images after it |
 | `gtin`, `mpn`, and `aggregateRating` of a product were ignored | They are written, and an empty value, a blank value, or a value of a wrong type throws. A `gtin` must be a string | Check that these values are correct. Pass `(string) $gtin`, or `null` when there is no value |
 | `salePrice`, `salePriceStart`, `salePriceEnd`, `itemGroupId`, `googleProductCategory`, `gender`, `isbn`, `customLabels`, and `facebookCondition` in the data of a product were ignored | They are written, and `salePrice` becomes the price of the offer in the JSON-LD. A value of a wrong type, a `salePrice` that is not lower than `price`, or a sale date without a time and an offset throws. `gender`, `isbn`, `customLabels`, `facebookCondition`, and `googleProductCategory` are checked only on a page with the product tags. `gtin` and `mpn` are also written as `product:gtin` and `product:mfr_part_no` | If your records have these names, check their values, or remove the keys. An ID must be a string |
 | A title, or a value such as `sku` or `brand`, that holds only spaces, also non-breaking ones, was written or left out | It throws | Leave the key out when the value is blank |
@@ -103,10 +104,11 @@ migration.
 | A page with a wrong price, date, robots rule, or relative image could get a score of 100 | The problem is reported, and the score is lower | Fix the page. Check the limits that you set in CI |
 | A page of `FluentSeoBuilder` without social values had no social issues | A missing image or description is reported | Add an image and a description |
 | An SVG sharing image, a very small one, or an unknown `twitter:card` had no issue | Each one is a warning, and the score is lower | Use a JPG or PNG image of 1200 x 630 pixels, and a known card |
+| A nested JSON-LD node without `@type` was an error | It is a warning, because Google shows some without it. A page can now be valid with one | Add the type. A schema of its own without `@type` is still an error |
 | Validating a `SeoHeadHtmlDTO` reported a missing title | It throws, because the object holds only HTML | Pass the builder, preset result, or payload |
 
 The validators of Google, hreflang, and robots rules also report more problems
-than before. The [changelog](../../CHANGELOG.md) names each new code.
+than before. The [changelog](../../CHANGELOG.md) names the new codes.
 
 ## Google transports
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\DTO;
 
+use Maatify\Seo\Common\Service\ReadableText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** One issue of the page metadata: its code, severity, message, and field. */
@@ -13,12 +14,19 @@ final readonly class SeoValidationIssueDTO implements \JsonSerializable
     public const SEVERITY_WARNING = 'warning';
     public const SEVERITY_INFO = 'info';
 
+    public string $message;
+    public ?string $field;
+
+    /** Text of the page can be in the message and field. Bytes that are not UTF-8 are percent-encoded there, because they would break a JSON report. */
     public function __construct(
         public string $code,
         public string $severity,
-        public string $message,
-        public ?string $field = null,
+        string $message,
+        ?string $field = null,
     ) {
+        $this->message = ReadableText::from($message);
+        $this->field = $field === null ? null : ReadableText::from($field);
+
         if ($this->code === '') {
             throw SeoInvalidArgumentException::emptyField('code');
         }

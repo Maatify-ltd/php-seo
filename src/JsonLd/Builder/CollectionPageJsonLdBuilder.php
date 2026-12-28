@@ -68,7 +68,7 @@ final class CollectionPageJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $hasPart */
     public function setHasPart(array $hasPart): static
     {
-        return $this->set('hasPart', array_map(fn(string|array|JsonLdBuilderInterface $part): array|JsonLdBuilderInterface => $this->normalizeTypedValue($part, 'WebPage', 'url'), array_values($hasPart)));
+        return $this->set('hasPart', array_map(fn(string|array|JsonLdBuilderInterface $part): array|JsonLdBuilderInterface => $this->normalizeTypedValue($part, 'WebPage', 'url'), $this->requireItems($hasPart, 'hasPart')));
     }
 
     /** @param string|array<string, mixed>|JsonLdBuilderInterface $part */

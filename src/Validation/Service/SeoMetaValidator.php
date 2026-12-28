@@ -539,11 +539,11 @@ final class SeoMetaValidator
      * @param list<SeoValidationIssueDTO> $issues
      * @param array<array-key, mixed> $node
      */
-    private static function validateJsonLdNode(array &$issues, array $node, string $field): void
+    private static function validateJsonLdNode(array &$issues, array $node, string $field, bool $isNested = false): void
     {
         $hasValidType = array_key_exists('@type', $node) && self::isValidJsonLdType($node['@type']);
         if (!array_key_exists('@type', $node)) {
-            $issues[] = self::issue('json_ld_missing_type', 'error', 'JSON-LD nodes should include a non-empty @type.', $field . '.@type');
+            $issues[] = self::missingJsonLdType($field, $isNested);
         } elseif (!self::isValidJsonLdType($node['@type'])) {
             $issues[] = self::issue('json_ld_invalid_type', 'error', 'JSON-LD @type should be a non-empty string or a non-empty numeric list of non-empty strings.', $field . '.@type');
         }
@@ -592,7 +592,7 @@ final class SeoMetaValidator
     private static function validateJsonLdNestedValue(array &$issues, mixed $value, string $field): void
     {
         if (self::isNumberedObject($value)) {
-            $issues[] = self::issue('json_ld_missing_type', 'error', 'JSON-LD nodes should include a non-empty @type.', $field . '.@type');
+            $issues[] = self::missingJsonLdType($field, true);
             return;
         }
 
@@ -641,7 +641,7 @@ final class SeoMetaValidator
             return;
         }
 
-        self::validateJsonLdNode($issues, $value, $field);
+        self::validateJsonLdNode($issues, $value, $field, true);
     }
 
     /**
@@ -808,6 +808,14 @@ final class SeoMetaValidator
         }
 
         return true;
+    }
+
+    /** Google shows some nested nodes without a type in its own examples, so only a node of its own must have one. */
+    private static function missingJsonLdType(string $field, bool $isNested): SeoValidationIssueDTO
+    {
+        return $isNested
+            ? self::issue('json_ld_missing_type', 'warning', 'This JSON-LD node has no @type. Google accepts this only in some places, so add the type.', $field . '.@type')
+            : self::issue('json_ld_missing_type', 'error', 'JSON-LD nodes should include a non-empty @type.', $field . '.@type');
     }
 
     private static function issue(string $code, string $severity, string $message, ?string $field): SeoValidationIssueDTO

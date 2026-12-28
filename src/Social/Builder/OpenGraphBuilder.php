@@ -116,7 +116,7 @@ final class OpenGraphBuilder
     /** @param list<string> $locales other locales the page is available in, such as `fr_FR` */
     public function setAlternateLocales(array $locales): static
     {
-        $this->alternateLocales = $locales;
+        $this->alternateLocales = self::textList($locales, 'alternate locales');
 
         return $this;
     }
@@ -178,7 +178,7 @@ final class OpenGraphBuilder
         $this->images = [];
 
         foreach ($images as $image) {
-            $this->images[] = $this->normalizeImage($image);
+            $this->images[] = $this->normalizeImage(self::imageOf($image));
         }
 
         return $this;
@@ -211,7 +211,7 @@ final class OpenGraphBuilder
     /** @param list<string> $profileUrls URLs of the authors' `profile` pages, not their names */
     public function setArticleAuthors(array $profileUrls): static
     {
-        $this->articleAuthors = $profileUrls;
+        $this->articleAuthors = self::textList($profileUrls, 'article authors');
 
         return $this;
     }
@@ -226,7 +226,7 @@ final class OpenGraphBuilder
     /** @param list<string> $tags */
     public function setArticleTags(array $tags): static
     {
-        $this->articleTags = $tags;
+        $this->articleTags = self::textList($tags, 'article tags');
 
         return $this;
     }
@@ -330,6 +330,10 @@ final class OpenGraphBuilder
     /** @param list<string> $labels texts for your ads, such as `Summer sale`, at most five of 100 characters each; visitors can read them in the page */
     public function setProductCustomLabels(array $labels): static
     {
+        $labels = self::textList($labels, 'product custom labels');
+        if (count($labels) > 5) {
+            throw SeoInvalidArgumentException::invalidValue('product custom labels', 'Expected at most 5 labels.');
+        }
         $this->productCustomLabels = $labels;
 
         return $this;
@@ -426,6 +430,34 @@ final class OpenGraphBuilder
             $this->addTagWhenPresent($collection, 'og:video:height', $video->height === null ? null : (string) $video->height);
             $this->addTagWhenPresent($collection, 'og:video:alt', $video->alt);
         }
+    }
+
+    private static function imageOf(mixed $image): string|SocialImage
+    {
+        if (!is_string($image) && !$image instanceof SocialImage) {
+            throw SeoInvalidArgumentException::invalidValue('images', 'Expected a list of URLs and SocialImage objects, ' . get_debug_type($image) . ' given.');
+        }
+
+        return $image;
+    }
+
+    /**
+     * PHP checks only that a list is an array, so its values are checked here.
+     *
+     * @param array<array-key, mixed> $values
+     * @return list<string>
+     */
+    private static function textList(array $values, string $field): array
+    {
+        $texts = [];
+        foreach ($values as $value) {
+            if (!is_string($value)) {
+                throw SeoInvalidArgumentException::invalidValue($field, 'Expected a list of strings, ' . get_debug_type($value) . ' given.');
+            }
+            $texts[] = $value;
+        }
+
+        return $texts;
     }
 
     private function addArticleTags(SocialMetaCollection $collection): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds a Dataset, with its downloads, license, and coverage. */
@@ -74,11 +75,12 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
             return $this->set('distribution', $this->normalizeTypedValues($distributionObject, 'DataDownload'));
         }
 
-        /** @var list<array<string, mixed>|JsonLdBuilderInterface> $distributionList */
-        $distributionList = $distribution;
         /** @var list<array<string, mixed>|JsonLdBuilderInterface> $normalizedDistribution */
         $normalizedDistribution = [];
-        foreach ($distributionList as $distributionItem) {
+        foreach ($this->requireItems($distribution, 'distribution') as $distributionItem) {
+            if (is_string($distributionItem)) {
+                throw SeoInvalidArgumentException::invalidValue('distribution', 'Expected a list of arrays and builders, string given.');
+            }
             $normalizedDistribution[] = $this->normalizeDistribution($distributionItem);
         }
 
