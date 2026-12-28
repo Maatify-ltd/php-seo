@@ -96,7 +96,7 @@ echo (new OpenGraphBuilder())
 ```
 
 `og:brand` and `og:availability` are for [Pinterest](pinterest.md). Facebook builds a catalog only from pages that use its Meta Pixel, which this package does not write. It also requires the
-title, description, URL, and image tags. The builder writes the values as you pass them. The availability is one of `in stock`, `out of stock`, `preorder`,
+title, description, URL, and image tags. The builder writes the values as you pass them, but refuses a wrong GTIN or ISBN. The availability is one of `in stock`, `out of stock`, `preorder`,
 `available for order`, and `discontinued`. `setFacebookAppId()` is only for
 [Facebook Insights](https://developers.facebook.com/docs/sharing/webmasters). See [what was tested with Facebook](facebook.md#check-the-result).
 

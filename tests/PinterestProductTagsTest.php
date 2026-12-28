@@ -77,7 +77,8 @@ foreach (['4006381333931' => 'og:ean', '96385074' => 'og:ean', '012345678905' =>
 }
 pinterestAssertSame('an ISBN before a GTIN', ['product:gtin=4006381333931', 'product:isbn=9783161484100', 'og:isbn=9783161484100'], pinterestTags(['gtin' => '4006381333931', 'isbn' => '978-3-16-148410-0']));
 
-foreach (['123', '4006381333930', '012345678906', '96385075', '400638133393', "4006381333931\n", ''] as $gtin) {
+// Numbers of 9 to 11 digits have a correct last digit here, but no GTIN has that length.
+foreach (['123', '123456784', '1234567895', '12345678905', '4006381333930', '012345678906', '96385075', '400638133393', "4006381333931\n", ''] as $gtin) {
     if ($gtin !== '') {
         pinterestAssertSame('no tag for a wrong GTIN ' . $gtin, [], pinterestTags(['gtin' => $gtin]));
     }
