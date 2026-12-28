@@ -20,4 +20,25 @@ final class ListKeys
     {
         return array_filter(array_keys($value), is_string(...)) === [] ? array_values($value) : $value;
     }
+
+    /**
+     * Does the same for the arrays inside the value. An array with too many levels for JSON stays as given, because
+     * json_encode() reports it.
+     *
+     * @param array<array-key, mixed> $value
+     * @return array<array-key, mixed>
+     */
+    public static function reindexAll(array $value): array
+    {
+        return JsonDepth::isTooDeep($value) ? $value : self::reindexLevels($value);
+    }
+
+    /**
+     * @param array<array-key, mixed> $value
+     * @return array<array-key, mixed>
+     */
+    private static function reindexLevels(array $value): array
+    {
+        return array_map(static fn(mixed $item): mixed => is_array($item) ? self::reindexLevels($item) : $item, self::reindex($value));
+    }
 }

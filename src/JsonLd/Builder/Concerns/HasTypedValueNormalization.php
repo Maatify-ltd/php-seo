@@ -27,6 +27,8 @@ trait HasTypedValueNormalization
     {
         $value = is_array($value) ? $this->reindexList($value) : $value;
         if (is_array($value) && $value !== [] && array_is_list($value)) {
+            $this->refuseEmptyItems($value, $type);
+
             return array_map(function (mixed $item) use ($type, $stringKey): mixed {
                 if (is_string($item)) {
                     return $this->normalizeTypedValue($item, $type, $stringKey);
@@ -59,6 +61,8 @@ trait HasTypedValueNormalization
 
         $value = is_array($value) ? $this->reindexList($value) : $value;
         if (is_array($value) && $value !== [] && array_is_list($value)) {
+            $this->refuseEmptyItems($value, $type);
+
             return array_map(function (mixed $item) use ($type): mixed {
                 if (!is_array($item)) {
                     return $item;
@@ -122,7 +126,23 @@ trait HasTypedValueNormalization
     }
 
     /**
-     * PHP checks only that a list is an array, so its values are checked here.
+     * Refuses null and booleans in a list, because no entity, text, or number has such a value.
+     *
+     * @param list<mixed> $items
+     * @throws SeoInvalidArgumentException When a value is null or a boolean.
+     */
+    private function refuseEmptyItems(array $items, string $type): void
+    {
+        foreach ($items as $item) {
+            if ($item === null || is_bool($item)) {
+                throw SeoInvalidArgumentException::invalidValue($type, 'Expected a list of strings, arrays, and builders, ' . get_debug_type($item) . ' given.');
+            }
+        }
+    }
+
+    /**
+     * PHP checks only that a list is an array, so its values are checked here. An array with a string key is one node, so
+     * it becomes a list with that node.
      *
      * @param array<array-key, mixed> $items
      * @return list<string|array<string, mixed>|JsonLdBuilderInterface>
@@ -131,7 +151,7 @@ trait HasTypedValueNormalization
     private function requireItems(array $items, string $property): array
     {
         $checked = [];
-        foreach ($items as $item) {
+        foreach (array_is_list($this->reindexList($items)) ? $items : [$items] as $item) {
             if (!is_string($item) && !is_array($item) && !$item instanceof JsonLdBuilderInterface) {
                 throw SeoInvalidArgumentException::invalidValue($property, 'Expected a list of strings, arrays, and builders, ' . get_debug_type($item) . ' given.');
             }

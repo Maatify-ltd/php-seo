@@ -66,9 +66,10 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('color', $color);
     }
 
-    public function setSize(string $size): static
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $size text such as `XL`, or a `SizeSpecification` */
+    public function setSize(string|array|JsonLdBuilderInterface $size): static
     {
-        return $this->set('size', $size);
+        return $this->set('size', $this->typeNodesAndKeepText($size, 'SizeSpecification'));
     }
 
     public function setMaterial(string $material): static
@@ -99,10 +100,10 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('brand', $this->normalizeTypedValues(is_string($brand) ? ['@type' => 'Brand', 'name' => $brand] : $brand, 'Brand'));
     }
 
-    /** @param string|array<int, string>|JsonLdBuilderInterface $image */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
-        return $this->set('image', $image);
+        return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
 
     /**

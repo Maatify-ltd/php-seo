@@ -106,9 +106,10 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
-    public function setLogo(string $logo): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $logo the URL, or an `ImageObject` */
+    public function setLogo(string|array|JsonLdBuilderInterface $logo): static
     {
-        return $this->set('logo', $logo);
+        return $this->set('logo', $this->typeNodesAndKeepText($logo, 'ImageObject'));
     }
 
     public function setDescription(string $description): static
@@ -170,7 +171,8 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
             $address['addressCountry'] = $addressCountry;
         }
 
-        return $this->setAddress($address);
+        // An address without a value says nothing.
+        return count($address) === 1 ? $this->remove('address') : $this->setAddress($address);
     }
 
     /** @param string|array<int, string> $alternateName */

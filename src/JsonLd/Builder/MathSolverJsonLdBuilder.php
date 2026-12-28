@@ -76,7 +76,7 @@ final class MathSolverJsonLdBuilder extends AbstractJsonLdBuilder
             'mathExpression-input' => 'required name=' . $expressionParameter,
         ];
         if ($eduQuestionType !== null) {
-            $action['eduQuestionType'] = is_array($eduQuestionType) ? $this->reindexList($eduQuestionType) : $eduQuestionType;
+            $action['eduQuestionType'] = is_array($eduQuestionType) ? $this->reindexList($this->requireTexts($eduQuestionType, 'eduQuestionType')) : $eduQuestionType;
         }
 
         return $this->appendValue('potentialAction', $action);

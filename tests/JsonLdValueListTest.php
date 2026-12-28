@@ -107,7 +107,7 @@ foreach (['@set', '@list'] as $keyword) {
         'one node, with @index' => [[$keyword => ['name' => 'A'], '@index' => 'i'], [$keyword => ['name' => 'A', '@type' => 'Place'], '@index' => 'i']],
         'a filtered list' => [[$keyword => [2 => ['name' => 'A']]], [$keyword => [['name' => 'A', '@type' => 'Place']]]],
         'a container in a container' => [[$keyword => [['@list' => [['name' => 'A']]]]], [$keyword => [['@list' => [['name' => 'A', '@type' => 'Place']]]]]],
-        'a list in a list' => [[$keyword => [[['name' => 'A']], ['text'], [2 => 'text']]], [$keyword => [[['name' => 'A']], ['text'], [2 => 'text']]]],
+        'a list in a list' => [[$keyword => [[['name' => 'A']], ['text'], [2 => 'text']]], [$keyword => [[['name' => 'A']], ['text'], ['text']]]],
         'an empty container' => [[$keyword => []], [$keyword => []]],
         'another key beside the keyword' => [[$keyword => [['name' => 'A']], 'name' => 'x'], [$keyword => [['name' => 'A']], 'name' => 'x']],
     ] as $case => [$given, $expected]) {

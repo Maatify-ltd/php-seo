@@ -56,10 +56,10 @@ final class VacationRentalJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('additionalType', $additionalType);
     }
 
-    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
-        return $this->set('image', $image);
+        return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
 
     /** @param string|array<string, mixed>|JsonLdBuilderInterface $brand */

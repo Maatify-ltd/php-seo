@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\Mapper;
 
 use Maatify\Seo\Common\Service\ListKeys;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
@@ -13,6 +14,7 @@ final readonly class JsonLdScriptRenderer
 {
     /**
      * @param mixed $schemas a builder, a schema DTO, a schema array, or a list of them
+     * @throws SeoInvalidArgumentException when a value is not a schema. Null and an empty array write nothing.
      * @throws JsonLdBuildException when a schema holds a value that JSON cannot represent, such as text that is not valid UTF-8
      */
     public function render(mixed $schemas): string
@@ -38,57 +40,28 @@ final readonly class JsonLdScriptRenderer
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return list<array<array-key, mixed>>
      */
     private function normalizeSchemas(mixed $schemas): array
     {
-        if ($schemas === null) {
-            return [];
-        }
-
-        if ($schemas instanceof \JsonSerializable) {
-            $serialized = $schemas->jsonSerialize();
-            if (is_array($serialized)) {
-                /** @var array<string, mixed> $serialized */
-                return [$serialized];
-            }
-            return [];
-        }
-
-        if ($schemas instanceof JsonLdBuilderInterface) {
-            return [$schemas->toArray()];
-        }
-
-        if (!is_array($schemas) || $schemas === []) {
-            return [];
-        }
-
-        $schemas = ListKeys::reindex($schemas);
-        if (!$this->isList($schemas)) {
-            /** @var array<string, mixed> $schemas */
-            return [$schemas];
-        }
-
+        $isList = is_array($schemas) && array_is_list(ListKeys::reindex($schemas));
         $normalized = [];
-        foreach ($schemas as $schema) {
-            if ($schema instanceof \JsonSerializable) {
-                $schema = $schema->jsonSerialize();
-            } elseif ($schema instanceof JsonLdBuilderInterface) {
-                $schema = $schema->toArray();
+        foreach ($isList ? $schemas : [$schemas] as $schema) {
+            $value = match (true) {
+                $schema instanceof \JsonSerializable => $schema->jsonSerialize(),
+                $schema instanceof JsonLdBuilderInterface => $schema->toArray(),
+                default => $schema,
+            };
+            if ($value === null) {
+                continue;
+            }
+            if (!is_array($value)) {
+                throw SeoInvalidArgumentException::invalidValue('schemas', 'Expected builders, schema DTOs, and arrays, ' . get_debug_type($schema) . ' given.');
             }
 
-            if (is_array($schema)) {
-                /** @var array<string, mixed> $schema */
-                $normalized[] = $schema;
-            }
+            $normalized[] = ListKeys::reindexAll($value);
         }
 
         return $normalized;
-    }
-
-    /** @param array<mixed> $value */
-    private function isList(array $value): bool
-    {
-        return array_is_list($value);
     }
 }

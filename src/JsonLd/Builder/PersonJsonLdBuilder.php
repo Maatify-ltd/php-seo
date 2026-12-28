@@ -29,10 +29,10 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
-    /** @param string|array<int, string>|JsonLdBuilderInterface $image */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
-        return $this->set('image', $image);
+        return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
 
     public function setDescription(string $description): static
@@ -103,7 +103,8 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
             $address['addressCountry'] = $addressCountry;
         }
 
-        return $this->setAddress($address);
+        // An address without a value says nothing.
+        return count($address) === 1 ? $this->remove('address') : $this->setAddress($address);
     }
 
     /** @param string|array<int, string> $alternateName */

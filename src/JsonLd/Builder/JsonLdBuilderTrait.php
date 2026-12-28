@@ -122,7 +122,7 @@ trait JsonLdBuilderTrait
         }
 
         if (is_array($node)) {
-            $resolved = $node;
+            $resolved = $this->reindexList($node);
 
             foreach ($resolved as $key => $value) {
                 $resolved[$key] = $this->resolveNode($value);

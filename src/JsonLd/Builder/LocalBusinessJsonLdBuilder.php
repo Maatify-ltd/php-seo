@@ -27,14 +27,15 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('url', $url);
     }
-    public function setLogo(string $logo): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $logo the URL, or an `ImageObject` */
+    public function setLogo(string|array|JsonLdBuilderInterface $logo): static
     {
-        return $this->set('logo', $logo);
+        return $this->set('logo', $this->typeNodesAndKeepText($logo, 'ImageObject'));
     }
-    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
-        return $this->set('image', $image);
+        return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
     public function setDescription(string $description): static
     {
@@ -80,7 +81,8 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
             $address['addressCountry'] = $addressCountry;
         }
 
-        return $this->setAddress($address);
+        // An address without a value says nothing.
+        return count($address) === 1 ? $this->remove('address') : $this->setAddress($address);
     }
 
     public function setGeo(float|string $latitude, float|string $longitude): static

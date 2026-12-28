@@ -60,4 +60,10 @@ final class CourseJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review */
+    public function setReview(array|JsonLdBuilderInterface $review): static
+    {
+        return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
+    }
 }

@@ -66,6 +66,9 @@ migration.
 | An unknown article or organization type became `Article` or `Organization` | It throws | Use a supported type, or `set('@type', ...)` |
 | The contact page and search page builders wrote `contactPoint`, `itemListElement`, and `query` | They write these values under `mainEntity` | Change code that reads the old keys |
 | `setItemReviewed('Mug')` of a review wrote a text | It writes a `Thing` with this name | Change code that reads the text |
+| A list with string keys, such as `['first' => 'Mix']` for `setRecipeInstructions()`, was read as a list | It is read as one node | Use `array_values()` |
+| `null` or a boolean in a list of nodes or images was written | It throws | Filter the list first |
+| `JsonLdScriptRenderer` wrote nothing for an object that it cannot read | It throws | Pass a builder, a schema DTO, or an array |
 | `BreadcrumbItemDTO::$url` was always a string | It can be `null` for the last item | Handle `null` |
 
 ## Redirects and SEO overrides

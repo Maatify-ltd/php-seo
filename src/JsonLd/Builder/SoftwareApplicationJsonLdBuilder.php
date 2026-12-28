@@ -64,10 +64,10 @@ final class SoftwareApplicationJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('downloadUrl', $downloadUrl);
     }
-    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $screenshot */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $screenshot */
     public function setScreenshot(string|array|JsonLdBuilderInterface $screenshot): static
     {
-        return $this->set('screenshot', $screenshot);
+        return $this->set('screenshot', $this->typeNodesAndKeepText($screenshot, 'ImageObject'));
     }
 
     /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review */

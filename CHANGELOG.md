@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+- **Changed (breaking):** A JSON-LD setter for a list, such as `setRecipeInstructions()`, `setActors()`, or the `setMainEntity()` of an FAQ page, now reads an array with a string key as one node. It previously made one item of each property. A list of your own with string keys needs `array_values()`.
+- **Fixed:** Images, screenshots, a how-to cost, and a dataset license that are arrays now get the default `@type`, and a text `acceptedAnswer` in an FAQ question becomes an `Answer`.
+- **Changed (breaking):** JSON-LD setters for nodes and images now throw `SeoInvalidArgumentException` for `null` or a boolean in a list. `setPostalAddress()` without a value now removes the address, and previously wrote one with only a type.
+- **Changed (breaking):** `JsonLdScriptRenderer::render()` now throws `SeoInvalidArgumentException` for a value that is not a schema, such as an `stdClass` object. It previously wrote nothing. `null` and an empty array still write nothing.
+- **Fixed:** Gaps in the keys of a list no longer turn it into a JSON object at any level of a JSON-LD schema. Before, only the first level was corrected.
+- **Added:** `BookJsonLdBuilder`, `CourseJsonLdBuilder`, `EventJsonLdBuilder`, and `RecipeJsonLdBuilder` have `setReview()`, and the event builder has `setAggregateRating()`. `ProductJsonLdBuilder::setSize()` accepts a `SizeSpecification`, `setLogo()` of an organization or local business accepts an `ImageObject`, and `RecipeJsonLdBuilder::setRecipeYield()` accepts a number.
 - **Changed (breaking):** Moved every class outside `Maatify\Seo\Exception` from the `Shared`, `Admin`, `Web`, and `Bootstrap` namespaces to capability-based namespaces, without aliases. See the [namespace migration guide](docs/guides/NAMESPACE_MIGRATION.md).
 - **Changed (breaking):** Merged the two `SitemapIndexEntryDTO` classes into `Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO`. A malformed URL now always reports `SeoErrorCode::INVALID_URL`.
 - **Fixed:** Updating a redirect or SEO override with its current values no longer throws `SeoNotFoundException`. `RedirectRepositoryInterface::update()` and `SeoOverrideRepositoryInterface::update()` now document that `false` means no active row has the given ID.

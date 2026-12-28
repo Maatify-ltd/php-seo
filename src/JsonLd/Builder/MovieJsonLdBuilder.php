@@ -27,10 +27,10 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('url', $url);
     }
-    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
-        return $this->set('image', $image);
+        return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
     public function setDescription(string $description): static
     {
@@ -41,7 +41,7 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('director', $this->normalizeTypedValues($director, 'Person'));
     }
-    /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $actors */
+    /** @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $actors a list, or one node */
     public function setActors(array $actors): static
     {
         /** @var list<array<string, mixed>|JsonLdBuilderInterface> $normalizedActors */

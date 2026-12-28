@@ -76,7 +76,7 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * Adds an `ItemList` with these results to the page's `mainEntity`. A second call replaces it.
      *
-     * @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $items
+     * @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $items a list, or one node
      */
     public function setItemListElement(array $items): static
     {
@@ -126,7 +126,7 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
      */
     private function normalizeResult(string|array|JsonLdBuilderInterface $item, int $position, ?string $name = null): array
     {
-        if (is_array($item) && ($item['@type'] ?? null) === 'ListItem') {
+        if (is_array($item) && in_array($item['@type'] ?? null, ['ListItem', ['ListItem']], true)) {
             $item['position'] = $position;
             if ($name !== null && !isset($item['name'])) {
                 $item['name'] = $name;
