@@ -26,6 +26,16 @@ final class MetaRobotsBuilder
     private const PREFIX_MAX_IMAGE_PREVIEW = 'max-image-preview:';
     private const PREFIX_MAX_VIDEO_PREVIEW = 'max-video-preview:';
     private const PREFIX_UNAVAILABLE_AFTER = 'unavailable_after:';
+    private const PREFIX_AI_TRAINING = 'ai-training:';
+    private const PREFIX_AI_GROUNDING = 'ai-grounding:';
+    /** The rules with a value that holds no upper-case letter. A second value replaces the first. */
+    private const VALUE_PREFIXES = [
+        self::PREFIX_MAX_SNIPPET,
+        self::PREFIX_MAX_IMAGE_PREVIEW,
+        self::PREFIX_MAX_VIDEO_PREVIEW,
+        self::PREFIX_AI_TRAINING,
+        self::PREFIX_AI_GROUNDING,
+    ];
 
     /** @var list<string> */
     private array $directives = [];
@@ -65,9 +75,10 @@ final class MetaRobotsBuilder
     }
 
     /**
-     * Preserve the generic noarchive compatibility directive.
+     * Tell search engines not to keep a cached copy of the page.
      *
-     * Google no longer offers the cached-link feature this directive historically controlled.
+     * Google no longer uses this rule. For the AI answers and AI training of Microsoft, `aiGrounding()` and `aiTraining()`
+     * replace it on March 1, 2027.
      */
     public function noArchive(): static
     {
@@ -153,6 +164,40 @@ final class MetaRobotsBuilder
     }
 
     /**
+     * Tell Microsoft whether the page may train generative AI models: `allow`, which is the default, or `disallow`.
+     *
+     * Microsoft reads this rule in a tag with the name `bingbot`, so write it with `toHtml('bingbot')`.
+     *
+     * @throws SeoInvalidArgumentException When $value is not allow or disallow.
+     */
+    public function aiTraining(string $value): static
+    {
+        if (!in_array($value, ['allow', 'disallow'], true)) {
+            throw SeoInvalidArgumentException::invalidValue('ai-training', 'Allowed values are: allow, disallow.');
+        }
+
+        return $this->replacePrefixed(self::PREFIX_AI_TRAINING, self::PREFIX_AI_TRAINING . $value);
+    }
+
+    /**
+     * Tell Microsoft whether AI answers, such as those of Copilot, may use the page.
+     *
+     * `allow` is the default. `disallowextended` allows it in the products of Microsoft, but not in the services that it
+     * sells to others. `disallow` forbids both. Microsoft reads this rule in a tag with the name `bingbot`, so write it
+     * with `toHtml('bingbot')`.
+     *
+     * @throws SeoInvalidArgumentException When $value is not allow, disallowextended, or disallow.
+     */
+    public function aiGrounding(string $value): static
+    {
+        if (!in_array($value, ['allow', 'disallowextended', 'disallow'], true)) {
+            throw SeoInvalidArgumentException::invalidValue('ai-grounding', 'Allowed values are: allow, disallowextended, disallow.');
+        }
+
+        return $this->replacePrefixed(self::PREFIX_AI_GROUNDING, self::PREFIX_AI_GROUNDING . $value);
+    }
+
+    /**
      * Add an arbitrary directive while preserving uniqueness and known exclusivity rules.
      *
      * `none` means `noindex, nofollow`, and `all` means `index, follow`, so each one replaces those four rules.
@@ -162,7 +207,7 @@ final class MetaRobotsBuilder
     public function add(string $directive): static
     {
         $date = [];
-        if (preg_match('/(?:^|,)\s*unavailable_after:/i', $directive, $match, PREG_OFFSET_CAPTURE) === 1) {
+        if (preg_match('/(?:^|,)\s*unavailable_after\s*:/i', $directive, $match, PREG_OFFSET_CAPTURE) === 1) {
             $date = [ltrim(substr($directive, $match[0][1]), ',')];
             $directive = substr($directive, 0, $match[0][1]);
         }
@@ -201,9 +246,10 @@ final class MetaRobotsBuilder
     /** Crawlers read rule names without regard to case. A custom directive stays as given. */
     private function withKnownNameInLowerCase(string $directive): string
     {
-        $lowerCase = strtolower($directive);
-        if (str_starts_with($lowerCase, self::PREFIX_UNAVAILABLE_AFTER)) {
-            return self::PREFIX_UNAVAILABLE_AFTER . substr($directive, strlen(self::PREFIX_UNAVAILABLE_AFTER));
+        // `ai-training : allow` is the same rule as `ai-training:allow`.
+        $lowerCase = strtolower((string) preg_replace('/\A([a-z-]+)\s*:\s*/i', '$1:', $directive));
+        if (preg_match('/\Aunavailable_after\s*:/i', $directive, $match) === 1) {
+            return self::PREFIX_UNAVAILABLE_AFTER . substr($directive, strlen($match[0]));
         }
 
         $isKnown = in_array($lowerCase, [
@@ -219,7 +265,7 @@ final class MetaRobotsBuilder
             self::DIRECTIVE_NOIMAGEINDEX,
             self::DIRECTIVE_NOTRANSLATE,
         ], true);
-        foreach ([self::PREFIX_MAX_SNIPPET, self::PREFIX_MAX_IMAGE_PREVIEW, self::PREFIX_MAX_VIDEO_PREVIEW] as $prefix) {
+        foreach (self::VALUE_PREFIXES as $prefix) {
             $isKnown = $isKnown || str_starts_with($lowerCase, $prefix);
         }
 
@@ -331,7 +377,7 @@ final class MetaRobotsBuilder
 
     private function addUniqueReplacingMatchingPrefix(string $directive): static
     {
-        foreach ([self::PREFIX_MAX_SNIPPET, self::PREFIX_MAX_IMAGE_PREVIEW, self::PREFIX_MAX_VIDEO_PREVIEW, self::PREFIX_UNAVAILABLE_AFTER] as $prefix) {
+        foreach ([...self::VALUE_PREFIXES, self::PREFIX_UNAVAILABLE_AFTER] as $prefix) {
             if (str_starts_with($directive, $prefix)) {
                 return $this->replacePrefixed($prefix, $directive);
             }

@@ -17,6 +17,9 @@ final readonly class MetaTagsHtmlRenderer
         $this->appendTag($tags, '<meta name="description" content="' . $this->escapeAttribute((string) $metaTags->description) . '">', $metaTags->description);
         $this->appendTag($tags, '<link rel="canonical" href="' . $this->escapeAttribute((string) $metaTags->canonicalUrl) . '">', $metaTags->canonicalUrl);
         $this->appendTag($tags, '<meta name="robots" content="' . $this->escapeAttribute($metaTags->robots) . '">', $metaTags->robots);
+        foreach ($metaTags->crawlerRobots as $tag) {
+            $this->appendTag($tags, '<meta name="' . $this->escapeAttribute($tag['name']) . '" content="' . $this->escapeAttribute($tag['content']) . '">', $tag['content']);
+        }
         $this->appendTag($tags, '<link rel="icon" href="' . $this->escapeAttribute((string) $metaTags->faviconUrl) . '">', $metaTags->faviconUrl);
         foreach ($metaTags->siteVerifications as $tag) {
             $this->appendTag($tags, '<meta name="' . $this->escapeAttribute($tag['name']) . '" content="' . $this->escapeAttribute($tag['content']) . '">', $tag['content']);

@@ -140,7 +140,7 @@ an escaped `<meta>` element. It keeps `index`/`noindex` and
 `follow`/`nofollow` mutually exclusive and deduplicates exact directives.
 `add('none')` and `add('all')` replace those four rules, and a later call such as
 `index()` splits them: `add('none')->index()` gives `nofollow, index`.
-`add()` ignores the case of known rules and splits its text at commas. All text
+`add()` ignores the case of known rules and spaces around a colon, and splits its text at commas. All text
 after `unavailable_after:` belongs to its date, so give that rule last.
 `unavailableAfter()` prefixes the supplied string with `unavailable_after:`;
 the builder does not validate or normalize a date format. A separate Google
@@ -168,7 +168,8 @@ executed HTML output is:
 ```
 
 The `content` attribute is `noindex, nofollow, noarchive, max-snippet:50`.
-Google no longer uses `noarchive`, but other search engines may.
+Google no longer uses `noarchive`. Bing does, and also keeps such a page out of the answers of Copilot until March 1, 2027.
+See [the AI rules of Microsoft](bing.md#choose-how-ai-uses-your-pages).
 
 For rules that only one crawler should follow, pass its name. Google reads
 `googlebot` and `googlebot-news`. For example, `->toHtml('googlebot-news')` gives

@@ -112,7 +112,7 @@ other images of a product or those of `openGraphTags()`. In `OpenGraphBuilder`, 
 | A rule that Google does not document | `robots_meta_unknown_rule` / warning |
 | `max-snippet`, `max-video-preview`, or `max-image-preview` without a value that Google accepts | `robots_meta_invalid_value` / warning |
 | Rules that conflict, such as `index` with `noindex`, or two different `max-snippet` values | `robots_meta_conflicting_rules` / warning |
-| A rule that Google does not use, such as `noarchive` | `robots_meta_rule_unused_by_google` / info |
+| A rule that Google does not use, such as `noarchive` or `ai-grounding:disallow` | `robots_meta_rule_unused_by_google` / info |
 | `indexifembedded` without `noindex` | `robots_meta_indexifembedded_without_noindex` / warning |
 | `unavailable_after` without a value | `robots_meta_unavailable_after_missing` / warning |
 

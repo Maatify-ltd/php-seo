@@ -19,6 +19,8 @@ final class GoogleRobotsMetaValidator
     public const KNOWN_RULES = ['all', 'index', 'noindex', 'follow', 'nofollow', 'none', 'nosnippet', 'indexifembedded', 'notranslate', 'noimageindex'];
     /** @internal */
     public const UNUSED_RULES = ['noarchive', 'nocache', 'nositelinkssearchbox'];
+    /** @internal */
+    public const BING_RULES = ['ai-training:allow', 'ai-training:disallow', 'ai-grounding:allow', 'ai-grounding:disallowextended', 'ai-grounding:disallow'];
 
     public function validate(
         RobotsMetaValidationInputDTO $input,
@@ -60,7 +62,7 @@ final class GoogleRobotsMetaValidator
             }
 
             $rule = strtolower($trimmedDirective);
-            if (in_array($rule, self::UNUSED_RULES, true)) {
+            if (in_array($rule, self::UNUSED_RULES, true) || in_array("{$name}:" . strtolower($value), self::BING_RULES, true)) {
                 $diagnostics[] = self::diagnostic('robots_meta_rule_unused_by_google', 'info', "Google does not use the {$rule} rule.");
             } elseif (in_array($rule, self::KNOWN_RULES, true)) {
                 $rules[$rule] = true;
@@ -121,7 +123,7 @@ final class GoogleRobotsMetaValidator
     {
         foreach (array_slice(explode(',', strtolower($unavailableAfter)), 1) as $part) {
             $name = trim(explode(':', $part, 2)[0]);
-            if (in_array($name, [...self::KNOWN_RULES, ...self::UNUSED_RULES, 'max-snippet', 'max-video-preview', 'max-image-preview', 'unavailable_after'], true)) {
+            if (in_array($name, [...self::KNOWN_RULES, ...self::UNUSED_RULES, 'ai-training', 'ai-grounding', 'max-snippet', 'max-video-preview', 'max-image-preview', 'unavailable_after'], true)) {
                 return true;
             }
         }

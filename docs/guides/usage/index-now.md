@@ -56,7 +56,7 @@ echo $result->urlCount;
 ```
 
 All pages of one call must have the same host, and no user name or password in the URL. For more than 10,000 pages, use `array_chunk()` and call it for each part.
-Submit a page only when it changes. The service sends to `api.indexnow.org`, which shares the pages with every search
+Submit a page only when it changes. Bing prefers each change at once over many together. The service sends to `api.indexnow.org`, which shares the pages with every search
 engine that supports IndexNow. To use the address of one search engine, pass it as the second argument of `IndexNowService`.
 
 If the key file is not at the root, pass its URL as the third argument of `submit()`. It then covers only the pages in its

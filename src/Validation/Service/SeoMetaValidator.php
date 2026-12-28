@@ -71,6 +71,16 @@ final class SeoMetaValidator
         }
 
         self::validateRobots($issues, self::value($meta, ['robots']));
+        $crawlerRobots = self::value($meta, ['crawlerRobots', 'crawler_robots']);
+        foreach (is_array($crawlerRobots) ? $crawlerRobots : [] as $crawler => $tag) {
+            // A crawler may have other rules than the general tag, so each tag is checked alone.
+            if (is_string($crawler)) {
+                // The form of the preset option, such as `['bingbot' => 'nosnippet']`.
+                self::validateRobots($issues, $tag, $crawler);
+            } elseif (is_array($tag) && is_string($tag['name'] ?? null)) {
+                self::validateRobots($issues, $tag['content'] ?? null, $tag['name']);
+            }
+        }
         self::validateOpenGraph($issues, $meta);
         self::validateTwitter($issues, $meta);
         self::validateJsonLd($issues, self::value($meta, ['jsonLd', 'json_ld', 'schema', 'schemas']));
@@ -163,8 +173,9 @@ final class SeoMetaValidator
     }
 
     /** @param list<SeoValidationIssueDTO> $issues */
-    private static function validateRobots(array &$issues, mixed $robots): void
+    private static function validateRobots(array &$issues, mixed $robots, ?string $crawler = null): void
     {
+        $field = $crawler === null ? 'robots' : 'crawlerRobots.' . $crawler;
         // The value of `max-image-preview: none` is not a directive, so it stays with its name.
         $text = (string) preg_replace('/(max-[a-z-]+)\s*:\s*/', '$1:', strtolower(implode(',', array_filter(is_array($robots) ? $robots : [$robots], is_string(...)))));
         $directives = preg_split('/[\s,]+/', $text) ?: [];
@@ -176,14 +187,15 @@ final class SeoMetaValidator
         }
 
         if (in_array('index', $directives, true) && in_array('noindex', $directives, true)) {
-            $issues[] = self::issue('robots_index_conflict', 'warning', 'Robots directives include conflicting index values.', 'robots');
+            $issues[] = self::issue('robots_index_conflict', 'warning', 'Robots directives include conflicting index values.', $field);
         }
         if (in_array('follow', $directives, true) && in_array('nofollow', $directives, true)) {
-            $issues[] = self::issue('robots_follow_conflict', 'warning', 'Robots directives include conflicting follow values.', 'robots');
+            $issues[] = self::issue('robots_follow_conflict', 'warning', 'Robots directives include conflicting follow values.', $field);
         }
 
         foreach (self::unknownRobotsDirectives($robots) as $directive) {
-            $issues[] = self::issue('robots_unknown_directive', 'warning', "Google does not document the robots directive [{$directive}]. Check its spelling.", 'robots');
+            $message = $crawler === null ? "Google does not document the robots directive [{$directive}]" : "The package does not know the directive [{$directive}] in the {$crawler} tag";
+            $issues[] = self::issue('robots_unknown_directive', 'warning', $message . '. Check its spelling.', $field);
         }
     }
 
@@ -191,7 +203,8 @@ final class SeoMetaValidator
     private static function unknownRobotsDirectives(mixed $robots): array
     {
         $known = [...GoogleRobotsMetaValidator::KNOWN_RULES, ...GoogleRobotsMetaValidator::UNUSED_RULES, 'max-snippet', 'max-video-preview', 'max-image-preview'];
-        $isKnown = static fn(string $directive): bool => in_array(rtrim(explode(':', strtolower($directive), 2)[0]), $known, true);
+        $isKnown = static fn(string $directive): bool => in_array(rtrim(explode(':', strtolower($directive), 2)[0]), $known, true)
+            || in_array(strtolower($directive), GoogleRobotsMetaValidator::BING_RULES, true);
         $unknown = [];
         foreach (is_array($robots) ? $robots : [$robots] as $entry) {
             foreach (is_string($entry) ? explode(',', $entry) : [] as $directive) {

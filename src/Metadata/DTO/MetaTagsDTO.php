@@ -10,6 +10,7 @@ final readonly class MetaTagsDTO implements \JsonSerializable
     /**
      * @param list<array{name: string, content: string}> $siteVerifications the tags that prove who owns the site
      * @param list<array{name: string, content: string}> $openGraphTags more `property` tags, such as `product:price:amount`; they follow the other Open Graph tags
+     * @param list<array{name: string, content: string}> $crawlerRobots the robots tags that only one crawler follows, such as `bingbot`
      */
     public function __construct(
         public string $title,
@@ -36,6 +37,7 @@ final readonly class MetaTagsDTO implements \JsonSerializable
         public ?int $openGraphImageWidth = null,
         public ?int $openGraphImageHeight = null,
         public array $openGraphTags = [],
+        public array $crawlerRobots = [],
     ) {}
 
     /**
@@ -68,6 +70,7 @@ final readonly class MetaTagsDTO implements \JsonSerializable
             'open_graph_image_width' => $this->openGraphImageWidth,
             'open_graph_image_height' => $this->openGraphImageHeight,
             'open_graph_tags' => $this->openGraphTags,
+            'crawler_robots' => $this->crawlerRobots,
         ];
     }
 }
