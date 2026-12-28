@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Metadata\DTO;
 
-/** The final metadata of one page: title, description, canonical, robots, Open Graph, and Twitter values. */
+/** The final metadata of one page: title, description, canonical, robots, Open Graph, Twitter, and site values. */
 final readonly class MetaTagsDTO implements \JsonSerializable
 {
+    /** @param list<array{name: string, content: string}> $siteVerifications the tags that prove who owns the site */
     public function __construct(
         public string $title,
         public ?string $description,
@@ -27,6 +28,8 @@ final readonly class MetaTagsDTO implements \JsonSerializable
         public ?string $twitterSite = null,
         public ?string $twitterCreator = null,
         public ?string $twitterImageAlt = null,
+        public ?string $faviconUrl = null,
+        public array $siteVerifications = [],
     ) {}
 
     /**
@@ -54,6 +57,8 @@ final readonly class MetaTagsDTO implements \JsonSerializable
             'twitter_site' => $this->twitterSite,
             'twitter_creator' => $this->twitterCreator,
             'twitter_image_alt' => $this->twitterImageAlt,
+            'favicon_url' => $this->faviconUrl,
+            'site_verifications' => $this->siteVerifications,
         ];
     }
 }

@@ -51,6 +51,16 @@ final class WebPageJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('primaryImageOfPage', $this->normalizeTypedValues($image, 'ImageObject', 'url'));
     }
+    /**
+     * Sets the parts that a voice assistant can read aloud, as CSS selectors such as `.headline`. An array with other fields is written as it is.
+     * Google offers this feature as a beta, for English content in the United States.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $speakable
+     */
+    public function setSpeakable(string|array|JsonLdBuilderInterface $speakable): static
+    {
+        return $this->set('speakable', $this->normalizeTypedValues($speakable, 'SpeakableSpecification', 'cssSelector'));
+    }
     public function setDatePublished(string $datePublished): static
     {
         return $this->set('datePublished', $datePublished);

@@ -7,7 +7,7 @@ namespace Maatify\Seo\Metadata\Mapper;
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 
-/** Renders the title, description, canonical, and robots tags. A blank value gives no tag. */
+/** Renders the title, description, canonical, robots, favicon, and site verification tags. A blank value gives no tag. */
 final readonly class MetaTagsHtmlRenderer
 {
     public function render(MetaTagsDTO $metaTags): string
@@ -17,6 +17,10 @@ final readonly class MetaTagsHtmlRenderer
         $this->appendTag($tags, '<meta name="description" content="' . $this->escapeAttribute((string) $metaTags->description) . '">', $metaTags->description);
         $this->appendTag($tags, '<link rel="canonical" href="' . $this->escapeAttribute((string) $metaTags->canonicalUrl) . '">', $metaTags->canonicalUrl);
         $this->appendTag($tags, '<meta name="robots" content="' . $this->escapeAttribute($metaTags->robots) . '">', $metaTags->robots);
+        $this->appendTag($tags, '<link rel="icon" href="' . $this->escapeAttribute((string) $metaTags->faviconUrl) . '">', $metaTags->faviconUrl);
+        foreach ($metaTags->siteVerifications as $tag) {
+            $this->appendTag($tags, '<meta name="' . $this->escapeAttribute($tag['name']) . '" content="' . $this->escapeAttribute($tag['content']) . '">', $tag['content']);
+        }
 
         return implode("\n", $tags);
     }

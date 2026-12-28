@@ -165,6 +165,36 @@ For other rules, pass them to `robots()`, such as `robots('noindex, nofollow')`.
 
 Do not block the page in `robots.txt`: a crawler that cannot open the page never reads its `noindex`.
 
+## Site icon and ownership
+
+`favicon()` writes the icon of the site, and `siteVerification()` writes the tag that proves to a search engine that you
+own the site. Google reads both from the home page:
+
+```php
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+
+echo (new FluentSeoBuilder())
+    ->title('Example Store')
+    ->favicon('/favicon.png')
+    ->siteVerification('google-site-verification', 'your-token')
+    ->withoutSocialDefaults()
+    ->render();
+```
+
+```html
+<title>Example Store</title>
+<meta name="robots" content="index,follow">
+<link rel="icon" href="/favicon.png">
+<meta name="google-site-verification" content="your-token">
+```
+
+Pass only the `content` value of the tag that the search engine gives you, not the whole tag. Other names are
+`msvalidate.01` for Bing and `yandex-verification` for Yandex. Call it again to add the token of another owner.
+
+Google requires a square icon of at least 8x8 pixels, and recommends one larger than 48x48
+([favicon](https://developers.google.com/search/docs/appearance/favicon-in-search)). The package does not check the image.
+The page presets have no option for these tags.
+
 ## Homepage example
 
 The following end-to-end example uses the current public builders to prepare a
