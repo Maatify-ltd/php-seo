@@ -442,4 +442,4 @@ phase24RunCase('22 MetaTagsDTO constructor order and serialized keys remain publ
 });
 
 phase24AssertSame('exact contract case count', 24, Phase24ContractCaseCounter::$count);
-fwrite(STDOUT, "Phase 24 MetaGeneratorService contract tests passed (22 cases).\n");
+fwrite(STDOUT, "Phase 24 MetaGeneratorService contract tests passed (24 cases).\n");

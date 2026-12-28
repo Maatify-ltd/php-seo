@@ -38,7 +38,7 @@ final class ShopUrlGenerator implements HostUrlGeneratorInterface
     public function generateEntityUrl(string $entityType, string $entityId, int $languageId, ?string $slug): string
     {
         // $slug is null for the target of a redirect. Read the current slug from your own tables if the URL needs it.
-        return 'https://example.com/' . $entityType . '/' . $entityId . ($slug === null ? '' : '-' . $slug);
+        return 'https://example.com/' . $entityType . '/' . $entityId . ($slug === null ? '' : '-' . rawurlencode($slug));
     }
 }
 ```
