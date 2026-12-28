@@ -13,6 +13,7 @@ use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 /** Checks a canonical URL against Google's guidance. */
 final class GoogleCanonicalValidator
 {
+    /** Returns the problems of one canonical URL. An empty text has none. $context is not used. */
     public function validate(
         string $canonical,
         ?SeoValidationContextDTO $context = null,

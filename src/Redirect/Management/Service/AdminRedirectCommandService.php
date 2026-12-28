@@ -15,17 +15,19 @@ final readonly class AdminRedirectCommandService
 {
     public function __construct(private RedirectCommandService $commandService) {}
 
-    /** Saves status 410 for a page that is gone. Pass status 410 in the command, which then needs no target. */
+    /** Saves status 410 for a page that is gone. Pass status 410 in the command, which then needs no target. Throws SeoCodeAlreadyExistsException when an active redirect has the same entity type, language, and slug. */
     public function createGoneRedirect(CreateAdminRedirectCommand $command): int
     {
         return $this->commandService->create(new CreateRedirectCommand($command->entityType, $command->languageId, $command->requestedSlug, null, null, 410));
     }
 
-    /** Creates a redirect with the status of the command: 301, 302, 307, or 410 for a page that is gone. Returns its ID. */
+    /** Creates a redirect with the status of the command: 301, 302, 307, or 410 for a page that is gone. Returns its ID. Throws SeoCodeAlreadyExistsException when an active redirect has the same entity type, language, and slug. */
     public function create(CreateAdminRedirectCommand $command): int
     {
         return $this->commandService->create(new CreateRedirectCommand($command->entityType, $command->languageId, $command->requestedSlug, $command->targetEntityType, $command->targetEntityId, $command->httpStatus));
     }
+
+    /** Replaces the target and the status. The entity type, language, and slug stay. Throws SeoNotFoundException when no active row has this ID. */
     public function update(UpdateAdminRedirectCommand $command): void
     {
         $this->commandService->update(new UpdateRedirectCommand($command->id, $command->targetEntityType, $command->targetEntityId, $command->httpStatus));

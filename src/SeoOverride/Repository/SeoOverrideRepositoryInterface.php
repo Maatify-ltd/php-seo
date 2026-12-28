@@ -25,10 +25,13 @@ interface SeoOverrideRepositoryInterface
 
     /** Finds a soft-deleted override too. */
     public function findById(int $id): ?SeoOverrideDTO;
+
+    /** Finds the override of one entity in one language. Returns null when there is no active one. */
     public function findActiveForEntity(string $entityType, string $entityId, int $languageId): ?SeoOverrideDTO;
 
     /**
-     * Returns the active overrides of an entity, or all of them with $includeDeleted.
+     * Returns the active overrides of an entity, or all of them with $includeDeleted. Null for the language gives every
+     * language. Return the newest ID first.
      *
      * @return list<SeoOverrideDTO>
      */

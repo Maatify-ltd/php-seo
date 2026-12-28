@@ -16,7 +16,10 @@ use Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException;
 final class SearchConsoleResponseMapper
 {
     /**
+     * Reads the response body of the URL Inspection API, already decoded from JSON.
+     *
      * @param array<string, mixed> $decodedProviderResponse
+     * @throws SearchConsoleMalformedResponseException When a required value is missing or has another type.
      */
     public function map(array $decodedProviderResponse): SearchConsoleInspectionResultDTO
     {

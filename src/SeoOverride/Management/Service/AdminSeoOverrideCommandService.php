@@ -15,11 +15,17 @@ final readonly class AdminSeoOverrideCommandService
 {
     public function __construct(private SeoOverrideCommandService $commandService) {}
 
+    /**
+     * Saves an override and returns its ID. The identity of a soft-deleted override is used again, with the same ID.
+     *
+     * @throws \Maatify\Seo\Exception\SeoCodeAlreadyExistsException When an active override has the same entity type, entity ID, and language.
+     */
     public function create(AdminCreateSeoOverrideCommand $command): int
     {
         return $this->commandService->create(new CreateSeoOverrideCommand($command->entityType, $command->entityId, $command->languageId, $command->metaTitle, $command->metaDescription));
     }
 
+    /** Replaces the title and the description. The entity and language stay. Throws SeoNotFoundException when no active row has this ID. */
     public function update(AdminUpdateSeoOverrideCommand $command): void
     {
         $this->commandService->update(new UpdateSeoOverrideCommand($command->id, $command->metaTitle, $command->metaDescription));

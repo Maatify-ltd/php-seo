@@ -8,7 +8,11 @@ use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlEncoder;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
-/** @internal */
+/**
+ * Checks the URLs of a sitemap and encodes them for the XML.
+ *
+ * @internal
+ */
 final class SitemapUrlMapper
 {
     /**

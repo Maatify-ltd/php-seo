@@ -251,6 +251,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('offers', $offers === [] ? $offer : [...$offers, $offer]);
     }
 
+    /** Setting `offers` replaces the offer that setPrice() and the other offer setters made. */
     public function set(string $key, mixed $value): static
     {
         if ($key === 'offers') {
@@ -260,6 +261,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return parent::set($key, $value);
     }
 
+    /** Removing `offers` lets you use setPrice() and the other offer setters again after setOffers(). */
     public function remove(string $key): static
     {
         parent::remove($key);
@@ -301,6 +303,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
     }
 
+    /** Adds one review after the ones that the product has. setReview() replaces them. */
     public function addReview(string $author, int|float $rating, string $reviewBody): static
     {
         return $this->appendValue('review', [

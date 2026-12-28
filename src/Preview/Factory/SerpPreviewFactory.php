@@ -18,6 +18,7 @@ final class SerpPreviewFactory
         return self::fromMetaTags($preset->metaTags, $preset->canonicalUrl, $preset->robots);
     }
 
+    /** Null for the URL or the robots text uses the value of the metadata. */
     public static function fromMetaTags(MetaTagsDTO $metaTags, ?string $url = null, ?string $robots = null): SerpPreviewDTO
     {
         $previewUrl = $url ?? $metaTags->canonicalUrl;

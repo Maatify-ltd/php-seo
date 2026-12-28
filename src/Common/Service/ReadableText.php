@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Common\Service;
 
-/** @internal */
+/**
+ * Makes a value of a caller safe to show in a message.
+ *
+ * @internal
+ */
 final class ReadableText
 {
     /** Returns a value for a message, cut to $maxLength bytes. A value that is not UTF-8 is percent-encoded, because it would break a JSON report. */

@@ -19,12 +19,18 @@ final readonly class AdminSeoOverrideQueryService
         return AdminSeoOverrideDTO::fromShared($this->queryService->getById($id));
     }
 
+    /** Finds the override of one entity in one language. Throws SeoNotFoundException when there is no active one. */
     public function getActiveForEntity(string $entityType, string $entityId, int $languageId): AdminSeoOverrideDTO
     {
         return AdminSeoOverrideDTO::fromShared($this->queryService->getActiveForEntity($entityType, $entityId, $languageId));
     }
 
-    /** @return list<AdminSeoOverrideDTO> */
+    /**
+     * Returns the overrides of one entity, the newest ID first, without paging.
+     * Null for the language gives every language. Soft-deleted overrides come only with $includeDeleted.
+     *
+     * @return list<AdminSeoOverrideDTO>
+     */
     public function listByEntity(string $entityType, string $entityId, ?int $languageId = null, bool $includeDeleted = false): array
     {
         return array_map(static fn(SeoOverrideDTO $dto): AdminSeoOverrideDTO => AdminSeoOverrideDTO::fromShared($dto), $this->queryService->listByEntity($entityType, $entityId, $languageId, $includeDeleted));

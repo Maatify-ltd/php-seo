@@ -12,7 +12,11 @@ use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 use Maatify\Seo\Validation\DTO\SitemapValidationLocationDTO;
 
-/** @internal */
+/**
+ * The checks and diagnostics that the sitemap validators share.
+ *
+ * @internal
+ */
 final class SitemapValidationSupport
 {
     /** @param list<SeoCompanionDiagnosticDTO> $diagnostics */

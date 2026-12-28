@@ -15,6 +15,7 @@ final class GoogleRobotsTxtValidator
 {
     private const GOOGLE_PARSE_LIMIT_BYTES = 512000;
 
+    /** Returns the problems of the file. It does not throw for a wrong line. It stops after 1,000 problems of lines and says so in one more diagnostic. */
     public function validate(
         RobotsTxtValidationInputDTO $input,
         ?SeoValidationContextDTO $context = null,

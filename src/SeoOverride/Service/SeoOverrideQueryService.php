@@ -23,6 +23,7 @@ final readonly class SeoOverrideQueryService
         return $override;
     }
 
+    /** Finds the override of one entity in one language. Throws SeoNotFoundException when there is no active one. */
     public function getActiveForEntity(string $entityType, string $entityId, int $languageId): SeoOverrideDTO
     {
         $override = $this->repository->findActiveForEntity($entityType, $entityId, $languageId);
@@ -32,7 +33,12 @@ final readonly class SeoOverrideQueryService
         return $override;
     }
 
-    /** @return list<SeoOverrideDTO> */
+    /**
+     * Returns the overrides of one entity, the newest ID first, without paging.
+     * Null for the language gives every language. Soft-deleted overrides come only with $includeDeleted.
+     *
+     * @return list<SeoOverrideDTO>
+     */
     public function listByEntity(string $entityType, string $entityId, ?int $languageId = null, bool $includeDeleted = false): array
     {
         return $this->repository->findByEntity($entityType, $entityId, $languageId, $includeDeleted);

@@ -46,6 +46,7 @@ final class SocialPreviewBuilder
         return $this;
     }
 
+    /** Sets `og:url`. X has no tag for the URL. */
     public function setUrl(string $url): static
     {
         $this->openGraph->setUrl($url);
@@ -53,6 +54,7 @@ final class SocialPreviewBuilder
         return $this;
     }
 
+    /** Sets the image of both networks, and replaces every Open Graph image that you set before. */
     public function setImage(string|SocialImage $image): static
     {
         $this->openGraph->setImage($image);

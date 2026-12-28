@@ -5,7 +5,7 @@
 
 ## Supported Versions
 
-Maatify SEO remains **Pre-Stable**. The Release Candidate represented by this release tree is **v1.0.0-rc.2**; it is a SemVer pre-release of the intended `v1.0.0` Stable line and does not establish a supported Stable release line. External publication and installability are determined by the actual tag and Composer distribution channel; this file alone does not establish publication.
+Maatify SEO remains **Pre-Stable**. The latest published pre-release is **v1.0.0-rc.2**, a Release Candidate of the intended `v1.0.0` Stable line. The `main` branch holds later changes that are not published yet. There is no supported Stable release line.
 
 Security reports are accepted during the pre-release lifecycle. A future Stable support line will be listed only after the required first-Stable release lifecycle has completed and the project has declared that line supported.
 

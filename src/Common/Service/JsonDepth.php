@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Common\Service;
 
-/** @internal */
+/**
+ * Finds arrays that are too deep for JSON, or contain themselves.
+ *
+ * @internal
+ */
 final class JsonDepth
 {
     /** The default depth of json_encode(). */

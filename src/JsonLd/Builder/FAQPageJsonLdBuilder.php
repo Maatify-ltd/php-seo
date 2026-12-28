@@ -38,7 +38,11 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->appendNormalized('mainEntity', $this->normalizeQuestion($question), $this->normalizeQuestion(...));
     }
 
-    /** @param array<string, mixed>|array<int, array<string, mixed>|JsonLdBuilderInterface> $questions a list, or one node */
+    /**
+     * Replaces the questions. addQuestion() and addQuestionArray() add one.
+     *
+     * @param array<string, mixed>|array<int, array<string, mixed>|JsonLdBuilderInterface> $questions a list, or one node
+     */
     public function setMainEntity(array $questions): static
     {
         $normalizedQuestions = [];

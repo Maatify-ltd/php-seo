@@ -14,7 +14,10 @@ use Maatify\Seo\Sitemap\Mapper\SitemapCanonicalXmlWriter;
 final readonly class SitemapGeneratorService
 {
     /**
-     * @param array<mixed> $urls
+     * Writes the XML of one sitemap file, with 1 to 50,000 entries and at most 50 MB of XML.
+     *
+     * @param array<mixed> $urls a list of SitemapUrlDTO
+     * @throws SeoInvalidArgumentException When the list is empty, an entry has another type or a wrong value, or the file breaks a limit of the protocol.
      */
     public function generateUrlSitemap(array $urls): SitemapGenerationResultDTO
     {
@@ -26,7 +29,10 @@ final readonly class SitemapGeneratorService
     }
 
     /**
-     * @param array<mixed> $entries
+     * Writes the XML of one sitemap index, with 1 to 50,000 entries and at most 50 MB of XML.
+     *
+     * @param array<mixed> $entries a list of SitemapIndexEntryDTO
+     * @throws SeoInvalidArgumentException When the list is empty, an entry has another type or a wrong value, or the file breaks a limit of the protocol.
      */
     public function generateSitemapIndex(array $entries): SitemapGenerationResultDTO
     {

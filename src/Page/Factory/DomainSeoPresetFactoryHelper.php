@@ -14,7 +14,11 @@ use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
 
-/** @internal */
+/**
+ * Reads and checks the data and options of the page presets. A wrong value throws SeoInvalidArgumentException with its name.
+ *
+ * @internal
+ */
 final class DomainSeoPresetFactoryHelper
 {
     use HasSchemaOrgEnumValues;

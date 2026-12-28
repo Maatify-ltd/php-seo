@@ -10,13 +10,14 @@ This guide lists the changes that most applications meet. The
 2. Change the namespaces with the table in the
    [namespace migration guide](NAMESPACE_MIGRATION.md). There are no aliases for
    the old names.
-3. Read the sections below for the features that you use.
-4. Run static analysis and your tests. Many wrong values that were ignored or
+3. If you created the tables of the package, run the [table change](#change-the-tables).
+4. Read the sections below for the features that you use.
+5. Run static analysis and your tests. Many wrong values that were ignored or
    written before now throw an exception, so also render one page of each type.
-5. Compare the head of these pages before and after the upgrade.
+6. Compare the head of these pages before and after the upgrade.
 
-The database tables have the same columns and indexes. You do not need a
-migration.
+The database tables have the same columns and indexes, but three columns now
+compare text exactly, so step 3 is needed also for empty tables.
 
 ## Page head
 

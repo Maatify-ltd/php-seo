@@ -16,16 +16,19 @@ final readonly class RedirectDecisionDTO implements \JsonSerializable
         public ?RedirectDTO $redirect,
     ) {}
 
+    /** No redirect fits the request, so your application shows its page or answers 404. */
     public static function noRedirect(): self
     {
         return new self(false, null, null, null, null, null);
     }
 
+    /** The page is gone: answer with status 410. There is no target. */
     public static function gone(RedirectDTO $redirect): self
     {
         return new self(true, 410, null, null, null, $redirect);
     }
 
+    /** A move with status 301. The target URL is null when no URL generator is configured, or it has no URL for the target. */
     public static function permanent(RedirectDTO $redirect, ?string $targetUrl): self
     {
         return new self(true, 301, $redirect->targetEntityType, $redirect->targetEntityId, $targetUrl, $redirect);

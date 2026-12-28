@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
-/** @internal */
+/**
+ * Checks the form of an absolute URL with a host, and splits it into its parts.
+ *
+ * @internal
+ */
 final class AbsoluteAuthorityUrlLexicalProfile
 {
     /**

@@ -13,10 +13,12 @@ use Maatify\Seo\Validation\Service\SeoValidationScoreCalculator;
 final class SeoValidationReportBuilder
 {
     /**
+     * Checks the values of one page, scores them, and returns both as one report.
+     *
      * @param array<string, mixed>|object $meta
-     * @param array<string, mixed> $validationOptions
-     * @param array<string, mixed> $scoreOptions
-     * @param array<string, mixed> $context
+     * @param array<string, mixed> $validationOptions the options of SeoMetaValidator::validate()
+     * @param array<string, mixed> $scoreOptions the options of SeoValidationScoreCalculator::score()
+     * @param array<string, mixed> $context your own data, such as the URL of the page. The report returns it unchanged.
      */
     public static function build(
         array|object $meta,

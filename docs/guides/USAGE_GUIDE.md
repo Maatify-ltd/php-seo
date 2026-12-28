@@ -16,6 +16,18 @@ In these guides, the Host is your application: the code that installs the packag
 Your application also owns its URLs and slugs: how they are made, kept unique, and changed. To let the package build canonical and redirect URLs,
 implement [`HostUrlGeneratorInterface`](usage/service-setup.md#3-say-how-your-urls-look).
 
+### Requirements
+
+- PHP 8.2 or a later PHP 8 version, with the `ctype`, `filter`, `json`, `pdo`, and `xmlwriter` extensions.
+- `maatify/exceptions`, which Composer installs with the package.
+- MySQL, only if you store SEO titles or redirects. Everything else works without a database.
+
+### What the package does not do
+
+- It sends no HTTP request or response, and it has no routes, controllers, templates, or admin pages.
+- It does not make slugs or remember old ones.
+- It does not promise a place or a rich result in Google. A search engine decides that itself.
+
 This guide shows how to do each task. The [canonical Package Reference](../../SEO_PACKAGE_REFERENCE.md) has the exact contract and the list of all public classes.
 
 ## Which class do I start with?

@@ -15,6 +15,7 @@ use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 /** Checks the hreflang links of a group of pages against Google's rules, such as links in both directions. */
 final class GoogleHreflangClusterValidator
 {
+    /** Returns the problems of the pages that you pass. It does not load the pages. $context is not used. */
     public function validate(
         HreflangValidationClusterDTO $cluster,
         ?SeoValidationContextDTO $context = null,

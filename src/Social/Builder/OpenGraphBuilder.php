@@ -155,6 +155,7 @@ final class OpenGraphBuilder
         return $this;
     }
 
+    /** Replaces every audio file that was set before. */
     public function setAudio(string|SocialAudio $audio): static
     {
         $this->audio = [];
@@ -162,6 +163,7 @@ final class OpenGraphBuilder
         return $this->addAudio($audio);
     }
 
+    /** Adds one more audio file after the others. */
     public function addAudio(string|SocialAudio $audio): static
     {
         $this->audio[] = is_string($audio) ? new SocialAudio($audio) : $audio;
@@ -169,6 +171,7 @@ final class OpenGraphBuilder
         return $this;
     }
 
+    /** Replaces every video that was set before. */
     public function setVideo(string|SocialVideo $video): static
     {
         $this->videos = [];
@@ -176,6 +179,7 @@ final class OpenGraphBuilder
         return $this->addVideo($video);
     }
 
+    /** Adds one more video after the others. */
     public function addVideo(string|SocialVideo $video): static
     {
         $this->videos[] = is_string($video) ? new SocialVideo($video) : $video;
@@ -183,6 +187,7 @@ final class OpenGraphBuilder
         return $this;
     }
 
+    /** Replaces every image that was set before. */
     public function setImage(string|SocialImage $image): static
     {
         $this->images = [$this->normalizeImage($image)];
@@ -190,6 +195,7 @@ final class OpenGraphBuilder
         return $this;
     }
 
+    /** Adds one more image after the others. */
     public function addImage(string|SocialImage $image): static
     {
         $this->images[] = $this->normalizeImage($image);

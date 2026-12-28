@@ -12,7 +12,11 @@ use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
 
-/** @internal */
+/**
+ * The Open Graph checks that the validators and the reports share.
+ *
+ * @internal
+ */
 final class OpenGraphValidationSupport
 {
     /**

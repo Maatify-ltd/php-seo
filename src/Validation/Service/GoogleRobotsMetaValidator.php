@@ -22,6 +22,7 @@ final class GoogleRobotsMetaValidator
     /** @internal */
     public const BING_RULES = ['ai-training:allow', 'ai-training:disallow', 'ai-grounding:allow', 'ai-grounding:disallowextended', 'ai-grounding:disallow'];
 
+    /** Returns the problems of the directives. It does not throw for a wrong one. */
     public function validate(
         RobotsMetaValidationInputDTO $input,
         ?SeoValidationContextDTO $context = null,

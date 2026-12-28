@@ -20,6 +20,7 @@ final class SeoValidationReportExporter
         return $report->toArray();
     }
 
+    /** Returns JSON that is easy to read. Your $flags replace the default ones. Throws SeoInvalidArgumentException when the encoding fails, or JsonException when your $flags have JSON_THROW_ON_ERROR. */
     public static function toJson(SeoValidationReportDTO $report, int $flags = 0): string
     {
         $encoded = json_encode($report, $flags === 0 ? self::DEFAULT_JSON_FLAGS : $flags);

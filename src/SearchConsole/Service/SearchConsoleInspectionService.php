@@ -24,6 +24,13 @@ final readonly class SearchConsoleInspectionService
         private SearchConsoleResponseMapper $responseMapper,
     ) {}
 
+    /**
+     * Asks Google, through your transport, about one URL of a property. It sends one request and does not repeat it.
+     *
+     * @throws SearchConsoleInvalidRequestException Before the request, when a value is wrong or the URL is outside the property.
+     * @throws SearchConsoleTransportException When the status of the response is not 2xx.
+     * @throws \Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException When the response has another shape.
+     */
     public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleInspectionResultDTO
     {
         $request = $this->trimmedRequest($request);

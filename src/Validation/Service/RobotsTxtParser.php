@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
-/** @internal */
+/**
+ * Splits a robots.txt file into its lines, for the validators.
+ *
+ * @internal
+ */
 final class RobotsTxtParser
 {
     /** A file with more problems than this gets one more diagnostic that says so, instead of the rest of them. */

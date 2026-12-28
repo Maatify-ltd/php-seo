@@ -34,7 +34,7 @@ complete XML strings in memory. It has no streaming API for very large datasets.
 potentially using streaming or `XMLWriter` output.
 
 The current in-memory API remains valid. Any future strategy must preserve
-framework neutrality; streaming is not implemented by this roadmap change.
+framework neutrality; streaming is not implemented.
 
 ## Active proposal
 

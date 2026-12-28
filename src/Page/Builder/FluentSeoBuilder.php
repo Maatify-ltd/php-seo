@@ -68,6 +68,7 @@ final class FluentSeoBuilder
     /** @var array<string, HreflangLinkDTO> */
     private array $hreflangLinks = [];
 
+    /** Sets the title of the page, which the social tags also use by default. Throws SeoInvalidArgumentException when it is blank. */
     public function title(string $title): self
     {
         if (BlankText::isBlank($title)) {
@@ -79,6 +80,7 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** Sets the description, which the social tags also use by default. Null and a blank text give no tag. */
     public function description(?string $description): self
     {
         $this->description = $description;
@@ -103,6 +105,7 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** Sets the rules for every crawler, such as `noindex, follow`. Throws SeoInvalidArgumentException when the text is blank. */
     public function robots(string $robots): self
     {
         if (BlankText::isBlank($robots)) {
@@ -144,6 +147,7 @@ final class FluentSeoBuilder
         return $this->robots('noindex');
     }
 
+    /** By default, null uses the title of the page, and an empty string leaves the tag out. */
     public function openGraphTitle(?string $title): self
     {
         $this->openGraphTitle = $title;
@@ -151,6 +155,7 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** By default, null uses the description of the page, and an empty string leaves the tag out. */
     public function openGraphDescription(?string $description): self
     {
         $this->openGraphDescription = $description;
@@ -158,6 +163,7 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** By default, null uses `website`, and an empty string leaves the tag out. */
     public function openGraphType(?string $type): self
     {
         $this->openGraphType = $type;
@@ -189,6 +195,7 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** By default, null uses `summary_large_image` with an image and `summary` without one. An empty string leaves the tag out. */
     public function twitterCard(?string $card): self
     {
         $this->twitterCard = $card;
@@ -196,6 +203,7 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** By default, null uses the Open Graph title, then the title of the page. An empty string leaves the tag out. */
     public function twitterTitle(?string $title): self
     {
         $this->twitterTitle = $title;
@@ -203,6 +211,7 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** By default, null uses the Open Graph description, then the description of the page. An empty string leaves the tag out. */
     public function twitterDescription(?string $description): self
     {
         $this->twitterDescription = $description;
@@ -349,7 +358,10 @@ final class FluentSeoBuilder
         return $this;
     }
 
-    /** Writes only the Open Graph and Twitter values that you set, for example when another builder writes these tags. */
+    /**
+     * Writes only the Open Graph and Twitter values that you set, for example when another builder writes these tags.
+     * Then null leaves a tag out, and the social tags do not use the title, description, or canonical URL of the page.
+     */
     public function withoutSocialDefaults(): self
     {
         $this->useSocialDefaults = false;
@@ -395,6 +407,7 @@ final class FluentSeoBuilder
         return $this;
     }
 
+    /** Removes every JSON-LD schema that was added before. */
     public function clearSchemas(): self
     {
         $this->schemas = [];

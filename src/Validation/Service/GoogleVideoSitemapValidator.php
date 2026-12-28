@@ -14,6 +14,7 @@ use Maatify\Seo\Validation\DTO\SitemapVideoValidationInputDTO;
 /** Checks the videos of a sitemap against Google's rules. */
 final class GoogleVideoSitemapValidator
 {
+    /** Returns the problems of the videos. A sitemap index has none. */
     public function validate(
         SitemapValidationDocumentDTO $document,
         ?SeoValidationContextDTO $context = null,
