@@ -94,8 +94,18 @@ that uses `http://` or `https://`.
 Each robots.txt validator stops after 1,000 line diagnostics and adds
 `robots_google_diagnostics_limit_reached` or
 `robots_rfc9309_diagnostics_limit_reached` / info when lines were left unchecked.
-Its message names the first unchecked line. The result is then incomplete: the
+Its message names the first unchecked line. The RFC check also adds it when a file has too many groups
+or rules to [compare them](robots.md#robots-validation-profiles). The result is then incomplete: the
 other lines can hold errors, even when the list has only warnings.
+
+`SeoMetaValidator` also reports these values as warnings, and they lower the score. The package does not open the image, and does
+not check the images of `openGraphTags()` or the other images of a product:
+
+| Code | Value |
+| --- | --- |
+| `og_image_svg`, `twitter_image_svg` | An SVG file, which sharing apps may not show |
+| `og_image_too_small` | An Open Graph image whose given width is under 300 pixels, or whose given height is under 200 |
+| `invalid_twitter_card` | A card other than `summary`, `summary_large_image`, `app`, or `player` |
 
 An Open Graph image without alt text gives `missing_og_image_alt` / info. Give the
 alt text as `['url' => …, 'alt' => …]`, `og:image:alt`, or `openGraphImageAlt`.

@@ -54,7 +54,7 @@ article presets can take it from your data: they use the first `image` when you 
 ## Choose the image
 
 An image of 1200 x 630 pixels, smaller than 600 KB, as JPG or PNG, fits the limits below. The package does not open the image, so check them
-yourself.
+yourself. `SeoMetaValidator` reports only an SVG file, and an image whose size in the tags is smaller than 300 x 200 pixels.
 
 | App | Image |
 |---|---|
@@ -69,7 +69,8 @@ An image of 2 MB is within the limits of Facebook and LinkedIn, but too large fo
 
 - The title, description, and URL must not be empty. Call `description()` and `canonical()`, because without them the builder leaves out
   `og:description` and `og:url`.
-- The image needs a full URL, such as `https://example.com/shirts/blue.jpg`, not `/shirts/blue.jpg`. The builder does not check this.
+- The image needs a full URL, such as `https://example.com/shirts/blue.jpg`, not `/shirts/blue.jpg`. The builder throws
+  `SeoInvalidArgumentException` for such a path.
 - The `<head>` with the tags must be in the first 300 KB of the HTML. Write the tags before large styles and scripts.
 - Pass a canonical URL without session or tracking values. The builder writes it as you pass it.
 - It shows at most two lines of the title. About 80 characters are enough for the description.

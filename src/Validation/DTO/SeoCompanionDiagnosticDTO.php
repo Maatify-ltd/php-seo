@@ -212,6 +212,7 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
             'robots_google_sitemap_url_not_fully_qualified' => self::ordinary('warning', 'provider', 'google', ['sitemap'], $robotsRule),
             'robots_google_line_unknown' => self::ordinary('warning', 'provider', 'google', ['line'], $robotsRule),
             'robots_google_rule_before_user_agent' => self::ordinary('warning', 'provider', 'google', ['user_agent'], $robotsRule),
+            'robots_rfc9309_group_without_wildcard_rules' => self::ordinary('info', 'protocol', 'rfc9309', ['user_agent'], $robotsRule),
             'robots_rfc9309_leading_wildcard_compatibility' => self::ordinary('warning', 'protocol', 'rfc9309', ['path'], $robotsRule),
             'robots_rfc9309_product_token_invalid' => self::ordinary('error', 'protocol', 'rfc9309', ['user_agent'], $robotsRule),
             'robots_rfc9309_path_pattern_invalid' => self::ordinary('error', 'protocol', 'rfc9309', ['path'], $robotsRule),

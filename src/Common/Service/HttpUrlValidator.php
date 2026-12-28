@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Common\Service;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
+
 /**
  * The one rule for page and file URLs that the package outputs.
  *
@@ -15,6 +17,22 @@ final class HttpUrlValidator
     public static function host(string $url): string
     {
         return preg_match('#\Ahttps?://(?:[^/?\#@]*@)?(\[[^]]*]|[^:/?\#]*)#i', $url, $matches) === 1 ? $matches[1] : '';
+    }
+
+    /**
+     * Returns the URL without the spaces around it. Null and a blank text pass, because they mean that there is no URL.
+     *
+     * @return ($url is null ? null : string)
+     * @throws SeoInvalidArgumentException When the URL is not absolute, not HTTP or HTTPS, or not valid.
+     */
+    public static function requireValidOrBlank(?string $url, string $field): ?string
+    {
+        $url = $url === null ? null : BlankText::trimUrl($url);
+        if ($url !== null && $url !== '' && !self::isValid($url)) {
+            throw SeoInvalidArgumentException::invalidUrl($url, field: $field);
+        }
+
+        return $url;
     }
 
     /**

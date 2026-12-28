@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaTag.php';
 require_once __DIR__ . '/../src/Social/ValueObject/SocialAudio.php';
 require_once __DIR__ . '/../src/Social/ValueObject/SocialImage.php';
@@ -160,7 +161,7 @@ testPhase14BOpenGraphBuilderTestAssertSameValue([
     ['og:video:alt', 'A "cat" plays'],
     ['og:video', 'https://example.com/b.mp4'],
 ], array_map(static fn(array $tag): array => [$tag['name'], $tag['content']], $media->toArray()), 'audio and video files');
-testPhase14BOpenGraphBuilderTestAssertSameValue(['https://example.com/c.mp3', 'https://example.com/c.mp4'], array_column((new OpenGraphBuilder())->addAudio('x')->setAudio('https://example.com/c.mp3')->addVideo('y')->setVideo('https://example.com/c.mp4')->toArray(), 'content'), 'set replaces earlier files');
+testPhase14BOpenGraphBuilderTestAssertSameValue(['https://example.com/c.mp3', 'https://example.com/c.mp4'], array_column((new OpenGraphBuilder())->addAudio('https://example.com/x.mp3')->setAudio('https://example.com/c.mp3')->addVideo('https://example.com/y.mp4')->setVideo('https://example.com/c.mp4')->toArray(), 'content'), 'set replaces earlier files');
 
 // article:* tags
 $article = (new OpenGraphBuilder())

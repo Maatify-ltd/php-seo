@@ -177,6 +177,57 @@ final class OpenGraphValidationSupport
     }
 
     /**
+     * @internal
+     * @param array<string, mixed>|object $meta
+     */
+    public static function hasSvgImage(array|object $meta): bool
+    {
+        return array_filter(self::imageUrls($meta, false), self::isSvg(...)) !== [];
+    }
+
+    /** @internal Reads the file name, because the package does not open the image. */
+    public static function isSvg(string $url): bool
+    {
+        return preg_match('~\.svgz?\z~i', trim(explode('#', explode('?', $url, 2)[0], 2)[0])) === 1;
+    }
+
+    /**
+     * Whether the page gives a width under 300 pixels, the minimum of WhatsApp, or a height under 200, the minimum of Facebook.
+     *
+     * @internal
+     * @param array<string, mixed>|object $meta
+     */
+    public static function hasSmallImage(array|object $meta): bool
+    {
+        $og = self::value($meta, ['openGraph', 'og']);
+        $isNested = is_array($og) || is_object($og);
+        $source = $isNested ? $og : $meta;
+        if (self::imageUrls($meta, false) === []) {
+            return false;
+        }
+        $widthNames = $isNested ? ['og:image:width', 'openGraphImageWidth', 'open_graph_image_width'] : ['openGraphImageWidth', 'open_graph_image_width'];
+        $heightNames = str_replace('width', 'height', str_replace('Width', 'Height', $widthNames));
+        if (self::isSmallSize(self::value($source, $widthNames), self::value($source, $heightNames))) {
+            return true;
+        }
+        foreach ($isNested ? ['og:image', 'image', 'openGraphImage', 'open_graph_image'] : ['openGraphImage', 'open_graph_image'] as $name) {
+            $image = self::value($source, [$name]);
+            foreach (is_array($image) && self::isImageList($image) ? $image : [$image] as $item) {
+                if ((is_array($item) || is_object($item)) && self::isSmallSize(self::value($item, ['width', 'og:image:width']), self::value($item, ['height', 'og:image:height']))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static function isSmallSize(mixed $width, mixed $height): bool
+    {
+        return (is_numeric($width) && $width < 300) || (is_numeric($height) && $height < 200);
+    }
+
+    /**
      * @param array<string, mixed>|object $meta
      * @param list<string> $names
      */

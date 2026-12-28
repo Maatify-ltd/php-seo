@@ -62,6 +62,7 @@ Disallow: /
   which follows robots.txt. ChatGPT can still show a link to your site, and `ChatGPT-User` and `Perplexity-User` may still open a page that a
   user asks for.
 - **Block only a folder:** a crawler follows only the group with its own name, so repeat in it the paths of the `*` group.
+  `Rfc9309RobotsValidator` [tells you](robots.md#robots-validation-profiles) when a group leaves some out.
 - **Apple:** when robots.txt names `Googlebot` but not `Applebot`, `Applebot` follows the group of `Googlebot`.
 - **Subdomains:** each one needs its own robots.txt.
 - **Time:** a change can take about 24 hours in the search of ChatGPT, and up to 24 hours at Perplexity.

@@ -18,6 +18,7 @@ final class Rfc9309RobotsValidator
         ?SeoValidationContextDTO $context = null,
     ): SeoCompanionValidationResultDTO {
         $diagnostics = [];
+        $groups = new RobotsGroupComparison();
 
         foreach (RobotsTxtParser::parse($input->content) as $record) {
             if (count($diagnostics) >= RobotsTxtParser::MAX_LINE_DIAGNOSTICS) {
@@ -30,10 +31,12 @@ final class Rfc9309RobotsValidator
                     profile: 'rfc9309',
                     target: new SeoDiagnosticTargetDTO('robots_document'),
                 );
-                break;
+
+                return new SeoCompanionValidationResultDTO(diagnostics: $diagnostics);
             }
 
             if ($record['name'] === 'user-agent') {
+                $groups->addCrawler($record['value'], $record['line']);
                 if (self::hasForbiddenControl($record['value'])) {
                     $diagnostics[] = self::diagnostic(
                         'robots_rfc9309_control_character_invalid',
@@ -56,6 +59,8 @@ final class Rfc9309RobotsValidator
             if ($record['name'] !== 'allow' && $record['name'] !== 'disallow') {
                 continue;
             }
+
+            $groups->addRule($record['name'] === 'allow', $record['value']);
 
             if (self::hasForbiddenControl($record['value'])) {
                 $diagnostics[] = self::diagnostic(
@@ -90,6 +95,8 @@ final class Rfc9309RobotsValidator
                 );
             }
         }
+
+        array_push($diagnostics, ...$groups->diagnostics(RobotsTxtParser::MAX_LINE_DIAGNOSTICS - count($diagnostics)));
 
         return new SeoCompanionValidationResultDTO(diagnostics: $diagnostics);
     }

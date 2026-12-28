@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\Builder;
 
+use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Social\ValueObject\SocialImage;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
@@ -89,9 +91,10 @@ final class TwitterCardBuilder
         return $this;
     }
 
+    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
     public function setPlayer(string $player): static
     {
-        $this->player = $player;
+        $this->player = HttpUrlValidator::requireValidOrBlank($player, 'twitter:player');
 
         return $this;
     }
