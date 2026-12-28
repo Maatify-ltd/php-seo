@@ -10,6 +10,7 @@ use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\Common\Service\ListKeys;
 use Maatify\Seo\Common\Service\OptionNames;
+use Maatify\Seo\Common\Service\ReadableText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
@@ -244,10 +245,10 @@ final class SeoMetaValidator
             $issues[] = self::issue('invalid_og_image', 'warning', 'og:image should be a valid absolute HTTP or HTTPS URL.', 'og:image');
         }
         if (OpenGraphValidationSupport::hasSvgImage($meta)) {
-            $issues[] = self::issue('og_image_svg', 'warning', 'og:image is an SVG file, which sharing apps may not show. Use a JPG or PNG image.', 'og:image');
+            $issues[] = self::issue('og_image_svg', 'warning', 'An og:image is an SVG file, which sharing apps may not show. Use a JPG or PNG image.', 'og:image');
         }
         if (OpenGraphValidationSupport::hasSmallImage($meta)) {
-            $issues[] = self::issue('og_image_too_small', 'warning', 'og:image is smaller than 300 x 200 pixels, so an app may not show it. An image of 1200 x 630 pixels is recommended.', 'og:image');
+            $issues[] = self::issue('og_image_too_small', 'warning', 'An og:image is smaller than 300 x 200 pixels, so an app may not show it. An image of 1200 x 630 pixels is recommended.', 'og:image');
         }
         if (is_array($og) || is_object($og)) {
             /** @var array<string, mixed>|object $ogSource */
@@ -273,6 +274,9 @@ final class SeoMetaValidator
         $image = is_array($twitter) || is_object($twitter)
             ? self::value($twitter, ['image', 'twitterImage', 'twitter_image'])
             : self::value($meta, ['twitterImage', 'twitter_image']);
+        if (is_array($image) || is_object($image)) {
+            $image = self::value($image, ['url']);
+        }
         if (is_string($image) && !BlankText::isBlank($image) && !HttpUrlValidator::isValid(trim($image))) {
             $issues[] = self::issue('invalid_twitter_image', 'warning', 'twitter:image should be a valid absolute HTTP or HTTPS URL.', 'twitter.image');
         }
@@ -283,7 +287,7 @@ final class SeoMetaValidator
             ? self::value($twitter, ['card', 'twitterCard', 'twitter_card'])
             : self::value($meta, ['twitterCard', 'twitter_card']));
         if ($card !== null && $card !== '' && !in_array($card, ['summary', 'summary_large_image', 'app', 'player'], true)) {
-            $issues[] = self::issue('invalid_twitter_card', 'warning', "twitter:card [{$card}] is not a known card. Use summary, summary_large_image, app, or player.", 'twitter.card');
+            $issues[] = self::issue('invalid_twitter_card', 'warning', "twitter:card [" . ReadableText::from($card) . "] is not a known card. Use summary, summary_large_image, app, or player.", 'twitter.card');
         }
         $hasTwitter = is_array($twitter) || is_object($twitter) || self::value($meta, ['twitterCard', 'twitter_card']) !== null || self::value($meta, ['twitterTitle', 'twitter_title']) !== null || self::value($meta, ['twitterDescription', 'twitter_description']) !== null;
         if (!$hasTwitter) {

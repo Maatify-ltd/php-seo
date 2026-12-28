@@ -100,6 +100,8 @@ foreach ([[300, 200], [300, null], [null, null]] as [$width, $height]) {
 foreach (['summary', 'summary_large_image', 'app', 'player', ''] as $card) {
     mistakesAssertSame("card {$card}", [], array_values(array_diff(mistakesCodes($good()->twitterCard($card)), ['warning missing_twitter_card twitter.card'])));
 }
+mistakesAssertSame('card that is not UTF-8', true, is_string(json_encode(SeoMetaValidator::validate($good()->twitterCard("a\xFF")))));
+mistakesAssertSame('size without an image', ['warning missing_og_image og:image'], mistakesCodes(['title' => 'Blue cotton shirt', 'description' => str_repeat('A clear description. ', 4), 'openGraphTitle' => 'T', 'openGraphDescription' => 'D', 'openGraphImageWidth' => 10]));
 mistakesAssertSame('unknown card', ['warning invalid_twitter_card twitter.card'], mistakesCodes($good()->twitterCard('summary_big')));
 
 $text = ['title' => 'Blue cotton shirt', 'description' => str_repeat('A clear description. ', 4)];
@@ -110,12 +112,13 @@ foreach ([
 ] as $label => $image) {
     mistakesAssertSame($label, ['warning og_image_svg og:image', ...$small], mistakesCodes($text + ['openGraph' => $text + $image]));
 }
+mistakesAssertSame('nested Twitter image', ['warning twitter_image_svg twitter.image'], mistakesCodes($text + ['twitter' => $text + ['card' => 'summary', 'image' => ['url' => 'https://example.com/a.svg']]]));
 mistakesAssertSame('nested Twitter values', ['warning twitter_image_svg twitter.image', 'warning invalid_twitter_card twitter.card'], mistakesCodes($text + ['twitter' => $text + ['card' => 'big', 'image' => 'https://example.com/a.svg']]));
 
 // 3. A crawler with its own group does not follow the rules of `*`.
 /** @return list<array{string, int|null, string}> */
 $notes = static fn(string $robots): array => array_values(array_map(
-    static fn(SeoCompanionDiagnosticDTO $item): array => [$item->severity, $item->target->line, preg_match('/blocks: (.*?)\. Repeat/', $item->message, $match) === 1 ? $match[1] : ''],
+    static fn(SeoCompanionDiagnosticDTO $item): array => [$item->severity, $item->target->line, preg_match('/group: (.*?)\. Check/', $item->message, $match) === 1 ? $match[1] : ''],
     array_filter(
         (new Rfc9309RobotsValidator())->validate(new RobotsTxtValidationInputDTO($robots))->diagnostics,
         static fn(SeoCompanionDiagnosticDTO $item): bool => $item->code === 'robots_rfc9309_group_without_wildcard_rules',
@@ -138,6 +141,15 @@ foreach ([
     'site open only for some crawlers' => "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /",
     'two groups of one crawler' => "User-agent: *\nDisallow: /admin/\nUser-agent: GPTBot\nDisallow: /blog/\nUser-agent: gptbot\nDisallow: /admin/",
     'crawler that shares the * group' => "User-agent: *\nUser-agent: GPTBot\nDisallow: /admin/",
+    'wildcard that covers the path' => "User-agent: *\nDisallow: /admin/\nUser-agent: G\nDisallow: /*admin",
+    'leading wildcard' => "User-agent: *\nDisallow: /*.pdf$\nUser-agent: G\nDisallow: *.pdf$",
+    'letter case of an encoded path' => "User-agent: *\nDisallow: /caf%c3%a9\nUser-agent: G\nDisallow: /caf%C3%A9",
+    'encoded and plain path' => "User-agent: *\nDisallow: /café/%61\nUser-agent: G\nDisallow: /caf%C3%A9/a",
+    'path open again with a wildcard' => "User-agent: *\nDisallow: /admin/\nAllow: /admin/*\nUser-agent: G\nDisallow: /b",
+    'path allowed on purpose with a wildcard' => "User-agent: *\nDisallow: /admin/\nUser-agent: G\nAllow: /admin/*",
+    'path that is not valid' => "User-agent: *\nDisallow: admin\nUser-agent: G\nDisallow: /b",
+    'crawler name that is not valid' => "User-agent: *\nDisallow: /admin/\nUser-agent: GPTBot/1.0\nDisallow: /b",
+    'end of the path' => "User-agent: *\nDisallow: /*/a$\nUser-agent: G\nDisallow: /*a$",
     'no * group' => "User-agent: GPTBot\nDisallow: /blog/",
     '* blocks nothing' => "User-agent: *\nDisallow:\nUser-agent: GPTBot\nDisallow: /blog/",
     'path open again for *' => "User-agent: *\nDisallow: /admin/\nAllow: /admin/\nUser-agent: GPTBot\nDisallow: /blog/",
@@ -145,6 +157,15 @@ foreach ([
     mistakesAssertSame($label, [], $notes($robots));
 }
 mistakesAssertSame('path that is not UTF-8', [['info', 3, '/caf%E9/']], $notes("User-agent: *\nDisallow: /caf\xE9/\nUser-agent: GPTBot"));
+foreach ([
+    'Allow wins against Disallow of the same length' => "Disallow: /\nAllow: /",
+    'longer Allow' => "Disallow: /\nAllow: /admin",
+    'only the exact address' => 'Disallow: /admin/$',
+    'only a part of the folder' => 'Disallow: /admin/users/',
+    'other end' => 'Disallow: /*.pdf$',
+] as $label => $rules) {
+    mistakesAssertSame($label, [['info', 3, '/admin/']], $notes("User-agent: *\nDisallow: /admin/\nUser-agent: G\n{$rules}"));
+}
 $many = "User-agent: *\nDisallow: /admin/\n";
 for ($i = 0; $i < 1001; $i++) {
     $many .= 'User-agent: ' . strtr((string) $i, '0123456789', 'abcdefghij') . "\nDisallow: /blog/\n";
@@ -152,5 +173,29 @@ for ($i = 0; $i < 1001; $i++) {
 $diagnostics = (new Rfc9309RobotsValidator())->validate(new RobotsTxtValidationInputDTO($many))->diagnostics;
 $last = end($diagnostics);
 mistakesAssertSame('list of groups is limited', [1001, 'robots_rfc9309_diagnostics_limit_reached'], [count($diagnostics), $last === false ? '' : $last->code]);
+
+// A large file is compared only in part, and never stops the process.
+$name = static fn(int $number): string => strtr((string) $number, '0123456789', 'abcdefghij');
+$agents = implode('', array_map(static fn(int $number): string => 'User-agent: ' . $name($number) . "\n", range(1, 3000)));
+$paths = implode('', array_map(static fn(int $number): string => "Disallow: /folder/{$number}/\n", range(1, 3000)));
+$groups = implode('', array_map(static fn(int $number): string => 'User-agent: ' . $name($number) . "\nDisallow: /z{$number}\n", range(1, 3000)));
+$large = [
+    'shared group' => ["{$agents}User-agent: *\n{$paths}", 0],
+    'many groups' => ["User-agent: *\n{$paths}{$groups}", null],
+    'long path' => ["User-agent: *\nDisallow: /" . str_repeat('a', 500_000) . "\nUser-agent: x\nDisallow: /z", 1],
+    'long wildcards' => ["User-agent: *\nDisallow: /" . str_repeat('a', 200_000) . "b\nUser-agent: x\nDisallow: /" . str_repeat('*a', 100_000) . 'c', 1],
+];
+foreach ($large as $label => [$robots, $expected]) {
+    memory_reset_peak_usage();
+    $memory = memory_get_usage();
+    $start = hrtime(true);
+    $diagnostics = (new Rfc9309RobotsValidator())->validate(new RobotsTxtValidationInputDTO($robots))->diagnostics;
+    mistakesAssertSame("{$label} is fast", true, hrtime(true) - $start < 30_000_000_000);
+    mistakesAssertSame("{$label} uses little memory", true, memory_get_peak_usage() - $memory < 60_000_000);
+    mistakesAssertSame("{$label} findings", $expected ?? count($diagnostics), count($diagnostics));
+    if ($expected === null) {
+        mistakesAssertSame("{$label} says that it is not complete", 'robots_rfc9309_diagnostics_limit_reached', end($diagnostics)->code ?? '');
+    }
+}
 
 echo "Sharing and crawler mistakes tests passed\n";

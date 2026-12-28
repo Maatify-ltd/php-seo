@@ -20,7 +20,7 @@ final class HttpUrlValidator
     }
 
     /**
-     * Returns the URL without the spaces around it. Null and a blank text pass, because they leave out the tag.
+     * Returns the URL without the spaces around it. Null and a blank text pass, because they mean that there is no URL.
      *
      * @return ($url is null ? null : string)
      * @throws SeoInvalidArgumentException When the URL is not absolute, not HTTP or HTTPS, or not valid.
