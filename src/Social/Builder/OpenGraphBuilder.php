@@ -324,7 +324,7 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** @param list<string> $labels your own words to group products in ads, at most five of 100 characters each */
+    /** @param list<string> $labels texts for your ads, such as `Summer sale`, at most five of 100 characters each; visitors can read them in the page */
     public function setProductCustomLabels(array $labels): static
     {
         $this->productCustomLabels = $labels;

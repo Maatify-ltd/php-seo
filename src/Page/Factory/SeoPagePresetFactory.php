@@ -626,8 +626,8 @@ final class SeoPagePresetFactory
 
         if (isset($product['isbn'])) {
             // The tag needs 13 digits, so an older ISBN of 10 characters writes none.
-            $isbn = str_replace(['-', ' '], '', self::expectString($product['isbn'], 'product.isbn'));
-            if (preg_match('/\A\d{13}\z/', $isbn) === 1) {
+            $isbn = preg_replace('/[\s\p{Pd}]+/u', '', self::expectString($product['isbn'], 'product.isbn'));
+            if ($isbn !== null && preg_match('/\A\d{13}\z/', $isbn) === 1) {
                 $openGraph->setProductIsbn($isbn);
             }
         }
@@ -638,8 +638,8 @@ final class SeoPagePresetFactory
                 throw SeoInvalidArgumentException::invalidValue('product.customLabels', 'Expected at most 5 labels.');
             }
             foreach ($labels as $label) {
-                if (preg_match('/\A.{1,100}\z/us', $label) !== 1) {
-                    throw SeoInvalidArgumentException::invalidValue('product.customLabels', 'Expected labels of at most 100 characters.');
+                if (preg_match('/\A.{1,100}\z/us', $label) !== 1 || BlankText::isBlank($label)) {
+                    throw SeoInvalidArgumentException::invalidValue('product.customLabels', 'Expected labels of 1 to 100 characters in UTF-8, and none of only spaces.');
                 }
             }
             $openGraph->setProductCustomLabels($labels);
@@ -658,7 +658,7 @@ final class SeoPagePresetFactory
     }
 
     /**
-     * Reads the images of a product. Each one is a URL, or an array with `url` and `alt`.
+     * Reads the images of a product. Each one is a URL, or an array with `url` and `alt`. A repeated image keeps its first text.
      *
      * @return array{string|list<string>, array<string, string>} the URLs, and the text of each URL that has one
      */
@@ -666,13 +666,20 @@ final class SeoPagePresetFactory
     {
         $alts = [];
         $url = static function (mixed $image) use (&$alts): mixed {
-            if (!is_array($image) || !array_key_exists('url', $image)) {
+            if (!is_array($image)) {
                 return $image;
+            }
+            if (!array_key_exists('url', $image)) {
+                throw SeoInvalidArgumentException::invalidValue('product.image', 'Expected each image as a URL, or as an array with [url] and an optional [alt].');
             }
 
             $url = DomainSeoPresetFactoryHelper::expectImageUrl($image['url'], 'product.image.url');
-            if (isset($image['alt'])) {
-                $alts[$url] ??= DomainSeoPresetFactoryHelper::expectString($image['alt'], 'product.image.alt');
+            $alt = $image['alt'] ?? '';
+            if (!is_string($alt)) {
+                throw SeoInvalidArgumentException::invalidValue('product.image.alt', 'Expected a string, ' . get_debug_type($alt) . ' given.');
+            }
+            if (!BlankText::isBlank($alt)) {
+                $alts[$url] ??= $alt;
             }
 
             return $url;

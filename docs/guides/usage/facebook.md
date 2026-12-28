@@ -121,9 +121,9 @@ brand, availability, condition, price, and `retailerItemId`. The other keys are 
 | `googleProductCategory` | The name or ID of a category in the [product taxonomy of Google](https://support.google.com/merchants/answer/6324436). It is not the `category` key, which is your own name for the JSON-LD |
 | `mpn` | The part number from the manufacturer, also written in the JSON-LD |
 | `gender` | `female`, `male`, or `unisex` |
-| `isbn` | The number of a book. Its tag is written only for 13 digits, with or without dashes |
+| `isbn` | The number of a book. Its tag is written only for 13 digits, with or without dashes and spaces |
 | `facebookCondition` | A more exact word than `condition`: `new`, `refurbished`, `used`, `used_like_new`, `used_good`, `used_fair`, `open_box_new`, or `cpo`, a certified used vehicle. The JSON-LD still uses `condition`, so pass both |
-| `customLabels` | A list of at most five texts of your own, to group products in ads. The first one is `product:custom_label_0` |
+| `customLabels` | A list of at most five texts for your ads, such as `Summer sale`. The first one is `product:custom_label_0`. Visitors can read them in the page, so do not write internal notes |
 
 Each image can also be an array with its text for people who cannot see it, such as
 `['url' => 'https://example.com/shirts/blue.jpg', 'alt' => 'A folded blue shirt']`.

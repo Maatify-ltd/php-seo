@@ -158,7 +158,7 @@ Product presets also write the tags that a [Facebook catalog](https://developers
 | `product:custom_label_0` to `product:custom_label_4` | `customLabels`, a list of at most five texts of 100 characters |
 
 An image of a product is a URL, or an array with a `url` and an `alt`, the text for people who cannot see it. The text is written as
-`og:image:alt`, and the JSON-LD has only the URL.
+`og:image:alt`, and the JSON-LD has only the URL. An `alt` that is `null` or blank is left out, and a repeated image keeps its first text.
 
 Facebook builds a catalog from pages that use its Meta Pixel, which this package does not write. It requires the tags
 up to `product:retailer_item_id`, and a description, a canonical URL, and an image. See the [Facebook guide](facebook.md) for an example. Without a key, its tag is left out. Sharing a link does not need the tags in the table.

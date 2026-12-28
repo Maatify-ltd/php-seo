@@ -146,6 +146,16 @@ productSocialAssertSame('the other optional tags', [
 ], productSocialTags([...$product, ...$optional]));
 productSocialAssertSame('null is a missing value', $tags, productSocialTags([...$product, 'mpn' => null, 'gender' => null, 'isbn' => null, 'customLabels' => null, 'facebookCondition' => null]));
 productSocialAssertSame('an ISBN of 10 characters has no tag', $tags, productSocialTags([...$product, 'isbn' => '3-16-148410-X']));
+foreach (["978\u{2011}3\u{2011}16\u{2011}148410\u{2011}0", '978 3 16 148410 0'] as $isbn) {
+    productSocialAssertSame('an ISBN with other separators', '9783161484100', productSocialTags(['isbn' => $isbn])['product:isbn'] ?? null);
+}
+productSocialAssertSame('a label of two lines', "a\nb", productSocialTags(['customLabels' => ["a\nb"]])['product:custom_label_0'] ?? null);
+foreach (['female', 'male', 'unisex'] as $gender) {
+    productSocialAssertSame("gender {$gender}", $gender, productSocialTags(['gender' => $gender])['product:gender'] ?? null);
+}
+foreach (['new', 'refurbished', 'used', 'used_like_new', 'used_good', 'used_fair', 'open_box_new', 'cpo'] as $word) {
+    productSocialAssertSame("condition {$word}", $word, productSocialTags(['facebookCondition' => $word])['product:condition'] ?? null);
+}
 productSocialAssertSame('a condition of Facebook only', 'open_box_new', productSocialTags(['facebookCondition' => 'open_box_new'])['product:condition'] ?? null);
 
 foreach ([
@@ -156,7 +166,12 @@ foreach ([
     'customLabels, too long' => ['customLabels' => [str_repeat('a', 101)]],
     'customLabels, no list' => ['customLabels' => 'Summer'],
     'image.url' => ['image' => [['url' => '/a.jpg']]],
-    'image.alt' => ['image' => ['url' => 'https://example.com/a.jpg', 'alt' => ' ']],
+    'customLabels, blank' => ['customLabels' => ['a', ' ']],
+    'customLabels, not UTF-8' => ['customLabels' => ["\xff"]],
+    'image.alt' => ['image' => ['url' => 'https://example.com/a.jpg', 'alt' => 123]],
+    'image.alt, repeated image' => ['image' => [['url' => 'https://example.com/a.jpg', 'alt' => 'A'], ['url' => 'https://example.com/a.jpg', 'alt' => 123]]],
+    'image' => ['image' => ['src' => 'https://example.com/a.jpg']],
+    'image, in a list' => ['image' => [['src' => 'https://example.com/a.jpg']]],
     'salePrice' => ['salePrice' => '1500'],
     'salePrice, higher' => ['salePrice' => 2000],
     'salePriceEnd' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30'],
