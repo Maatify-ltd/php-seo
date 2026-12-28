@@ -13,7 +13,7 @@ Security reports are accepted during the pre-release lifecycle. A future Stable 
 
 Please do not open a public GitHub issue for a security vulnerability. Report it privately to:
 
-**support@maatify.com**
+**support@maatify.dev**
 
 Include a description, reproduction steps, potential impact, and suggested mitigation when available. The maintainers will acknowledge the report and coordinate investigation and disclosure.
 

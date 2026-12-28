@@ -21,13 +21,14 @@
     "authors": [
         {
             "name": "Maatify",
-            "email": "support@maatify.com",
+            "email": "support@maatify.dev",
             "homepage": "https://maatify.dev"
         }
     ],
     "support": {
         "issues": "https://github.com/Maatify-ltd/php-seo/issues",
-        "source": "https://github.com/Maatify-ltd/php-seo"
+        "source": "https://github.com/Maatify-ltd/php-seo",
+        "security": "https://github.com/Maatify-ltd/php-seo/security/policy"
     },
     "autoload": {
         "psr-4": {

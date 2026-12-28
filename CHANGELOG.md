@@ -3,6 +3,7 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+- **Changed:** The support address, also for private security reports, is now `support@maatify.dev`. `composer.json` names the security policy.
 - **Changed:** The repository moved to `https://github.com/Maatify-ltd/php-seo`. The Composer package is still `maatify/php-seo`, and old links redirect to the new address.
 - **Changed (breaking):** The tables now compare entity IDs and redirect slugs exactly (`utf8mb4_bin`). IDs such as `aB3xK9` and `Ab3Xk9` shared one record before, so one page got the title of another. Run the `ALTER TABLE` statements in the [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md#change-the-tables).
 - **Fixed:** A blank URL from `HostUrlGeneratorInterface` no longer gives a redirect to an empty address. The decision then has no `targetUrl`.
