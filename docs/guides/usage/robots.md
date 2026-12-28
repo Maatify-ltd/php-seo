@@ -65,6 +65,8 @@ throws `SeoInvalidArgumentException`, because no crawler would match it.
 A `#` in an `allow` or `disallow` path is rendered as `%23`, because crawlers
 read an unencoded `#` as the start of a comment. URL fragments never reach the
 server, so a rule such as `/#/admin` cannot block a client-side route.
+A space is rendered as `%20`, as in the URL that crawlers request. In a file from another source, `Rfc9309RobotsValidator` reports
+a raw space as `robots_rfc9309_path_space_unencoded` / error.
 
 ### AI crawlers
 

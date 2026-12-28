@@ -44,12 +44,13 @@ final class SocialTagReader
     {
         $images = [];
         foreach (self::tags($tags) ?? [] as [$name, $content]) {
-            if (preg_match("/\\A{$network}:image(?::(url|src|secure_url|alt|width|height|type))?\\z/", $name, $parts) !== 1) {
+            // X used this name before.
+            $name = $name === 'twitter:image:src' ? 'twitter:image' : $name;
+            if (preg_match("/\\A{$network}:image(?::(url|secure_url|alt|width|height|type))?\\z/", $name, $parts) !== 1) {
                 continue;
             }
 
-            // `twitter:image:src` is the old name of `twitter:image`.
-            $key = str_replace('src', 'url', $parts[1] ?? 'url');
+            $key = $parts[1] ?? 'url';
             $last = array_key_last($images);
             // `og:image:url` is another name of `og:image`, so both can name one image.
             if ($name === 'og:image:url' && $last !== null && ($images[$last]['url'] ?? null) === $content) {

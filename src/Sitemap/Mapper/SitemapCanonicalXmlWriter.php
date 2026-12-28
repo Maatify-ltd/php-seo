@@ -31,50 +31,25 @@ final class SitemapCanonicalXmlWriter
         self::requireEntryLimit($urls, 'urls', 'Split them, for example with array_chunk($urls, 50000), and list the files in a sitemap index.');
 
         $writer = $this->createWriter();
-        $normalizedUrls = [];
-        $hasAlternates = false;
-        $hasImages = false;
-        $hasVideos = false;
-        $hasNews = false;
-        foreach ($urls as $index => $url) {
-            try {
-                $normalizedUrl = $this->normalizeUrlEntry($url);
-            } catch (SeoInvalidArgumentException $exception) {
-                throw SeoInvalidArgumentException::inEntry("urls[{$index}]", $exception);
-            }
-            if ($normalizedUrl['alternates'] !== []) {
-                $hasAlternates = true;
-            }
-            if ($normalizedUrl['images'] !== []) {
-                $hasImages = true;
-            }
-            if ($normalizedUrl['videos'] !== []) {
-                $hasVideos = true;
-            }
-            if ($normalizedUrl['news'] !== []) {
-                $hasNews = true;
-            }
-            $normalizedUrls[$index] = $normalizedUrl;
-        }
-
         $writer->startElement('urlset');
         $writer->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
-        if ($hasAlternates) {
+        if (self::anyEntryHas($urls, 'alternates')) {
             $writer->writeAttribute('xmlns:xhtml', 'http://www.w3.org/1999/xhtml');
         }
-        if ($hasImages) {
+        if (self::anyEntryHas($urls, 'images')) {
             $writer->writeAttribute('xmlns:image', 'http://www.google.com/schemas/sitemap-image/1.1');
         }
-        if ($hasVideos) {
+        if (self::anyEntryHas($urls, 'videos')) {
             $writer->writeAttribute('xmlns:video', 'http://www.google.com/schemas/sitemap-video/1.1');
         }
-        if ($hasNews) {
+        if (self::anyEntryHas($urls, 'news')) {
             $writer->writeAttribute('xmlns:news', 'http://www.google.com/schemas/sitemap-news/0.9');
         }
 
-        foreach ($normalizedUrls as $index => $url) {
+        // One entry at a time, because the normal form of 50,000 entries with alternates needs much memory.
+        foreach ($urls as $index => $url) {
             try {
-                $this->writeUrlEntry($writer, $url, false);
+                $this->writeUrlEntry($writer, $this->normalizeUrlEntry($url), false);
             } catch (SeoInvalidArgumentException $exception) {
                 throw SeoInvalidArgumentException::inEntry("urls[{$index}]", $exception);
             }
@@ -84,6 +59,22 @@ final class SitemapCanonicalXmlWriter
         $writer->endDocument();
 
         return self::requireByteLimit($this->flushWriter($writer));
+    }
+
+    /**
+     * @param array<mixed> $urls
+     * @param 'alternates'|'images'|'videos'|'news' $key
+     */
+    private static function anyEntryHas(array $urls, string $key): bool
+    {
+        foreach ($urls as $url) {
+            $value = $url instanceof SitemapUrlDTO ? $url->{$key} : (is_array($url) ? $url[$key] ?? [] : []);
+            if ($value !== []) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function renderUrlEntry(mixed $url): string

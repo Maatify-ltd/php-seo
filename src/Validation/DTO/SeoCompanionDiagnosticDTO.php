@@ -216,6 +216,7 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
             'robots_rfc9309_leading_wildcard_compatibility' => self::ordinary('warning', 'protocol', 'rfc9309', ['path'], $robotsRule),
             'robots_rfc9309_product_token_invalid' => self::ordinary('error', 'protocol', 'rfc9309', ['user_agent'], $robotsRule),
             'robots_rfc9309_path_pattern_invalid' => self::ordinary('error', 'protocol', 'rfc9309', ['path'], $robotsRule),
+            'robots_rfc9309_path_space_unencoded' => self::ordinary('error', 'protocol', 'rfc9309', ['path'], $robotsRule),
             'robots_rfc9309_control_character_invalid' => self::ordinary('error', 'protocol', 'rfc9309', ['user_agent', 'path'], $robotsRule),
             'robots_meta_indexifembedded_without_noindex' => self::ordinary('warning', 'provider', 'google', ['meta'], $robotsMeta),
             'robots_meta_unknown_rule' => self::ordinary('warning', 'provider', 'google', ['meta'], $robotsMeta),

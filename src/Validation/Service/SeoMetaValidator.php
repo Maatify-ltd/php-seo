@@ -538,19 +538,7 @@ final class SeoMetaValidator
      */
     private static function validateContextName(array &$issues, mixed $context, string $field, bool $isInsideContext = false): void
     {
-        $names = [];
-        foreach (is_array($context) && array_is_list($context) ? $context : [$context] as $item) {
-            // An object with only keywords, such as @language, defines no names, unless it has a vocabulary.
-            if (is_array($item) && $item !== [] && array_filter(array_keys($item), static fn(int|string $key): bool => !str_starts_with((string) $key, '@')) === []) {
-                $item = $item['@vocab'] ?? $item['@import'] ?? null;
-                if ($item === null) {
-                    continue;
-                }
-            }
-
-            $names[] = $item;
-        }
-
+        $names = self::contextNames($context);
         if ($names === [] && $isInsideContext) {
             return;
         }
@@ -559,7 +547,7 @@ final class SeoMetaValidator
             $isUsable = is_string($name)
                 ? preg_match('#\A\s*https?://(?:www\.)?schema\.org(?:/.*)?\s*\z#i', $name) === 1
                 // An object can define each name itself.
-                : is_object($name) || (is_array($name) && $name !== []);
+                : is_array($name);
             if ($isUsable) {
                 return;
             }
@@ -573,13 +561,36 @@ final class SeoMetaValidator
     }
 
     /**
+     * Returns the contexts that define names. An object with only keywords, such as @language, defines none, unless it
+     * has a vocabulary.
+     *
+     * @return list<mixed>
+     */
+    private static function contextNames(mixed $context): array
+    {
+        $names = [];
+        foreach (is_array($context) && array_is_list($context) ? $context : [$context] as $item) {
+            if (is_array($item) && array_filter(array_keys($item), static fn(int|string $key): bool => !str_starts_with((string) $key, '@')) === []) {
+                $item = $item['@vocab'] ?? $item['@import'] ?? null;
+                if ($item === null) {
+                    continue;
+                }
+            }
+
+            $names[] = $item;
+        }
+
+        return $names;
+    }
+
+    /**
      * Whether a node uses a short name, such as `name`, that only a context defines. A full URL needs none.
      *
      * @param array<array-key, mixed> $node
      */
     private static function needsJsonLdContext(array $node): bool
     {
-        if (($node['@context'] ?? null) !== null) {
+        if (($node['@context'] ?? null) !== null && self::contextNames($node['@context']) !== []) {
             return false;
         }
 

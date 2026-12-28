@@ -108,9 +108,12 @@ final class RobotsTxtRenderer
         return number_format($number, max(0, strlen(rtrim($parts[1], '0')) - (int) $parts[2]), '.', '');
     }
 
-    /** Crawlers read an unencoded "#" as the start of a comment, which would shorten and widen the rule. */
+    /**
+     * Crawlers read an unencoded "#" as the start of a comment, which would shorten and widen the rule. They compare a
+     * path with the encoded URL, so a rule with a raw space matches nothing.
+     */
     private static function encodePath(string $path): string
     {
-        return str_replace('#', '%23', $path);
+        return str_replace(['#', ' '], ['%23', '%20'], trim($path));
     }
 }
