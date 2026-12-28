@@ -28,7 +28,7 @@ use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
 use Maatify\Seo\Robots\Mapper\RobotsTxtRenderer;
 
 // Keeps the site out of AI training. The search crawlers, such as OAI-SearchBot, follow the first group and stay allowed.
-// Google-Extended also keeps the site out of the answers of Gemini. Remove it to stay in them.
+// Google-Extended also keeps the site out of the answers of Gemini. If you remove it, Google may also train AI with your pages.
 $robotsTxt = new RobotsTxtDTO(
     rules: [
         new RobotsRuleDTO(userAgent: '*', disallow: ['/admin/']),
