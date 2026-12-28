@@ -56,6 +56,7 @@ final class CanonicalUrlBuilder
         return $this;
     }
 
+    /** Forgets a parameter that you set. One in the path or the base URL stays; to remove that, add it with null. */
     public function removeQueryParam(string $key): static
     {
         unset($this->queryParams[$key]);
@@ -63,6 +64,7 @@ final class CanonicalUrlBuilder
         return $this;
     }
 
+    /** Forgets all parameters that you set. Those in the path and the base URL stay. */
     public function clearQueryParams(): static
     {
         $this->queryParams = [];
@@ -79,11 +81,9 @@ final class CanonicalUrlBuilder
     public function preserveQueryParams(array $allowedKeys): static
     {
         $this->allowedKeys = $allowedKeys;
-        $allowed = array_flip($allowedKeys);
-
         $this->queryParams = array_filter(
             $this->queryParams,
-            static fn(string $key): bool => isset($allowed[$key]),
+            static fn(int|string $key): bool => self::isNamed((string) $key, $allowedKeys),
             ARRAY_FILTER_USE_KEY,
         );
 
@@ -91,8 +91,8 @@ final class CanonicalUrlBuilder
     }
 
     /**
-     * Returns the URL, or an empty string when no part is set. A null parameter is left out.
-     * A parameter that you set replaces one with the same name in the path or the base URL.
+     * Returns the URL, or an empty string when no part is set.
+     * A parameter that you set replaces one with the same name in the path or the base URL, and null removes it there.
      */
     public function build(): string
     {
@@ -150,20 +150,35 @@ final class CanonicalUrlBuilder
     {
         $parts = explode('#', $url, 2);
         [$address, $query] = explode('?', $parts[0], 2) + [1 => ''];
-        $set = $this->normalizedQueryParams();
+        $set = array_map(strval(...), array_keys($this->queryParams));
         $kept = array_filter(explode('&', $query), function (string $parameter) use ($set): bool {
-            // `size[]` and `size[0]` belong to the parameter `size`.
             $name = urldecode(explode('=', $parameter, 2)[0]);
-            $names = [$name, explode('[', $name, 2)[0]];
 
-            return array_intersect($names, array_map(strval(...), array_keys($set))) === []
-                && ($this->allowedKeys === null || array_intersect($names, $this->allowedKeys) !== []);
+            return !self::isNamed($name, $set) && ($this->allowedKeys === null || self::isNamed($name, $this->allowedKeys));
         });
         if (count($kept) === substr_count($query, '&') + 1) {
             return $url;
         }
 
         return $address . ($kept === [] ? '' : '?' . implode('&', $kept)) . (isset($parts[1]) ? '#' . $parts[1] : '');
+    }
+
+    /**
+     * Whether a parameter is one of the names, or belongs to one. `size` has `size[]` and `size[0]`, and `size[]` stands
+     * for the whole list. `filter[color]` has nothing to do with `filter[brand]`.
+     *
+     * @param list<string> $names
+     */
+    private static function isNamed(string $parameter, array $names): bool
+    {
+        foreach ($names as $name) {
+            $list = (str_ends_with($name, '[]') ? substr($name, 0, -2) : $name) . '[';
+            if ($parameter === $name || str_starts_with($parameter, $list)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function withQuery(string $url, string $query): string
@@ -173,7 +188,12 @@ final class CanonicalUrlBuilder
         }
 
         $parts = explode('#', $url, 2);
-        $parts[0] .= (str_contains($parts[0], '?') ? '&' : '?') . $query;
+        $existing = explode('?', $parts[0], 2)[1] ?? null;
+        $parts[0] .= match ($existing) {
+            null => '?',
+            '' => '',
+            default => '&',
+        } . $query;
 
         return implode('#', $parts);
     }

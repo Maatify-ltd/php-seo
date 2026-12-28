@@ -26,6 +26,9 @@ final class DomainSeoPresetFactoryHelper
         'imageWidth', 'imageHeight', 'alternateLocales', 'crawlerRobots',
     ];
 
+    /** Options whose name can also be a value of an author, an offer, or a contact. */
+    private const RECORD_NAMES = ['imageUrl', 'imageAlt', 'imageWidth', 'imageHeight', 'siteName', 'locale', 'twitterSite', 'twitterCreator', 'facebookAppId'];
+
     /** @param array<string, mixed> $options */
     public static function requireKnownOptions(array $options): void
     {
@@ -39,9 +42,25 @@ final class DomainSeoPresetFactoryHelper
      */
     public static function refuseOptionsAsItems(array $items): void
     {
-        $names = array_intersect(self::OPTIONS, array_keys($items));
+        $keys = array_map(static fn(int|string $key): string => strtolower((string) $key), array_keys($items));
+        $names = array_filter(self::OPTIONS, static fn(string $option): bool => in_array(strtolower($option), $keys, true));
         if ($names !== []) {
             throw SeoInvalidArgumentException::invalidValue('items', 'It holds the option [' . reset($names) . ']. Pass the items as the third argument and the options as the fourth.');
+        }
+    }
+
+    /**
+     * The same mistake with the data of an optional argument. The data can be a record of the application, so it throws
+     * only without any option, and not for a name that such a record often has, such as `imageUrl`.
+     *
+     * @param array<string, mixed> $data
+     * @param array<string, mixed> $options
+     */
+    public static function refuseOptionsAsData(array $data, array $options, string $field): void
+    {
+        $names = array_diff(array_intersect(self::OPTIONS, array_keys($data)), self::RECORD_NAMES);
+        if ($options === [] && $names !== []) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'It holds the option [' . reset($names) . "]. The options are the argument after [{$field}].");
         }
     }
 
@@ -124,7 +143,8 @@ final class DomainSeoPresetFactoryHelper
         }
 
         // A calculated price such as 0.1 + 0.2 is not exactly 0.3 in PHP.
-        return is_float($value) ? round($value, 6) : $value;
+        // The sum turns -0.0 into 0.
+        return is_float($value) ? round($value, 6) + 0.0 : $value;
     }
 
     public static function expectCurrency(mixed $value, string $field): string

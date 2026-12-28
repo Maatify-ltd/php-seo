@@ -73,6 +73,7 @@ final class LocalBusinessSeoPresetFactory
      */
     public static function contactPage(string $title, ?string $description, array $business, array $contact = [], array $options = []): SeoPagePresetOutputDTO
     {
+        DomainSeoPresetFactoryHelper::refuseOptionsAsData($contact, $options, 'contact');
         $page = (new ContactPageJsonLdBuilder())->setName($title);
         $canonical = DomainSeoPresetFactoryHelper::canonicalFromOptions($options);
 

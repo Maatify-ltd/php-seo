@@ -163,6 +163,25 @@ echo json_encode($decision, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 `requestedPath` is optional. When you give both, the manager first looks for a redirect that is stored under the path, and
 then for one that is stored under the slug, so your records may use either form.
 
+The lookup compares the exact text, so save and look up a value in the same form:
+
+- Decode it once, as most routers do: `/كوب`, not `/%D9%83%D9%88%D8%A8`. An encoded slash is then a normal one, so `/a%2Fb` is `/a/b`.
+- Leave out the query and the fragment.
+- Choose one form for the slash at the end, for example without it.
+- Upper and lower case are different. If your URLs ignore the case, write both values in lower case.
+
+```php
+// parse_url() reads /old:80 and //old wrong, because it expects a full URL.
+$path = rawurldecode(explode('?', $_SERVER['REQUEST_URI'], 2)[0]);
+$path = $path === '/' ? $path : rtrim($path, '/');
+```
+
+A visitor can request any text. A blank one, one that is not UTF-8, or one that is too long finds no redirect.
+
+`targetUrl` is `null` without a URL generator, and when your generator returns a blank text because the target has no page now.
+A text that is not a full HTTP or HTTPS URL, such as `/new`, throws `SeoInvalidArgumentException`.
+Do not send a `301` without a URL. Answer `404`, or `410` when `httpStatus` is `410`.
+
 The manager does not look for loops: a redirect to the same page, or two redirects to each other, are returned as they
 are. Comparing `targetUrl` with the requested URL before you send it finds only a redirect to the same page. To prevent a
 pair, check when you create a redirect that its target does not redirect back.
@@ -360,6 +379,17 @@ Errors Count: 0
 A dry run validates and counts but does not persist. For writes, supply the
 package repositories; the Host still decides when to invoke the import and how
 to expose its result.
+
+`export()` throws `SeoInvalidArgumentException` for a row that the import would refuse, so a backup cannot fail only when you
+restore it. To back up all records, read the two tables with your own SQL and pass the rows. The values may be integers or
+their text, as PDO returns them, and a key that is no column of the table throws. The error names the wrong rows with their `id`, 20
+at most. Repair or delete those rows, for example a `301` without a target, and export again
+until no error is left:
+
+```php
+$rows = static fn(string $table): array => $pdo->query("SELECT * FROM {$table}")->fetchAll(PDO::FETCH_ASSOC);
+$json = $exporter->toJson($exporter->export($rows('maa_seo_overrides'), $rows('maa_seo_redirects')));
+```
 
 An export keeps the `deleted_at` of its rows. The import counts a row that has
 one as `skipped`, so a deleted record does not come back.

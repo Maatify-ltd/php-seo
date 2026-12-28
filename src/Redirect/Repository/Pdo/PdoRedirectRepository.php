@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Redirect\Repository\Pdo;
 
-use Maatify\Seo\Common\Service\PdoErrorMode;
+use Maatify\Seo\Common\Service\PdoSettings;
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
@@ -15,10 +15,10 @@ use PDO;
 /** Stores redirects in the `maa_seo_redirects` table. The PDO connection must throw exceptions. */
 final readonly class PdoRedirectRepository implements RedirectRepositoryInterface
 {
-    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION */
+    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER */
     public function __construct(private PDO $pdo)
     {
-        PdoErrorMode::requireExceptions($pdo);
+        PdoSettings::requireSupported($pdo);
     }
 
     /** Takes the row of a soft-deleted redirect with the same identity, and keeps its ID. */

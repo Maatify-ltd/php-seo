@@ -28,7 +28,7 @@ migration.
 | `openGraphImage('/a.jpg')`, `openGraphUrl('/about')`, and `twitterImage('/a.jpg')` were written in the page. `OpenGraphBuilder`, `TwitterCardBuilder`, and `SocialImage` did the same | They throw `SeoInvalidArgumentException`, because apps need a full URL. A blank value still leaves out the tag of `FluentSeoBuilder` | Pass an absolute HTTP or HTTPS URL |
 | `MetaGeneratorService` wrote a `canonicalUrl` such as `/about`, and any text from `HostUrlGeneratorInterface` | It throws `SeoInvalidArgumentException` for a URL that is not an absolute HTTP or HTTPS URL. It removes spaces around the URL of the generator, and a blank one gives `null` | Return the full URL from `generateEntityUrl()`, and encode the slug with `rawurlencode()` |
 | `CanonicalUrlBuilder::preserveQueryParams()` did not filter the query of the path and the base URL, and a parameter that you set could be there twice | It filters them, and your value replaces the other one | Add each name that you want to keep |
-| A hreflang code such as `arabic` or `english language` was written | It throws. `ar_EG` still becomes `ar-EG` | Pass a language code, such as `ar` |
+| A hreflang code such as `arabic` or `english language` was written | It throws, also for `en-x-pirate` and for `en_US.UTF-8`. `ar_EG` still becomes `ar-EG` | Pass a language code, such as `ar` |
 | `CanonicalUrlBuilder` without a path removed the slash at the end of the base URL, so `https://example.com/en/` gave `https://example.com/en`, and it put a path after the query of the base URL | It keeps the slash, and puts the path before the query | Compare your canonical URLs, also those of presets with `canonicalBaseUrl` |
 | `SocialImage` accepted a width or height below 1 | It throws `SeoInvalidArgumentException` | Pass the real size |
 | `SeoMetaValidator` did not check whether Yandex and Seznam follow the rules in `crawlerRobots` | It reports `yandex_robots_conflict` and `seznambot_rule_unsupported` as warnings, which lower the score | See [what they follow](usage/regional-search-engines.md) |
@@ -57,6 +57,8 @@ migration.
 | A title, or a value such as `sku` or `brand`, that holds only spaces, also non-breaking ones, was written or left out | It throws | Leave the key out when the value is blank |
 | A relative URL of a breadcrumb or list item, such as `/mugs`, was written | It throws | Pass the full URL, such as `https://example.com/mugs` |
 | A list page left out an item `name` of a wrong type, and wrote a blank one | It throws | Leave the `name` out, or pass a text |
+| A `salePrice` that is equal to the `price` after rounding to six decimals was written | It throws | Leave the `salePrice` out |
+| The options in the place of the author, offer, or contact of a page were ignored | It throws when there are no options and the data holds an option such as `canonicalUrl` or `robots` | Pass the options as the last argument |
 | The options in the place of the items of a list page, such as `categoryListing($title, $text, ['canonicalUrl' => $url])`, were read as items | It throws | Pass the items third and the options fourth |
 | `allowedQueryParams` did not filter a query inside `canonicalPath` or `canonicalBaseUrl` | It filters it too | Add each name that you want to keep |
 | `authorPage()` checked the `name` of the author and did not write it | It adds a `ProfilePage` schema | Remove your own `ProfilePage` from `extraSchemas` |
@@ -90,7 +92,35 @@ migration.
 | An import wrote the soft-deleted rows of an export as active records | It counts them as skipped | Remove your own filter |
 | A missing service threw `SeoConflictException` with status 409 | It throws `SeoConfigurationException` with status 500 | Change code that catches it |
 | Any PDO error mode was accepted | The PDO repositories need `PDO::ERRMODE_EXCEPTION` | Remove another error mode from the connection |
+| The tables compared entity IDs and slugs without case and accents, so `aB3` and `Ab3` shared one record | New tables compare the exact text | Run the [table change](#change-the-tables), and write slugs in lower case if your URLs ignore the case |
+| A blank URL from `generateEntityUrl()` gave a redirect to an empty address | The decision has no `targetUrl` | Answer `404` when `targetUrl` is `null` |
+| A target URL of a redirect such as `/new`, from `generateEntityUrl()`, was returned | `RedirectManagerService` throws `SeoInvalidArgumentException`, as `MetaGeneratorService` does | Return the full URL |
+| The commands and the import accepted an entity type, ID, or slug of only non-breaking spaces | The commands throw, and the import reports an error | Pass a real value |
+| `GenerateMetaTagsCommand` accepted an empty slug | It throws, as `RenderSeoPageCommand` does | Pass `null` for a page without a slug, such as the home page |
+| `ResolveRedirectCommand` threw for a blank slug or path | It finds no redirect | Remove your own check |
+| A connection with `PDO::CASE_UPPER` was accepted, and records were empty | The PDO repositories throw `SeoConfigurationException` | Remove this setting from the connection |
+| `SeoMetadataExporter` accepted rows that the import refuses, and any key | It converts an integer ID, and throws for another wrong value or an unknown key | Pass only the columns of the table |
 | `HostUrlGeneratorInterface` had `generateHomeUrl()` | The method is gone, and so are `HostEntityProviderInterface` and `HostSearchContextInterface` | Remove `implements` of the two interfaces. Your generator may keep its method |
+
+### Change the tables
+
+A new installation has this already. For existing tables, run:
+
+```sql
+ALTER TABLE `maa_seo_overrides`
+  MODIFY `entity_id` VARCHAR(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'Host-provided ID. No FK.';
+
+ALTER TABLE `maa_seo_redirects`
+  MODIFY `requested_slug` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'The old or requested slug/path to redirect from',
+  MODIFY `target_entity_id` VARCHAR(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'Host-provided ID. No FK. Nullable if 410 Gone.';
+```
+
+The change keeps every record. A record that was found in another case is no longer
+found:
+
+- For redirects, compare your slugs with the requests in your logs first.
+- For overrides, compare `entity_id` with the ID that your application passes. A UUID that
+  is saved in upper case and read in lower case, for example, needs an `UPDATE`.
 
 ## Sitemaps and robots.txt
 
@@ -117,6 +147,7 @@ migration.
 | A page of `FluentSeoBuilder` without social values had no social issues | A missing image or description is reported | Add an image and a description |
 | An SVG sharing image, a very small one, or an unknown `twitter:card` had no issue | Each one is a warning, and the score is lower | Use a JPG or PNG image of 1200 x 630 pixels, and a known card |
 | `index` or `follow` in the `googlebot` tag, beside `noindex` or `nofollow` in the general tag, had no issue | It gives the warning `googlebot_rule_without_effect` | Remove the rule from the general tag, or from the `googlebot` tag |
+| A raw space in a path of robots.txt had no issue | It is the error `robots_rfc9309_path_space_unencoded` | Write `%20` |
 | A JSON-LD schema without `@context` had no issue | It is an error, and a context that is not Schema.org is a warning | Add `'@context' => 'https://schema.org'`. The builders and presets write it |
 | A Unix timestamp as a JSON-LD date had no issue outside an offer | It is an error | Use `date(DATE_ATOM, $timestamp)` |
 | A nested JSON-LD node without `@type` was an error | It is a warning, because Google shows some without it. A page can now be valid with one | Add the type. It is still an error for a schema of its own, and for a node in a property that is known to hold only text, such as `price` |

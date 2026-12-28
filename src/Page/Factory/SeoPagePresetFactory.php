@@ -409,16 +409,7 @@ final class SeoPagePresetFactory
         }
 
         /** @var array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $links */
-        $builder = new HreflangLinkBuilder();
-        foreach ($links as $key => $link) {
-            try {
-                $builder->addMany([$key => $link]);
-            } catch (SeoInvalidArgumentException $exception) {
-                throw SeoInvalidArgumentException::inEntry("hreflang.{$key}", $exception);
-            }
-        }
-
-        return $builder->all();
+        return (new HreflangLinkBuilder())->addMany($links, 'hreflang')->all();
     }
 
     /** @param array<string, mixed> $options */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SeoOverride\Command;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\FieldLength;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
@@ -17,10 +18,10 @@ final readonly class CreateSeoOverrideCommand
         public ?string $metaTitle,
         public ?string $metaDescription,
     ) {
-        if (trim($this->entityType) === '') {
+        if (BlankText::isBlank($this->entityType)) {
             throw SeoInvalidArgumentException::emptyField('entityType');
         }
-        if (trim($this->entityId) === '') {
+        if (BlankText::isBlank($this->entityId)) {
             throw SeoInvalidArgumentException::emptyField('entityId');
         }
         FieldLength::requireLanguageId($this->languageId, 'languageId');

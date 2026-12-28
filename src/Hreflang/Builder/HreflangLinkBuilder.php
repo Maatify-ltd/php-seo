@@ -8,7 +8,6 @@ use Maatify\Seo\Common\Service\HttpUrlEncoder;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\Hreflang\Mapper\HreflangLinkRenderer;
-use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
 
 /** Collects the language versions of one page, then returns them as links, HTML tags, or an HTTP `Link` header value. */
 final class HreflangLinkBuilder
@@ -35,36 +34,49 @@ final class HreflangLinkBuilder
 
     /**
      * @param array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $links
+     * @param string $field the name of the list in an error
+     * @throws SeoInvalidArgumentException with the position of the wrong link
      */
-    public function addMany(array $links): self
+    public function addMany(array $links, string $field = 'links'): self
     {
         foreach ($links as $key => $link) {
-            if ($link instanceof HreflangLinkDTO) {
-                $this->add($link->hreflang, $link->url);
-                continue;
+            try {
+                $this->addLink($key, $link);
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("{$field}.{$key}", $exception);
             }
-
-            if (is_string($key) && is_string($link)) {
-                $this->add($key, $link);
-                continue;
-            }
-
-            if (!is_array($link)) {
-                throw SeoInvalidArgumentException::invalidValue('links.' . (string) $key, 'Expected array with hreflang and url values, HreflangLinkDTO, or hreflang => url pair.');
-            }
-
-            if (!array_key_exists('hreflang', $link) || !is_string($link['hreflang'])) {
-                throw SeoInvalidArgumentException::invalidValue('links.' . (string) $key . '.hreflang', 'Expected a non-empty string.');
-            }
-
-            if (!array_key_exists('url', $link) || !is_string($link['url'])) {
-                throw SeoInvalidArgumentException::invalidValue('links.' . (string) $key . '.url', 'Expected a non-empty string URL.');
-            }
-
-            $this->add($link['hreflang'], $link['url']);
         }
 
         return $this;
+    }
+
+    private function addLink(int|string $key, mixed $link): void
+    {
+        if ($link instanceof HreflangLinkDTO) {
+            $this->add($link->hreflang, $link->url);
+
+            return;
+        }
+
+        if (is_string($key) && is_string($link)) {
+            $this->add($key, $link);
+
+            return;
+        }
+
+        if (!is_array($link)) {
+            throw SeoInvalidArgumentException::invalidValue('link', 'Expected array with hreflang and url values, HreflangLinkDTO, or hreflang => url pair.');
+        }
+
+        if (!is_string($link['hreflang'] ?? null)) {
+            throw SeoInvalidArgumentException::invalidValue('hreflang', 'Expected a non-empty string.');
+        }
+
+        if (!is_string($link['url'] ?? null)) {
+            throw SeoInvalidArgumentException::invalidValue('url', 'Expected a non-empty string URL.');
+        }
+
+        $this->add($link['hreflang'], $link['url']);
     }
 
     /** Sets the page for users whose language has no version. */
@@ -113,16 +125,12 @@ final class HreflangLinkBuilder
      * Returns the value of an HTTP `Link` header, for files without HTML such as a PDF.
      * Returns an empty string when there are no links.
      *
-     * @throws SeoInvalidArgumentException when a URL host is not ASCII, or a hreflang value has an invalid syntax
+     * @throws SeoInvalidArgumentException when a URL host is not ASCII
      */
     public function toLinkHeader(): string
     {
         $values = [];
         foreach ($this->all() as $link) {
-            if (!HreflangTagNormalizer::isValidSyntax($link->hreflang)) {
-                throw SeoInvalidArgumentException::invalidValue('hreflang', 'Expected a language tag, such as "en-US", or "x-default".');
-            }
-
             $values[] = HttpUrlEncoder::toLinkHeaderTarget($link->url) . '; rel="alternate"; hreflang="' . $link->hreflang . '"';
         }
 

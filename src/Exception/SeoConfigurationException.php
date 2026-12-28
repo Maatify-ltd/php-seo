@@ -26,6 +26,11 @@ final class SeoConfigurationException extends SystemMaatifyException implements 
         return new self('The PDO connection must use PDO::ERRMODE_EXCEPTION.', SeoErrorCode::INVALID_CONFIGURATION);
     }
 
+    public static function pdoUpperCaseColumns(): self
+    {
+        return new self('The PDO connection must not use PDO::CASE_UPPER for PDO::ATTR_CASE.', SeoErrorCode::INVALID_CONFIGURATION);
+    }
+
     protected function defaultErrorCode(): ErrorCodeInterface
     {
         return ErrorCodeEnum::MAATIFY_ERROR;

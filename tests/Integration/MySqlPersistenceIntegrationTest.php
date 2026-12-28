@@ -395,6 +395,28 @@ function mysqlPersistenceVerifyOverrides(PDO $pdo): void
     );
 }
 
+/** IDs and slugs that differ only in case or accents are different records. */
+function mysqlPersistenceVerifyExactIdentifiers(PDO $pdo): void
+{
+    $overrides = new SeoOverrideCommandService(new PdoSeoOverrideRepository($pdo));
+    $overrideQueries = new SeoOverrideQueryService(new PdoSeoOverrideRepository($pdo));
+    foreach (['aB3xK9', 'Ab3Xk9'] as $id) {
+        $overrides->create(new CreateSeoOverrideCommand('exact', $id, 1, "Title {$id}", null));
+    }
+    foreach (['aB3xK9', 'Ab3Xk9'] as $id) {
+        mysqlPersistenceAssertSame("Title {$id}", $overrideQueries->getActiveForEntity('exact', $id, 1)->metaTitle, "Override of entity [{$id}] is its own record.");
+    }
+
+    $redirects = new RedirectCommandService(new PdoRedirectRepository($pdo));
+    $redirectQueries = new RedirectQueryService(new PdoRedirectRepository($pdo));
+    foreach (['cafe', 'café', 'Cafe', 'احمد', 'أحمد'] as $slug) {
+        $redirects->create(new CreateRedirectCommand('exact', 1, $slug, 'exact', "id-{$slug}"));
+    }
+    foreach (['cafe', 'café', 'Cafe', 'احمد', 'أحمد'] as $slug) {
+        mysqlPersistenceAssertSame("id-{$slug}", $redirectQueries->getActiveByRequestedSlug('exact', 1, $slug)->targetEntityId, "Redirect of [{$slug}] is its own record.");
+    }
+}
+
 /**
  * A row deleted by another connection stays visible to plain reads in an older
  * Host transaction snapshot, but an update must still report it as missing.
@@ -482,6 +504,7 @@ try {
     mysqlPersistenceVerifySchemas($pdo);
     mysqlPersistenceVerifyRedirects($pdo);
     mysqlPersistenceVerifyOverrides($pdo);
+    mysqlPersistenceVerifyExactIdentifiers($pdo);
     mysqlPersistenceVerifyUpdatesInsideOlderSnapshot($pdo, new PDO($dsn, $user, $password, $pdoOptions));
 } finally {
     try {

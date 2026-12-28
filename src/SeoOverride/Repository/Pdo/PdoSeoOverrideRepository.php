@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SeoOverride\Repository\Pdo;
 
-use Maatify\Seo\Common\Service\PdoErrorMode;
+use Maatify\Seo\Common\Service\PdoSettings;
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
@@ -15,10 +15,10 @@ use PDO;
 /** Stores SEO overrides in the `maa_seo_overrides` table. The PDO connection must throw exceptions. */
 final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryInterface
 {
-    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION */
+    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER */
     public function __construct(private PDO $pdo)
     {
-        PdoErrorMode::requireExceptions($pdo);
+        PdoSettings::requireSupported($pdo);
     }
 
     /** Takes the row of a soft-deleted override with the same identity, and keeps its ID. */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\MetadataTransfer\Service;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\MetadataTransfer\DTO\SeoMetadataExportDTO;
 use Maatify\Seo\MetadataTransfer\DTO\SeoMetadataImportResultDTO;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
@@ -23,7 +24,8 @@ final class SeoMetadataImporter
     public function importJson(string $json, bool $dryRun = false): SeoMetadataImportResultDTO
     {
         try {
-            $decoded = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+            // Some editors write a byte order mark at the start of a file.
+            $decoded = json_decode(str_starts_with($json, "\u{FEFF}") ? substr($json, 3) : $json, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $exception) {
             return new SeoMetadataImportResultDTO(failed: 1, errors: ['Invalid JSON: ' . $exception->getMessage()], dryRun: $dryRun);
         }
@@ -297,7 +299,7 @@ final class SeoMetadataImporter
     /** @param array<string, mixed> $row */
     private function hasRequiredStringField(array $row, string $field): bool
     {
-        return isset($row[$field]) && is_string($row[$field]) && trim($row[$field]) !== '';
+        return isset($row[$field]) && is_string($row[$field]) && !BlankText::isBlank($row[$field]);
     }
 
     /** @param array<string, mixed> $row */
@@ -310,7 +312,7 @@ final class SeoMetadataImporter
     private function requireStringField(array $row, string $field): string
     {
         $value = $row[$field] ?? null;
-        if (!is_string($value) || trim($value) === '') {
+        if (!is_string($value) || BlankText::isBlank($value)) {
             throw new \LogicException('Required string field [' . $field . '] was not validated.');
         }
 

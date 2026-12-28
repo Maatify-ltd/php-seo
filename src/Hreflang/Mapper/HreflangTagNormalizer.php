@@ -34,10 +34,18 @@ final class HreflangTagNormalizer
             return $normalized;
         }
 
-        // A tag with other parts, such as a variant.
-        [$language, $rest] = explode('-', $value, 2) + [1 => ''];
+        // A tag with other parts, such as the variant of `ca-ES-valencia`.
+        $parts = explode('-', strtolower($value));
+        foreach ($parts as $index => $part) {
+            if ($index > 0 && strlen($part) === 2) {
+                $parts[$index] = strtoupper($part);
+            } elseif ($index > 0 && strlen($part) === 4) {
+                // The script, also in `zh-cmn-Hans-CN`. A variant of four characters starts with a digit.
+                $parts[$index] = ucfirst($part);
+            }
+        }
 
-        return strtolower($language) . ($rest === '' ? '' : '-' . strtoupper($rest));
+        return implode('-', $parts);
     }
 
     public static function isValidSyntax(?string $value): bool
@@ -52,7 +60,7 @@ final class HreflangTagNormalizer
 
     public static function isStrictDomainCompatible(string $value): bool
     {
-        $value = strtolower(trim($value));
+        $value = strtolower(self::normalize($value));
 
         return $value === 'x-default' || preg_match('/\A[a-z]{2,3}(?:-[a-z0-9]{2,8})*\z/', $value) === 1;
     }

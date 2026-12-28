@@ -83,7 +83,6 @@ final class Rfc9309RobotsValidator
                     $record['line'],
                     'A rule path has a raw space, so it does not match the encoded URL. Write %20 instead.',
                 );
-                continue;
             }
 
             if (str_starts_with($record['value'], '*')) {
