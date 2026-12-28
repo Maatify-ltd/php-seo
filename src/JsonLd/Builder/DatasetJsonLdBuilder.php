@@ -58,7 +58,7 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $keywords */
     public function setKeywords(string|array $keywords): static
     {
-        return $this->set('keywords', $keywords);
+        return $this->set('keywords', $this->requireTexts($keywords, 'keywords'));
     }
     /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $distribution */
     public function setDistribution(array|JsonLdBuilderInterface $distribution): static
@@ -104,7 +104,7 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $alternateName */
     public function setAlternateName(string|array $alternateName): static
     {
-        return $this->set('alternateName', $alternateName);
+        return $this->set('alternateName', $this->requireTexts($alternateName, 'alternateName'));
     }
 
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $citation */
@@ -145,13 +145,13 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $measurementTechnique */
     public function setMeasurementTechnique(string|array $measurementTechnique): static
     {
-        return $this->set('measurementTechnique', $measurementTechnique);
+        return $this->set('measurementTechnique', $this->requireTexts($measurementTechnique, 'measurementTechnique'));
     }
 
     /** @param string|array<int, string> $sameAs */
     public function setSameAs(string|array $sameAs): static
     {
-        return $this->set('sameAs', $sameAs);
+        return $this->set('sameAs', $this->requireTexts($sameAs, 'sameAs'));
     }
 
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $variableMeasured */

@@ -268,13 +268,13 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `OpenGraphBuilder` and the product page presets also write `og:brand`, `og:availability`, and, for a sale, `og:price:standard_amount`, `og:price:start_date`, and `og:price:end_date` for Pinterest. The other tags stay the same.
 - **Changed (breaking):** `SeoMetaValidator` reports `yandex_robots_conflict` and `seznambot_rule_unsupported` as warnings, which lower the score. It now knows `nopin` for `pinterest`, `nofeaturedsnippet` for `seznambot`, and `archive` for `yandex`.
 - **Added:** Guides for [Pinterest](docs/guides/usage/pinterest.md) and for [Yandex, Seznam, and Baidu](docs/guides/usage/regional-search-engines.md), with an example.
-- **Changed (breaking):** `SeoMetaValidator` reports `json_ld_missing_type` as a warning, not an error, for a nested node, because Google shows some without `@type`. A schema of its own without `@type` is still an error, and so is a node in place of text or a number, such as a `price`, now as `json_ld_invalid_property`.
+- **Changed (breaking):** `SeoMetaValidator` reports `json_ld_missing_type` as a warning, not an error, for a nested node, because Google shows some without `@type`. A schema of its own without `@type` is still an error, and so is a node in place of text, a number, a date, or a URL, such as `price`, `headline`, or `startDate`.
 - **Changed (breaking):** `SocialImage::setWidth()` and `setHeight()`, and the width and height of `SocialVideo`, throw for a value below 1. `OpenGraphBuilder::setProductCustomLabels()` throws for more than 5 labels, and numbers them from 0 for any array keys.
-- **Fixed:** A value of a wrong type in a list, such as `setArticleTags([2026])` or `setActors([1])`, throws `SeoInvalidArgumentException` instead of a PHP `TypeError`.
+- **Fixed:** A value of a wrong type in a list, such as `setArticleTags([2026])` or `setActors([1])`, throws `SeoInvalidArgumentException` instead of a PHP `TypeError`. The JSON-LD setters for a list of texts, such as `setSameAs()` and `setRecipeIngredient()`, also refuse `null`, a boolean, and an object that is not a builder.
 - **Fixed:** A page value that is not valid UTF-8, such as a robots rule or a JSON-LD property name, no longer stops the JSON of a validation report. The message and field show its bytes percent-encoded.
 - **Fixed:** A page preset with a relative `canonicalUrl` names this option in the exception, not `og:url`.
 - **Fixed:** The comparison of robots.txt groups no longer reports `__usage_ai-training`, which is not a crawler.
-- **Fixed:** `ItemListJsonLdBuilder::addItem()` is much faster for long lists.
+- **Fixed:** `ItemListJsonLdBuilder::addItem()`, `FAQPageJsonLdBuilder::addQuestion()`, and `HowToJsonLdBuilder::addStep()` are much faster for long lists.
 - **Changed:** Codes added since `1.0.0-rc.2` that the entries above do not name: `robots_unknown_directive` and `invalid_twitter_image` of `SeoMetaValidator`, and `robots_meta_unknown_rule`, `robots_meta_invalid_value`, and `robots_meta_rule_unused_by_google` of `GoogleRobotsMetaValidator`.
 
 ## [1.0.0-rc.2] - 2026-09-14

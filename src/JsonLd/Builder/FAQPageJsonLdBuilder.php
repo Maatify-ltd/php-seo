@@ -35,17 +35,14 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<string, mixed>|JsonLdBuilderInterface $question */
     public function addQuestionArray(array|JsonLdBuilderInterface $question): static
     {
-        $normalizedQuestions = array_map($this->normalizeQuestion(...), $this->existingValues('mainEntity'));
-        $normalizedQuestions[] = $this->normalizeQuestion($question);
-
-        return $this->set('mainEntity', $normalizedQuestions);
+        return $this->appendNormalized('mainEntity', $this->normalizeQuestion($question), $this->normalizeQuestion(...));
     }
 
     /** @param array<int, array<string, mixed>|JsonLdBuilderInterface> $questions */
     public function setMainEntity(array $questions): static
     {
         $normalizedQuestions = [];
-        foreach (array_values($questions) as $question) {
+        foreach ($this->requireItems($questions, 'mainEntity') as $question) {
             $normalizedQuestions[] = $this->normalizeQuestion($question);
         }
 

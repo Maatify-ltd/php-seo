@@ -67,17 +67,14 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
             $step['image'] = is_array($image) ? $this->reindexList($image) : $image;
         }
 
-        $normalizedSteps = array_map($this->normalizeStep(...), $this->existingValues('step'));
-        $normalizedSteps[] = $step;
-
-        return $this->set('step', $normalizedSteps);
+        return $this->appendNormalized('step', $step, $this->normalizeStep(...));
     }
 
     /** @param array<int, array<string, mixed>|JsonLdBuilderInterface> $steps */
     public function setSteps(array $steps): static
     {
         $normalizedSteps = [];
-        foreach (array_values($steps) as $step) {
+        foreach ($this->requireItems($steps, 'step') as $step) {
             $normalizedSteps[] = $this->normalizeStep($step);
         }
 

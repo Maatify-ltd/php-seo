@@ -48,6 +48,27 @@ final class JsonLdSemanticValidator
         'previousStartDate', 'priceValidUntil', 'startDate', 'uploadDate', 'validFrom', 'validThrough',
     ];
 
+    /** Properties that hold only text, a number, a date, or a URL, whatever node they are in. */
+    private const TEXT_PROPERTIES = [
+        'addressLocality', 'addressRegion', 'alternateName', 'articleBody', 'articleSection', 'availability', 'bestRating', 'color',
+        'contentUrl', 'cookTime', 'duration', 'email', 'embedUrl', 'gtin', 'gtin12', 'gtin13', 'gtin14', 'gtin8', 'headline',
+        'inProductGroupWithID', 'itemCondition', 'latitude', 'longitude', 'mpn', 'name', 'offerCount', 'performTime', 'position',
+        'postalCode', 'prepTime', 'priceCurrency', 'productGroupID', 'productID', 'ratingCount', 'ratingValue', 'reviewBody',
+        'reviewCount', 'sameAs', 'sku', 'streetAddress', 'telephone', 'totalTime', 'url', 'worstRating',
+    ];
+
+    /**
+     * Whether the property at the end of a field path, such as `jsonLd.offers.0.price`, cannot hold a node.
+     *
+     * @internal
+     */
+    public static function holdsOnlyText(string $field): bool
+    {
+        $property = preg_match('/([^.]+)(?:\.(?:\d+|@list|@set))*\z/', $field, $parts) === 1 ? $parts[1] : '';
+
+        return in_array($property, [...self::TEXT_PROPERTIES, ...self::PRICE_PROPERTIES, ...self::DATE_PROPERTIES], true);
+    }
+
     /**
      * @param array<array-key, mixed> $node
      * @param list<SeoValidationIssueDTO> $issues
@@ -354,11 +375,6 @@ final class JsonLdSemanticValidator
             }
 
             if (!self::hasValidType($value)) {
-                // A node in place of text or a number is wrong whatever its type is.
-                if (!array_key_exists('@type', $value) && array_keys($value) !== ['@id'] && !self::containsNodeType($allowedTypes)) {
-                    self::invalidProperty($issues, $field, 'JSON-LD property expects a scalar value.');
-                }
-
                 return;
             }
 

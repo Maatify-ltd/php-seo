@@ -30,7 +30,7 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $thumbnailUrl */
     public function setThumbnailUrl(string|array $thumbnailUrl): static
     {
-        return $this->set('thumbnailUrl', $thumbnailUrl);
+        return $this->set('thumbnailUrl', $this->requireTexts($thumbnailUrl, 'thumbnailUrl'));
     }
     public function setUploadDate(string $uploadDate): static
     {
@@ -60,7 +60,7 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int, string> $regionsAllowed */
     public function setRegionsAllowed(array $regionsAllowed): static
     {
-        return $this->set('regionsAllowed', $regionsAllowed);
+        return $this->set('regionsAllowed', $this->requireTexts($regionsAllowed, 'regionsAllowed'));
     }
 
     public function addRegionAllowed(string $regionCode): static
@@ -106,6 +106,6 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $ineligibleRegion */
     public function setIneligibleRegion(string|array $ineligibleRegion): static
     {
-        return $this->set('ineligibleRegion', $ineligibleRegion);
+        return $this->set('ineligibleRegion', $this->requireTexts($ineligibleRegion, 'ineligibleRegion'));
     }
 }

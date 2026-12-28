@@ -810,10 +810,10 @@ final class SeoMetaValidator
         return true;
     }
 
-    /** Google shows some nested nodes without a type in its own examples, so only a node of its own must have one. */
+    /** Google shows some nested nodes without a type in its own examples, so only a node of its own must have one. A node in place of text stays an error. */
     private static function missingJsonLdType(string $field, bool $isNested): SeoValidationIssueDTO
     {
-        return $isNested
+        return $isNested && !JsonLdSemanticValidator::holdsOnlyText($field)
             ? self::issue('json_ld_missing_type', 'warning', 'This JSON-LD node has no @type. Google accepts this only in some places, so add the type.', $field . '.@type')
             : self::issue('json_ld_missing_type', 'error', 'JSON-LD nodes should include a non-empty @type.', $field . '.@type');
     }

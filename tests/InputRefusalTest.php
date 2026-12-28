@@ -7,9 +7,12 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\CollectionPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\DatasetJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\FAQPageJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\HowToJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ItemListJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\MovieJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\MusicAlbumJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\SearchResultsPageJsonLdBuilder;
 use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
@@ -64,6 +67,10 @@ foreach ([
     'distribution' => [new DatasetJsonLdBuilder(), 'setDistribution', ['file.csv']],
     'track' => [new MusicAlbumJsonLdBuilder(), 'setTracks', [1]],
     'recipeInstructions' => [new RecipeJsonLdBuilder(), 'setRecipeInstructions', [null]],
+    'mainEntity' => [new FAQPageJsonLdBuilder(), 'setMainEntity', [null]],
+    'step' => [new HowToJsonLdBuilder(), 'setSteps', [5]],
+    'recipeIngredient' => [new RecipeJsonLdBuilder(), 'setRecipeIngredient', ['Salt', null]],
+    'sameAs' => [new PersonJsonLdBuilder(), 'setSameAs', [true]],
     'hasPart' => [new CollectionPageJsonLdBuilder(), 'setHasPart', [true]],
 ] as $field => [$builder, $method, $list]) {
     $message = refusalMessage($builder, $method, $list);
@@ -109,6 +116,27 @@ refusalAssertSame('the order and the copy', [['@context', '@type', 'itemListElem
     count((array) $copy->toArray()['itemListElement']),
 ]);
 
+// A list that set() wrote gets its default types with the next question, and a copy keeps its own list.
+$faq = (new FAQPageJsonLdBuilder())->addQuestion('A', 'a');
+$faqCopy = clone $faq;
+$faq->set('mainEntity', [['name' => 'B']])->addQuestion('C', 'c');
+$faqCopy->addQuestion('D', 'd');
+$names = static fn(FAQPageJsonLdBuilder $page): array => array_map(static fn(mixed $question): string => is_array($question) ? json_encode([$question['@type'] ?? null, $question['name'] ?? null], JSON_THROW_ON_ERROR) : '', (array) $page->toArray()['mainEntity']);
+refusalAssertSame('questions', [['["Question","B"]', '["Question","C"]'], ['["Question","A"]', '["Question","D"]']], [$names($faq), $names($faqCopy)]);
+
+// Long lists.
+$start = hrtime(true);
+$items = new ItemListJsonLdBuilder();
+$questions = new FAQPageJsonLdBuilder();
+$steps = new HowToJsonLdBuilder();
+for ($i = 0; $i < 5_000; $i++) {
+    $items->addItem('https://example.com/' . $i);
+    $questions->addQuestion('Question', 'Answer');
+    $steps->addStep('Step');
+}
+$seconds = (hrtime(true) - $start) / 1e9;
+refusalAssertSame("long lists stay fast: {$seconds}", true, $seconds < 1);
+
 // Bytes that are not UTF-8 do not stop the JSON of a report.
 $json = SeoValidationReportExporter::toJson(SeoValidationReportBuilder::build([
     'title' => 'A title that is long enough',
@@ -122,10 +150,19 @@ refusalAssertSame('the bytes are encoded', [true, true, true], [str_contains($js
 $group = ['@context' => 'https://schema.org', '@type' => 'ProductGroup', 'name' => 'Shirt', 'productGroupID' => '1'];
 refusalAssertSame('a variant with only a URL', ['warning json_ld_missing_type jsonLd.hasVariant.0.@type'], refusalIssues([...$group, 'hasVariant' => [['url' => 'https://example.com/b']]]));
 refusalAssertSame('a node of its own', ['error json_ld_missing_type jsonLd.@type'], refusalIssues(['@context' => 'https://schema.org', 'name' => 'x']));
-refusalAssertSame('a node in place of a price', [
-    'error json_ld_invalid_property jsonLd.price',
-    'warning json_ld_missing_type jsonLd.price.@type',
-], refusalIssues(['@context' => 'https://schema.org', '@type' => 'Offer', 'price' => ['amount' => 5]]));
+foreach ([
+    'jsonLd.price' => ['@type' => 'Offer', 'price' => ['amount' => 5]],
+    'jsonLd.ratingValue' => ['@type' => 'AggregateRating', 'ratingValue' => ['a' => 1]],
+    'jsonLd.headline' => ['@type' => 'Article', 'headline' => ['x' => 'y']],
+    'jsonLd.startDate.1' => ['@type' => 'Event', 'startDate' => ['2026-01-01', ['a' => 1]]],
+    'jsonLd.sameAs.@list.0' => ['@type' => 'Person', 'sameAs' => ['@list' => [['a' => 1]]]],
+] as $field => $node) {
+    refusalAssertSame("a node in place of text at {$field}", ["error json_ld_missing_type {$field}.@type"], refusalIssues($node));
+}
+refusalAssertSame('a price in an offer without a type', [
+    'warning json_ld_missing_type jsonLd.offers.@type',
+    'error json_ld_missing_type jsonLd.offers.price.@type',
+], refusalIssues(['@type' => 'Product', 'offers' => ['price' => ['a' => 1]]]));
 
 // The name for AI training is not a crawler.
 $robots = static fn(string $name): int => count((new Rfc9309RobotsValidator())->validate(new RobotsTxtValidationInputDTO("User-agent: *\nDisallow: /admin\n\nUser-agent: {$name}\nDisallow: /private\n"))->diagnostics);

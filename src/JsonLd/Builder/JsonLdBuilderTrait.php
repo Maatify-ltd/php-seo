@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\Common\Service\ListKeys;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /** The shared behavior of the JSON-LD builders: storing properties and output as an array or JSON. */
@@ -71,6 +72,25 @@ trait JsonLdBuilderTrait
     protected function reindexList(array $value): array
     {
         return ListKeys::reindex($value);
+    }
+
+    /**
+     * Refuses a value that no property of text can hold. A number, a node, and a builder stay as given.
+     *
+     * @internal
+     * @template T of string|array<array-key, mixed>
+     * @param T $value
+     * @return T
+     */
+    protected function requireTexts(string|array $value, string $property): string|array
+    {
+        foreach (is_array($value) ? $value : [] as $item) {
+            if (!is_string($item) && !is_int($item) && !is_float($item) && !is_array($item) && !$item instanceof JsonLdBuilderInterface) {
+                throw SeoInvalidArgumentException::invalidValue($property, 'Expected a list of strings, ' . get_debug_type($item) . ' given.');
+            }
+        }
+
+        return $value;
     }
 
     protected function resolveNode(mixed $node): mixed

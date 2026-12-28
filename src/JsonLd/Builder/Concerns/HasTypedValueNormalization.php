@@ -12,6 +12,9 @@ use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 /** Adds the default type to nested nodes that have none. */
 trait HasTypedValueNormalization
 {
+    /** @var array<string, mixed> the lists that appendNormalized() wrote */
+    private array $normalizedLists = [];
+
     /**
      * Applies the default type to one value, or to each item of a non-empty list.
      *
@@ -157,6 +160,25 @@ trait HasTypedValueNormalization
 
         // A string key means that the array is one node.
         return array_filter(array_keys($current), is_string(...)) === [] ? array_values($current) : [$current];
+    }
+
+    /**
+     * Adds a value to a list whose other values also need the default type, because set() can write any value.
+     * The list of the last call is kept, so that only a list that changed since then is normalized again.
+     *
+     * @param callable(mixed): mixed $normalize
+     */
+    private function appendNormalized(string $key, mixed $value, callable $normalize): static
+    {
+        if (!isset($this->normalizedLists[$key]) || $this->normalizedLists[$key] !== $this->get($key)) {
+            $this->set($key, array_map($normalize, $this->existingValues($key)));
+        }
+
+        unset($this->normalizedLists[$key]);
+        $this->appendValue($key, $value);
+        $this->normalizedLists[$key] = $this->get($key);
+
+        return $this;
     }
 
     private function appendValue(string $key, mixed $value): static
