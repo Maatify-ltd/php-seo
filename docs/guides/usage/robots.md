@@ -168,7 +168,8 @@ executed HTML output is:
 ```
 
 The `content` attribute is `noindex, nofollow, noarchive, max-snippet:50`.
-Google no longer uses `noarchive`, but other search engines may.
+Google no longer uses `noarchive`. Bing does, and also keeps such a page out of the answers of Copilot until March 1, 2027.
+See [the AI rules of Microsoft](bing.md#choose-how-ai-uses-your-pages).
 
 For rules that only one crawler should follow, pass its name. Google reads
 `googlebot` and `googlebot-news`. For example, `->toHtml('googlebot-news')` gives

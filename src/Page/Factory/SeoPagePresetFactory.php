@@ -36,6 +36,7 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
  * - `canonicalUrl` (string), or `canonicalBaseUrl` and `canonicalPath` (strings) with `queryParams` (array) and
  *   `allowedQueryParams` (list of names)
  * - `robots` (string, list of strings, or MetaRobotsBuilder)
+ * - `crawlerRobots` (array of the same values by crawler, such as `['bingbot' => 'ai-grounding:disallow']`)
  * - `imageUrl` (string), the sharing image; without it, a product or an article uses its own first image
  * - `imageAlt` (string), the text of the sharing image for people who cannot see it
  * - `imageWidth`, `imageHeight` (integers), the size of the sharing image in pixels
@@ -348,7 +349,12 @@ final class SeoPagePresetFactory
 
         $hreflangLinks = self::hreflangLinks($options);
 
-        $meta = (new FluentSeoBuilder())
+        $page = new FluentSeoBuilder();
+        foreach (self::crawlerRobots($options) as $crawler => $rules) {
+            $page->crawlerRobots($crawler, $rules);
+        }
+
+        $meta = $page
             ->title($title)
             ->description($description)
             ->canonical($canonical)
@@ -445,22 +451,47 @@ final class SeoPagePresetFactory
         }
 
         // A wrong value must not fall back to the default, because the default allows indexing.
-        $robots = $options['robots'];
+        return self::robotsValue($options['robots'], 'robots');
+    }
 
+    /**
+     * @param array<string, mixed> $options
+     * @return array<string, string>
+     */
+    private static function crawlerRobots(array $options): array
+    {
+        $crawlers = $options['crawlerRobots'] ?? [];
+        if (!is_array($crawlers)) {
+            throw SeoInvalidArgumentException::invalidValue('crawlerRobots', "Expected an array such as ['bingbot' => 'ai-grounding:disallow'], " . get_debug_type($crawlers) . ' given.');
+        }
+
+        $rules = [];
+        foreach ($crawlers as $crawler => $robots) {
+            if (is_int($crawler)) {
+                throw SeoInvalidArgumentException::invalidValue('crawlerRobots', "Expected the name of a crawler as the key, such as ['bingbot' => 'ai-grounding:disallow'].");
+            }
+            $rules[$crawler] = self::robotsValue($robots, 'crawlerRobots.' . $crawler);
+        }
+
+        return $rules;
+    }
+
+    private static function robotsValue(mixed $robots, string $field): string
+    {
         if ($robots instanceof MetaRobotsBuilder) {
             return $robots->build();
         }
 
         if (is_array($robots)) {
             $builder = new MetaRobotsBuilder();
-            foreach (self::normalizeStringList($robots, 'robots') as $directive) {
+            foreach (self::normalizeStringList($robots, $field) as $directive) {
                 $builder->add($directive);
             }
 
             return $builder->build();
         }
 
-        return DomainSeoPresetFactoryHelper::expectString($robots, 'robots', 'a string, a list of strings, or a MetaRobotsBuilder');
+        return DomainSeoPresetFactoryHelper::expectString($robots, $field, 'a string, a list of strings, or a MetaRobotsBuilder');
     }
 
     /**

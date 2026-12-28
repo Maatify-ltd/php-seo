@@ -114,6 +114,8 @@ The two-entry URL set above gives:
 > The `publicationDate` of a video follows the same rule without fractions. The `publicationDate` of a news item is written as you give it. The [protocol and provider checks](protocol-and-provider-checks.md)
 > look for the forms that Google accepts.
 
+> **What search engines read:** [Google](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) and [Bing](https://blogs.bing.com/webmaster/2025/7/Keeping-Content-Discoverable-with-Sitemaps-in-AI-Powered-Search/) ignore `priority` and `changefreq`. They use `lastmod` to visit changed pages sooner, so give the time of the last real change, not the time that you made the file. Bing advises a date with a time.
+
 This is XML generation from supplied DTOs. The Host serves it from a route or
 file and handles HTTP headers, sitemap discovery, and provider submission.
 

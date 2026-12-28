@@ -65,6 +65,7 @@ Once the final values are resolved, `MetaGeneratorService` populates `MetaTagsDT
 | `siteVerifications` | an empty list |
 | `openGraphImageWidth`, `openGraphImageHeight` | `social.imageWidth`, `social.imageHeight`, or `null` without `social.imageUrl` |
 | `openGraphTags` | an empty list |
+| `crawlerRobots` | an empty list |
 
 ## Public DTO Shape
 
@@ -94,6 +95,7 @@ The serialized keys of `MetaTagsDTO` are:
 - `open_graph_image_width`
 - `open_graph_image_height`
 - `open_graph_tags`
+- `crawler_robots`
 
 ## Explicit Non-Goals
 

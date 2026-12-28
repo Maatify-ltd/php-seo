@@ -62,6 +62,7 @@ Each task has a page that explains it, and a file that you can run.
 | check a page against the rules of Google, robots.txt, sitemaps, or Open Graph | [Protocol and provider checks](usage/protocol-and-provider-checks.md) | [`protocol-provider-diagnostics.php`](../../examples/protocol-provider-diagnostics.php) |
 | map Search Console inspection evidence | [Search Console](usage/search-console.md) | [`search-console-response-mapping.php`](../../examples/search-console-response-mapping.php) |
 | read clicks, impressions, and positions from Search Console | [Performance reports](usage/search-console.md#performance-reports) | [`search-console-analytics.php`](../../examples/search-console-analytics.php) |
+| appear in Bing, or choose how Copilot uses your pages | [Bing](usage/bing.md) | the code in that page |
 | tell Bing and other search engines about changed pages | [IndexNow](usage/index-now.md) | [`index-now.php`](../../examples/index-now.php) |
 | map Merchant Center product diagnostics | [Merchant Center](usage/merchant-center.md) | [`merchant-center-diagnostics.php`](../../examples/merchant-center-diagnostics.php) |
 

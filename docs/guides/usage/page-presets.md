@@ -84,6 +84,7 @@ Every preset accepts these options. All of them are optional, and any other name
 | `canonicalBaseUrl`, `canonicalPath` | the site URL and the path of the page | — |
 | `queryParams`, `allowedQueryParams` | the query of a canonical URL that is built from `canonicalPath`, and the names to keep in it; without `allowedQueryParams`, every parameter is kept | no query |
 | `robots` | a string, a list of directives, or a `MetaRobotsBuilder` | `index, follow`, or `noindex, follow` in `searchResults()` |
+| `crawlerRobots` | rules that only one crawler follows, by its name, such as `['bingbot' => 'ai-grounding:disallow']`; each value is like that of `robots` | left out |
 | `imageUrl` | the full URL of the sharing image, for `og:image` and `twitter:image` | the first `image` of a product or an article, or no image tags. A product also writes its other images as `og:image` |
 | `imageAlt` | the text of the sharing image for people who cannot see it, for `og:image:alt` and `twitter:image:alt` | the `alt` of the same image in a product, or left out, also when the page has no image |
 | `imageWidth`, `imageHeight` | the size of the sharing image in pixels, for `og:image:width` and `og:image:height` | left out; Facebook then may [not show the image on the first share](https://developers.facebook.com/docs/sharing/webmasters/images) |
@@ -237,7 +238,8 @@ this serialized payload for the exact command above:
     "site_verifications": [],
     "open_graph_image_width": null,
     "open_graph_image_height": null,
-    "open_graph_tags": []
+    "open_graph_tags": [],
+    "crawler_robots": []
   },
   "schemas": [
     {

@@ -191,7 +191,8 @@ final class SeoMetaValidator
     private static function unknownRobotsDirectives(mixed $robots): array
     {
         $known = [...GoogleRobotsMetaValidator::KNOWN_RULES, ...GoogleRobotsMetaValidator::UNUSED_RULES, 'max-snippet', 'max-video-preview', 'max-image-preview'];
-        $isKnown = static fn(string $directive): bool => in_array(rtrim(explode(':', strtolower($directive), 2)[0]), $known, true);
+        $isKnown = static fn(string $directive): bool => in_array(rtrim(explode(':', strtolower($directive), 2)[0]), $known, true)
+            || in_array(strtolower($directive), GoogleRobotsMetaValidator::BING_RULES, true);
         $unknown = [];
         foreach (is_array($robots) ? $robots : [$robots] as $entry) {
             foreach (is_string($entry) ? explode(',', $entry) : [] as $directive) {

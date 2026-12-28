@@ -11,6 +11,12 @@ use Maatify\Seo\Robots\Service\RobotsTxtText;
 final readonly class RobotsRuleDTO
 {
     /**
+     * The user agent of a group that says which paths may train generative AI models. It is no crawler, so it blocks no visit.
+     * Microsoft follows it from February 1, 2027. It comes from a draft of the IETF, which can still change.
+     */
+    public const AI_TRAINING = '__usage_ai-training';
+
+    /**
      * @param string $userAgent crawler name or `*`, without `#`
      * @param list<string> $allow
      * @param list<string> $disallow An empty string is the RFC 9309 empty pattern, which restricts nothing.

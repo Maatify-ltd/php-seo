@@ -17,6 +17,7 @@ use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoHeadHtmlDTO;
 use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
+use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;
 
 /**
@@ -57,6 +58,9 @@ final class FluentSeoBuilder
 
     /** @var list<array{name: string, content: string}> */
     private array $openGraphTags = [];
+
+    /** @var array<string, array{name: string, content: string}> */
+    private array $crawlerRobots = [];
 
     /** @var list<JsonLdSchemaDTO> */
     private array $schemas = [];
@@ -106,6 +110,29 @@ final class FluentSeoBuilder
         }
 
         $this->robots = $robots;
+
+        return $this;
+    }
+
+    /**
+     * Adds rules that only one crawler follows, such as `crawlerRobots('bingbot', 'ai-grounding:disallow')`. They add to
+     * the rules of `robots()`, which every crawler reads. A second call for the same crawler replaces the first.
+     *
+     * @param string $crawler the name of the crawler, such as `bingbot` or `googlebot`
+     *
+     * @throws SeoInvalidArgumentException when a value is blank, or the name is `robots` or holds characters other than letters, digits, "-", and "_"
+     */
+    public function crawlerRobots(string $crawler, string|MetaRobotsBuilder $robots): self
+    {
+        $robots = (string) $robots;
+        if (BlankText::isBlank($robots)) {
+            throw SeoInvalidArgumentException::emptyField('crawlerRobots');
+        }
+        if (preg_match('/\A[A-Za-z0-9_-]+\z/', $crawler) !== 1 || strtolower($crawler) === 'robots') {
+            throw SeoInvalidArgumentException::invalidValue('crawler', 'Expected the name of one crawler, such as bingbot. For every crawler, call robots().');
+        }
+
+        $this->crawlerRobots[strtolower($crawler)] = ['name' => $crawler, 'content' => $robots];
 
         return $this;
     }
@@ -424,6 +451,7 @@ final class FluentSeoBuilder
             openGraphImageWidth: $hasOpenGraphImage ? $this->openGraphImageWidth : null,
             openGraphImageHeight: $hasOpenGraphImage ? $this->openGraphImageHeight : null,
             openGraphTags: $this->openGraphTagsWithoutMainImage(),
+            crawlerRobots: array_values($this->crawlerRobots),
         );
     }
 

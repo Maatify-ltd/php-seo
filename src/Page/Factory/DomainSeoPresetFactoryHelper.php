@@ -23,7 +23,7 @@ final class DomainSeoPresetFactoryHelper
     private const OPTIONS = [
         'canonicalUrl', 'canonicalBaseUrl', 'canonicalPath', 'queryParams', 'allowedQueryParams', 'robots', 'imageUrl', 'imageAlt', 'siteName',
         'locale', 'openGraphType', 'twitterCard', 'twitterSite', 'twitterCreator', 'breadcrumbs', 'extraSchemas', 'hreflang', 'facebookAppId',
-        'imageWidth', 'imageHeight', 'alternateLocales',
+        'imageWidth', 'imageHeight', 'alternateLocales', 'crawlerRobots',
     ];
 
     /** @param array<string, mixed> $options */

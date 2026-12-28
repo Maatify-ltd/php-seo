@@ -378,6 +378,7 @@ phase24RunCase('22 MetaTagsDTO constructor order and serialized keys remain publ
         'openGraphImageWidth',
         'openGraphImageHeight',
         'openGraphTags',
+        'crawlerRobots',
     ], array_map(static fn(ReflectionParameter $parameter): string => $parameter->getName(), $constructor->getParameters()));
 
     $meta = new MetaTagsDTO('Shape title', null, null);
@@ -406,6 +407,7 @@ phase24RunCase('22 MetaTagsDTO constructor order and serialized keys remain publ
         'open_graph_image_width',
         'open_graph_image_height',
         'open_graph_tags',
+        'crawler_robots',
     ], array_keys($meta->jsonSerialize()));
 });
 
