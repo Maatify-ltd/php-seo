@@ -600,7 +600,9 @@ final class SeoPagePresetFactory
             $openGraph->setProductPrice(self::priceText(DomainSeoPresetFactoryHelper::expectPrice($product['price'], 'product.price')), $currency);
             $sale = DomainSeoPresetFactoryHelper::sale($product);
             if ($sale !== null) {
-                $openGraph->setProductSalePrice(self::priceText($sale['price']), $currency, $sale['start'], $sale['end']);
+                // The tags have no seconds.
+                $date = static fn(?string $value): ?string => $value === null ? null : (new \DateTimeImmutable($value))->format('Y-m-d\TH:iP');
+                $openGraph->setProductSalePrice(self::priceText($sale['price']), $currency, $date($sale['start']), $date($sale['end']));
             }
         }
 

@@ -83,7 +83,7 @@ $tags = [
 ];
 productSocialAssertSame('the product page', $tags, productSocialTags($product));
 $catalog = ['itemGroupId' => 'mugs', 'gtin' => '4011200296908', 'googleProductCategory' => 'Home & Garden', 'category' => 'Mugs'];
-$sale = ['salePrice' => 1200.5, 'salePriceStart' => '2026-11-20T08:00:00Z', 'salePriceEnd' => '2026-11-30T23:59+02:00'];
+$sale = ['salePrice' => 1200.5, 'salePriceStart' => '2026-11-20T08:00:30Z', 'salePriceEnd' => '2026-11-30T23:59+02:00'];
 productSocialAssertSame('a sale and the optional catalog tags', [
     ...array_diff_key($tags, ['product:retailer_item_id' => '']),
     'product:sale_price:amount' => '1200.5',
@@ -106,24 +106,39 @@ productSocialAssertSame('the offer of a sale', [
     'price' => 1200.5,
     'availability' => 'https://schema.org/InStock',
     'itemCondition' => 'https://schema.org/NewCondition',
-    'validFrom' => '2026-11-20T08:00+00:00',
+    'validFrom' => '2026-11-20T08:00:30Z',
     'priceValidUntil' => '2026-11-30T23:59+02:00',
     'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'priceType' => 'https://schema.org/StrikethroughPrice', 'price' => '1500.00', 'priceCurrency' => 'EGP'],
 ], $withSale['offers']);
-$noPrice = '';
-try {
-    productSocialTags(['salePrice' => 9, 'currency' => 'EGP']);
-} catch (SeoInvalidArgumentException $exception) {
-    $noPrice = $exception->getMessage();
+foreach (['currency' => ['currency' => 'EGP'], 'price' => ['price' => 10]] as $given => $data) {
+    $message = '';
+    try {
+        productSocialTags(['salePrice' => 9, ...$data]);
+    } catch (SeoInvalidArgumentException $exception) {
+        $message = $exception->getMessage();
+    }
+    productSocialAssertSame("a sale with only the {$given}", true, str_contains($message, 'It needs product.price'));
 }
-productSocialAssertSame('a sale without the old price', true, str_contains($noPrice, 'It needs product.price'));
+$plainOffer = ['@type' => 'Offer', 'priceCurrency' => 'EGP', 'price' => '1500.00', 'availability' => 'https://schema.org/InStock', 'itemCondition' => 'https://schema.org/NewCondition'];
+productSocialAssertSame('the offer of a sale without dates', [...$plainOffer, 'price' => 9, 'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'priceType' => 'https://schema.org/StrikethroughPrice', 'price' => '1500.00', 'priceCurrency' => 'EGP']], productSocialSchema([...$product, 'salePrice' => 9])['offers']);
+foreach ([0, '0.00', null] as $none) {
+    $data = [...$product, 'salePrice' => $none, 'salePriceEnd' => '2026-11-30T23:59Z'];
+    productSocialAssertSame('no sale, in the tags', $tags, productSocialTags($data));
+    productSocialAssertSame('no sale, in the JSON-LD', $plainOffer, productSocialSchema($data)['offers']);
+}
+productSocialAssertSame('a large sale price', '1000000000000000', productSocialTags([...$product, 'price' => 2.0E+15, 'salePrice' => 1.0E+15])['product:sale_price:amount'] ?? null);
+// The end is later as a moment, but not as text.
+productSocialAssertSame('dates with different offsets', '2026-11-20T08:00+00:00', productSocialTags([...$product, 'salePrice' => 9, 'salePriceStart' => '2026-11-20T10:00+05:00', 'salePriceEnd' => '2026-11-20T08:00+00:00'])['product:sale_price_dates:end'] ?? null);
 productSocialAssertSame('the offer without a sale', ['@type' => 'Offer', 'priceCurrency' => 'EGP', 'price' => '1500.00', 'availability' => 'https://schema.org/InStock', 'itemCondition' => 'https://schema.org/NewCondition'], productSocialSchema($product)['offers']);
 
 foreach ([
     'salePrice' => ['salePrice' => '1500'],
     'salePrice, higher' => ['salePrice' => 2000],
-    'salePriceStart' => ['salePriceStart' => '2026-11-20T08:00Z'],
     'salePriceEnd' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30'],
+    'salePriceEnd, hour 24' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30T24:00Z'],
+    'salePriceEnd, second 60' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30T23:59:60Z'],
+    'salePriceEnd, offset of 25 hours' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30T23:59+25:00'],
+    'salePriceEnd, offset of 75 minutes' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30T23:59+02:75'],
     'salePriceEnd, no offset' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30T23:59'],
     'salePriceEnd, not later' => ['salePrice' => 9, 'salePriceStart' => '2026-11-30T23:59Z', 'salePriceEnd' => '2026-11-30T23:59Z'],
 ] as $case => $wrong) {

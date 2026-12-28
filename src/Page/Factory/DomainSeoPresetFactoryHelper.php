@@ -134,7 +134,7 @@ final class DomainSeoPresetFactoryHelper
     }
 
     /**
-     * Reads the discount of a product: its price, and its start and end when the product has them.
+     * Reads the discount of a product: its price, and its start and end when the product has them. A price of 0 means no discount.
      *
      * @param array<string, mixed> $product
      * @return array{price: string|int|float, start: ?string, end: ?string}|null
@@ -142,16 +142,14 @@ final class DomainSeoPresetFactoryHelper
     public static function sale(array $product): ?array
     {
         if (!isset($product['salePrice'])) {
-            foreach (['salePriceStart', 'salePriceEnd'] as $key) {
-                if (isset($product[$key])) {
-                    throw SeoInvalidArgumentException::invalidValue('product.' . $key, 'It needs product.salePrice.');
-                }
-            }
-
             return null;
         }
 
         $sale = self::expectPrice($product['salePrice'], 'product.salePrice');
+        // Shops store 0 for a product without a discount, and Google refuses a price of 0.
+        if ((float) $sale === 0.0) {
+            return null;
+        }
         if (!isset($product['price'], $product['currency'])) {
             throw SeoInvalidArgumentException::invalidValue('product.salePrice', 'It needs product.price, the price without the discount, and product.currency.');
         }
@@ -173,10 +171,10 @@ final class DomainSeoPresetFactoryHelper
     {
         $date = self::expectDate($value, $field);
         if (preg_match('/\A\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):\d{2}(?::[0-5]\d)?(?:Z|[+-]\d{2}:\d{2})\z/', $date) !== 1) {
-            throw SeoInvalidArgumentException::invalidValue($field, "[{$date}] has no time and offset, such as 2026-01-31T09:00+02:00.");
+            throw SeoInvalidArgumentException::invalidValue($field, "[{$date}] is not a date with a time and an offset such as 2026-01-31T09:00+02:00.");
         }
 
-        return (new \DateTimeImmutable($date))->format('Y-m-d\TH:iP');
+        return $date;
     }
 
     /** Sharing sites and search engines read an image only from its full URL. */

@@ -123,7 +123,8 @@ product details, build the schema with `ProductJsonLdBuilder`.
 A title, or a text directly in these arrays, that is empty or holds only spaces, also non-breaking ones, throws `SeoInvalidArgumentException`.
 Pass `null` for a missing `gtin`, `mpn`, `retailerItemId`, `itemGroupId`, `googleProductCategory`, `salePrice`, `salePriceStart`, `salePriceEnd`, `aggregateRating`, or item `name`, and leave any other key out.
 
-A value in a wrong format also throws: a `price` is a plain number such as `19.99`, a
+A value in a wrong format also throws: a `price` is a plain number such as `19.99` (the
+[merchant listings](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing) of Google need one above `0`), a
 `currency` is a three-letter code such as `USD`, `datePublished` and `dateModified` are ISO 8601 dates such as
 `2026-01-31` or `2026-01-31T09:00:00+02:00`, and an `image`, a `logo`, and the URL of a
 breadcrumb or list item are full HTTP or HTTPS URLs. In PHP, `$date->format(DATE_ATOM)` gives the right date format.
@@ -146,7 +147,7 @@ Product presets also write the tags that a [Facebook catalog](https://developers
 | `product:condition` | `condition`, as `new`, `refurbished`, or `used`. `DamagedCondition` writes no tag |
 | `og:price:amount`, `og:price:currency`, `product:price:amount`, `product:price:currency` | `price` and `currency`, only when both are there |
 | `product:retailer_item_id` | `retailerItemId`, your own ID of the product, as in your Facebook catalog. The `sku` is not used for it. The JSON-LD has it as `productID` |
-| `product:sale_price:amount`, `product:sale_price:currency` | `salePrice` and `currency`; the JSON-LD then has the reduced price, and the old one beside it |
+| `product:sale_price:amount`, `product:sale_price:currency` | `salePrice` and `currency`. A `salePrice` of `0` means no sale. With a sale, the JSON-LD has the reduced price, and the old one beside it |
 | `product:sale_price_dates:start`, `product:sale_price_dates:end` | `salePriceStart` and `salePriceEnd` |
 | `product:item_group_id` | `itemGroupId`, which is `inProductGroupWithID` in the JSON-LD |
 | `product:gtin` | `gtin`, only when it has digits only |

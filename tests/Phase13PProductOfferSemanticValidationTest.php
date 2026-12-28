@@ -67,6 +67,7 @@ $validProduct = [
     'name' => 'Structured product',
     'description' => 'A product description.',
     'sku' => 'SKU-1',
+    'productID' => 'mug-1',
     'gtin' => '000000000001',
     'mpn' => 'MPN-1',
     'brand' => [
@@ -222,6 +223,7 @@ $productInvalidCases = [
     'name' => 123,
     'description' => ['@type' => 'Thing'],
     'sku' => [],
+    'productID' => 123,
     'gtin' => true,
     'mpn' => 123,
     'brand' => ['@type' => 'Thing'],
