@@ -86,8 +86,9 @@ User-agent: __usage_ai-training
 Disallow: /
 ```
 
-This group blocks no crawler. The rule of a page wins over it. It follows a draft of the IETF, and Microsoft says that the
-syntax can still change. Google plans to support it in early 2027. For ChatGPT, Claude, and others, see [AI crawlers](ai-crawlers.md).
+This group blocks no crawler. For Microsoft, the rule of a page wins over it. It follows a draft of the IETF, and Microsoft says that the
+syntax can still change. It is not only for Microsoft: Google plans to support it in early 2027, and Anthropic (Claude) has started to follow
+a signal from the same work. For ChatGPT, Claude, and others, see [AI crawlers](ai-crawlers.md).
 
 ### If you use `noarchive` or `nocache`
 

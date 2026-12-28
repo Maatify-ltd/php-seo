@@ -12,7 +12,8 @@ final readonly class RobotsRuleDTO
 {
     /**
      * The user agent of a group that says which paths may train generative AI models. It is no crawler, so it blocks no visit.
-     * Microsoft follows it from February 1, 2027, and Google plans to support it in early 2027. It comes from a draft of the IETF, which can still change.
+     * Microsoft follows it from February 1, 2027, and Google plans to support it in early 2027.
+     * Other companies may follow it too. It comes from a draft of the IETF, which can still change.
      */
     public const AI_TRAINING = '__usage_ai-training';
 

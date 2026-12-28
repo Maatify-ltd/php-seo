@@ -68,8 +68,8 @@ server, so a rule such as `/#/admin` cannot block a client-side route.
 
 ### AI crawlers
 
-[AI crawlers](ai-crawlers.md) lists the names of ChatGPT, Perplexity, Claude, Gemini, and Apple, and shows how to stay in their answers but not
-in their training.
+[AI crawlers](ai-crawlers.md) lists the names of ChatGPT, Perplexity, Claude, Gemini, and Apple, and shows how to stay out of their training and
+still be in most of their answers. Gemini has one name for both.
 
 ### The crawlers of Meta
 

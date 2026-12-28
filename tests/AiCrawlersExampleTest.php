@@ -36,6 +36,15 @@ aiCrawlersAssertSame('example output', $expected, ob_get_clean());
 $guide = (string) file_get_contents(__DIR__ . '/../docs/guides/usage/ai-crawlers.md');
 aiCrawlersAssertSame('the guide shows the output', true, str_contains($guide, "```text\n{$expected}```"));
 
+// The first PHP block of the guide is the code of the example.
+$example = (string) file_get_contents(__DIR__ . '/../examples/ai-crawlers.php');
+$code = trim((string) substr($example, (int) strpos($example, 'use Maatify')));
+aiCrawlersAssertSame('the guide shows the example', true, str_contains($guide, "```php\n{$code}\n```"));
+aiCrawlersAssertSame('the guide shows the tag for Apple', true, str_contains($guide, "->crawlerRobots('applebot', 'nosnippet'); // <meta name=\"applebot\" content=\"nosnippet\">"));
+foreach (['`OAI-SearchBot` | `GPTBot` | `ChatGPT-User`', '`Claude-SearchBot` | `ClaudeBot` | `Claude-User`'] as $names) {
+    aiCrawlersAssertSame("the row {$names}", true, str_contains($guide, "| {$names} |"));
+}
+
 $input = new RobotsTxtValidationInputDTO($expected);
 aiCrawlersAssertSame('RFC 9309', [], (new Rfc9309RobotsValidator())->validate($input)->diagnostics);
 aiCrawlersAssertSame('Google', [], (new GoogleRobotsTxtValidator())->validate($input)->diagnostics);
