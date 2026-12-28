@@ -222,7 +222,7 @@ final class SeoMetaValidator
                 $isForbidden = in_array("no{$rule}", $directives, true);
                 // The same rule for all crawlers already does what the user wants.
                 if (($isForbidden || in_array($rule, $directives, true)) && $isForbidden !== in_array("no{$rule}", $general, true)) {
-                    $issues[] = self::issue('seznambot_rule_unsupported', 'warning', 'Seznam ignores ' . ($isForbidden ? "no{$rule}" : $rule) . ' in a tag with its name, and follows only the robots tag for all crawlers. Write the rule there.', 'crawlerRobots.' . $crawler);
+                    $issues[] = self::issue('seznambot_rule_unsupported', 'warning', 'Seznam ignores ' . ($isForbidden ? "no{$rule}" : $rule) . ' in a tag with its name, and follows only the robots tag for all crawlers. Write the rule there only if you want it for every crawler, Google too.', 'crawlerRobots.' . $crawler);
                 }
             }
         }

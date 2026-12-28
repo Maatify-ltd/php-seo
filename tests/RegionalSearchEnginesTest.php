@@ -107,6 +107,7 @@ foreach ([
     ['nofollow', 'seznambot', 'follow', ['seznambot_rule_unsupported']],
     ['noindex', 'SeznamBot', 'all', ['seznambot_rule_unsupported']],
     ['noindex', 'seznambot', 'noindex', []],
+    ['none', 'seznambot', 'nosnippet', []],
     ['none', 'seznambot', 'noindex, nofollow', []],
     ['index, follow', 'seznambot', 'index', []],
     ['index, follow', 'Pinterest', 'nopin', []],
@@ -122,6 +123,10 @@ $codesOfArray = array_map(
     SeoMetaValidator::validate(['title' => 'Offers for other countries', 'robots' => 'index', 'crawlerRobots' => ['yandex' => 'noindex']])->issues,
 );
 regionalAssertSame('the option of a preset', true, in_array('yandex_robots_conflict', $codesOfArray, true));
+
+$message = SeoMetaValidator::validate(['title' => 'Offers for other countries', 'robots' => 'index', 'crawlerRobots' => ['seznambot' => 'noindex']])->issues;
+$message = implode(' ', array_map(static fn(object $issue): string => $issue->code === 'seznambot_rule_unsupported' ? $issue->message : '', $message));
+regionalAssertSame('the message names the rule and warns about Google', [true, true], [str_contains($message, 'ignores noindex in'), str_contains($message, 'only if you want it for every crawler, Google too')]);
 
 // Pinterest
 $pinterest = (string) file_get_contents(__DIR__ . '/../docs/guides/usage/pinterest.md');
