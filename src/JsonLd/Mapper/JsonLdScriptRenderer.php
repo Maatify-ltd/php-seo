@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Mapper;
 
+use Maatify\Seo\Common\Service\ListKeys;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
@@ -62,6 +63,7 @@ final readonly class JsonLdScriptRenderer
             return [];
         }
 
+        $schemas = ListKeys::reindex($schemas);
         if (!$this->isList($schemas)) {
             /** @var array<string, mixed> $schemas */
             return [$schemas];
