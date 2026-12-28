@@ -12,6 +12,10 @@ This page has what differs.
 2. Name your sitemap in [robots.txt](robots.md#robotstxt). Bing ignores `priority` and `changefreq`, and uses
    [`lastmod`](sitemaps.md), best with a time.
 3. Tell Bing about each new, changed, or removed page with [IndexNow](index-now.md).
+4. When a page moves for good, use a [301 redirect](redirects-and-admin.md). Bing wants 302 only for a move of less than two days.
+   For a deleted page, it asks for the status 404.
+
+The [guidelines of Bing](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a) have the rest, such as how to write the content.
 
 ## Choose how AI uses your pages
 
@@ -107,6 +111,22 @@ and still uses it for the ranking. Write it in your template, because the packag
 ```html
 <div data-nosnippet>Only for subscribers</div>
 ```
+
+The guidelines of Bing also name a `data-snippet` attribute for the text that it may show or cite, without more details.
+
+## Products
+
+Bing reads the [product schema](product-data.md) of a page. For ads, Microsoft Merchant Center also needs a
+[product feed](https://help.ads.microsoft.com/apex/index/3/en/51084), which this package does not write. The price in the feed must be the
+price on the page. In the feed, write the availability of the schema in the words of Microsoft:
+
+| Schema | Feed |
+|---|---|
+| `InStock`, `LimitedAvailability` | `in stock` |
+| `OutOfStock`, `SoldOut`, `Discontinued` | `out of stock` |
+| `PreOrder`, `PreSale` | `preorder` |
+
+[`MerchantCenterDiagnosticsService`](merchant-center.md) reads only the Merchant Center of Google.
 
 ## The crawlers of Bing
 

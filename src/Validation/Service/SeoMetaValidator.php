@@ -176,6 +176,8 @@ final class SeoMetaValidator
     private static function validateRobots(array &$issues, mixed $robots, ?string $crawler = null): void
     {
         $field = $crawler === null ? 'robots' : 'crawlerRobots.' . $crawler;
+        // A `MetaRobotsBuilder` is a text too.
+        $robots = $robots instanceof \Stringable ? (string) $robots : $robots;
         // The value of `max-image-preview: none` is not a directive, so it stays with its name.
         $text = (string) preg_replace('/(max-[a-z-]+)\s*:\s*/', '$1:', strtolower(implode(',', array_filter(is_array($robots) ? $robots : [$robots], is_string(...)))));
         $directives = preg_split('/[\s,]+/', $text) ?: [];
