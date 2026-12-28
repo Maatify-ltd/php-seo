@@ -18,7 +18,7 @@ is attributed to this request. `HostSearchConsoleGateway` represents a
 host-owned adapter around the host's configured HTTP and OAuth facilities:
 
 ```php
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleInspectionCriteria;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
 use Maatify\Seo\SearchConsole\Mapper\SearchConsoleResponseMapper;
 use Maatify\Seo\SearchConsole\Service\SearchConsoleInspectionService;
@@ -30,7 +30,7 @@ final readonly class HostSearchConsoleTransport implements SearchConsoleTranspor
     {
     }
 
-    public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleTransportResponseDTO
+    public function inspect(SearchConsoleInspectionCriteria $request): SearchConsoleTransportResponseDTO
     {
         $response = $this->gateway->inspect(
             $request->inspectionUrl,
@@ -50,7 +50,7 @@ $service = new SearchConsoleInspectionService(
     new SearchConsoleResponseMapper(),
 );
 
-$result = $service->inspect(new SearchConsoleInspectionRequestDTO(
+$result = $service->inspect(new SearchConsoleInspectionCriteria(
     inspectionUrl: 'https://example.com/articles/seo/',
     siteUrl: 'https://example.com/',
     languageCode: 'en-US',
@@ -110,7 +110,7 @@ with HTTP status `200`. The request and service call producing the mapped result
 are:
 
 ```php
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleInspectionCriteria;
 use Maatify\Seo\SearchConsole\Mapper\SearchConsoleResponseMapper;
 use Maatify\Seo\SearchConsole\Service\SearchConsoleInspectionService;
 
@@ -118,7 +118,7 @@ $service = new SearchConsoleInspectionService(
     new SampleSearchConsoleTransport($sampleProviderPayload),
     new SearchConsoleResponseMapper(),
 );
-$result = $service->inspect(new SearchConsoleInspectionRequestDTO(
+$result = $service->inspect(new SearchConsoleInspectionCriteria(
     inspectionUrl: 'https://example.com/guides/seo',
     siteUrl: 'https://example.com/',
     languageCode: 'en-US',
@@ -187,7 +187,7 @@ provider HTTP code as an application HTTP status automatically.
 
 ```php
 use Maatify\Seo\SearchConsole\Contract\SearchConsoleAnalyticsTransportInterface;
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleAnalyticsRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleAnalyticsCriteria;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
 
 final class CurlSearchConsoleAnalyticsTransport implements SearchConsoleAnalyticsTransportInterface
@@ -196,7 +196,7 @@ final class CurlSearchConsoleAnalyticsTransport implements SearchConsoleAnalytic
     {
     }
 
-    public function query(SearchConsoleAnalyticsRequestDTO $request): SearchConsoleTransportResponseDTO
+    public function query(SearchConsoleAnalyticsCriteria $request): SearchConsoleTransportResponseDTO
     {
         $curl = curl_init('https://www.googleapis.com/webmasters/v3/sites/' . rawurlencode($request->siteUrl) . '/searchAnalytics/query');
         curl_setopt_array($curl, [
@@ -223,11 +223,11 @@ final class CurlSearchConsoleAnalyticsTransport implements SearchConsoleAnalytic
 Ask for the ten best search queries of one week:
 
 ```php
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleAnalyticsRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleAnalyticsCriteria;
 use Maatify\Seo\SearchConsole\Service\SearchConsoleAnalyticsService;
 
 $report = (new SearchConsoleAnalyticsService(new CurlSearchConsoleAnalyticsTransport($accessToken)))->query(
-    new SearchConsoleAnalyticsRequestDTO(
+    new SearchConsoleAnalyticsCriteria(
         siteUrl: 'https://example.com/',
         startDate: '2026-12-01',
         endDate: '2026-12-07',
@@ -243,7 +243,7 @@ foreach ($report->rows as $row) {
 
 - **Groups:** each name in `dimensions` is a key in `$row->keys`. Without dimensions, one row holds the totals.
 - **Bad responses:** let the transport throw when it cannot read a response, as above. An empty body would look like a report without rows.
-- **Filters:** pass a list of `SearchConsoleAnalyticsFilterDTO`, such as `new SearchConsoleAnalyticsFilterDTO('page', '/blog/', 'contains')`. A row must match all of them. The `filterLists` of Google are not supported.
+- **Filters:** pass a list of `SearchConsoleAnalyticsFilterCriteria`, such as `new SearchConsoleAnalyticsFilterCriteria('page', '/blog/', 'contains')`. A row must match all of them. The `filterLists` of Google are not supported.
 - **Long reports:** Google returns at most 25,000 rows in one response. Raise `startRow` by `rowLimit` until a response has no rows. Google does not promise to return every row.
 - **Fresh data:** with `dataState: 'all'`, the newest numbers can still change. Google gives the first such day in `firstIncompleteDate` only when `date` is one of the dimensions, and the first such hour in `firstIncompleteHour` only with `dataState: 'hourly_all'` and the `hour` dimension. Without them, `null` does not mean that the numbers are final.
 - **No position:** `position` is `null` where Google does not report it, such as in Discover.

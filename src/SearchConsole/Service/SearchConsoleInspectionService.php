@@ -10,7 +10,7 @@ use Maatify\Seo\Common\Service\HttpUrlNormalizer;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\SearchConsole\Contract\SearchConsoleTransportInterface;
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleInspectionCriteria;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionResultDTO;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleInvalidRequestException;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleTransportException;
@@ -31,7 +31,7 @@ final readonly class SearchConsoleInspectionService
      * @throws SearchConsoleTransportException When the status of the response is not 2xx.
      * @throws \Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException When the response has another shape.
      */
-    public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleInspectionResultDTO
+    public function inspect(SearchConsoleInspectionCriteria $request): SearchConsoleInspectionResultDTO
     {
         $request = $this->trimmedRequest($request);
         $this->validateRequest($request);
@@ -49,9 +49,9 @@ final readonly class SearchConsoleInspectionService
     }
 
     /** The transport gets the values that were validated. An unchanged request is passed as is. */
-    private function trimmedRequest(SearchConsoleInspectionRequestDTO $request): SearchConsoleInspectionRequestDTO
+    private function trimmedRequest(SearchConsoleInspectionCriteria $request): SearchConsoleInspectionCriteria
     {
-        $trimmed = new SearchConsoleInspectionRequestDTO(
+        $trimmed = new SearchConsoleInspectionCriteria(
             inspectionUrl: BlankText::trimUrl($request->inspectionUrl),
             siteUrl: BlankText::trimUrl($request->siteUrl),
             languageCode: $request->languageCode === null ? null : trim($request->languageCode),
@@ -64,7 +64,7 @@ final readonly class SearchConsoleInspectionService
      * Google's URL guidance asks for percent-encoded non-ASCII characters.
      * `siteUrl` stays as given, because it must match the property as Search Console defines it.
      */
-    private function encodedRequest(SearchConsoleInspectionRequestDTO $request): SearchConsoleInspectionRequestDTO
+    private function encodedRequest(SearchConsoleInspectionCriteria $request): SearchConsoleInspectionCriteria
     {
         try {
             $inspectionUrl = HttpUrlEncoder::toAscii($request->inspectionUrl);
@@ -77,10 +77,10 @@ final readonly class SearchConsoleInspectionService
 
         return $inspectionUrl === $request->inspectionUrl
             ? $request
-            : new SearchConsoleInspectionRequestDTO($inspectionUrl, $request->siteUrl, $request->languageCode);
+            : new SearchConsoleInspectionCriteria($inspectionUrl, $request->siteUrl, $request->languageCode);
     }
 
-    private function validateRequest(SearchConsoleInspectionRequestDTO $request): void
+    private function validateRequest(SearchConsoleInspectionCriteria $request): void
     {
         if ($request->inspectionUrl === '' || !HttpUrlValidator::isValid($request->inspectionUrl)) {
             throw SearchConsoleInvalidRequestException::forField(

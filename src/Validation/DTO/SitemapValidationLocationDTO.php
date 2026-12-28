@@ -7,7 +7,7 @@ namespace Maatify\Seo\Validation\DTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** The address of a sitemap file. The validator compares the listed pages with it. */
-final readonly class SitemapValidationLocationDTO
+final readonly class SitemapValidationLocationDTO implements \JsonSerializable
 {
     public function __construct(
         public string $scheme,
@@ -30,5 +30,16 @@ final readonly class SitemapValidationLocationDTO
         if (!str_starts_with($this->path, '/')) {
             throw SeoInvalidArgumentException::invalidValue('path', 'Expected a path beginning with /.');
         }
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'scheme' => $this->scheme,
+            'host' => $this->host,
+            'port' => $this->port,
+            'path' => $this->path,
+        ];
     }
 }

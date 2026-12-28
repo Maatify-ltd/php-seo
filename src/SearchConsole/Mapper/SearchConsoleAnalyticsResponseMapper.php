@@ -14,6 +14,7 @@ final class SearchConsoleAnalyticsResponseMapper
     /**
      * @param array<string, mixed> $decodedProviderResponse
      * @param list<string> $dimensions the dimensions of the request, in the same order
+     * @throws SearchConsoleMalformedResponseException When a required value is missing or has another type.
      */
     public function map(array $decodedProviderResponse, array $dimensions): SearchConsoleAnalyticsResultDTO
     {

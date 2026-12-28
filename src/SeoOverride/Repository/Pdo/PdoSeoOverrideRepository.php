@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\SeoOverride\Repository\Pdo;
 
 use Maatify\Seo\Common\Service\PdoSettings;
+use Maatify\Seo\Common\Service\StoredValue;
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
@@ -15,6 +16,8 @@ use PDO;
 /** Stores SEO overrides in the `maa_seo_overrides` table. The PDO connection must throw exceptions. */
 final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryInterface
 {
+    private const TABLE = 'maa_seo_overrides';
+
     /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER */
     public function __construct(private PDO $pdo)
     {
@@ -33,17 +36,18 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
             $stmt->bindValue('meta_description', $command->metaDescription);
             $stmt->execute();
         } catch (\PDOException $e) {
-            if (str_starts_with((string) $e->getCode(), '23')) {
+            if (StoredValue::isDuplicateKey($e)) {
                 $restoredId = $this->replaceSoftDeleted($command);
                 if ($restoredId !== null) {
                     return $restoredId;
                 }
 
-                throw SeoCodeAlreadyExistsException::forUniqueKey($command->entityType . ':' . $command->entityId . ':' . (string) $command->languageId);
+                throw SeoCodeAlreadyExistsException::forUniqueKey($command->entityType . ':' . $command->entityId . ':' . (string) $command->languageId, $e);
             }
             throw $e;
         }
-        return (int) $this->pdo->lastInsertId();
+
+        return StoredValue::insertedId($this->pdo->lastInsertId(), self::TABLE);
     }
 
     /** Returns null when no soft-deleted row has the identity, so an active row is never changed. */
@@ -154,25 +158,7 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
     /** @param array<string, mixed> $row */
     private static function hydrate(array $row): SeoOverrideDTO
     {
-        return new SeoOverrideDTO(self::intValue($row, 'id'), self::stringValue($row, 'entity_type'), self::stringValue($row, 'entity_id'), self::intValue($row, 'language_id'), self::nullableStringValue($row, 'meta_title'), self::nullableStringValue($row, 'meta_description'), self::stringValue($row, 'created_at'), self::stringValue($row, 'updated_at'), self::nullableStringValue($row, 'deleted_at'));
+        return new SeoOverrideDTO(StoredValue::id($row, 'id', self::TABLE), StoredValue::text($row, 'entity_type', self::TABLE), StoredValue::text($row, 'entity_id', self::TABLE), StoredValue::id($row, 'language_id', self::TABLE), StoredValue::nullableText($row, 'meta_title', self::TABLE), StoredValue::nullableText($row, 'meta_description', self::TABLE), StoredValue::text($row, 'created_at', self::TABLE), StoredValue::text($row, 'updated_at', self::TABLE), StoredValue::nullableText($row, 'deleted_at', self::TABLE));
     }
 
-    /** @param array<string, mixed> $row */
-    private static function stringValue(array $row, string $key): string
-    {
-        $value = $row[$key] ?? null;
-        return is_string($value) ? $value : (is_int($value) ? (string) $value : '');
-    }
-    /** @param array<string, mixed> $row */
-    private static function nullableStringValue(array $row, string $key): ?string
-    {
-        $value = $row[$key] ?? null;
-        return is_string($value) ? $value : null;
-    }
-    /** @param array<string, mixed> $row */
-    private static function intValue(array $row, string $key): int
-    {
-        $value = $row[$key] ?? null;
-        return is_int($value) ? $value : (is_string($value) && ctype_digit($value) ? (int) $value : 0);
-    }
 }

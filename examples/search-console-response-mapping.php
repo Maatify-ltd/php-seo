@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleInspectionCriteria;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
 use Maatify\Seo\SearchConsole\Mapper\SearchConsoleResponseMapper;
 use Maatify\Seo\SearchConsole\Service\SearchConsoleInspectionService;
@@ -15,7 +15,7 @@ final class SampleSearchConsoleTransport implements SearchConsoleTransportInterf
     /** @param array<string, mixed> $samplePayload */
     public function __construct(private array $samplePayload) {}
 
-    public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleTransportResponseDTO
+    public function inspect(SearchConsoleInspectionCriteria $request): SearchConsoleTransportResponseDTO
     {
         echo 'Transport received inspection URL: ' . $request->inspectionUrl . "\n";
 
@@ -58,7 +58,7 @@ $service = new SearchConsoleInspectionService(
     new SearchConsoleResponseMapper(),
 );
 
-$result = $service->inspect(new SearchConsoleInspectionRequestDTO(
+$result = $service->inspect(new SearchConsoleInspectionCriteria(
     inspectionUrl: 'https://example.com/guides/seo',
     siteUrl: 'https://example.com/',
     languageCode: 'en-US',

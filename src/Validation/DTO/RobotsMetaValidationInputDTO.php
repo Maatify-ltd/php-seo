@@ -7,7 +7,7 @@ namespace Maatify\Seo\Validation\DTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** The robots meta directives of a page, for GoogleRobotsMetaValidator. */
-final readonly class RobotsMetaValidationInputDTO
+final readonly class RobotsMetaValidationInputDTO implements \JsonSerializable
 {
     /**
      * @param list<string> $directives
@@ -33,5 +33,15 @@ final readonly class RobotsMetaValidationInputDTO
                 throw SeoInvalidArgumentException::invalidValue("directives.{$index}", 'Expected a string.');
             }
         }
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'directives' => $this->directives,
+            'canonical_url' => $this->canonicalUrl,
+            'page_url' => $this->pageUrl,
+        ];
     }
 }

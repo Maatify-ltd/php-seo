@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterProductCriteria;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
 use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
 use Maatify\Seo\MerchantCenter\Service\MerchantCenterDiagnosticsService;
@@ -15,7 +15,7 @@ final class SampleMerchantCenterTransport implements MerchantCenterTransportInte
     /** @param array<string, mixed> $samplePayload */
     public function __construct(private array $samplePayload) {}
 
-    public function getProduct(MerchantCenterProductRequestDTO $request): MerchantCenterTransportResponseDTO
+    public function getProduct(MerchantCenterProductCriteria $request): MerchantCenterTransportResponseDTO
     {
         echo 'Transport received product resource: ' . $request->name . "\n";
 
@@ -23,7 +23,7 @@ final class SampleMerchantCenterTransport implements MerchantCenterTransportInte
     }
 
     public function listAggregateProductStatuses(
-        \Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO $request,
+        \Maatify\Seo\MerchantCenter\Criteria\MerchantCenterAggregateCriteria $request,
     ): MerchantCenterTransportResponseDTO {
         return new MerchantCenterTransportResponseDTO(200, ['aggregateProductStatuses' => []]);
     }
@@ -61,7 +61,7 @@ $service = new MerchantCenterDiagnosticsService(
     new MerchantCenterResponseMapper(),
 );
 
-$result = $service->getProductDiagnostics(new MerchantCenterProductRequestDTO(
+$result = $service->getProductDiagnostics(new MerchantCenterProductCriteria(
     name: 'accounts/123/products/en~US~sku123',
 ));
 

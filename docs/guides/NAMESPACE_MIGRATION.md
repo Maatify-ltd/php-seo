@@ -77,7 +77,8 @@ merged class throws the same exception type with code
 | `Maatify\Seo\Web\Indexing` | `Maatify\Seo\Metadata\Builder` | All types |
 | `Maatify\Seo\Web\Indexing\SearchConsole` | `Maatify\Seo\SearchConsole\Contract` | SearchConsoleTransportInterface |
 | `Maatify\Seo\Web\Indexing\SearchConsole` | `Maatify\Seo\SearchConsole\Service` | SearchConsoleInspectionService |
-| `Maatify\Seo\Web\Indexing\SearchConsole\DTO` | `Maatify\Seo\SearchConsole\DTO` | All types |
+| `Maatify\Seo\Web\Indexing\SearchConsole\DTO` | `Maatify\Seo\SearchConsole\DTO` | All types except the request |
+| `Maatify\Seo\Web\Indexing\SearchConsole\DTO` | `Maatify\Seo\SearchConsole\Criteria` | SearchConsoleInspectionRequestDTO, now SearchConsoleInspectionCriteria |
 | `Maatify\Seo\Web\Indexing\SearchConsole\Exception` | `Maatify\Seo\SearchConsole\Exception` | All types |
 | `Maatify\Seo\Web\Indexing\SearchConsole\Mapper` | `Maatify\Seo\SearchConsole\Mapper` | All types |
 | `Maatify\Seo\Web\JsonLd\Builder` | `Maatify\Seo\JsonLd\Builder` | All other types |
@@ -85,7 +86,8 @@ merged class throws the same exception type with code
 | `Maatify\Seo\Web\JsonLd\Builder\Concerns` | `Maatify\Seo\JsonLd\Builder\Concerns` | All types |
 | `Maatify\Seo\Web\MerchantCenter` | `Maatify\Seo\MerchantCenter\Contract` | MerchantCenterTransportInterface |
 | `Maatify\Seo\Web\MerchantCenter` | `Maatify\Seo\MerchantCenter\Service` | MerchantCenterDiagnosticsService |
-| `Maatify\Seo\Web\MerchantCenter\DTO` | `Maatify\Seo\MerchantCenter\DTO` | All types |
+| `Maatify\Seo\Web\MerchantCenter\DTO` | `Maatify\Seo\MerchantCenter\DTO` | All types except the requests |
+| `Maatify\Seo\Web\MerchantCenter\DTO` | `Maatify\Seo\MerchantCenter\Criteria` | MerchantCenterProductRequestDTO, now MerchantCenterProductCriteria, and MerchantCenterAggregateRequestDTO, now MerchantCenterAggregateCriteria |
 | `Maatify\Seo\Web\MerchantCenter\Exception` | `Maatify\Seo\MerchantCenter\Exception` | All types |
 | `Maatify\Seo\Web\MerchantCenter\Mapper` | `Maatify\Seo\MerchantCenter\Mapper` | All types |
 | `Maatify\Seo\Web\Page` | `Maatify\Seo\Page\DTO` | SeoPagePresetOutputDTO |

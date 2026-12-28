@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\SearchConsole\Contract\SearchConsoleTransportInterface;
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleInspectionCriteria;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
 use Maatify\Seo\SearchConsole\Mapper\SearchConsoleResponseMapper;
 use Maatify\Seo\SearchConsole\Service\SearchConsoleInspectionService;
@@ -67,13 +67,13 @@ foreach ($fixture['cases'] as $name => $case) {
     $transport = new class (new SearchConsoleTransportResponseDTO($case['httpStatus'], $case['body'])) implements SearchConsoleTransportInterface {
         public function __construct(private readonly SearchConsoleTransportResponseDTO $response) {}
 
-        public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleTransportResponseDTO
+        public function inspect(SearchConsoleInspectionCriteria $request): SearchConsoleTransportResponseDTO
         {
             return $this->response;
         }
     };
     $result = (new SearchConsoleInspectionService($transport, new SearchConsoleResponseMapper()))->inspect(
-        new SearchConsoleInspectionRequestDTO($case['request']['inspectionUrl'], $case['request']['siteUrl']),
+        new SearchConsoleInspectionCriteria($case['request']['inspectionUrl'], $case['request']['siteUrl']),
     );
 
     $inspection = $case['body']['inspectionResult'];

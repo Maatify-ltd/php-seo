@@ -14,8 +14,9 @@ final class SeoCodeAlreadyExistsException extends GenericConflictMaatifyExceptio
         return new self("Seo record with code [{$code}] already exists.", SeoErrorCode::CODE_ALREADY_EXISTS);
     }
 
-    public static function forUniqueKey(string $key): self
+    /** @param ?\Throwable $previous the error of the database, when there is one */
+    public static function forUniqueKey(string $key, ?\Throwable $previous = null): self
     {
-        return new self("Seo record with unique key [{$key}] already exists.", SeoErrorCode::CODE_ALREADY_EXISTS);
+        return new self("Seo record with unique key [{$key}] already exists.", SeoErrorCode::CODE_ALREADY_EXISTS, $previous);
     }
 }

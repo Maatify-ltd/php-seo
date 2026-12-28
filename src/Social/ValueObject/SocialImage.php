@@ -9,59 +9,24 @@ use Maatify\Seo\Common\Service\ImageSize;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A social image and its optional properties, such as the size and the alt text. */
-final class SocialImage
+final readonly class SocialImage
 {
-    private readonly string $url;
-    private ?string $secureUrl = null;
-    private ?string $type = null;
-    private ?int $width = null;
-    private ?int $height = null;
-    private ?string $alt = null;
+    private string $url;
+    private ?string $secureUrl;
 
-    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
-    public function __construct(string $url)
-    {
+    /** @throws SeoInvalidArgumentException When a URL is not a valid absolute HTTP or HTTPS URL, or the width or height is below 1. */
+    public function __construct(
+        string $url,
+        ?string $secureUrl = null,
+        private ?string $type = null,
+        private ?int $width = null,
+        private ?int $height = null,
+        private ?string $alt = null,
+    ) {
         $this->url = HttpUrlValidator::requireValidOrBlank($url, 'image');
-    }
-
-    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
-    public function setSecureUrl(string $secureUrl): static
-    {
         $this->secureUrl = HttpUrlValidator::requireValidOrBlank($secureUrl, 'image secureUrl');
-
-        return $this;
-    }
-
-    public function setType(string $type): static
-    {
-        $this->type = $type;
-
-        return $this;
-    }
-
-    /** @throws SeoInvalidArgumentException When the value is below 1. */
-    public function setWidth(int $width): static
-    {
         ImageSize::requirePositive($width, 'image width');
-        $this->width = $width;
-
-        return $this;
-    }
-
-    /** @throws SeoInvalidArgumentException When the value is below 1. */
-    public function setHeight(int $height): static
-    {
         ImageSize::requirePositive($height, 'image height');
-        $this->height = $height;
-
-        return $this;
-    }
-
-    public function setAlt(string $alt): static
-    {
-        $this->alt = $alt;
-
-        return $this;
     }
 
     public function getUrl(): string

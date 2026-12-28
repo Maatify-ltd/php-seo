@@ -540,15 +540,15 @@ final class OpenGraphBuilder
 
     public function toCollection(): SocialMetaCollection
     {
-        $collection = new SocialMetaCollection();
+        $tags = [];
 
-        $this->addScalarTags($collection);
-        $this->addImageTags($collection);
-        $this->addArticleTags($collection);
-        $this->addProductTags($collection);
-        $this->addTagWhenPresent($collection, 'fb:app_id', $this->facebookAppId);
+        $this->addScalarTags($tags);
+        $this->addImageTags($tags);
+        $this->addArticleTags($tags);
+        $this->addProductTags($tags);
+        $this->addTagWhenPresent($tags, 'fb:app_id', $this->facebookAppId);
 
-        return $collection;
+        return new SocialMetaCollection($tags);
     }
 
     public function toRenderOutput(): SocialMetaRenderOutput
@@ -578,32 +578,33 @@ final class OpenGraphBuilder
         return new SocialImage($image);
     }
 
-    private function addScalarTags(SocialMetaCollection $collection): void
+    /** @param list<SocialMetaTag> $tags */
+    private function addScalarTags(array &$tags): void
     {
-        $this->addTagWhenPresent($collection, 'og:title', $this->title);
-        $this->addTagWhenPresent($collection, 'og:description', $this->description);
-        $this->addTagWhenPresent($collection, 'og:type', $this->type);
-        $this->addTagWhenPresent($collection, 'og:url', $this->url);
-        $this->addTagWhenPresent($collection, 'og:site_name', $this->siteName);
-        $this->addTagWhenPresent($collection, 'og:locale', $this->locale);
+        $this->addTagWhenPresent($tags, 'og:title', $this->title);
+        $this->addTagWhenPresent($tags, 'og:description', $this->description);
+        $this->addTagWhenPresent($tags, 'og:type', $this->type);
+        $this->addTagWhenPresent($tags, 'og:url', $this->url);
+        $this->addTagWhenPresent($tags, 'og:site_name', $this->siteName);
+        $this->addTagWhenPresent($tags, 'og:locale', $this->locale);
         foreach ($this->alternateLocales as $locale) {
-            $this->addTagWhenPresent($collection, 'og:locale:alternate', $locale);
+            $this->addTagWhenPresent($tags, 'og:locale:alternate', $locale);
         }
-        $this->addTagWhenPresent($collection, 'og:determiner', $this->determiner);
+        $this->addTagWhenPresent($tags, 'og:determiner', $this->determiner);
 
         foreach ($this->audio as $audio) {
-            $this->addTagWhenPresent($collection, 'og:audio', $audio->url);
-            $this->addTagWhenPresent($collection, 'og:audio:secure_url', $audio->secureUrl);
-            $this->addTagWhenPresent($collection, 'og:audio:type', $audio->type);
+            $this->addTagWhenPresent($tags, 'og:audio', $audio->url);
+            $this->addTagWhenPresent($tags, 'og:audio:secure_url', $audio->secureUrl);
+            $this->addTagWhenPresent($tags, 'og:audio:type', $audio->type);
         }
 
         foreach ($this->videos as $video) {
-            $this->addTagWhenPresent($collection, 'og:video', $video->url);
-            $this->addTagWhenPresent($collection, 'og:video:secure_url', $video->secureUrl);
-            $this->addTagWhenPresent($collection, 'og:video:type', $video->type);
-            $this->addTagWhenPresent($collection, 'og:video:width', $video->width === null ? null : (string) $video->width);
-            $this->addTagWhenPresent($collection, 'og:video:height', $video->height === null ? null : (string) $video->height);
-            $this->addTagWhenPresent($collection, 'og:video:alt', $video->alt);
+            $this->addTagWhenPresent($tags, 'og:video', $video->url);
+            $this->addTagWhenPresent($tags, 'og:video:secure_url', $video->secureUrl);
+            $this->addTagWhenPresent($tags, 'og:video:type', $video->type);
+            $this->addTagWhenPresent($tags, 'og:video:width', $video->width === null ? null : (string) $video->width);
+            $this->addTagWhenPresent($tags, 'og:video:height', $video->height === null ? null : (string) $video->height);
+            $this->addTagWhenPresent($tags, 'og:video:alt', $video->alt);
         }
     }
 
@@ -654,59 +655,61 @@ final class OpenGraphBuilder
         return $texts;
     }
 
-    private function addArticleTags(SocialMetaCollection $collection): void
+    /** @param list<SocialMetaTag> $tags */
+    private function addArticleTags(array &$tags): void
     {
-        $this->addTagWhenPresent($collection, 'article:published_time', $this->articlePublishedTime);
-        $this->addTagWhenPresent($collection, 'article:modified_time', $this->articleModifiedTime);
-        $this->addTagWhenPresent($collection, 'article:expiration_time', $this->articleExpirationTime);
+        $this->addTagWhenPresent($tags, 'article:published_time', $this->articlePublishedTime);
+        $this->addTagWhenPresent($tags, 'article:modified_time', $this->articleModifiedTime);
+        $this->addTagWhenPresent($tags, 'article:expiration_time', $this->articleExpirationTime);
         foreach ($this->articleAuthors as $author) {
-            $this->addTagWhenPresent($collection, 'article:author', $author);
+            $this->addTagWhenPresent($tags, 'article:author', $author);
         }
-        $this->addTagWhenPresent($collection, 'article:section', $this->articleSection);
+        $this->addTagWhenPresent($tags, 'article:section', $this->articleSection);
         foreach ($this->articleTags as $tag) {
-            $this->addTagWhenPresent($collection, 'article:tag', $tag);
+            $this->addTagWhenPresent($tags, 'article:tag', $tag);
         }
     }
 
-    private function addProductTags(SocialMetaCollection $collection): void
+    /** @param list<SocialMetaTag> $tags */
+    private function addProductTags(array &$tags): void
     {
-        $this->addTagWhenPresent($collection, 'product:brand', $this->productBrand);
-        $this->addTagWhenPresent($collection, 'product:availability', $this->productAvailability);
-        $this->addTagWhenPresent($collection, 'product:condition', $this->productCondition);
+        $this->addTagWhenPresent($tags, 'product:brand', $this->productBrand);
+        $this->addTagWhenPresent($tags, 'product:availability', $this->productAvailability);
+        $this->addTagWhenPresent($tags, 'product:condition', $this->productCondition);
         $isReducedPrice = $this->isSalePriceForPinterest && $this->productSalePriceAmount !== null;
         $priceAmount = $isReducedPrice ? $this->productSalePriceAmount : $this->productPriceAmount;
         $priceCurrency = $isReducedPrice ? $this->productSalePriceCurrency : $this->productPriceCurrency;
         // The Facebook catalog reference requires the price under both names.
-        $this->addTagWhenPresent($collection, 'og:price:amount', $priceAmount);
-        $this->addTagWhenPresent($collection, 'og:price:currency', $priceCurrency);
-        $this->addTagWhenPresent($collection, 'product:price:amount', $priceAmount);
-        $this->addTagWhenPresent($collection, 'product:price:currency', $priceCurrency);
-        $this->addTagWhenPresent($collection, 'product:sale_price:amount', $this->productSalePriceAmount);
-        $this->addTagWhenPresent($collection, 'product:sale_price:currency', $this->productSalePriceCurrency);
-        $this->addTagWhenPresent($collection, 'product:sale_price_dates:start', $this->productSaleStart);
-        $this->addTagWhenPresent($collection, 'product:sale_price_dates:end', $this->productSaleEnd);
-        $this->addTagWhenPresent($collection, 'product:retailer_item_id', $this->productRetailerItemId);
-        $this->addTagWhenPresent($collection, 'product:item_group_id', $this->productItemGroupId);
-        $this->addTagWhenPresent($collection, 'product:gtin', $this->productGtin);
-        $this->addTagWhenPresent($collection, 'product:category', $this->productCategory);
-        $this->addTagWhenPresent($collection, 'product:mfr_part_no', $this->productMfrPartNo);
-        $this->addTagWhenPresent($collection, 'product:gender', $this->productGender);
-        $this->addTagWhenPresent($collection, 'product:isbn', $this->productIsbn);
+        $this->addTagWhenPresent($tags, 'og:price:amount', $priceAmount);
+        $this->addTagWhenPresent($tags, 'og:price:currency', $priceCurrency);
+        $this->addTagWhenPresent($tags, 'product:price:amount', $priceAmount);
+        $this->addTagWhenPresent($tags, 'product:price:currency', $priceCurrency);
+        $this->addTagWhenPresent($tags, 'product:sale_price:amount', $this->productSalePriceAmount);
+        $this->addTagWhenPresent($tags, 'product:sale_price:currency', $this->productSalePriceCurrency);
+        $this->addTagWhenPresent($tags, 'product:sale_price_dates:start', $this->productSaleStart);
+        $this->addTagWhenPresent($tags, 'product:sale_price_dates:end', $this->productSaleEnd);
+        $this->addTagWhenPresent($tags, 'product:retailer_item_id', $this->productRetailerItemId);
+        $this->addTagWhenPresent($tags, 'product:item_group_id', $this->productItemGroupId);
+        $this->addTagWhenPresent($tags, 'product:gtin', $this->productGtin);
+        $this->addTagWhenPresent($tags, 'product:category', $this->productCategory);
+        $this->addTagWhenPresent($tags, 'product:mfr_part_no', $this->productMfrPartNo);
+        $this->addTagWhenPresent($tags, 'product:gender', $this->productGender);
+        $this->addTagWhenPresent($tags, 'product:isbn', $this->productIsbn);
         foreach ($this->productCustomLabels as $index => $label) {
-            $this->addTagWhenPresent($collection, 'product:custom_label_' . $index, $label);
+            $this->addTagWhenPresent($tags, 'product:custom_label_' . $index, $label);
         }
 
         // Pinterest has its own names for these. It reads the price from `product:price:*`.
-        $this->addTagWhenPresent($collection, 'og:brand', $this->productBrand);
-        $this->addTagWhenPresent($collection, 'og:availability', match ($this->productAvailability) {
+        $this->addTagWhenPresent($tags, 'og:brand', $this->productBrand);
+        $this->addTagWhenPresent($tags, 'og:availability', match ($this->productAvailability) {
             'in stock' => 'instock',
             'available for order' => 'backorder',
             default => $this->productAvailability,
         });
         if ($this->productSalePriceAmount !== null) {
-            $this->addTagWhenPresent($collection, 'og:price:standard_amount', $this->productPriceAmount);
-            $this->addTagWhenPresent($collection, 'og:price:start_date', $this->productSaleStart);
-            $this->addTagWhenPresent($collection, 'og:price:end_date', $this->productSaleEnd);
+            $this->addTagWhenPresent($tags, 'og:price:standard_amount', $this->productPriceAmount);
+            $this->addTagWhenPresent($tags, 'og:price:start_date', $this->productSaleStart);
+            $this->addTagWhenPresent($tags, 'og:price:end_date', $this->productSaleEnd);
         }
 
         // Pinterest asks for one of the three codes.
@@ -717,55 +720,57 @@ final class OpenGraphBuilder
             default => null,
         };
         if ($codeTag !== null) {
-            $this->addTagWhenPresent($collection, $codeTag, $this->productIsbn ?? $this->productGtin);
+            $this->addTagWhenPresent($tags, $codeTag, $this->productIsbn ?? $this->productGtin);
         }
 
         $rating = $this->productRating;
         if ($rating !== null) {
-            $this->addTagWhenPresent($collection, 'og:rating', $rating['value']);
-            $this->addTagWhenPresent($collection, 'og:rating_scale', $rating['scale']);
-            $this->addTagWhenPresent($collection, 'og:rating_count', $rating['count']);
+            $this->addTagWhenPresent($tags, 'og:rating', $rating['value']);
+            $this->addTagWhenPresent($tags, 'og:rating_scale', $rating['scale']);
+            $this->addTagWhenPresent($tags, 'og:rating_count', $rating['count']);
         }
         foreach ($this->productColors as $color) {
-            $this->addTagWhenPresent($collection, 'product:color', $color['name']);
-            $this->addTagWhenPresent($collection, 'product:color:map', $color['map']);
-            $this->addTagWhenPresent($collection, 'product:color:image', $color['image']);
+            $this->addTagWhenPresent($tags, 'product:color', $color['name']);
+            $this->addTagWhenPresent($tags, 'product:color:map', $color['map']);
+            $this->addTagWhenPresent($tags, 'product:color:image', $color['image']);
         }
-        $this->addTagWhenPresent($collection, 'product:expiration_time', $this->productExpirationTime);
+        $this->addTagWhenPresent($tags, 'product:expiration_time', $this->productExpirationTime);
         foreach ($this->productShippingCountries as $country) {
-            $this->addTagWhenPresent($collection, 'og:availability:destinations', $country);
+            $this->addTagWhenPresent($tags, 'og:availability:destinations', $country);
         }
         foreach ($this->productRelatedUrls as $url) {
-            $this->addTagWhenPresent($collection, 'og:see_also', $url);
+            $this->addTagWhenPresent($tags, 'og:see_also', $url);
         }
         foreach ($this->productReferencedUrls as $url) {
-            $this->addTagWhenPresent($collection, 'og:referenced', $url);
+            $this->addTagWhenPresent($tags, 'og:referenced', $url);
         }
     }
 
-    private function addTagWhenPresent(SocialMetaCollection $collection, string $name, ?string $content): void
+    /** @param list<SocialMetaTag> $tags */
+    private function addTagWhenPresent(array &$tags, string $name, ?string $content): void
     {
         if ($content !== null) {
-            $collection->add(new SocialMetaTag($name, $content, 'property'));
+            $tags[] = new SocialMetaTag($name, $content, 'property');
         }
     }
 
-    private function addImageTags(SocialMetaCollection $collection): void
+    /** @param list<SocialMetaTag> $tags */
+    private function addImageTags(array &$tags): void
     {
         foreach ($this->images as $image) {
-            $collection->add(new SocialMetaTag('og:image', $image->getUrl(), 'property'));
-            $this->addTagWhenPresent($collection, 'og:image:secure_url', $image->getSecureUrl());
-            $this->addTagWhenPresent($collection, 'og:image:type', $image->getType());
+            $tags[] = new SocialMetaTag('og:image', $image->getUrl(), 'property');
+            $this->addTagWhenPresent($tags, 'og:image:secure_url', $image->getSecureUrl());
+            $this->addTagWhenPresent($tags, 'og:image:type', $image->getType());
 
             if ($image->getWidth() !== null) {
-                $collection->add(new SocialMetaTag('og:image:width', (string) $image->getWidth(), 'property'));
+                $tags[] = new SocialMetaTag('og:image:width', (string) $image->getWidth(), 'property');
             }
 
             if ($image->getHeight() !== null) {
-                $collection->add(new SocialMetaTag('og:image:height', (string) $image->getHeight(), 'property'));
+                $tags[] = new SocialMetaTag('og:image:height', (string) $image->getHeight(), 'property');
             }
 
-            $this->addTagWhenPresent($collection, 'og:image:alt', $image->getAlt());
+            $this->addTagWhenPresent($tags, 'og:image:alt', $image->getAlt());
         }
     }
 }

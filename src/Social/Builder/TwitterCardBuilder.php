@@ -180,40 +180,40 @@ final class TwitterCardBuilder
 
     public function toCollection(): SocialMetaCollection
     {
-        $collection = new SocialMetaCollection();
+        $tags = [];
 
-        $this->addTagWhenPresent($collection, 'twitter:card', $this->card);
-        $this->addTagWhenPresent($collection, 'twitter:site', $this->site);
-        $this->addTagWhenPresent($collection, 'twitter:creator', $this->creator);
-        $this->addTagWhenPresent($collection, 'twitter:title', $this->title);
-        $this->addTagWhenPresent($collection, 'twitter:description', $this->description);
+        $this->addTagWhenPresent($tags, 'twitter:card', $this->card);
+        $this->addTagWhenPresent($tags, 'twitter:site', $this->site);
+        $this->addTagWhenPresent($tags, 'twitter:creator', $this->creator);
+        $this->addTagWhenPresent($tags, 'twitter:title', $this->title);
+        $this->addTagWhenPresent($tags, 'twitter:description', $this->description);
 
         if ($this->image !== null) {
-            $collection->add(new SocialMetaTag('twitter:image', $this->image->getUrl(), 'name'));
+            $tags[] = new SocialMetaTag('twitter:image', $this->image->getUrl(), 'name');
         }
 
-        $this->addTagWhenPresent($collection, 'twitter:image:alt', $this->imageAlt);
-        $this->addTagWhenPresent($collection, 'twitter:player', $this->player);
+        $this->addTagWhenPresent($tags, 'twitter:image:alt', $this->imageAlt);
+        $this->addTagWhenPresent($tags, 'twitter:player', $this->player);
 
         if ($this->playerWidth !== null) {
-            $collection->add(new SocialMetaTag('twitter:player:width', (string) $this->playerWidth, 'name'));
+            $tags[] = new SocialMetaTag('twitter:player:width', (string) $this->playerWidth, 'name');
         }
 
         if ($this->playerHeight !== null) {
-            $collection->add(new SocialMetaTag('twitter:player:height', (string) $this->playerHeight, 'name'));
+            $tags[] = new SocialMetaTag('twitter:player:height', (string) $this->playerHeight, 'name');
         }
 
-        $this->addTagWhenPresent($collection, 'twitter:app:name:iphone', $this->appNameIphone);
-        $this->addTagWhenPresent($collection, 'twitter:app:id:iphone', $this->appIdIphone);
-        $this->addTagWhenPresent($collection, 'twitter:app:url:iphone', $this->appUrlIphone);
-        $this->addTagWhenPresent($collection, 'twitter:app:name:ipad', $this->appNameIpad);
-        $this->addTagWhenPresent($collection, 'twitter:app:id:ipad', $this->appIdIpad);
-        $this->addTagWhenPresent($collection, 'twitter:app:url:ipad', $this->appUrlIpad);
-        $this->addTagWhenPresent($collection, 'twitter:app:name:googleplay', $this->appNameGoogleplay);
-        $this->addTagWhenPresent($collection, 'twitter:app:id:googleplay', $this->appIdGoogleplay);
-        $this->addTagWhenPresent($collection, 'twitter:app:url:googleplay', $this->appUrlGoogleplay);
+        $this->addTagWhenPresent($tags, 'twitter:app:name:iphone', $this->appNameIphone);
+        $this->addTagWhenPresent($tags, 'twitter:app:id:iphone', $this->appIdIphone);
+        $this->addTagWhenPresent($tags, 'twitter:app:url:iphone', $this->appUrlIphone);
+        $this->addTagWhenPresent($tags, 'twitter:app:name:ipad', $this->appNameIpad);
+        $this->addTagWhenPresent($tags, 'twitter:app:id:ipad', $this->appIdIpad);
+        $this->addTagWhenPresent($tags, 'twitter:app:url:ipad', $this->appUrlIpad);
+        $this->addTagWhenPresent($tags, 'twitter:app:name:googleplay', $this->appNameGoogleplay);
+        $this->addTagWhenPresent($tags, 'twitter:app:id:googleplay', $this->appIdGoogleplay);
+        $this->addTagWhenPresent($tags, 'twitter:app:url:googleplay', $this->appUrlGoogleplay);
 
-        return $collection;
+        return new SocialMetaCollection($tags);
     }
 
     public function toRenderOutput(): SocialMetaRenderOutput
@@ -243,10 +243,11 @@ final class TwitterCardBuilder
         return new SocialImage($image);
     }
 
-    private function addTagWhenPresent(SocialMetaCollection $collection, string $name, ?string $content): void
+    /** @param list<SocialMetaTag> $tags */
+    private function addTagWhenPresent(array &$tags, string $name, ?string $content): void
     {
         if ($content !== null) {
-            $collection->add(new SocialMetaTag($name, $content, 'name'));
+            $tags[] = new SocialMetaTag($name, $content, 'name');
         }
     }
 }

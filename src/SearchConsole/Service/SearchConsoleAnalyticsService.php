@@ -6,8 +6,8 @@ namespace Maatify\Seo\SearchConsole\Service;
 
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\SearchConsole\Contract\SearchConsoleAnalyticsTransportInterface;
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleAnalyticsFilterDTO;
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleAnalyticsRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleAnalyticsFilterCriteria;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleAnalyticsCriteria;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleAnalyticsResultDTO;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleInvalidRequestException;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleTransportException;
@@ -22,7 +22,7 @@ final readonly class SearchConsoleAnalyticsService
     ) {}
 
     /** Google checks which dimensions, filters, and types go together, and answers a wrong combination with status 400. */
-    public function query(SearchConsoleAnalyticsRequestDTO $request): SearchConsoleAnalyticsResultDTO
+    public function query(SearchConsoleAnalyticsCriteria $request): SearchConsoleAnalyticsResultDTO
     {
         $this->validateRequest($request);
 
@@ -34,7 +34,7 @@ final readonly class SearchConsoleAnalyticsService
         return $this->responseMapper->map($response->decodedBody, $request->dimensions);
     }
 
-    private function validateRequest(SearchConsoleAnalyticsRequestDTO $request): void
+    private function validateRequest(SearchConsoleAnalyticsCriteria $request): void
     {
         // Google also has a property type for a creator profile, which only this report supports.
         if (preg_match('/\Asc-creator-profile:\S+\z/', $request->siteUrl) !== 1) {
@@ -91,8 +91,8 @@ final readonly class SearchConsoleAnalyticsService
             throw SearchConsoleInvalidRequestException::forField('filters', 'a list is required');
         }
         foreach ($filters as $index => $filter) {
-            if (!$filter instanceof SearchConsoleAnalyticsFilterDTO) {
-                throw SearchConsoleInvalidRequestException::forField('filters.' . $index, 'a SearchConsoleAnalyticsFilterDTO is required');
+            if (!$filter instanceof SearchConsoleAnalyticsFilterCriteria) {
+                throw SearchConsoleInvalidRequestException::forField('filters.' . $index, 'a SearchConsoleAnalyticsFilterCriteria is required');
             }
             // An expression can be a space, for example to find the queries of several words.
             $isEmpty = [

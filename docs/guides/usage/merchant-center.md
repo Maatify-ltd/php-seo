@@ -7,8 +7,8 @@ The optional Merchant Center boundary provides typed DTOs and orchestration for 
 The host must implement `MerchantCenterTransportInterface`. Unknown provider values are passed through safely, and the library does not attempt automatic remediation. The code below is an illustrative Host transport integration shape; its requests are not the source of the sample output that follows.
 
 ```php
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO;
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterAggregateCriteria;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterProductCriteria;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
 use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
 use Maatify\Seo\MerchantCenter\Service\MerchantCenterDiagnosticsService;
@@ -21,7 +21,7 @@ final readonly class HostMerchantCenterTransport implements MerchantCenterTransp
     }
 
     public function getProduct(
-        MerchantCenterProductRequestDTO $request
+        MerchantCenterProductCriteria $request
     ): MerchantCenterTransportResponseDTO {
         // Host executes GET https://merchantapi.googleapis.com/products/v1/{$request->name}
         $response = $this->gateway->fetchProduct($request->name);
@@ -33,7 +33,7 @@ final readonly class HostMerchantCenterTransport implements MerchantCenterTransp
     }
 
     public function listAggregateProductStatuses(
-        MerchantCenterAggregateRequestDTO $request
+        MerchantCenterAggregateCriteria $request
     ): MerchantCenterTransportResponseDTO {
         // Host executes GET https://merchantapi.googleapis.com/issueresolution/v1/{$request->parent}/aggregateProductStatuses
         $response = $this->gateway->fetchAggregateStatuses(
@@ -57,14 +57,14 @@ $service = new MerchantCenterDiagnosticsService(
 
 // Fetch specific product diagnostics
 $productResult = $service->getProductDiagnostics(
-    new MerchantCenterProductRequestDTO(
+    new MerchantCenterProductCriteria(
         name: 'accounts/123/products/en~US~sku123'
     )
 );
 
 // Fetch aggregate statistics (host manages pagination via nextPageToken)
 $aggregateResult = $service->listAggregateProductDiagnostics(
-    new MerchantCenterAggregateRequestDTO(
+    new MerchantCenterAggregateCriteria(
         parent: 'accounts/123',
         pageSize: 100, // Google lowers a value above 250 to 250
     )
@@ -131,7 +131,7 @@ with HTTP status `200`. This exact product request is passed to the diagnostic
 service:
 
 ```php
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterProductCriteria;
 use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
 use Maatify\Seo\MerchantCenter\Service\MerchantCenterDiagnosticsService;
 
@@ -139,7 +139,7 @@ $service = new MerchantCenterDiagnosticsService(
     new SampleMerchantCenterTransport($sampleProviderPayload),
     new MerchantCenterResponseMapper(),
 );
-$result = $service->getProductDiagnostics(new MerchantCenterProductRequestDTO(
+$result = $service->getProductDiagnostics(new MerchantCenterProductCriteria(
     name: 'accounts/123/products/en~US~sku123',
 ));
 echo json_encode([

@@ -17,4 +17,5 @@ final class SeoErrorCode
     public const CODE_ALREADY_EXISTS = 3001;
     public const CONFLICT_GENERIC = 4001;
     public const INVALID_CONFIGURATION = 5001;
+    public const INVALID_STORED_VALUE = 6001;
 }

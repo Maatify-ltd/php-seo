@@ -5,8 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\SearchConsole\Contract\SearchConsoleAnalyticsTransportInterface;
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleAnalyticsFilterDTO;
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleAnalyticsRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleAnalyticsFilterCriteria;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleAnalyticsCriteria;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleInvalidRequestException;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException;
@@ -29,12 +29,12 @@ function analyticsAssertSame(string $label, mixed $expected, mixed $actual): voi
 
 final class AnalyticsTestTransport implements SearchConsoleAnalyticsTransportInterface
 {
-    public ?SearchConsoleAnalyticsRequestDTO $request = null;
+    public ?SearchConsoleAnalyticsCriteria $request = null;
 
     /** @param array<string, mixed> $body */
     public function __construct(private readonly array $body = [], private readonly int $status = 200) {}
 
-    public function query(SearchConsoleAnalyticsRequestDTO $request): SearchConsoleTransportResponseDTO
+    public function query(SearchConsoleAnalyticsCriteria $request): SearchConsoleTransportResponseDTO
     {
         $this->request = $request;
 
@@ -43,10 +43,10 @@ final class AnalyticsTestTransport implements SearchConsoleAnalyticsTransportInt
 }
 
 /** @param array<string, mixed> $values */
-function analyticsRequest(array $values = []): SearchConsoleAnalyticsRequestDTO
+function analyticsRequest(array $values = []): SearchConsoleAnalyticsCriteria
 {
     /** @phpstan-ignore argument.type */
-    return new SearchConsoleAnalyticsRequestDTO(...['siteUrl' => 'https://example.com/', 'startDate' => '2026-12-01', 'endDate' => '2026-12-07', ...$values]);
+    return new SearchConsoleAnalyticsCriteria(...['siteUrl' => 'https://example.com/', 'startDate' => '2026-12-01', 'endDate' => '2026-12-07', ...$values]);
 }
 
 /** @param array<string, mixed> $values */
@@ -93,7 +93,7 @@ analyticsAssertSame('the full body', [
     'scope' => 'overall',
 ], analyticsRequest([
     'dimensions' => ['query', 'page'],
-    'filters' => [new SearchConsoleAnalyticsFilterDTO('country', 'egy'), new SearchConsoleAnalyticsFilterDTO('query', 'example', 'notContains')],
+    'filters' => [new SearchConsoleAnalyticsFilterCriteria('country', 'egy'), new SearchConsoleAnalyticsFilterCriteria('query', 'example', 'notContains')],
     'type' => 'image',
     'rowLimit' => 25000,
     'startRow' => 0,
@@ -133,7 +133,7 @@ foreach (['https://example.com/', 'sc-domain:example.com', 'sc-creator-profile:t
     analyticsAssertSame("accepts {$siteUrl}", 'accepted', analyticsRejected(['siteUrl' => $siteUrl]));
 }
 analyticsAssertSame('accepts one day', 'accepted', analyticsRejected(['startDate' => '2028-02-29', 'endDate' => '2028-02-29', 'rowLimit' => 1]));
-analyticsAssertSame('accepts a filter for a space', 'accepted', analyticsRejected(['filters' => [new SearchConsoleAnalyticsFilterDTO('query', ' ', 'contains')]]));
+analyticsAssertSame('accepts a filter for a space', 'accepted', analyticsRejected(['filters' => [new SearchConsoleAnalyticsFilterCriteria('query', ' ', 'contains')]]));
 foreach ([
     ['siteUrl', ['siteUrl' => 'https://example.com']],
     ['siteUrl', ['siteUrl' => '']],
@@ -147,10 +147,10 @@ foreach ([
     ['dimensions.1', ['dimensions' => ['query', ' ']]],
     ['dimensions.0', ['dimensions' => [1]]],
     ['filters.0', ['filters' => [['dimension' => 'query']]]],
-    ['filters', ['filters' => ['a' => new SearchConsoleAnalyticsFilterDTO('query', 'a')]]],
-    ['filters.0.dimension', ['filters' => [new SearchConsoleAnalyticsFilterDTO('', 'a')]]],
-    ['filters.0.expression', ['filters' => [new SearchConsoleAnalyticsFilterDTO('query', '')]]],
-    ['filters.0.operator', ['filters' => [new SearchConsoleAnalyticsFilterDTO('query', 'a', '')]]],
+    ['filters', ['filters' => ['a' => new SearchConsoleAnalyticsFilterCriteria('query', 'a')]]],
+    ['filters.0.dimension', ['filters' => [new SearchConsoleAnalyticsFilterCriteria('', 'a')]]],
+    ['filters.0.expression', ['filters' => [new SearchConsoleAnalyticsFilterCriteria('query', '')]]],
+    ['filters.0.operator', ['filters' => [new SearchConsoleAnalyticsFilterCriteria('query', 'a', '')]]],
     ['type', ['type' => '']],
     ['dataState', ['dataState' => ' ']],
     ['aggregationType', ['aggregationType' => '']],
@@ -212,7 +212,7 @@ analyticsAssertSame('the cases of the fixture', ['fresh_days', 'hours', 'filtere
 
 foreach ($fixture['cases'] as $name => ['request' => $sent, 'body' => $body]) {
     $filters = array_map(
-        static fn(array $filter): SearchConsoleAnalyticsFilterDTO => new SearchConsoleAnalyticsFilterDTO($filter['dimension'], $filter['expression'], $filter['operator']),
+        static fn(array $filter): SearchConsoleAnalyticsFilterCriteria => new SearchConsoleAnalyticsFilterCriteria($filter['dimension'], $filter['expression'], $filter['operator']),
         $sent['dimensionFilterGroups'][0]['filters'] ?? [],
     );
     $request = analyticsRequest(['siteUrl' => 'sc-domain:example.com', 'filters' => $filters, ...array_diff_key($sent, ['dimensionFilterGroups' => true])]);

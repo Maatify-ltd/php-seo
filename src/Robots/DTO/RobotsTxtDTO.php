@@ -10,7 +10,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Robots\Service\RobotsTxtText;
 
 /** The content of a robots.txt file: rule groups, sitemap URLs, and comments. */
-final readonly class RobotsTxtDTO
+final readonly class RobotsTxtDTO implements \JsonSerializable
 {
     /** Yandex reads a whole Clean-param line of at most 500 characters. */
     private const MAX_CLEAN_PARAM_LENGTH = 500 - 13;
@@ -73,5 +73,16 @@ final readonly class RobotsTxtDTO
         if (!$rule instanceof RobotsRuleDTO) {
             throw SeoInvalidArgumentException::invalidValue($field, 'must be a RobotsRuleDTO, ' . get_debug_type($rule) . ' given.');
         }
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'rules' => $this->rules,
+            'sitemaps' => $this->sitemaps,
+            'comments' => $this->comments,
+            'clean_params' => $this->cleanParams,
+        ];
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\MerchantCenter\DTO;
 
 /** An issue that affects several products of the account, with the number of products. */
-final readonly class MerchantCenterAggregateIssueDTO
+final readonly class MerchantCenterAggregateIssueDTO implements \JsonSerializable
 {
     public function __construct(
         public ?string $code,
@@ -17,4 +17,19 @@ final readonly class MerchantCenterAggregateIssueDTO
         public ?string $documentationUri,
         public ?string $productCount,
     ) {}
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'code' => $this->code,
+            'severity' => $this->severity,
+            'resolution' => $this->resolution,
+            'attribute' => $this->attribute,
+            'description' => $this->description,
+            'detail' => $this->detail,
+            'documentation_uri' => $this->documentationUri,
+            'product_count' => $this->productCount,
+        ];
+    }
 }

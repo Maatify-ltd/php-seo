@@ -18,6 +18,7 @@ final class MerchantCenterResponseMapper
 {
     /**
      * @param array<string, mixed> $decodedProviderResponse
+     * @throws MerchantCenterMalformedResponseException When a required value is missing or has another type.
      */
     public function mapProductResponse(array $decodedProviderResponse): MerchantCenterProductStatusResultDTO
     {
@@ -132,6 +133,7 @@ final class MerchantCenterResponseMapper
 
     /**
      * @param array<string, mixed> $decodedProviderResponse
+     * @throws MerchantCenterMalformedResponseException When a required value is missing or has another type.
      */
     public function mapAggregateStatusListResponse(
         array $decodedProviderResponse,

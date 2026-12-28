@@ -98,8 +98,8 @@ foreach ([
 }
 
 // Sizes and labels.
-refusalAssertSame('image width', true, str_contains(refusalMessage(new SocialImage('https://example.com/a.jpg'), 'setWidth', -1), 'image width'));
-refusalAssertSame('image height', true, str_contains(refusalMessage(new SocialImage('https://example.com/a.jpg'), 'setHeight', 0), 'image height'));
+refusalAssertSame('image width', true, str_contains(refusalMessage(new ReflectionClass(SocialImage::class), 'newInstance', 'https://example.com/a.jpg', null, null, -1), 'image width'));
+refusalAssertSame('image height', true, str_contains(refusalMessage(new ReflectionClass(SocialImage::class), 'newInstance', 'https://example.com/a.jpg', null, null, null, 0), 'image height'));
 foreach (['width', 'height'] as $size) {
     try {
         new SocialVideo('https://example.com/a.mp4', ...[$size => 0]);

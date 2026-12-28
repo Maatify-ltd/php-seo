@@ -113,7 +113,7 @@ The inventory below is organized by capability and namespace. It lists intended 
 
 - **Maatify\Seo\Factory**: SeoBindings.
 - **Maatify\Seo\Contract**: HostUrlGeneratorInterface.
-- **Maatify\Seo\Exception**: SeoExceptionInterface, SeoInvalidArgumentException, SeoNotFoundException, SeoConflictException, SeoCodeAlreadyExistsException, SeoConfigurationException, SeoErrorCode.
+- **Maatify\Seo\Exception**: SeoExceptionInterface, SeoInvalidArgumentException, SeoNotFoundException, SeoConflictException, SeoCodeAlreadyExistsException, SeoConfigurationException, SeoPersistenceException, SeoErrorCode.
 
 SeoExceptionInterface extends Throwable. Package exceptions use maatify/exceptions while preserving the existing numeric SEO PHP exception codes through normal getCode() behavior where a numeric SEO code is defined.
 
@@ -125,6 +125,7 @@ The core taxonomy is:
 | Not found | RESOURCE_NOT_FOUND | NOT_FOUND | 404 | yes |
 | Conflict / code already exists | CONFLICT | CONFLICT | 409 | yes |
 | Configuration | MAATIFY_ERROR | SYSTEM | 500 | no |
+| Persistence: a wrong value in a row | MAATIFY_ERROR | SYSTEM | 500 | no |
 
 Search Console, Merchant Center, IndexNow, and Bing Webmaster exceptions have separate catchable family bases:
 
@@ -253,8 +254,8 @@ This layer does not claim complete Schema.org coverage, required-property comple
 **Search Console** types live under **Maatify\Seo\SearchConsole**:
 
 - URL Inspection: SearchConsoleInspectionService, SearchConsoleTransportInterface, SearchConsoleResponseMapper.
-- Search Analytics: SearchConsoleAnalyticsService, SearchConsoleAnalyticsTransportInterface, SearchConsoleAnalyticsResponseMapper, SearchConsoleAnalyticsRequestDTO, SearchConsoleAnalyticsFilterDTO, SearchConsoleAnalyticsResultDTO, SearchConsoleAnalyticsRowDTO.
-- URL Inspection request/transport/result DTOs: SearchConsoleInspectionRequestDTO, SearchConsoleTransportResponseDTO, SearchConsoleInspectionResultDTO, SearchConsoleIndexStatusResultDTO, SearchConsoleRichResultsResultDTO, SearchConsoleRichResultItemDTO, SearchConsoleRichResultIssueDTO, SearchConsoleDetectedItemDTO.
+- Search Analytics: SearchConsoleAnalyticsService, SearchConsoleAnalyticsTransportInterface, SearchConsoleAnalyticsResponseMapper, SearchConsoleAnalyticsCriteria, SearchConsoleAnalyticsFilterCriteria, SearchConsoleAnalyticsResultDTO, SearchConsoleAnalyticsRowDTO.
+- URL Inspection criteria and transport/result DTOs: SearchConsoleInspectionCriteria, SearchConsoleTransportResponseDTO, SearchConsoleInspectionResultDTO, SearchConsoleIndexStatusResultDTO, SearchConsoleRichResultsResultDTO, SearchConsoleRichResultItemDTO, SearchConsoleRichResultIssueDTO, SearchConsoleDetectedItemDTO.
 - Exceptions: SearchConsoleException and its invalid-request, malformed-response, and transport subclasses.
 
 This optional boundary maps URL Inspection and Search Analytics API results. URL Inspection is not a live page fetch or a replacement for the Rich Results Test. The Host supplies HTTP and OAuth behavior and credentials; the package transport interface does not make network calls or provide retries, persistence, queues, or scheduling. Missing rich-results data remains null rather than becoming a passing verdict, and unknown provider values are preserved.
@@ -262,7 +263,7 @@ This optional boundary maps URL Inspection and Search Analytics API results. URL
 **Merchant Center** types live under **Maatify\Seo\MerchantCenter**:
 
 - Service and transport boundary: MerchantCenterDiagnosticsService, MerchantCenterTransportInterface, MerchantCenterResponseMapper.
-- Request/transport/result DTOs: MerchantCenterProductRequestDTO, MerchantCenterAggregateRequestDTO, MerchantCenterTransportResponseDTO, MerchantCenterProductStatusResultDTO, MerchantCenterAggregateStatusListResultDTO, MerchantCenterAggregateStatusResultDTO, MerchantCenterAggregateStatisticsDTO, MerchantCenterAggregateIssueDTO, MerchantCenterDestinationStatusDTO, MerchantCenterItemIssueDTO.
+- Criteria and transport/result DTOs: MerchantCenterProductCriteria, MerchantCenterAggregateCriteria, MerchantCenterTransportResponseDTO, MerchantCenterProductStatusResultDTO, MerchantCenterAggregateStatusListResultDTO, MerchantCenterAggregateStatusResultDTO, MerchantCenterAggregateStatisticsDTO, MerchantCenterAggregateIssueDTO, MerchantCenterDestinationStatusDTO, MerchantCenterItemIssueDTO.
 - Exceptions: MerchantCenterException and its invalid-request, malformed-response, and transport subclasses.
 
 This boundary maps product and aggregate product-status diagnostics from already-decoded provider response data. The Host supplies HTTP, OAuth, and credential handling. Provider results remain separate from core SEO validation; unknown provider values are preserved, missing values remain null or empty as modeled, except that a missing counter in the aggregate `stats` is `"0"`, and no synthetic overall eligibility verdict is derived. No retry behavior is promised.

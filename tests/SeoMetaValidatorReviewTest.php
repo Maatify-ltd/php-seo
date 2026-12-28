@@ -106,7 +106,7 @@ reviewAssertNode('a year', '', ['@type' => 'Organization', 'foundingDate' => 199
 reviewAssertNode('a year of an offer', '', ['@type' => 'Offer', 'validFrom' => 2026]);
 
 // Social values.
-$image = (new SocialImage('https://example.com/i.jpg'))->setAlt('a');
+$image = new SocialImage('https://example.com/i.jpg', alt: 'a');
 $openGraph = (new OpenGraphBuilder())->setTitle('T')->setDescription('D')->addImage($image);
 $twitter = (new TwitterCardBuilder())->setCard('summary')->setTitle('T')->setDescription('D');
 reviewAssert('an image from openGraphTags()', '', (new FluentSeoBuilder())->title('T')->description('D')->openGraphTags((new OpenGraphBuilder())->addImage($image)));
@@ -148,7 +148,7 @@ reviewAssert('a relative image of X', 'warning invalid_twitter_image twitter.ima
 reviewAssert('a second image in tags', 'warning og_image_svg og:image', ['title' => 'T', 'openGraph' => [...$openGraph->toArray(), ['name' => 'og:image:url', 'content' => $svg], ['name' => 'og:image:alt', 'content' => 'a']]]);
 $both = static function (string $openGraphImage, string $twitterImage): SocialPreviewBuilder {
     $preview = (new SocialPreviewBuilder())->setTitle('T')->setDescription('D')->setTwitterCard('summary');
-    $preview->openGraph()->addImage((new SocialImage($openGraphImage))->setAlt('a'));
+    $preview->openGraph()->addImage(new SocialImage($openGraphImage, alt: 'a'));
     $preview->twitter()->setImage($twitterImage);
 
     return $preview;
@@ -174,7 +174,7 @@ foreach ([
     }
 }
 reviewAssert('an incomplete builder', "warning missing_og_description og:description\nwarning missing_og_image og:image", ['title' => 'T', 'openGraph' => (new OpenGraphBuilder())->setTitle('T')]);
-reviewAssert('a small image of a builder', "warning og_image_too_small og:image", ['title' => 'T', 'openGraph' => (new OpenGraphBuilder())->setTitle('T')->setDescription('D')->addImage((new SocialImage('https://example.com/i.jpg'))->setWidth(100)->setHeight(100))]);
+reviewAssert('a small image of a builder', "warning og_image_too_small og:image", ['title' => 'T', 'openGraph' => (new OpenGraphBuilder())->setTitle('T')->setDescription('D')->addImage(new SocialImage('https://example.com/i.jpg', width: 100, height: 100))]);
 
 // The tag of a Google crawler cannot allow what the general tag forbids.
 $effect = 'warning googlebot_rule_without_effect crawlerRobots.googlebot';

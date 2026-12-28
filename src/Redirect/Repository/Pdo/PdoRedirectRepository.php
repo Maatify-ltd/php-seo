@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Maatify\Seo\Redirect\Repository\Pdo;
 
 use Maatify\Seo\Common\Service\PdoSettings;
+use Maatify\Seo\Common\Service\StoredValue;
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
+use Maatify\Seo\Exception\SeoPersistenceException;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
 use Maatify\Seo\Redirect\DTO\RedirectDTO;
@@ -15,6 +17,8 @@ use PDO;
 /** Stores redirects in the `maa_seo_redirects` table. The PDO connection must throw exceptions. */
 final readonly class PdoRedirectRepository implements RedirectRepositoryInterface
 {
+    private const TABLE = 'maa_seo_redirects';
+
     /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER */
     public function __construct(private PDO $pdo)
     {
@@ -34,17 +38,18 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
             $stmt->bindValue('http_status', $command->httpStatus, PDO::PARAM_INT);
             $stmt->execute();
         } catch (\PDOException $e) {
-            if (str_starts_with((string) $e->getCode(), '23')) {
+            if (StoredValue::isDuplicateKey($e)) {
                 $restoredId = $this->replaceSoftDeleted($command);
                 if ($restoredId !== null) {
                     return $restoredId;
                 }
 
-                throw SeoCodeAlreadyExistsException::forUniqueKey($command->entityType . ':' . (string) $command->languageId . ':' . $command->requestedSlug);
+                throw SeoCodeAlreadyExistsException::forUniqueKey($command->entityType . ':' . (string) $command->languageId . ':' . $command->requestedSlug, $e);
             }
             throw $e;
         }
-        return (int) $this->pdo->lastInsertId();
+
+        return StoredValue::insertedId($this->pdo->lastInsertId(), self::TABLE);
     }
 
     /** Returns null when no soft-deleted row has the identity, so an active row is never changed. */
@@ -155,25 +160,18 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
     /** @param array<string, mixed> $row */
     private static function hydrate(array $row): RedirectDTO
     {
-        return new RedirectDTO(self::intValue($row, 'id'), self::stringValue($row, 'entity_type'), self::intValue($row, 'language_id'), self::stringValue($row, 'requested_slug'), self::nullableStringValue($row, 'target_entity_type'), self::nullableStringValue($row, 'target_entity_id'), self::intValue($row, 'http_status'), self::stringValue($row, 'created_at'), self::nullableStringValue($row, 'deleted_at'));
+        return new RedirectDTO(StoredValue::id($row, 'id', self::TABLE), StoredValue::text($row, 'entity_type', self::TABLE), StoredValue::id($row, 'language_id', self::TABLE), StoredValue::text($row, 'requested_slug', self::TABLE), StoredValue::nullableText($row, 'target_entity_type', self::TABLE), StoredValue::nullableText($row, 'target_entity_id', self::TABLE), self::httpStatus($row), StoredValue::text($row, 'created_at', self::TABLE), StoredValue::nullableText($row, 'deleted_at', self::TABLE));
     }
 
-    /** @param array<string, mixed> $row */
-    private static function stringValue(array $row, string $key): string
+    /**
+     * A status that the commands refuse would send visitors a wrong response.
+     *
+     * @param array<string, mixed> $row
+     */
+    private static function httpStatus(array $row): int
     {
-        $value = $row[$key] ?? null;
-        return is_string($value) ? $value : (is_int($value) ? (string) $value : '');
-    }
-    /** @param array<string, mixed> $row */
-    private static function nullableStringValue(array $row, string $key): ?string
-    {
-        $value = $row[$key] ?? null;
-        return is_string($value) ? $value : null;
-    }
-    /** @param array<string, mixed> $row */
-    private static function intValue(array $row, string $key): int
-    {
-        $value = $row[$key] ?? null;
-        return is_int($value) ? $value : (is_string($value) && ctype_digit($value) ? (int) $value : 0);
+        $status = StoredValue::id($row, 'http_status', self::TABLE);
+
+        return in_array($status, [301, 302, 307, 410], true) ? $status : throw SeoPersistenceException::malformedColumn(self::TABLE, 'http_status');
     }
 }

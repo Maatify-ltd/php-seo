@@ -17,6 +17,7 @@ final class BingWebmasterResponseMapper
     /**
      * @param array<string, mixed> $decodedBody
      * @return list<BingWebmasterSearchStatsDTO>
+     * @throws BingWebmasterMalformedResponseException When a required value is missing or has another type.
      */
     public function mapSearchStats(array $decodedBody): array
     {
@@ -34,6 +35,7 @@ final class BingWebmasterResponseMapper
     /**
      * @param array<string, mixed> $decodedBody
      * @return list<BingWebmasterTrafficStatsDTO>
+     * @throws BingWebmasterMalformedResponseException When a required value is missing or has another type.
      */
     public function mapTrafficStats(array $decodedBody): array
     {
@@ -47,6 +49,7 @@ final class BingWebmasterResponseMapper
     /**
      * @param array<string, mixed> $decodedBody
      * @return list<BingWebmasterCrawlStatsDTO>
+     * @throws BingWebmasterMalformedResponseException When a required value is missing or has another type.
      */
     public function mapCrawlStats(array $decodedBody): array
     {
@@ -73,6 +76,7 @@ final class BingWebmasterResponseMapper
     /**
      * @param array<string, mixed> $decodedBody
      * @return list<BingWebmasterCrawlIssueDTO>
+     * @throws BingWebmasterMalformedResponseException When a required value is missing or has another type.
      */
     public function mapCrawlIssues(array $decodedBody): array
     {

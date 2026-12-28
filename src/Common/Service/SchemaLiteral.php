@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Common\Service;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
+
 /** @internal The text formats that Google expects for prices, currencies, and dates in structured data. */
 final class SchemaLiteral
 {
@@ -11,6 +13,40 @@ final class SchemaLiteral
     public static function isPrice(string $value): bool
     {
         return preg_match('/\A\d+(?:\.\d+)?\z/', $value) === 1;
+    }
+
+    /**
+     * Writes a price as text, because a calculated float such as 0.1 + 0.2 is not exactly 0.3 in PHP. A float keeps at most
+     * six decimals, and a text stays as given.
+     *
+     * @throws SeoInvalidArgumentException when a float is INF or NAN
+     */
+    public static function priceText(int|float|string $price, string $field): string
+    {
+        if (!is_float($price)) {
+            return (string) $price;
+        }
+        if (!is_finite($price)) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'Expected a price such as 19.99, but the value is INF or NAN.');
+        }
+
+        // A cast could write an exponent, such as 1.0E+15.
+        $text = rtrim(rtrim(number_format($price, 6, '.', ''), '0'), '.');
+
+        return $text === '-0' ? '0' : $text;
+    }
+
+    /** Compares two values that isPrice() accepts, digit by digit. Returns a number below, equal to, or above 0. */
+    public static function comparePrices(string $first, string $second): int
+    {
+        [$firstDigits, $firstDecimals] = explode('.', $first) + [1 => ''];
+        [$secondDigits, $secondDecimals] = explode('.', $second) + [1 => ''];
+        $width = max(strlen($firstDigits), strlen($secondDigits));
+
+        return strcmp(
+            str_pad($firstDigits, $width, '0', STR_PAD_LEFT) . '.' . rtrim($firstDecimals, '0'),
+            str_pad($secondDigits, $width, '0', STR_PAD_LEFT) . '.' . rtrim($secondDecimals, '0'),
+        );
     }
 
     /** The form of an ISO 4217 code. The code itself is not looked up. */

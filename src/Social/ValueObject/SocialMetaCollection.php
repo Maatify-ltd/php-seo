@@ -5,22 +5,10 @@ declare(strict_types=1);
 namespace Maatify\Seo\Social\ValueObject;
 
 /** An ordered list of social meta tags. */
-final class SocialMetaCollection
+final readonly class SocialMetaCollection
 {
-    /** @var list<SocialMetaTag> */
-    private array $tags = [];
-
-    public function add(SocialMetaTag $tag): static
-    {
-        $this->tags[] = $tag;
-
-        return $this;
-    }
-
-    public function addTag(string $name, string $content, string $attribute = 'property'): static
-    {
-        return $this->add(new SocialMetaTag($name, $content, $attribute));
-    }
+    /** @param list<SocialMetaTag> $tags in the order of the output */
+    public function __construct(private array $tags = []) {}
 
     /**
      * @return list<SocialMetaTag>

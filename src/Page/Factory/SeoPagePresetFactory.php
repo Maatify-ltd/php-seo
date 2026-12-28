@@ -29,6 +29,7 @@ use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;
 use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
 use Maatify\Seo\Social\Factory\SocialImageFactory;
+use Maatify\Seo\Social\ValueObject\SocialImage;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 
 /**
@@ -334,14 +335,15 @@ final class SeoPagePresetFactory
         array $product = [],
     ): SeoPagePresetOutputDTO {
         $schemas = array_merge($baseSchemas, self::breadcrumbSchemas($options), self::extraSchemas($options));
-        $social = new SocialMetaCollection();
+        $socialTags = [];
         [$preview, $moreOpenGraph] = self::social($title, $description, $canonical, $options, $defaultOgType, $article, $product);
         foreach ([...$preview->openGraph()->toCollection()->all(), ...$moreOpenGraph->toCollection()->all(), ...$preview->twitter()->toCollection()->all()] as $tag) {
             // The other head tags also leave out blank values.
             if (!BlankText::isBlank($tag->getContent())) {
-                $social->add($tag);
+                $socialTags[] = $tag;
             }
         }
+        $social = new SocialMetaCollection($socialTags);
         $imageUrl = self::stringOption($options, 'imageUrl');
         $imageAlt = self::stringOption($options, 'imageAlt');
         if ($imageUrl === null || BlankText::isBlank($imageUrl)) {
@@ -522,16 +524,12 @@ final class SeoPagePresetFactory
         if ($imageUrl !== null && !BlankText::isBlank($imageUrl)) {
             DomainSeoPresetFactoryHelper::expectImageUrl($imageUrl, 'imageUrl');
             $imageAlt = self::stringOption($options, 'imageAlt');
-            $image = $imageAlt === null ? SocialImageFactory::fromUrl($imageUrl) : SocialImageFactory::fromUrlWithAlt($imageUrl, $imageAlt);
-            $width = DomainSeoPresetFactoryHelper::imageSize($options, 'imageWidth');
-            $height = DomainSeoPresetFactoryHelper::imageSize($options, 'imageHeight');
-            if ($width !== null) {
-                $image->setWidth($width);
-            }
-            if ($height !== null) {
-                $image->setHeight($height);
-            }
-            $social->setImage($image);
+            $social->setImage(new SocialImage(
+                $imageUrl,
+                width: DomainSeoPresetFactoryHelper::imageSize($options, 'imageWidth'),
+                height: DomainSeoPresetFactoryHelper::imageSize($options, 'imageHeight'),
+                alt: $imageAlt,
+            ));
 
             // A list of article images holds other crops of one picture, but the images of a product differ.
             [$productImages, $imageAlts] = isset($product['image']) ? self::productImages($product['image']) : [[], []];
@@ -641,12 +639,12 @@ final class SeoPagePresetFactory
 
         if (isset($product['price'], $product['currency'])) {
             $currency = DomainSeoPresetFactoryHelper::expectCurrency($product['currency'], 'product.currency');
-            $openGraph->setProductPrice(self::priceText(DomainSeoPresetFactoryHelper::expectPrice($product['price'], 'product.price')), $currency);
+            $openGraph->setProductPrice(DomainSeoPresetFactoryHelper::expectPrice($product['price'], 'product.price'), $currency);
             $sale = DomainSeoPresetFactoryHelper::sale($product);
             if ($sale !== null) {
                 // The tags have no seconds.
                 $date = static fn(?string $value): ?string => $value === null ? null : (new \DateTimeImmutable($value))->format('Y-m-d\TH:iP');
-                $openGraph->setProductSalePrice(self::priceText($sale['price']), $currency, $date($sale['start']), $date($sale['end']));
+                $openGraph->setProductSalePrice($sale['price'], $currency, $date($sale['start']), $date($sale['end']));
             }
         }
 
@@ -783,12 +781,6 @@ final class SeoPagePresetFactory
         $urls = is_array($value) && array_is_list($value) ? array_map($url, $value) : ($value === null ? null : $url($value));
 
         return [self::normalizeImageValue($urls, 'product.image'), $alts];
-    }
-
-    /** A cast can write a float with an exponent, such as 1.0E+15. */
-    private static function priceText(string|int|float $price): string
-    {
-        return is_float($price) ? rtrim(rtrim(number_format($price, 6, '.', ''), '0'), '.') : (string) $price;
     }
 
     /**

@@ -105,7 +105,7 @@ productSocialAssertSame('the IDs in the JSON-LD', ['mug-1', 'mugs', 'Mugs'], [$w
 productSocialAssertSame('the offer of a sale', [
     '@type' => 'Offer',
     'priceCurrency' => 'EGP',
-    'price' => 1200.5,
+    'price' => '1200.5',
     'availability' => 'https://schema.org/InStock',
     'itemCondition' => 'https://schema.org/NewCondition',
     'validFrom' => '2026-11-20T08:00:30Z',
@@ -122,7 +122,7 @@ foreach (['currency' => ['currency' => 'EGP'], 'price' => ['price' => 10]] as $g
     productSocialAssertSame("a sale with only the {$given}", true, str_contains($message, 'It needs product.price'));
 }
 $plainOffer = ['@type' => 'Offer', 'priceCurrency' => 'EGP', 'price' => '1500.00', 'availability' => 'https://schema.org/InStock', 'itemCondition' => 'https://schema.org/NewCondition'];
-productSocialAssertSame('the offer of a sale without dates', [...$plainOffer, 'price' => 9, 'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'priceType' => 'https://schema.org/StrikethroughPrice', 'price' => '1500.00', 'priceCurrency' => 'EGP']], productSocialSchema([...$product, 'salePrice' => 9])['offers']);
+productSocialAssertSame('the offer of a sale without dates', [...$plainOffer, 'price' => '9', 'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'priceType' => 'https://schema.org/StrikethroughPrice', 'price' => '1500.00', 'priceCurrency' => 'EGP']], productSocialSchema([...$product, 'salePrice' => 9])['offers']);
 foreach ([0, '0.00', null] as $none) {
     $data = [...$product, 'salePrice' => $none, 'salePriceEnd' => '2026-11-30T23:59Z'];
     productSocialAssertSame('no sale, in the tags', $tags, productSocialTags($data));

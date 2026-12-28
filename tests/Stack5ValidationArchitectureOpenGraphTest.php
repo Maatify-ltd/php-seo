@@ -575,8 +575,8 @@ $builder = (new OpenGraphBuilder())
     ->setDeterminer('the')
     ->setAudio('https://example.com/audio.mp3')
     ->setVideo('https://example.com/video.mp4')
-    ->setImage((new SocialImage('https://example.com/first.jpg'))->setAlt('First alt'))
-    ->addImage((new SocialImage('https://example.com/second.jpg'))->setSecureUrl('https://secure.example.com/second.jpg')->setType('image/jpeg')->setWidth(800)->setHeight(600));
+    ->setImage(new SocialImage('https://example.com/first.jpg', alt: 'First alt'))
+    ->addImage(new SocialImage('https://example.com/second.jpg', secureUrl: 'https://secure.example.com/second.jpg', type: 'image/jpeg', width: 800, height: 600));
 $builderTags = $builder->toArray();
 stack5AssertSame('OpenGraphBuilder scalar ordering is preserved', ['og:title', 'og:description', 'og:type', 'og:url', 'og:site_name', 'og:locale', 'og:determiner', 'og:audio', 'og:video'], array_column(array_slice($builderTags, 0, 9), 'name'));
 stack5AssertSame('OpenGraphBuilder first image remains preferred', 'https://example.com/first.jpg', $builderTags[9]['content']);

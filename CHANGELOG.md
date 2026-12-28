@@ -90,6 +90,8 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - `RobotsTxtDTO` has `cleanParams`, the `Clean-param` lines of Yandex, and `RobotsRuleDTO` has `requestRate`, the `Request-rate` line of Seznam. `GoogleRobotsTxtValidator` no longer reports these lines as unknown.
 - Guides for [Pinterest](docs/guides/usage/pinterest.md) and for [Yandex, Seznam, and Baidu](docs/guides/usage/regional-search-engines.md), with an example.
 - More product tags for Pinterest in `OpenGraphBuilder`: `setProductRating()`, `addProductColor()`, `setProductShippingCountries()`, `setProductRelatedUrls()`, `setProductReferencedUrls()`, `setProductExpirationTime()`, and `useSalePriceForPinterest()`, which writes the reduced price where Pinterest reads the price of today. The product presets read them from the new key `pinterest`.
+- `SeoPersistenceException` with the code `SeoErrorCode::INVALID_STORED_VALUE` (6001). The repositories throw it for a row with a missing or wrong value, and for a new row without a valid ID.
+- Every DTO implements `JsonSerializable`. The JSON of `IndexNowRequestDTO` leaves out the key.
 
 ### Changed
 
@@ -236,10 +238,15 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - **Breaking:** `OpenGraphBuilder` and the product page presets also write `og:brand`, `og:availability`, and, for a sale, `og:price:standard_amount`, `og:price:start_date`, and `og:price:end_date` for Pinterest. The other tags stay the same.
 - **Breaking:** `SeoMetaValidator` reports `yandex_robots_conflict` and `seznambot_rule_unsupported` as warnings, which lower the score. It now knows `nopin` for `pinterest`, `nofeaturedsnippet` for `seznambot`, and `archive` for `yandex`.
 - **Breaking:** `SeoMetaValidator` reports `json_ld_missing_type` as a warning, not an error, for a nested node, because Google shows some without `@type`. A schema of its own without `@type` is still an error, and so is a node in a property that the validator knows to hold only text, a number, a date, or a URL, such as `price`, `headline`, or `startDate`.
-- **Breaking:** `SocialImage::setWidth()` and `setHeight()`, and the width and height of `SocialVideo`, throw for a value below 1. `OpenGraphBuilder::setProductCustomLabels()` throws for more than 5 labels, and numbers them from 0 for any array keys.
+- **Breaking:** The width and height of `SocialImage` and `SocialVideo` throw for a value below 1. `OpenGraphBuilder::setProductCustomLabels()` throws for more than 5 labels, and numbers them from 0 for any array keys.
 - Codes added since `1.0.0-rc.2` that the entries above do not name: `robots_unknown_directive` and `invalid_twitter_image` of `SeoMetaValidator`, and `robots_meta_unknown_rule`, `robots_meta_invalid_value`, and `robots_meta_rule_unused_by_google` of `GoogleRobotsMetaValidator`.
 - **Breaking:** The product presets also write `og:rating`, `og:rating_scale`, and `og:rating_count` from `aggregateRating`. The presets and `OpenGraphBuilder` also write `og:isbn`, `og:upc`, or `og:ean` from the ISBN or GTIN.
 - `setProductGtin()` and `setProductIsbn()` of `OpenGraphBuilder`, which are also new since `1.0.0-rc.2`, refuse a number of a wrong length or with a wrong last digit, and an ISBN with dashes. The product presets write no tag for such a number, and keep it in the JSON-LD.
+- **Breaking:** The JSON of the Search Console, Merchant Center, IndexNow, Bing, robots.txt, and other DTOs that had no `jsonSerialize()` has names such as `product_name`, not `productName`.
+- **Breaking:** The values that you pass to the Google services are criteria: `SearchConsoleInspectionCriteria` in `SearchConsole\Criteria`, and `MerchantCenterProductCriteria` and `MerchantCenterAggregateCriteria` in `MerchantCenter\Criteria`. They replace `SearchConsoleInspectionRequestDTO`, `MerchantCenterProductRequestDTO`, and `MerchantCenterAggregateRequestDTO`.
+- **Breaking:** `SocialImage` cannot change after it is created. Its constructor takes `secureUrl`, `type`, `width`, `height`, and `alt`, and the setters are removed.
+- **Breaking:** `SocialMetaCollection` cannot change after it is created. Its constructor takes the list of tags, and `add()` and `addTag()` are removed.
+- **Breaking:** `setPrice()`, `setLowPrice()`, `setHighPrice()`, and the page presets write every price as text, such as `"price":"19.99"`. A float keeps at most six decimals, and `INF` and `NAN` throw `SeoInvalidArgumentException`. A sale price and a price are compared digit by digit.
 
 ### Removed
 
@@ -329,6 +336,9 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - A page preset with a relative `canonicalUrl` names this option in the exception, not `og:url`.
 - The comparison of robots.txt groups no longer reports `__usage_ai-training`, which is not a crawler.
 - `ItemListJsonLdBuilder::addItem()`, `FAQPageJsonLdBuilder::addQuestion()`, and `HowToJsonLdBuilder::addStep()` are much faster for long lists.
+- **Breaking:** Only the duplicate key error of MySQL and MariaDB gives `SeoCodeAlreadyExistsException`, which now has the `PDOException` as its previous exception. Before, a missing required value or another broken constraint was also reported as a duplicate.
+- **Breaking:** A row with a missing or wrong value throws `SeoPersistenceException`. Before, the repositories read it as `0` or an empty text.
+- **Breaking:** `SeoMetadataImporter` lets a database error through. Before, it reported a lost connection as a wrong row and continued.
 
 ## [1.0.0-rc.2] - 2026-09-14
 - **Summary:** Corrected Release Candidate for the `maatify/php-seo` package identity, with the current SEO ownership boundary, expanded validation capabilities, hardened CI, real MySQL persistence verification, consumer verification, and synchronized release-facing documentation.

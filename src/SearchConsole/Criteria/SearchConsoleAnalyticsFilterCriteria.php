@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Maatify\Seo\SearchConsole\DTO;
+namespace Maatify\Seo\SearchConsole\Criteria;
 
 /** Keeps only the rows whose dimension matches the expression. */
-final readonly class SearchConsoleAnalyticsFilterDTO
+final readonly class SearchConsoleAnalyticsFilterCriteria
 {
     /**
      * @param string $dimension `query`, `page`, `country`, `device`, `searchAppearance`, or `brandedClassification`

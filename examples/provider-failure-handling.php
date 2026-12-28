@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleInspectionCriteria;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleTransportException;
 use Maatify\Seo\SearchConsole\Mapper\SearchConsoleResponseMapper;
@@ -13,7 +13,7 @@ use Maatify\Seo\SearchConsole\Contract\SearchConsoleTransportInterface;
 
 final class ExampleForbiddenSearchConsoleTransport implements SearchConsoleTransportInterface
 {
-    public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleTransportResponseDTO
+    public function inspect(SearchConsoleInspectionCriteria $request): SearchConsoleTransportResponseDTO
     {
         return new SearchConsoleTransportResponseDTO(403, ['error' => 'provider permission denied']);
     }
@@ -25,7 +25,7 @@ $service = new SearchConsoleInspectionService(
 );
 
 try {
-    $service->inspect(new SearchConsoleInspectionRequestDTO(
+    $service->inspect(new SearchConsoleInspectionCriteria(
         'https://example.com/products/42',
         'https://example.com/',
     ));

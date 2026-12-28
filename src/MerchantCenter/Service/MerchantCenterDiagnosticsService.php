@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Maatify\Seo\MerchantCenter\Service;
 
 use Maatify\Seo\MerchantCenter\Contract\MerchantCenterTransportInterface;
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterAggregateCriteria;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateStatusListResultDTO;
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterProductCriteria;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductStatusResultDTO;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
 use Maatify\Seo\MerchantCenter\Exception\MerchantCenterInvalidRequestException;
@@ -33,7 +33,7 @@ final readonly class MerchantCenterDiagnosticsService
      * @throws \Maatify\Seo\MerchantCenter\Exception\MerchantCenterMalformedResponseException When the response has another shape.
      */
     public function getProductDiagnostics(
-        MerchantCenterProductRequestDTO $request,
+        MerchantCenterProductCriteria $request,
     ): MerchantCenterProductStatusResultDTO {
         $request = $this->trimmedProductRequest($request);
         $this->validateProductRequest($request);
@@ -52,7 +52,7 @@ final readonly class MerchantCenterDiagnosticsService
      * @throws \Maatify\Seo\MerchantCenter\Exception\MerchantCenterMalformedResponseException When the response has another shape.
      */
     public function listAggregateProductDiagnostics(
-        MerchantCenterAggregateRequestDTO $request,
+        MerchantCenterAggregateCriteria $request,
     ): MerchantCenterAggregateStatusListResultDTO {
         $request = $this->trimmedAggregateRequest($request);
         $this->validateAggregateRequest($request);
@@ -64,17 +64,17 @@ final readonly class MerchantCenterDiagnosticsService
     }
 
     /** The transport gets the values that were validated. An unchanged request is passed as is. */
-    private function trimmedProductRequest(MerchantCenterProductRequestDTO $request): MerchantCenterProductRequestDTO
+    private function trimmedProductRequest(MerchantCenterProductCriteria $request): MerchantCenterProductCriteria
     {
         $name = trim($request->name);
 
-        return $name === $request->name ? $request : new MerchantCenterProductRequestDTO($name);
+        return $name === $request->name ? $request : new MerchantCenterProductCriteria($name);
     }
 
     /** The transport gets the values that were validated. An unchanged request is passed as is. */
-    private function trimmedAggregateRequest(MerchantCenterAggregateRequestDTO $request): MerchantCenterAggregateRequestDTO
+    private function trimmedAggregateRequest(MerchantCenterAggregateCriteria $request): MerchantCenterAggregateCriteria
     {
-        $trimmed = new MerchantCenterAggregateRequestDTO(
+        $trimmed = new MerchantCenterAggregateCriteria(
             parent: trim($request->parent),
             pageSize: $request->pageSize,
             pageToken: $request->pageToken === null ? null : trim($request->pageToken),
@@ -84,7 +84,7 @@ final readonly class MerchantCenterDiagnosticsService
         return get_object_vars($trimmed) === get_object_vars($request) ? $request : $trimmed;
     }
 
-    private function validateProductRequest(MerchantCenterProductRequestDTO $request): void
+    private function validateProductRequest(MerchantCenterProductCriteria $request): void
     {
         if ($request->name === '') {
             throw MerchantCenterInvalidRequestException::forField(
@@ -101,7 +101,7 @@ final readonly class MerchantCenterDiagnosticsService
         }
     }
 
-    private function validateAggregateRequest(MerchantCenterAggregateRequestDTO $request): void
+    private function validateAggregateRequest(MerchantCenterAggregateCriteria $request): void
     {
         if ($request->parent === '') {
             throw MerchantCenterInvalidRequestException::forField(

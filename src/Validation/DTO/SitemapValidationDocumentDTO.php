@@ -7,7 +7,7 @@ namespace Maatify\Seo\Validation\DTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A sitemap or sitemap index to check, with its optional location and size. */
-final readonly class SitemapValidationDocumentDTO
+final readonly class SitemapValidationDocumentDTO implements \JsonSerializable
 {
     /**
      * @param list<SitemapUrlValidationInputDTO>|list<SitemapIndexEntryValidationInputDTO> $entries
@@ -44,5 +44,16 @@ final readonly class SitemapValidationDocumentDTO
                 throw SeoInvalidArgumentException::invalidValue("entries.{$index}", 'Entry type does not match the document type.');
             }
         }
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'type' => $this->type,
+            'entries' => $this->entries,
+            'location' => $this->location,
+            'uncompressed_size_bytes' => $this->uncompressedSizeBytes,
+        ];
     }
 }

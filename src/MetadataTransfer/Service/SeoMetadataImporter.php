@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Maatify\Seo\MetadataTransfer\Service;
 
 use Maatify\Seo\Common\Service\BlankText;
+use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
+use Maatify\Seo\Exception\SeoConflictException;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\MetadataTransfer\DTO\SeoMetadataExportDTO;
 use Maatify\Seo\MetadataTransfer\DTO\SeoMetadataImportResultDTO;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
@@ -40,6 +43,9 @@ final class SeoMetadataImporter
     /**
      * Creates the records of an export. Nothing is written when a row has a wrong form. After that check, a row that fails,
      * such as a duplicate, is reported in the errors, and the other rows are still written.
+     *
+     * Any other error, such as a lost connection, stops the import and reaches you. The rows before it stay written, unless
+     * you run the import in a transaction and roll it back.
      *
      * A row with a `deleted_at` value is counted as skipped, so a deleted record does not come back.
      *
@@ -77,7 +83,7 @@ final class SeoMetadataImporter
                     $this->seoOverrideRepository->create($command);
                 }
                 $created++;
-            } catch (\Throwable $exception) {
+            } catch (SeoInvalidArgumentException|SeoCodeAlreadyExistsException|SeoConflictException $exception) {
                 $failed++;
                 $importErrors[] = 'seo_overrides[' . $index . ']: ' . $exception->getMessage();
             }
@@ -102,7 +108,7 @@ final class SeoMetadataImporter
                     $this->redirectRepository->create($command);
                 }
                 $created++;
-            } catch (\Throwable $exception) {
+            } catch (SeoInvalidArgumentException|SeoCodeAlreadyExistsException|SeoConflictException $exception) {
                 $failed++;
                 $importErrors[] = 'redirects[' . $index . ']: ' . $exception->getMessage();
             }

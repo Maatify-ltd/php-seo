@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterAggregateCriteria;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateStatusListResultDTO;
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterProductCriteria;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductStatusResultDTO;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
 use Maatify\Seo\MerchantCenter\Exception\MerchantCenterInvalidRequestException;
@@ -185,15 +185,15 @@ final class Phase23FakeTransport implements MerchantCenterTransportInterface
 {
     public int $productCalls = 0;
     public int $aggregateCalls = 0;
-    public ?MerchantCenterProductRequestDTO $receivedProductRequest = null;
-    public ?MerchantCenterAggregateRequestDTO $receivedAggregateRequest = null;
+    public ?MerchantCenterProductCriteria $receivedProductRequest = null;
+    public ?MerchantCenterAggregateCriteria $receivedAggregateRequest = null;
 
     public function __construct(
         private ?MerchantCenterTransportResponseDTO $response,
         private ?\Throwable $failure = null,
     ) {}
 
-    public function getProduct(MerchantCenterProductRequestDTO $request): MerchantCenterTransportResponseDTO
+    public function getProduct(MerchantCenterProductCriteria $request): MerchantCenterTransportResponseDTO
     {
         $this->productCalls++;
         $this->receivedProductRequest = $request;
@@ -202,7 +202,7 @@ final class Phase23FakeTransport implements MerchantCenterTransportInterface
     }
 
     public function listAggregateProductStatuses(
-        MerchantCenterAggregateRequestDTO $request,
+        MerchantCenterAggregateCriteria $request,
     ): MerchantCenterTransportResponseDTO {
         $this->aggregateCalls++;
         $this->receivedAggregateRequest = $request;
@@ -249,7 +249,7 @@ function phase23AggregateService(
     return [$transport, new MerchantCenterDiagnosticsService($transport, new MerchantCenterResponseMapper())];
 }
 
-$productRequest = new MerchantCenterProductRequestDTO('accounts/123/products/en~US~sku123');
+$productRequest = new MerchantCenterProductCriteria('accounts/123/products/en~US~sku123');
 [$productTransport, $productService] = phase23ProductService(phase23ProductResponse());
 $productResult = $productService->getProductDiagnostics($productRequest);
 assertInstanceOf23(MerchantCenterProductStatusResultDTO::class, $productResult, 'product result is typed');
@@ -291,7 +291,7 @@ assertSameValue23('FUTURE_RESOLUTION', $unknownProductResult->itemLevelIssues[0]
 $missingProductStatus = ['name' => 'accounts/123/products/en~US~missing-status'];
 [$missingProductTransport, $missingProductService] = phase23ProductService($missingProductStatus);
 $missingProductResult = $missingProductService->getProductDiagnostics(
-    new MerchantCenterProductRequestDTO('accounts/123/products/en~US~missing-status'),
+    new MerchantCenterProductCriteria('accounts/123/products/en~US~missing-status'),
 );
 assertSameValue23([], $missingProductResult->destinationStatuses, 'missing product status has no destinations');
 assertSameValue23([], $missingProductResult->itemLevelIssues, 'missing product status has no issues');
@@ -307,7 +307,7 @@ $optionalProductStatus = [
 ];
 [, $optionalProductService] = phase23ProductService($optionalProductStatus);
 $optionalProductResult = $optionalProductService->getProductDiagnostics(
-    new MerchantCenterProductRequestDTO('accounts/123/products/en~US~optional-fields'),
+    new MerchantCenterProductCriteria('accounts/123/products/en~US~optional-fields'),
 );
 assertSameValue23([], $optionalProductResult->itemLevelIssues, 'missing optional issue array is empty');
 assertSameValue23([], $optionalProductResult->destinationStatuses, 'empty destination array maps to empty list');
@@ -346,7 +346,7 @@ assertTrueValue23($nonTwoHundredProductCaught, 'non-2xx product response throws 
 foreach (['   ', '123', 'en~US~sku123', 'accounts/123', 'accounts/123/products/', 'accounts//products/a', 'accounts/123/products/en~US~sku/123', '/accounts/123/products/a', 'https://merchantapi.googleapis.com/products/v1/accounts/123/products/a'] as $invalidProductName) {
     $invalidProductCaught = false;
     try {
-        $invalidProductService->getProductDiagnostics(new MerchantCenterProductRequestDTO($invalidProductName));
+        $invalidProductService->getProductDiagnostics(new MerchantCenterProductCriteria($invalidProductName));
     } catch (MerchantCenterInvalidRequestException $exception) {
         $invalidProductCaught = str_contains($exception->getMessage(), '[name]');
     }
@@ -354,7 +354,7 @@ foreach (['   ', '123', 'en~US~sku123', 'accounts/123', 'accounts/123/products/'
     assertSameValue23(0, $invalidProductTransport->productCalls, 'invalid product request does not call transport');
 }
 foreach (['accounts/123/products/en~US~sku123', 'accounts/123/products/local~en~US~sku 1', 'accounts/123/products/ZW5-VVN-c2t1LzEyMw'] as $validProductName) {
-    $invalidProductService->getProductDiagnostics(new MerchantCenterProductRequestDTO($validProductName));
+    $invalidProductService->getProductDiagnostics(new MerchantCenterProductCriteria($validProductName));
     assertSameValue23($validProductName, $invalidProductTransport->receivedProductRequest?->name, 'a product name in the format of Google is sent as given');
 }
 
@@ -388,7 +388,7 @@ assertNotInstanceOf23(
     'merchant result is not a core validation DTO',
 );
 
-$aggregateRequest = new MerchantCenterAggregateRequestDTO(
+$aggregateRequest = new MerchantCenterAggregateCriteria(
     parent: 'accounts/123',
     pageSize: 100,
     pageToken: 'page-token-from-host',
@@ -430,20 +430,20 @@ assertSameValue23(
 
 [$paddedTransport, $paddedService] = phase23ProductService([]);
 try {
-    $paddedService->getProductDiagnostics(new MerchantCenterProductRequestDTO(" accounts/1/products/2\n"));
+    $paddedService->getProductDiagnostics(new MerchantCenterProductCriteria(" accounts/1/products/2\n"));
 } catch (MerchantCenterMalformedResponseException) {
     // The empty body does not matter here.
 }
 assertSameValue23('accounts/1/products/2', $paddedTransport->receivedProductRequest?->name, 'product name is sent trimmed');
 
-$paddedService->listAggregateProductDiagnostics(new MerchantCenterAggregateRequestDTO(' accounts/1 ', 5, "\ttoken ", ' country = "EG" '));
+$paddedService->listAggregateProductDiagnostics(new MerchantCenterAggregateCriteria(' accounts/1 ', 5, "\ttoken ", ' country = "EG" '));
 assertSameValue23(
     ['accounts/1', 5, 'token', 'country = "EG"'],
     array_values(get_object_vars($paddedTransport->receivedAggregateRequest ?? new stdClass())),
     'aggregate request is sent trimmed',
 );
 
-$providerCoercedPageSizeRequest = new MerchantCenterAggregateRequestDTO(
+$providerCoercedPageSizeRequest = new MerchantCenterAggregateCriteria(
     parent: 'accounts/123',
     pageSize: 251,
 );
@@ -476,7 +476,7 @@ assertSameValue23(
 
 [$emptyAggregateTransport, $emptyAggregateService] = phase23AggregateService([]);
 $emptyAggregateResult = $emptyAggregateService->listAggregateProductDiagnostics(
-    new MerchantCenterAggregateRequestDTO('accounts/123'),
+    new MerchantCenterAggregateCriteria('accounts/123'),
 );
 assertSameValue23([], $emptyAggregateResult->statuses, 'missing aggregate list maps to empty list');
 assertSameValue23(null, $emptyAggregateResult->nextPageToken, 'missing aggregate next page token');
@@ -507,7 +507,7 @@ $nonTwoHundredAggregateService = new MerchantCenterDiagnosticsService(
 );
 try {
     $nonTwoHundredAggregateService->listAggregateProductDiagnostics(
-        new MerchantCenterAggregateRequestDTO('accounts/123'),
+        new MerchantCenterAggregateCriteria('accounts/123'),
     );
 } catch (MerchantCenterTransportException $exception) {
     $nonTwoHundredAggregateCaught = $exception->httpStatus === 500;
@@ -516,15 +516,15 @@ try {
 assertTrueValue23($nonTwoHundredAggregateCaught, 'non-2xx aggregate response throws transport exception');
 
 foreach ([
-    new MerchantCenterAggregateRequestDTO(''),
-    new MerchantCenterAggregateRequestDTO('123'),
-    new MerchantCenterAggregateRequestDTO('accounts/'),
-    new MerchantCenterAggregateRequestDTO('accounts/123/'),
-    new MerchantCenterAggregateRequestDTO('accounts/123/products/a'),
-    new MerchantCenterAggregateRequestDTO('accounts/123', pageSize: 0),
-    new MerchantCenterAggregateRequestDTO('accounts/123', pageSize: 2_147_483_648),
-    new MerchantCenterAggregateRequestDTO('accounts/123', pageToken: ''),
-    new MerchantCenterAggregateRequestDTO('accounts/123', filter: ''),
+    new MerchantCenterAggregateCriteria(''),
+    new MerchantCenterAggregateCriteria('123'),
+    new MerchantCenterAggregateCriteria('accounts/'),
+    new MerchantCenterAggregateCriteria('accounts/123/'),
+    new MerchantCenterAggregateCriteria('accounts/123/products/a'),
+    new MerchantCenterAggregateCriteria('accounts/123', pageSize: 0),
+    new MerchantCenterAggregateCriteria('accounts/123', pageSize: 2_147_483_648),
+    new MerchantCenterAggregateCriteria('accounts/123', pageToken: ''),
+    new MerchantCenterAggregateCriteria('accounts/123', filter: ''),
 ] as $invalidAggregateRequest) {
     [$invalidAggregateTransport, $invalidAggregateService] = phase23AggregateService(phase23AggregateResponse());
     try {
@@ -536,7 +536,7 @@ foreach ([
 }
 
 [$largePageTransport, $largePageService] = phase23AggregateService(phase23AggregateResponse());
-$largePageService->listAggregateProductDiagnostics(new MerchantCenterAggregateRequestDTO('accounts/123', pageSize: 2_147_483_647));
+$largePageService->listAggregateProductDiagnostics(new MerchantCenterAggregateCriteria('accounts/123', pageSize: 2_147_483_647));
 assertSameValue23(2_147_483_647, $largePageTransport->receivedAggregateRequest?->pageSize, 'the largest int32 page size is sent as given');
 
 $aggregateTransportFailure = new MerchantCenterTransportException('aggregate transport unavailable');
@@ -544,7 +544,7 @@ $aggregateTransportFailure = new MerchantCenterTransportException('aggregate tra
 $sameAggregateFailure = false;
 try {
     $failureAggregateService->listAggregateProductDiagnostics(
-        new MerchantCenterAggregateRequestDTO('accounts/123'),
+        new MerchantCenterAggregateCriteria('accounts/123'),
     );
 } catch (MerchantCenterTransportException $exception) {
     $sameAggregateFailure = $exception === $aggregateTransportFailure;

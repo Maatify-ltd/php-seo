@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Maatify\Seo\SearchConsole\DTO;
+namespace Maatify\Seo\SearchConsole\Criteria;
 
 /** One performance report: the property, the dates, and how to group and filter the rows. */
-final readonly class SearchConsoleAnalyticsRequestDTO
+final readonly class SearchConsoleAnalyticsCriteria
 {
     /**
      * A null value is not sent, so Google uses its own default.
@@ -13,7 +13,7 @@ final readonly class SearchConsoleAnalyticsRequestDTO
      * @param string $startDate the first day, as `YYYY-MM-DD` in the time zone of California
      * @param string $endDate the last day, which is included
      * @param list<string> $dimensions `query`, `page`, `country`, `device`, `searchAppearance`, `date`, `hour`, or `brandedClassification`
-     * @param list<SearchConsoleAnalyticsFilterDTO> $filters a row must match all of them
+     * @param list<SearchConsoleAnalyticsFilterCriteria> $filters a row must match all of them
      * @param ?string $type `web` (the default of Google), `image`, `video`, `news`, `discover`, `googleNews`, or `webMultimodal`
      * @param ?int $rowLimit from 1 to 25000; the default of Google is 1000
      * @param ?int $startRow the number of rows to skip, to read the next page of a long report
@@ -48,7 +48,7 @@ final readonly class SearchConsoleAnalyticsRequestDTO
             'dimensions' => $this->dimensions === [] ? null : $this->dimensions,
             'dimensionFilterGroups' => $this->filters === [] ? null : [[
                 'groupType' => 'and',
-                'filters' => array_map(static fn(SearchConsoleAnalyticsFilterDTO $filter): array => $filter->toRequestBody(), $this->filters),
+                'filters' => array_map(static fn(SearchConsoleAnalyticsFilterCriteria $filter): array => $filter->toRequestBody(), $this->filters),
             ]],
             'type' => $this->type,
             'rowLimit' => $this->rowLimit,

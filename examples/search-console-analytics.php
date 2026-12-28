@@ -5,14 +5,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\SearchConsole\Contract\SearchConsoleAnalyticsTransportInterface;
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleAnalyticsRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleAnalyticsCriteria;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
 use Maatify\Seo\SearchConsole\Service\SearchConsoleAnalyticsService;
 
 // A sample response, not data of a real site. Your transport sends the request to Google instead.
 final class SampleAnalyticsTransport implements SearchConsoleAnalyticsTransportInterface
 {
-    public function query(SearchConsoleAnalyticsRequestDTO $request): SearchConsoleTransportResponseDTO
+    public function query(SearchConsoleAnalyticsCriteria $request): SearchConsoleTransportResponseDTO
     {
         echo 'Request body: ' . json_encode($request->toRequestBody(), JSON_THROW_ON_ERROR) . "\n\n";
 
@@ -26,7 +26,7 @@ final class SampleAnalyticsTransport implements SearchConsoleAnalyticsTransportI
     }
 }
 
-$report = (new SearchConsoleAnalyticsService(new SampleAnalyticsTransport()))->query(new SearchConsoleAnalyticsRequestDTO(
+$report = (new SearchConsoleAnalyticsService(new SampleAnalyticsTransport()))->query(new SearchConsoleAnalyticsCriteria(
     siteUrl: 'https://example.com/',
     startDate: '2026-12-01',
     endDate: '2026-12-07',

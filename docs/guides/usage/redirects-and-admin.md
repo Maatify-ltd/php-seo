@@ -391,5 +391,8 @@ $rows = static fn(string $table): array => $pdo->query("SELECT * FROM {$table}")
 $json = $exporter->toJson($exporter->export($rows('maa_seo_overrides'), $rows('maa_seo_redirects')));
 ```
 
+The import reports a wrong or duplicate row in its result and continues. A database error, such as a lost connection, stops it and reaches
+you. The rows before the error stay written, so run the import in a transaction when you need all rows or none.
+
 An export keeps the `deleted_at` of its rows. The import counts a row that has
 one as `skipped`, so a deleted record does not come back.

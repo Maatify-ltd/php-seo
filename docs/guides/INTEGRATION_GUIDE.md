@@ -155,7 +155,7 @@ Both repositories follow the same rules:
 | Call | Result |
 | --- | --- |
 | `create()` | Returns the ID. For a soft-deleted record with the same identity, it takes the old row, writes the new values, and returns the old ID. |
-| `create()` for an active record that exists | Throws `SeoCodeAlreadyExistsException`. Every other SQLSTATE class `23` error gives the same exception. |
+| `create()` for an active record that exists | Throws `SeoCodeAlreadyExistsException`, with the `PDOException` as its previous exception. Every other database error reaches you as the `PDOException`. |
 | `update()` | Changes an active record only. The repository returns `true` when an active record exists, even if the values are the same, and `false` otherwise. |
 | `softDelete()` | Sets `deleted_at`. The repository returns `false` for a missing or already deleted record. |
 | `hardDelete()` | Removes the row, active or soft-deleted. |
@@ -454,7 +454,7 @@ try {
 }
 ```
 
-`SeoConfigurationException` reports a PDO connection without `PDO::ERRMODE_EXCEPTION`, or a missing optional service: `RedirectManagerService` throws it when it records a redirect without a `RedirectCommandService`, and `SeoPageRenderService` throws it when a method needs a service that it did not receive. The PDO duplicate path throws `SeoCodeAlreadyExistsException`. No current operation throws `SeoConflictException`; the package keeps it for conflicts that are not duplicates. Catch the concrete type the operation documents instead of assuming all conflicts share one concrete class.
+`SeoConfigurationException` reports a PDO connection without `PDO::ERRMODE_EXCEPTION`, or a missing optional service: `RedirectManagerService` throws it when it records a redirect without a `RedirectCommandService`, and `SeoPageRenderService` throws it when a method needs a service that it did not receive. The PDO duplicate path throws `SeoCodeAlreadyExistsException`. `SeoPersistenceException` reports a row with a missing or wrong value, such as a redirect with status 200, or a new row without a valid ID. No current operation throws `SeoConflictException`; the package keeps it for conflicts that are not duplicates. Catch the concrete type the operation documents instead of assuming all conflicts share one concrete class.
 
 The exception classes of the package also have `getErrorCode()`, `getCategory()`, `getHttpStatus()`, `isSafe()`, `isRetryable()`, and `getMeta()`.
 The interface `SeoExceptionInterface` only extends `Throwable`, so catch a class when you need these methods.

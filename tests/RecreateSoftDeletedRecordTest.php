@@ -30,6 +30,26 @@ function recreateSoftDeletedAssertSame(string $label, mixed $expected, mixed $ac
     }
 }
 
+/** Gives a broken unique key of SQLite the error code of MySQL. */
+final class RecreateSoftDeletedStatement extends PDOStatement
+{
+    protected function __construct() {}
+
+    /** @param ?array<array-key, mixed> $params */
+    public function execute(?array $params = null): bool
+    {
+        try {
+            return parent::execute($params);
+        } catch (PDOException $exception) {
+            if (str_contains($exception->getMessage(), 'UNIQUE constraint failed')) {
+                $exception->errorInfo = ['23000', 1062, 'Duplicate entry'];
+            }
+
+            throw $exception;
+        }
+    }
+}
+
 /** SQLite has no FOR UPDATE. The statement before that query can stand for another connection. */
 final class RecreateSoftDeletedPdo extends PDO
 {
@@ -50,7 +70,7 @@ final class RecreateSoftDeletedPdo extends PDO
     }
 }
 
-$pdo = new RecreateSoftDeletedPdo('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$pdo = new RecreateSoftDeletedPdo('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_STATEMENT_CLASS => [RecreateSoftDeletedStatement::class, []]]);
 $pdo->exec('CREATE TABLE maa_seo_redirects (id INTEGER PRIMARY KEY AUTOINCREMENT, entity_type TEXT, language_id INTEGER, requested_slug TEXT, target_entity_type TEXT, target_entity_id TEXT, http_status INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP, deleted_at TEXT, UNIQUE (entity_type, language_id, requested_slug))');
 $pdo->exec('CREATE TABLE maa_seo_overrides (id INTEGER PRIMARY KEY AUTOINCREMENT, entity_type TEXT, entity_id TEXT, language_id INTEGER, meta_title TEXT, meta_description TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, deleted_at TEXT, UNIQUE (entity_type, entity_id, language_id))');
 
@@ -85,7 +105,9 @@ foreach ($records as $table => [$create, $delete, $update, $read]) {
     try {
         $create('third');
         recreateSoftDeletedAssertSame("{$table}: an active duplicate", 'an exception', 'no exception');
-    } catch (SeoCodeAlreadyExistsException) {
+    } catch (SeoCodeAlreadyExistsException $exception) {
+        recreateSoftDeletedAssertSame("{$table}: the cause of a duplicate", true, $exception->getPrevious() instanceof PDOException);
+        recreateSoftDeletedAssertSame("{$table}: the status of a duplicate", 409, $exception->getHttpStatus());
     }
     recreateSoftDeletedAssertSame("{$table}: a rejected duplicate changes nothing", 'second', $read());
 
@@ -96,7 +118,7 @@ foreach ($records as $table => [$create, $delete, $update, $read]) {
 }
 
 // A new record keeps its own spelling when the collation matches another one, as MySQL does by default.
-$anyCase = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$anyCase = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_STATEMENT_CLASS => [RecreateSoftDeletedStatement::class, []]]);
 $anyCase->exec('CREATE TABLE maa_seo_redirects (id INTEGER PRIMARY KEY AUTOINCREMENT, entity_type TEXT COLLATE NOCASE, language_id INTEGER, requested_slug TEXT COLLATE NOCASE, target_entity_type TEXT, target_entity_id TEXT, http_status INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP, deleted_at TEXT, UNIQUE (entity_type, language_id, requested_slug))');
 $anyCase->exec('CREATE TABLE maa_seo_overrides (id INTEGER PRIMARY KEY AUTOINCREMENT, entity_type TEXT COLLATE NOCASE, entity_id TEXT COLLATE NOCASE, language_id INTEGER, meta_title TEXT, meta_description TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, deleted_at TEXT, UNIQUE (entity_type, entity_id, language_id))');
 $redirects = new PdoRedirectRepository($anyCase);

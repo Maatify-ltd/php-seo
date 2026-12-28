@@ -83,7 +83,7 @@ pageHeadAssertSame('preset filter', 'https://example.com/shoes?page=2', SeoPageP
 
 // A calculated price has one text everywhere.
 $html = EcommerceSeoPresetFactory::productDetail('Mug', null, ['name' => 'Mug', 'price' => 0.7 + 0.1, 'salePrice' => 0.1 + 0.2, 'currency' => 'USD'])->html;
-pageHeadAssertSame('calculated price', [false, false, true, true], [str_contains($html, '0000'), str_contains($html, '9999'), str_contains($html, '"price":0.3'), str_contains($html, '"price":0.8')]);
+pageHeadAssertSame('calculated price', [false, false, true, true], [str_contains($html, '0000'), str_contains($html, '9999'), str_contains($html, '"price":"0.3"'), str_contains($html, '"price":"0.8"')]);
 
 // Errors name the wrong entry, and options are not items.
 $mug = ['url' => 'https://example.com/mug', 'name' => 'Mug'];
