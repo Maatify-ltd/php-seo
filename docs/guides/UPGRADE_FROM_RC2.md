@@ -58,7 +58,7 @@ migration.
 | A relative URL of a breadcrumb or list item, such as `/mugs`, was written | It throws | Pass the full URL, such as `https://example.com/mugs` |
 | A list page left out an item `name` of a wrong type, and wrote a blank one | It throws | Leave the `name` out, or pass a text |
 | A `salePrice` that is equal to the `price` after rounding to six decimals was written | It throws | Leave the `salePrice` out |
-| The options in the place of the author, offer, or contact of a page were ignored | It throws when they hold `canonicalUrl`, `canonicalBaseUrl`, or `canonicalPath` | Pass the options as the last argument |
+| The options in the place of the author, offer, or contact of a page were ignored | It throws when there are no options and the data holds an option such as `canonicalUrl` or `robots` | Pass the options as the last argument |
 | The options in the place of the items of a list page, such as `categoryListing($title, $text, ['canonicalUrl' => $url])`, were read as items | It throws | Pass the items third and the options fourth |
 | `allowedQueryParams` did not filter a query inside `canonicalPath` or `canonicalBaseUrl` | It filters it too | Add each name that you want to keep |
 | `authorPage()` checked the `name` of the author and did not write it | It adds a `ProfilePage` schema | Remove your own `ProfilePage` from `extraSchemas` |
@@ -94,6 +94,8 @@ migration.
 | Any PDO error mode was accepted | The PDO repositories need `PDO::ERRMODE_EXCEPTION` | Remove another error mode from the connection |
 | The tables compared entity IDs and slugs without case and accents, so `aB3` and `Ab3` shared one record | New tables compare the exact text | Run the [table change](#change-the-tables), and write slugs in lower case if your URLs ignore the case |
 | A blank URL from `generateEntityUrl()` gave a redirect to an empty address | The decision has no `targetUrl` | Answer `404` when `targetUrl` is `null` |
+| A target URL of a redirect such as `/new`, from `generateEntityUrl()`, was returned | `RedirectManagerService` throws `SeoInvalidArgumentException`, as `MetaGeneratorService` does | Return the full URL |
+| `CreateRedirectCommand` accepted a value of only non-breaking spaces | It throws | Pass a real value |
 | `ResolveRedirectCommand` threw for a blank slug or path | It finds no redirect | Remove your own check |
 | A connection with `PDO::CASE_UPPER` was accepted, and records were empty | The PDO repositories throw `SeoConfigurationException` | Remove this setting from the connection |
 | `SeoMetadataExporter` accepted rows that the import refuses, and any key | It converts an integer ID, and throws for another wrong value or an unknown key | Pass only the columns of the table |
@@ -112,8 +114,12 @@ ALTER TABLE `maa_seo_redirects`
   MODIFY `target_entity_id` VARCHAR(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'Host-provided ID. No FK. Nullable if 410 Gone.';
 ```
 
-The change keeps every record. A redirect that was found in another case is no longer
-found. Compare your slugs with the requests in your logs first.
+The change keeps every record. A record that was found in another case is no longer
+found:
+
+- For redirects, compare your slugs with the requests in your logs first.
+- For overrides, compare `entity_id` with the ID that your application passes. A UUID that
+  is saved in upper case and read in lower case, for example, needs an `UPDATE`.
 
 ## Sitemaps and robots.txt
 

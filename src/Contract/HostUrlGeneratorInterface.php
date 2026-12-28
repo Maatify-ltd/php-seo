@@ -9,7 +9,7 @@ interface HostUrlGeneratorInterface
 {
     /**
      * Returns the full URL of the page of the entity in this language.
-     * MetaGeneratorService throws for a URL that is not a valid absolute HTTP or HTTPS URL, such as one with a space.
+     * MetaGeneratorService and RedirectManagerService throw for a URL that is not a valid absolute HTTP or HTTPS URL, such as one with a space.
      * A blank text means that the entity has no page now. RedirectManagerService then returns a decision without a target URL.
      *
      * @param string|null $slug the slug of the page, or null for the target of a redirect

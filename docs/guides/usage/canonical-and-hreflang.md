@@ -50,7 +50,9 @@ The hreflang renderer returns these links for the exact inputs above:
 
 `CanonicalUrlBuilder` joins the optional base and path, and emits a canonical
 link tag with the query value HTML-escaped. A parameter that you set replaces one
-with the same name in the path or the base URL, and `null` removes it.
+with the same name in the path or the base URL, and `null` removes it. The name
+`size` includes `size[]` and `size[0]`, but `filter[color]` does not include
+`filter[brand]`.
 `preserveQueryParams()` also filters the query of the path and the base URL.
 `HreflangLinkBuilder` exposes normalized `HreflangLinkDTO` objects, and
 `HreflangLinkRenderer` renders them. `GoogleCanonicalValidator` and

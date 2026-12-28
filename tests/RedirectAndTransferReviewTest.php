@@ -57,6 +57,21 @@ foreach (['' => null, " \u{A0}" => null, ' https://example.com/new ' => 'https:/
     $decision = $manager->resolve(new ResolveRedirectCommand('page', 1, '/old'));
     transferAssertSame("target URL [{$url}]", [301, $expected], [$decision->httpStatus, $decision->targetUrl]);
 }
+foreach (['/new', 'ftp://example.com/new'] as $url) {
+    $generator->url = $url;
+    transferAssertThrows("target URL [{$url}]", SeoInvalidArgumentException::class, 'generateEntityUrl', static fn() => $manager->resolve(new ResolveRedirectCommand('page', 1, '/old')));
+}
+$generator->url = "\u{A0}https://example.com/new\u{A0}";
+transferAssertSame('spaces around the target URL', 'https://example.com/new', $manager->resolve(new ResolveRedirectCommand('page', 1, '/old'))->targetUrl);
+foreach (['entityType' => ["\u{A0}", '/a', 'page', '7'], 'requestedSlug' => ['page', "\u{A0}", 'page', '7'], 'targetEntityType' => ['page', '/a', "\u{A0}", '7'], 'targetEntityId' => ['page', '/a', 'page', "\u{A0}"]] as $field => [$type, $slug, $targetType, $targetId]) {
+    transferAssertThrows("blank {$field}", SeoInvalidArgumentException::class, $field, static fn() => new CreateRedirectCommand($type, 1, $slug, $targetType, $targetId));
+}
+
+// MySQL cannot compare such a text, so the lookup must not reach the table, even when a record is there.
+$insert = $pdo->prepare("INSERT INTO maa_seo_redirects (entity_type, language_id, requested_slug, target_entity_type, target_entity_id, http_status) VALUES ('page', 1, ?, 'page', '7', 301)");
+foreach (["\xFF", str_repeat('a', 256)] as $slug) {
+    $insert->execute([$slug]);
+}
 foreach (['', ' ', "\xFF", str_repeat('a', 256)] as $slug) {
     transferAssertSame('no redirect for ' . bin2hex(substr($slug, 0, 4)), [false, false], [
         $manager->resolve(new ResolveRedirectCommand('page', 1, $slug))->shouldRedirect,
@@ -91,7 +106,9 @@ foreach ([
     'language in words' => ['seo_overrides[0].language_id', [['language_id' => 'en'] + $override], []],
     'long title' => ['seo_overrides[1]', [$override, ['meta_title' => str_repeat('a', 256)] + $override], []],
     'status' => ['redirects[0]', [], [['http_status' => 308] + $redirect]],
-    'two problems' => ['(and 1 more)', [], [['http_status' => 308] + $redirect, ['http_status' => 308] + $redirect]],
+    'IDs of all wrong rows' => ['(id 8) ', [], [$redirect, ['id' => '8', 'http_status' => 308] + $redirect, ['id' => 9, 'target_entity_id' => null] + $redirect]],
+    'last wrong row' => ['(id 9)', [], [$redirect, ['id' => '8', 'http_status' => 308] + $redirect, ['id' => 9, 'target_entity_id' => null] + $redirect]],
+    'many problems' => [' And 5 more.', [], array_fill(0, 25, ['http_status' => 308] + $redirect)],
 ] as $label => [$message, $overrides, $redirects]) {
     transferAssertThrows($label, SeoInvalidArgumentException::class, $message, static fn() => $exporter->export($overrides, $redirects));
 }

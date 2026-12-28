@@ -57,7 +57,7 @@ Each capability is a directory under `src/`, divided by responsibility: for exam
 | IndexNow | IndexNow requests and the meaning of their responses | — |
 | BingWebmaster | Bing Webmaster report requests and mapping | — |
 
-Four responsibilities are package-wide and sit directly under `src/`: `Common/` for the HTTP URL rule, encoding, and comparison, the PDO error mode check, and the Google API error reader that several capabilities share, `Contract/` for Host integration ports, `Exception/` for the SEO exception families and error codes, and `Factory/` for the framework-neutral service bindings. Any capability may use `Common/`, `Contract/`, and `Exception/`.
+Four responsibilities are package-wide and sit directly under `src/`: `Common/` for the HTTP URL rule, encoding, and comparison, the PDO settings check, and the Google API error reader that several capabilities share, `Contract/` for Host integration ports, `Exception/` for the SEO exception families and error codes, and `Factory/` for the framework-neutral service bindings. Any capability may use `Common/`, `Contract/`, and `Exception/`.
 
 **SeoBindings** supplies reusable service maps for shared, admin, web, or combined bindings. The host supplies a configured PDO instance and may supply HostUrlGeneratorInterface; a host container can adapt the maps to its own resolution mechanism. This does not couple the package to a specific container.
 
@@ -65,14 +65,14 @@ Services, builders, and renderers return values for the host to use. The host de
 
 ## Persistence contract
 
-The host supplies a configured **PDO**. It must use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0; the repositories throw SeoConfigurationException otherwise. The package ships concrete **PdoRedirectRepository** and **PdoSeoOverrideRepository** implementations in **Maatify\Seo\Redirect\Repository\Pdo** and **Maatify\Seo\SeoOverride\Repository\Pdo**, together with package-owned SQL assets:
+The host supplies a configured **PDO**. It must use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0, and must not use `PDO::CASE_UPPER`; the repositories throw SeoConfigurationException otherwise. The package ships concrete **PdoRedirectRepository** and **PdoSeoOverrideRepository** implementations in **Maatify\Seo\Redirect\Repository\Pdo** and **Maatify\Seo\SeoOverride\Repository\Pdo**, together with package-owned SQL assets:
 
 | Schema asset | Package-owned table |
 | --- | --- |
 | [schema/maa_seo_redirects.sql](schema/maa_seo_redirects.sql) | maa_seo_redirects |
 | [schema/maa_seo_overrides.sql](schema/maa_seo_overrides.sql) | maa_seo_overrides |
 
-These schemas use MySQL semantics, InnoDB, utf8mb4, and utf8mb4_unicode_ci. The repositories operate on these package-owned tables; they do not require Host foreign keys or Host-table joins. Host data remains Host-owned, and the Host does not need to implement a parallel ORM persistence layer. The package uses deleted_at for soft-delete state where applicable; command services expose soft-delete and explicit hard-delete operations.
+These schemas use MySQL semantics, InnoDB, utf8mb4, and utf8mb4_unicode_ci; entity IDs and requested slugs use utf8mb4_bin, so they compare exactly. The repositories operate on these package-owned tables; they do not require Host foreign keys or Host-table joins. Host data remains Host-owned, and the Host does not need to implement a parallel ORM persistence layer. The package uses deleted_at for soft-delete state where applicable; command services expose soft-delete and explicit hard-delete operations.
 
 The SQL files are shipped assets for deployment/integration. The package does not claim that a schema is installed automatically. CI uses mysql:8.4.11 as a reproducibility fixture; this is not the package's minimum supported MySQL product version.
 

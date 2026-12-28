@@ -141,7 +141,8 @@ Every preset accepts these options. All of them are optional, and any other name
 
 The last breadcrumb may have a `null` `url`, which omits its `item`; Google then uses the URL of the page.
 
-The data arrays accept these keys. Unlike the options, any other key is ignored, so that you can pass a record of your application as it is. The title and
+The data arrays accept these keys. Unlike the options, any other key is ignored, so that you can pass a record of your application as it is. The author, offer, and contact
+data throw for a page option, such as `canonicalUrl` or `robots`, when you pass no options, because the options are then in the wrong place. The title and
 description of the page come from the `$title` and `$description` parameters, not from these arrays.
 
 | Data | Required keys | Optional keys |

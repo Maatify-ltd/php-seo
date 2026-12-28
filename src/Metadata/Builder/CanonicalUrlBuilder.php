@@ -150,7 +150,7 @@ final class CanonicalUrlBuilder
     {
         $parts = explode('#', $url, 2);
         [$address, $query] = explode('?', $parts[0], 2) + [1 => ''];
-        $set = array_map(static fn(int|string $key): string => self::baseName((string) $key), array_keys($this->queryParams));
+        $set = array_map(strval(...), array_keys($this->queryParams));
         $kept = array_filter(explode('&', $query), function (string $parameter) use ($set): bool {
             $name = urldecode(explode('=', $parameter, 2)[0]);
 
@@ -163,16 +163,22 @@ final class CanonicalUrlBuilder
         return $address . ($kept === [] ? '' : '?' . implode('&', $kept)) . (isset($parts[1]) ? '#' . $parts[1] : '');
     }
 
-    /** @param list<string> $names */
-    private static function isNamed(string $name, array $names): bool
+    /**
+     * Whether a parameter is one of the names, or belongs to one. `size` has `size[]` and `size[0]`, and `size[]` stands
+     * for the whole list. `filter[color]` has nothing to do with `filter[brand]`.
+     *
+     * @param list<string> $names
+     */
+    private static function isNamed(string $parameter, array $names): bool
     {
-        return in_array($name, $names, true) || in_array(self::baseName($name), $names, true);
-    }
+        foreach ($names as $name) {
+            $list = (str_ends_with($name, '[]') ? substr($name, 0, -2) : $name) . '[';
+            if ($parameter === $name || str_starts_with($parameter, $list)) {
+                return true;
+            }
+        }
 
-    /** `size[]` and `size[0]` belong to the parameter `size`. */
-    private static function baseName(string $name): string
-    {
-        return explode('[', $name, 2)[0];
+        return false;
     }
 
     private static function withQuery(string $url, string $query): string
@@ -182,8 +188,12 @@ final class CanonicalUrlBuilder
         }
 
         $parts = explode('#', $url, 2);
-        $separator = str_contains($parts[0], '?') ? '&' : '?';
-        $parts[0] .= (str_ends_with($parts[0], '?') ? '' : $separator) . $query;
+        $existing = explode('?', $parts[0], 2)[1] ?? null;
+        $parts[0] .= match ($existing) {
+            null => '?',
+            '' => '',
+            default => '&',
+        } . $query;
 
         return implode('#', $parts);
     }

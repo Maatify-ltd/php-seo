@@ -59,7 +59,7 @@ foreach ([NAN, INF, -INF] as $value) {
 $exporter = new SeoMetadataExporter();
 $redirect = static fn(string $slug): RedirectDTO => new RedirectDTO(1, 'product', 1, $slug, 'product', '2', 301, '2026-01-01 00:00:00', null);
 $broken = [$redirect('/a'), $redirect(substr('/صورة', 0, 4))];
-unwritableValueAssertThrows('refused row', 'Field [export] is invalid: The import would refuse it: redirects[1]: Field [requestedSlug] is invalid: Expected valid UTF-8 text.', static fn() => $exporter->export([], $broken));
+unwritableValueAssertThrows('refused row', 'Field [export] is invalid: The import would refuse it: redirects[1]: Field [requestedSlug] is invalid: Expected valid UTF-8 text. (id 1)', static fn() => $exporter->export([], $broken));
 $export = ['data' => ['redirects' => array_map(static fn(RedirectDTO $row): array => $row->jsonSerialize(), $broken)]];
 unwritableValueAssertThrows('export', 'Field [export.data.redirects.1.requested_slug] is invalid: JSON cannot hold the value: Malformed UTF-8 characters, possibly incorrectly encoded.', static fn() => $exporter->toJson($export));
 unwritableValueAssertThrows('export of an array', 'Field [export.data] is invalid: JSON cannot hold the value: Inf and NaN cannot be JSON encoded.', static fn() => $exporter->toJson(['data' => NAN]));

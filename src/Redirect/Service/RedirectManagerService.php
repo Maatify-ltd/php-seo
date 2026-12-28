@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Redirect\Service;
 
 use Maatify\Seo\Common\Service\BlankText;
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Contract\HostUrlGeneratorInterface;
 use Maatify\Seo\Exception\SeoConfigurationException;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
@@ -26,6 +27,8 @@ final readonly class RedirectManagerService
     /**
      * Finds the redirect of the current request. The path wins, and the slug is tried when the path has no redirect.
      * Your application sends the status and the URL of the decision.
+     *
+     * @throws SeoInvalidArgumentException When your URL generator returns a text that is not an absolute HTTP or HTTPS URL.
      */
     public function resolve(ResolveRedirectCommand $command): RedirectDecisionDTO
     {
@@ -138,12 +141,15 @@ final readonly class RedirectManagerService
             return null;
         }
 
-        return $this->normalizeNullableString($this->urlGenerator->generateEntityUrl(
+        $url = $this->urlGenerator->generateEntityUrl(
             $redirect->targetEntityType,
             $redirect->targetEntityId,
             $redirect->languageId,
             null,
-        ));
+        );
+        $url = HttpUrlValidator::requireValidOrBlank($url, 'generateEntityUrl');
+
+        return $url === '' ? null : $url;
     }
 
     private function normalizeNullableString(?string $value): ?string

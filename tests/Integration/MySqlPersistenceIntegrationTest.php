@@ -395,10 +395,6 @@ function mysqlPersistenceVerifyOverrides(PDO $pdo): void
     );
 }
 
-/**
- * A row deleted by another connection stays visible to plain reads in an older
- * Host transaction snapshot, but an update must still report it as missing.
- */
 /** IDs and slugs that differ only in case or accents are different records. */
 function mysqlPersistenceVerifyExactIdentifiers(PDO $pdo): void
 {
@@ -421,6 +417,10 @@ function mysqlPersistenceVerifyExactIdentifiers(PDO $pdo): void
     }
 }
 
+/**
+ * A row deleted by another connection stays visible to plain reads in an older
+ * Host transaction snapshot, but an update must still report it as missing.
+ */
 function mysqlPersistenceVerifyUpdatesInsideOlderSnapshot(PDO $pdo, PDO $otherConnection): void
 {
     $redirects = new PdoRedirectRepository($pdo);

@@ -13,6 +13,9 @@ use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 /** Exports SEO overrides and redirects as data or JSON. It does not read the database, so pass the records to it. */
 final class SeoMetadataExporter
 {
+    /** The most problems in one error message. */
+    private const MAX_ERRORS = 20;
+
     private const KEYS = [
         'seo_overrides' => ['id', 'entity_type', 'entity_id', 'language_id', 'meta_title', 'meta_description', 'created_at', 'updated_at', 'deleted_at'],
         'redirects' => ['id', 'entity_type', 'language_id', 'requested_slug', 'target_entity_type', 'target_entity_id', 'http_status', 'created_at', 'deleted_at'],
@@ -38,10 +41,31 @@ final class SeoMetadataExporter
         // A backup must not fail only when it is restored.
         $errors = (new SeoMetadataImporter())->importArray($export->toArray(), true)->errors;
         if ($errors !== []) {
-            throw SeoInvalidArgumentException::invalidValue('export', 'The import would refuse it: ' . $errors[0] . (count($errors) > 1 ? ' (and ' . (count($errors) - 1) . ' more)' : ''));
+            throw SeoInvalidArgumentException::invalidValue('export', 'The import would refuse it: ' . self::describeErrors($errors, $export));
         }
 
         return $export;
+    }
+
+    /**
+     * Names the wrong rows with their position and, when they have one, their ID in the table.
+     *
+     * @param non-empty-list<string> $errors
+     */
+    private static function describeErrors(array $errors, SeoMetadataExportDTO $export): string
+    {
+        $described = [];
+        foreach (array_slice($errors, 0, self::MAX_ERRORS) as $error) {
+            $id = null;
+            if (preg_match('/(seo_overrides|redirects)\[(\d+)]/', $error, $matches) === 1) {
+                $rows = $matches[1] === 'redirects' ? $export->redirects : $export->seoOverrides;
+                $id = $rows[(int) $matches[2]]['id'] ?? null;
+            }
+            $described[] = $error . (is_int($id) ? " (id {$id})" : '');
+        }
+        $more = count($errors) - self::MAX_ERRORS;
+
+        return implode(' ', $described) . ($more > 0 ? " And {$more} more." : '');
     }
 
     /** @param list<SeoOverrideDTO|array<string, mixed>> $seoOverrides */

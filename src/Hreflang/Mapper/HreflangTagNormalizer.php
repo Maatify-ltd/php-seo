@@ -39,7 +39,8 @@ final class HreflangTagNormalizer
         foreach ($parts as $index => $part) {
             if ($index > 0 && strlen($part) === 2) {
                 $parts[$index] = strtoupper($part);
-            } elseif ($index === 1 && strlen($part) === 4) {
+            } elseif ($index > 0 && strlen($part) === 4) {
+                // The script, also in `zh-cmn-Hans-CN`. A variant of four characters starts with a digit.
                 $parts[$index] = ucfirst($part);
             }
         }

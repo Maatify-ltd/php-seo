@@ -26,6 +26,9 @@ final class DomainSeoPresetFactoryHelper
         'imageWidth', 'imageHeight', 'alternateLocales', 'crawlerRobots',
     ];
 
+    /** Options whose name can also be a value of an author, an offer, or a contact. */
+    private const RECORD_NAMES = ['imageUrl', 'imageAlt', 'imageWidth', 'imageHeight', 'siteName', 'locale', 'twitterSite', 'twitterCreator', 'facebookAppId'];
+
     /** @param array<string, mixed> $options */
     public static function requireKnownOptions(array $options): void
     {
@@ -47,15 +50,15 @@ final class DomainSeoPresetFactoryHelper
     }
 
     /**
-     * The same mistake with the data of an optional argument. The data can be a record of the application, so only the
-     * URL of the page without any option counts.
+     * The same mistake with the data of an optional argument. The data can be a record of the application, so it throws
+     * only without any option, and not for a name that such a record often has, such as `imageUrl`.
      *
      * @param array<string, mixed> $data
      * @param array<string, mixed> $options
      */
     public static function refuseOptionsAsData(array $data, array $options, string $field): void
     {
-        $names = array_intersect(['canonicalUrl', 'canonicalBaseUrl', 'canonicalPath'], array_keys($data));
+        $names = array_diff(array_intersect(self::OPTIONS, array_keys($data)), self::RECORD_NAMES);
         if ($options === [] && $names !== []) {
             throw SeoInvalidArgumentException::invalidValue($field, 'It holds the option [' . reset($names) . "]. The options are the argument after [{$field}].");
         }

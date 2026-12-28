@@ -15,7 +15,7 @@ use PDO;
 /** Stores SEO overrides in the `maa_seo_overrides` table. The PDO connection must throw exceptions. */
 final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryInterface
 {
-    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION */
+    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER */
     public function __construct(private PDO $pdo)
     {
         PdoSettings::requireSupported($pdo);
