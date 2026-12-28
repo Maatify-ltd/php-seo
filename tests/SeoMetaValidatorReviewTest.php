@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;
+use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
 use Maatify\Seo\Social\Builder\TwitterCardBuilder;
 use Maatify\Seo\Social\ValueObject\SocialImage;
 use Maatify\Seo\Validation\DTO\HreflangValidationClusterDTO;
@@ -14,6 +15,7 @@ use Maatify\Seo\Validation\DTO\HreflangValidationLinkDTO;
 use Maatify\Seo\Validation\DTO\HreflangValidationPageDTO;
 use Maatify\Seo\Validation\Service\GoogleHreflangClusterValidator;
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
+use Maatify\Seo\Validation\Service\SocialTagReader;
 
 /** @param array<string, mixed>|object $meta */
 function reviewAssert(string $label, string $expected, array|object $meta): void
@@ -54,6 +56,14 @@ foreach ([
     'list without a context' => [$unknown, ['@context' => [null]] + $product],
     'misspelled in a list' => [$unknown, ['@context' => ['https://shema.org', null]] + $product],
     'misspelled vocabulary' => [$unknown, ['@context' => ['@vocab' => 'https://shema.org/']] + $product],
+    'misspelled beside a language' => [$unknown, ['@context' => ['https://shema.org', ['@language' => 'ar']]] + $product],
+    'misspelled vocabulary with a version' => [$unknown, ['@context' => ['@version' => 1.1, '@vocab' => 'https://shema.org/']] + $product],
+    'only a language' => [$unknown, ['@context' => ['@language' => 'en']] + $product],
+    'list with an empty object' => [$unknown, ['@context' => [[]]] + $product],
+    'vocabulary with a language' => ['', ['@context' => ['@vocab' => 'https://schema.org/', '@language' => 'ar']] + $product],
+    'object' => ['', ['@context' => (object) ['name' => 'https://schema.org/name']] + $product],
+    'language of a nested node' => ['', ['@context' => 'https://schema.org', 'offers' => ['@context' => ['@language' => 'ar'], '@type' => 'Offer', 'price' => 1]] + $product],
+    'empty context of a nested node' => ['', ['@context' => 'https://schema.org', 'offers' => ['@context' => '', '@type' => 'Offer', 'price' => 1], 'review' => ['@context' => [], '@type' => 'Review']] + $product],
     'own names' => ['', ['@context' => ['name' => 'https://schema.org/name']] + $product],
     'misspelled in a graph' => ['warning json_ld_unknown_context jsonLd.@graph.0.@context', ['@graph' => [['@context' => 'https://shema.org'] + $product]]],
     'misspelled in a nested node' => ['warning json_ld_unknown_context jsonLd.offers.@context', ['@context' => 'https://schema.org', 'offers' => ['@context' => 'https://shema.org', '@type' => 'Offer', 'price' => 1]] + $product],
@@ -122,6 +132,9 @@ foreach ([
     'text' => $card + ['image' => $svg],
     'list' => $card + ['image' => ['https://example.com/a.jpg', $svg]],
     'node' => $card + ['image' => ['url' => $svg]],
+    'its name' => $card + ['twitter:image' => $svg],
+    'its name in a node' => $card + ['image' => ['twitter:image' => $svg]],
+    'its old name' => [...$twitter->toArray(), ['name' => 'twitter:image:src', 'content' => $svg]],
     'builder' => (clone $twitter)->setImage($svg),
     'tags' => (clone $twitter)->setImage($svg)->toArray(),
 ] as $form => $value) {
@@ -129,6 +142,33 @@ foreach ([
 }
 reviewAssert('a relative image of X', 'warning invalid_twitter_image twitter.image', ['title' => 'T', 'twitter' => [...$twitter->toArray(), ['name' => 'twitter:image', 'content' => '/a.jpg']]]);
 reviewAssert('a second image in tags', 'warning og_image_svg og:image', ['title' => 'T', 'openGraph' => [...$openGraph->toArray(), ['name' => 'og:image:url', 'content' => $svg], ['name' => 'og:image:alt', 'content' => 'a']]]);
+$both = static function (string $openGraphImage, string $twitterImage): SocialPreviewBuilder {
+    $preview = (new SocialPreviewBuilder())->setTitle('T')->setDescription('D')->setTwitterCard('summary');
+    $preview->openGraph()->addImage((new SocialImage($openGraphImage))->setAlt('a'));
+    $preview->twitter()->setImage($twitterImage);
+
+    return $preview;
+};
+$jpg = 'https://example.com/a.jpg';
+foreach ([$both($jpg, $svg), $both($jpg, $svg)->toCollection(), $both($jpg, $svg)->toArray()] as $preview) {
+    reviewAssert('the image of X is no og:image', '', ['title' => 'T', 'openGraph' => $preview]);
+    reviewAssert('the SVG image of X', 'warning twitter_image_svg twitter.image', ['title' => 'T', 'twitter' => $preview]);
+}
+reviewAssert('an og:image is no image of X', '', ['title' => 'T', 'twitter' => $both($svg, $jpg)]);
+reviewAssert('only an image of X', 'warning missing_og_image og:image', ['title' => 'T', 'openGraph' => [['name' => 'og:title', 'content' => 'T'], ['name' => 'og:description', 'content' => 'D'], ['name' => 'twitter:image', 'content' => $jpg]]]);
+foreach ([
+    'one image with two names' => ['og:image' => $jpg, 'og:image:url' => $jpg, 'og:image:alt' => 'a'],
+    'two images without og:image' => ['og:image:url' => $jpg, 'og:image:alt' => 'a'],
+] as $label => $names) {
+    $tags = [];
+    foreach ($names as $name => $content) {
+        $tags[] = ['name' => $name, 'content' => $content];
+    }
+    $expected = [['url' => $jpg, 'alt' => 'a']];
+    if (SocialTagReader::images($tags, 'og') !== $expected || SocialTagReader::images([...$tags, ['name' => 'og:image:url', 'content' => $svg]], 'og') !== [...$expected, ['url' => $svg]]) {
+        throw new RuntimeException("Assertion failed: {$label}");
+    }
+}
 reviewAssert('an incomplete builder', "warning missing_og_description og:description\nwarning missing_og_image og:image", ['title' => 'T', 'openGraph' => (new OpenGraphBuilder())->setTitle('T')]);
 reviewAssert('a small image of a builder', "warning og_image_too_small og:image", ['title' => 'T', 'openGraph' => (new OpenGraphBuilder())->setTitle('T')->setDescription('D')->addImage((new SocialImage('https://example.com/i.jpg'))->setWidth(100)->setHeight(100))]);
 

@@ -324,10 +324,10 @@ final class SeoMetaValidator
     {
         $twitter = self::value($meta, ['twitter']);
         $image = is_array($twitter) || is_object($twitter)
-            ? self::value($twitter, ['image', 'twitter:image', 'twitterImage', 'twitter_image'])
+            ? self::value($twitter, ['image', 'twitter:image', 'twitter:image:src', 'twitterImage', 'twitter_image'])
             : self::value($meta, ['twitterImage', 'twitter_image']);
         $urls = array_map(
-            static fn(mixed $item): mixed => is_array($item) || is_object($item) ? self::value($item, ['url', 'twitter:image']) : $item,
+            static fn(mixed $item): mixed => is_array($item) || is_object($item) ? self::value($item, ['url', 'twitter:image', 'twitter:image:src']) : $item,
             is_array($image) && OpenGraphValidationSupport::isImageList($image) ? $image : [$image],
         );
         $urls = array_filter($urls, static fn(mixed $url): bool => is_string($url) && !BlankText::isBlank($url));
@@ -532,35 +532,44 @@ final class SeoMetaValidator
     }
 
     /**
-     * Reports a context that is not Schema.org. A node inside a schema may have its own.
+     * Reports a context that is not Schema.org. A node inside a schema may have its own, which adds to the one around it.
      *
      * @param list<SeoValidationIssueDTO> $issues
      */
-    private static function validateContextName(array &$issues, mixed $context, string $field): void
+    private static function validateContextName(array &$issues, mixed $context, string $field, bool $isInsideContext = false): void
     {
-        $issue = self::issue('json_ld_unknown_context', 'warning', 'The @context of the JSON-LD schema is not https://schema.org, so search engines may not read it. Check its spelling.', $field . '.@context');
+        $names = [];
         foreach (is_array($context) && array_is_list($context) ? $context : [$context] as $item) {
-            if (self::mayBeSchemaOrgContext($item)) {
+            // An object with only keywords, such as @language, defines no names, unless it has a vocabulary.
+            if (is_array($item) && $item !== [] && array_filter(array_keys($item), static fn(int|string $key): bool => !str_starts_with((string) $key, '@')) === []) {
+                $item = $item['@vocab'] ?? $item['@import'] ?? null;
+                if ($item === null) {
+                    continue;
+                }
+            }
+
+            $names[] = $item;
+        }
+
+        if ($names === [] && $isInsideContext) {
+            return;
+        }
+
+        foreach ($names as $name) {
+            $isUsable = is_string($name)
+                ? preg_match('#\A\s*https?://(?:www\.)?schema\.org(?:/.*)?\s*\z#i', $name) === 1
+                // An object can define each name itself.
+                : is_object($name) || (is_array($name) && $name !== []);
+            if ($isUsable) {
                 return;
             }
         }
 
         // The schema and its first node are the same array.
+        $issue = self::issue('json_ld_unknown_context', 'warning', 'The @context of the JSON-LD schema is not https://schema.org, so search engines may not read it. Check its spelling.', $field . '.@context');
         if (!in_array($issue, $issues, false)) {
             $issues[] = $issue;
         }
-    }
-
-    private static function mayBeSchemaOrgContext(mixed $context): bool
-    {
-        // A context can define each name itself. One that only names a vocabulary is like text.
-        if (is_array($context) && isset($context['@vocab']) && array_diff(array_keys($context), ['@vocab', '@language']) === []) {
-            $context = $context['@vocab'];
-        }
-
-        return is_string($context)
-            ? preg_match('#\A\s*https?://(?:www\.)?schema\.org(?:/.*)?\s*\z#i', $context) === 1
-            : is_object($context) || (is_array($context) && $context !== []);
     }
 
     /**
@@ -637,7 +646,7 @@ final class SeoMetaValidator
     private static function validateJsonLdNode(array &$issues, array $node, string $field, bool $isNested = false): void
     {
         if (isset($node['@context']) && !in_array($node['@context'], ['', []], true)) {
-            self::validateContextName($issues, $node['@context'], $field);
+            self::validateContextName($issues, $node['@context'], $field, true);
         }
 
         $hasValidType = array_key_exists('@type', $node) && self::isValidJsonLdType($node['@type']);

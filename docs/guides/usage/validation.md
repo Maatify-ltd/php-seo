@@ -32,7 +32,7 @@ The validator natively covers:
 * **Robots:** Conflicts between `index` and `noindex` or between `follow` and `nofollow`, where `none` means `noindex, nofollow` and `all` means `index, follow`, and directives that Google does not document, such as the typo `noidex`. It checks the tag of each crawler from `crawlerRobots` alone, where it also knows the AI rules of Bing. It reports a rule that [Yandex or Seznam](regional-search-engines.md) may not follow, and `index` or `follow` for `googlebot` that has [no effect](robots.md).
 * **OpenGraph Missing Fields:** Validates `og:title`, `og:description`, and `og:image` are provided when an OpenGraph context is requested, and that `og:url` and `og:image` are absolute HTTP or HTTPS URLs.
   The `openGraph` value can be an `OpenGraphBuilder`, and `twitter` a `TwitterCardBuilder`. Both also accept a `SocialMetaCollection`,
-  a `SocialMetaRenderOutput`, and a list of tags with `name` or `property` and `content`, as `toArray()` of the builders returns.
+  a `SocialMetaRenderOutput`, a `SocialPreviewBuilder`, and a list of tags with `name` or `property` and `content`, as `toArray()` of the builders returns.
 * **Twitter Missing Fields:** Validates `card`, `title`, and `description` are provided when a Twitter context is requested, and that the image is an absolute HTTP or HTTPS URL.
 * **JSON-LD context:** Reports a schema without `@context` as `json_ld_missing_context` / error, and one whose context is not
   Schema.org as `json_ld_unknown_context` / warning. Search engines cannot read the names in such a schema.

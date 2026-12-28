@@ -122,8 +122,7 @@ final class JsonLdSemanticValidator
     {
         foreach ($node as $property => $value) {
             $name = $property;
-            $container = is_array($value) ? self::containerKeyword($value) : null;
-            if ($container !== null) {
+            if (is_array($value) && ($container = self::containerKeyword($value)) !== null) {
                 $value = $value[$container];
                 $name .= '.' . $container;
             }
