@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
+use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 
 function linkPreviewsAssertSame(string $label, mixed $expected, mixed $actual): void
 {
@@ -53,6 +55,21 @@ foreach ([
     '<meta name="twitter:image" content="https://example.com/shirts/blue-x.jpg">',
 ] as $tag) {
     linkPreviewsAssertSame($tag, true, str_contains($html, $tag));
+}
+
+// Without these values the builder leaves out the tags, as the guide says.
+$html = (new FluentSeoBuilder())->title('Blue Shirt')->render();
+foreach (['og:description', 'og:url', 'og:image', 'twitter:image'] as $name) {
+    linkPreviewsAssertSame("no {$name}", false, str_contains($html, $name));
+}
+linkPreviewsAssertSame('the card without an image', true, str_contains($html, '<meta name="twitter:card" content="summary">'));
+
+// The product and article presets take the image from the data.
+foreach ([
+    EcommerceSeoPresetFactory::productDetail('Blue Shirt', 'A cotton shirt.', ['name' => 'Blue Shirt', 'image' => ['https://example.com/a.jpg', 'https://example.com/b.jpg']], ['canonicalUrl' => 'https://example.com/a']),
+    SeoPagePresetFactory::article('News', 'A story.', ['headline' => 'News', 'author' => 'Sara', 'publisher' => 'Example', 'datePublished' => '2026-12-28T08:00:00+00:00', 'image' => ['https://example.com/a.jpg', 'https://example.com/b.jpg']], ['canonicalUrl' => 'https://example.com/a']),
+] as $page) {
+    linkPreviewsAssertSame('the first image of the data', true, str_contains($page->html, '<meta name="twitter:image" content="https://example.com/a.jpg">'));
 }
 
 echo "Link previews example tests passed\n";

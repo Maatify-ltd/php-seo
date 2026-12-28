@@ -7,7 +7,8 @@ and Telegram. For Facebook, see [Share a link](facebook.md#share-a-link).
 
 ## Write the tags once
 
-The apps read the same Open Graph tags, and X also has its own. `FluentSeoBuilder` writes both from one set of values:
+WhatsApp and LinkedIn read Open Graph tags, and X also has its own tags. We found no official list for Telegram. `FluentSeoBuilder` writes both
+kinds from one set of values:
 
 ```php
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
@@ -46,7 +47,8 @@ echo (new FluentSeoBuilder())
 <meta name="twitter:image:alt" content="A folded blue shirt">
 ```
 
-The [page presets](page-presets.md#page-presets) write the same tags. Always pass an image, because the package does not choose one.
+The [page presets](page-presets.md#page-presets) write the same tags from their options. Always give the page an image. Only the product and
+article presets can take it from your data: they use the first `image` when you do not pass `imageUrl`.
 
 ## Choose the image
 
@@ -56,30 +58,32 @@ yourself.
 | App | Image |
 |---|---|
 | [WhatsApp](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews) | Smaller than 600 KB, at least 300 pixels wide, and at most four times as wide as it is high |
-| [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a521928) | At least 1200 x 627 pixels, and at most 5 MB. It recommends the shape 1.91:1. An image of 400 pixels or less in width is only a small picture |
+| [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a521928) | At least 1200 x 627 pixels, and at most 5 MB. It recommends the shape 1.91:1. An image 400 pixels wide or less is shown only as a small picture |
 | [X](https://developer.x.com/en/docs/x-for-websites/cards/overview/markup) | JPG, PNG, WebP, or GIF, smaller than 5 MB. No SVG |
 | Telegram | We found no official limits |
 
-An image of 2 MB can work on Facebook and LinkedIn, and not in WhatsApp.
+An image of 2 MB is within the limits of Facebook and LinkedIn, but too large for WhatsApp, which may then show a small preview or none.
 
 ## WhatsApp
 
-- The title, description, and URL must not be empty.
+- The title, description, and URL must not be empty. Call `description()` and `canonical()`, because without them the builder leaves out
+  `og:description` and `og:url`.
+- The image needs a full URL, such as `https://example.com/shirts/blue.jpg`, not `/shirts/blue.jpg`. The builder does not check this.
 - The `<head>` with the tags must be in the first 300 KB of the HTML. Write the tags before large styles and scripts.
-- Use a URL without session or tracking values. The builder writes your canonical URL.
+- Pass a canonical URL without session or tracking values. The builder writes it as you pass it.
 - It shows at most two lines of the title. About 80 characters are enough for the description.
 
 ## LinkedIn
 
-LinkedIn needs the title, description, image, and URL tags. It can keep an old image. Open the page in the
+LinkedIn needs the title, description, image, and URL tags, so call `description()` and `canonical()` here too. It can keep an old image. Open the page in the
 [Post Inspector](https://www.linkedin.com/post-inspector/) to [refresh it](https://www.linkedin.com/help/linkedin/answer/a6233775). Posts that
 already exist keep the old preview.
 
 ## X
 
-- `twitter:card` is `summary_large_image` when the page has an image. For a small square image, call `->twitterCard('summary')`.
-- The crawler is `Twitterbot`. If robots.txt blocks it from the page, X shows no card, and if it blocks the image, no image.
-- To show another title or image only on X, use `twitterTitle()` and `twitterImage()`.
+- By default, `twitter:card` is `summary_large_image` when the page has an image, and `summary` without one. For a small square image, call `->twitterCard('summary')`.
+- The crawler is `Twitterbot`. If robots.txt blocks it from the page, X shows no card, and if it blocks the image, X may show no image.
+- To show another title or image only on X, use `twitterTitle()` and `twitterImage()`. Describe that image with `twitterImageAlt()`.
 
 ## Telegram
 
@@ -98,4 +102,4 @@ Test the public URL of the page, because an app cannot open a page on your compu
 | Telegram | Send the link to yourself in Saved Messages |
 
 This page follows the documentation of WhatsApp and LinkedIn on December 28, 2026. The pages of X did not open for our check, so its rules come
-from what a search engine shows of them. Nothing here was tested in the four apps.
+from what a search engine shows of them. The advice to use @WebpageBot is a tip from 2019 on the official bug tracker of Telegram. Nothing here was tested in the four apps.
