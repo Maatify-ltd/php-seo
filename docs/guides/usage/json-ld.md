@@ -105,6 +105,17 @@ The library provides fluent builders for common schema types (e.g., `Article`, `
 
 `ArticleJsonLdBuilder` and `OrganizationJsonLdBuilder` cover several types, such as `NewsArticle` and `OnlineStore`. The constructor and `setType()` throw `SeoInvalidArgumentException` for any other type. To write another subtype, such as `NGO`, use `set('@type', 'NGO')`.
 
+A setter for another entity or an image accepts a builder, an array, or a list of them, and most accept text too. An array without an `@type` gets the usual one, such as `ImageObject` for an image. An array with a string key is one node, so use `array_values()` for a list with your own keys:
+
+```php
+$recipe
+    ->setImage(['url' => 'https://example.com/pie.jpg', 'width' => 1200])
+    ->setRecipeInstructions(['Mix the flour.', ['text' => 'Bake for 30 minutes.', 'url' => 'https://example.com/pie#bake']])
+    ->setReview(['author' => ['@type' => 'Person', 'name' => 'Mona'], 'reviewRating' => ['@type' => 'Rating', 'ratingValue' => 5]]);
+```
+
+A builder inside another builder loses its `@context`. To use a prefix of your own, set its context on the outer builder.
+
 The executed [`jsonld-builders.php`](../../../examples/jsonld-builders.php)
 example uses these Product-builder inputs and emits the following script:
 

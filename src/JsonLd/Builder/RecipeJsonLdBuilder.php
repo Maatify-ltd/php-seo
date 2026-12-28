@@ -27,10 +27,10 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
-        return $this->set('image', $image);
+        return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
     public function setAuthor(string|array|JsonLdBuilderInterface $author): static
@@ -53,10 +53,10 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('totalTime', $totalTime);
     }
-    /** @param string|array<int, string> $recipeYield */
-    public function setRecipeYield(string|array $recipeYield): static
+    /** @param string|int|float|array<int, string|int|float> $recipeYield the number of servings, or text such as `4 servings` */
+    public function setRecipeYield(string|int|float|array $recipeYield): static
     {
-        return $this->set('recipeYield', $this->requireTexts($recipeYield, 'recipeYield'));
+        return $this->set('recipeYield', is_int($recipeYield) || is_float($recipeYield) ? $recipeYield : $this->requireTexts($recipeYield, 'recipeYield'));
     }
     public function setRecipeCategory(string $recipeCategory): static
     {
@@ -75,7 +75,7 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->appendValue('recipeIngredient', $ingredient);
     }
-    /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $instructions */
+    /** @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $instructions a list, or one node */
     public function setRecipeInstructions(array $instructions): static
     {
         return $this->set('recipeInstructions', array_map($this->normalizeInstruction(...), $this->requireItems($instructions, 'recipeInstructions')));
@@ -94,6 +94,12 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review */
+    public function setReview(array|JsonLdBuilderInterface $review): static
+    {
+        return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
     }
 
     /** Separate the keywords with commas. */
@@ -117,6 +123,6 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
         if (is_string($instruction)) {
             return ['@type' => 'HowToStep', 'text' => $instruction];
         }
-        return $this->defaultTypedValue($instruction, 'HowToStep');
+        return $this->typeStep($instruction);
     }
 }

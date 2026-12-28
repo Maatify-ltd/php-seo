@@ -44,7 +44,7 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->addItem(['@type' => 'ListItem', 'url' => $url]);
     }
 
-    /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $items */
+    /** @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $items a list, or one node */
     public function setItems(array $items): static
     {
         $normalized = [];
@@ -73,7 +73,7 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
             return $listItem;
         }
 
-        if (is_array($item) && ($item['@type'] ?? null) === 'ListItem') {
+        if (is_array($item) && in_array('ListItem', (array) ($item['@type'] ?? []), true)) {
             $item['position'] = $position;
             if ($name !== null && !isset($item['name'])) {
                 $item['name'] = $name;

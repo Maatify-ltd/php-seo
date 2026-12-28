@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Builder\Concerns\HasPostalAddress;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds an Organization, LocalBusiness, Corporation, Store, or OnlineStore. */
 final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasPostalAddress;
     use HasTypedValueNormalization;
 
     private const TYPE_ORGANIZATION = 'Organization';
@@ -106,9 +108,10 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
-    public function setLogo(string $logo): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $logo the URL, or an `ImageObject` */
+    public function setLogo(string|array|JsonLdBuilderInterface $logo): static
     {
-        return $this->set('logo', $logo);
+        return $this->set('logo', $this->typeNodesAndKeepText($logo, 'ImageObject'));
     }
 
     public function setDescription(string $description): static
@@ -143,34 +146,6 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
     public function setAddress(array|JsonLdBuilderInterface $address): static
     {
         return $this->set('address', $this->normalizeTypedValues($address, 'PostalAddress'));
-    }
-
-    public function setPostalAddress(
-        ?string $streetAddress = null,
-        ?string $addressLocality = null,
-        ?string $addressRegion = null,
-        ?string $postalCode = null,
-        ?string $addressCountry = null,
-    ): static {
-        $address = ['@type' => 'PostalAddress'];
-
-        if ($streetAddress !== null) {
-            $address['streetAddress'] = $streetAddress;
-        }
-        if ($addressLocality !== null) {
-            $address['addressLocality'] = $addressLocality;
-        }
-        if ($addressRegion !== null) {
-            $address['addressRegion'] = $addressRegion;
-        }
-        if ($postalCode !== null) {
-            $address['postalCode'] = $postalCode;
-        }
-        if ($addressCountry !== null) {
-            $address['addressCountry'] = $addressCountry;
-        }
-
-        return $this->setAddress($address);
     }
 
     /** @param string|array<int, string> $alternateName */

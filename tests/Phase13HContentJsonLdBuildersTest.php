@@ -84,7 +84,7 @@ foreach ([
     'a list of answers' => [[['text' => 'a'], ['@type' => 'Answer', 'text' => 'b'], ['@id' => '#c'], 'd'], [['text' => 'a', '@type' => 'Answer'], ['@type' => 'Answer', 'text' => 'b'], ['@id' => '#c'], ['@type' => 'Answer', 'text' => 'd']]],
     'a filtered list of answers' => [[2 => ['text' => 'a']], [['text' => 'a', '@type' => 'Answer']]],
     'an empty answer' => [[], []],
-    'a text answer' => ['a', 'a'],
+    'a text answer' => ['a', ['@type' => 'Answer', 'text' => 'a']],
 ] as $label => [$answer, $expected]) {
     $question = ['@type' => 'Question', 'name' => 'q', 'acceptedAnswer' => $answer];
     $expected = ['@type' => 'Question', 'name' => 'q', 'acceptedAnswer' => $expected];
@@ -134,6 +134,7 @@ assertSameValue13H('howto schema full', [
     'estimatedCost' => [
         'currency' => 'USD',
         'value' => '0.00',
+        '@type' => 'MonetaryAmount',
     ],
     'supply' => [
         [

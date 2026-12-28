@@ -66,6 +66,10 @@ migration.
 | An unknown article or organization type became `Article` or `Organization` | It throws | Use a supported type, or `set('@type', ...)` |
 | The contact page and search page builders wrote `contactPoint`, `itemListElement`, and `query` | They write these values under `mainEntity` | Change code that reads the old keys |
 | `setItemReviewed('Mug')` of a review wrote a text | It writes a `Thing` with this name | Change code that reads the text |
+| A list with string keys, such as `['first' => 'Mix']` for `setRecipeInstructions()`, was read as a list | It is read as one node | Use `array_values()` |
+| `null`, a boolean, or an object such as `stdClass` in a list of nodes or images was written | It throws. Text, arrays, builders, `JsonSerializable` objects, and backed enums still work | Filter the list first |
+| `JsonLdScriptRenderer` wrote nothing for a value that is no schema, such as an `stdClass` object, text, or `false` | It throws | Pass a builder, a schema DTO, or an array, and `null` for a schema that a page does not have |
+| `setPostalAddress()` wrote blank parts, and an address with only a type when it had no part | It leaves out blank parts, and removes the address when it has no part | Nothing, unless a test compares the output |
 | `BreadcrumbItemDTO::$url` was always a string | It can be `null` for the last item | Handle `null` |
 
 ## Redirects and SEO overrides

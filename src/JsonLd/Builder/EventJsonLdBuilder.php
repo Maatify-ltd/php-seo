@@ -67,11 +67,23 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('location', $this->normalizeTypedValues($location, 'Place'));
     }
-    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
-        return $this->set('image', $image);
+        return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
+    {
+        return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review */
+    public function setReview(array|JsonLdBuilderInterface $review): static
+    {
+        return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
+    }
+
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $organizer */
     public function setOrganizer(string|array|JsonLdBuilderInterface $organizer): static
     {

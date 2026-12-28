@@ -27,10 +27,10 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('url', $url);
     }
-    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
-        return $this->set('image', $image);
+        return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
     public function setDescription(string $description): static
     {
@@ -58,7 +58,7 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('genre', $this->requireTexts($genre, 'genre'));
     }
-    /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $tracks */
+    /** @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $tracks a list, or one node */
     public function setTracks(array $tracks): static
     {
         /** @var list<array<string, mixed>|JsonLdBuilderInterface> $normalizedTracks */

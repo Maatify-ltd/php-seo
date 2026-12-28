@@ -87,16 +87,19 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
-    /** @param string|array<int, string>|JsonLdBuilderInterface $image */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
-        return $this->set('image', $image);
+        return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
 
     /** @param array<int, string> $images */
     public function setImages(array $images): static
     {
-        return $this->setImage($this->requireTexts($images, 'image'));
+        /** @var list<string> $list An array with a string key is one image, as in setImage(). */
+        $list = $this->reindexList($this->requireTexts($images, 'image'));
+
+        return $this->setImage($list);
     }
 
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */

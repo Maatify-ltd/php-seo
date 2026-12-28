@@ -434,7 +434,7 @@ final class SeoMetaValidator
             return;
         }
 
-        // JsonLdScriptRenderer reads an array with gaps in its integer keys as a list, but writes the content of one schema as it is.
+        // JsonLdScriptRenderer reads an array with gaps in its integer keys as a list, also inside a schema.
         $isSchemaList = is_array($jsonLd) && array_is_list(ListKeys::reindex($jsonLd));
 
         try {
@@ -655,7 +655,7 @@ final class SeoMetaValidator
         }
 
         $read = [];
-        $schema = self::jsonLdArray($schema, $read);
+        $schema = self::jsonLdArray(ListKeys::reindexAll($schema), $read);
 
         // The objects are arrays now, so a second count includes their levels.
         return $schema === null || ($read !== [] && JsonDepth::isTooDeep($schema)) ? null : $schema;

@@ -53,7 +53,7 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<string, mixed>|JsonLdBuilderInterface $license */
     public function setLicense(string|array|JsonLdBuilderInterface $license): static
     {
-        return $this->set('license', $license);
+        return $this->set('license', $this->typeNodesAndKeepText($license, 'CreativeWork'));
     }
     /** @param string|array<int, string> $keywords */
     public function setKeywords(string|array $keywords): static

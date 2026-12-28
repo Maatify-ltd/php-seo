@@ -28,10 +28,10 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
-        return $this->set('image', $image);
+        return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
     public function setTotalTime(string $totalTime): static
     {
@@ -40,7 +40,7 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<string, mixed>|JsonLdBuilderInterface $estimatedCost */
     public function setEstimatedCost(string|array|JsonLdBuilderInterface $estimatedCost): static
     {
-        return $this->set('estimatedCost', $estimatedCost);
+        return $this->set('estimatedCost', $this->typeNodesAndKeepText($estimatedCost, 'MonetaryAmount'));
     }
     /** @param string|array<string, mixed>|JsonLdBuilderInterface $supply */
     public function addSupply(string|array|JsonLdBuilderInterface $supply): static
@@ -53,7 +53,7 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->appendTypedValue('tool', $tool, 'HowToTool');
     }
 
-    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface|null $image */
+    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface|null $image */
     public function addStep(string $name, ?string $text = null, ?string $url = null, string|array|JsonLdBuilderInterface|null $image = null): static
     {
         $step = ['@type' => 'HowToStep', 'name' => $name];
@@ -64,13 +64,13 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
             $step['url'] = $url;
         }
         if ($image !== null) {
-            $step['image'] = is_array($image) ? $this->reindexList($image) : $image;
+            $step['image'] = $this->typeNodesAndKeepText($image, 'ImageObject');
         }
 
         return $this->appendNormalized('step', $step, $this->normalizeStep(...));
     }
 
-    /** @param array<int, array<string, mixed>|JsonLdBuilderInterface> $steps */
+    /** @param array<string, mixed>|array<int, array<string, mixed>|JsonLdBuilderInterface> $steps a list, or one node */
     public function setSteps(array $steps): static
     {
         $normalizedSteps = [];
@@ -99,6 +99,6 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         /** @var array<string, mixed> $step */
-        return $this->defaultTypedValue($step, 'HowToStep');
+        return $this->typeStep($step);
     }
 }
