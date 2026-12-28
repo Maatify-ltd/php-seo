@@ -1,6 +1,6 @@
 # Repository Decision Index
 
-This is the canonical current-state index for durable engineering decisions in `Maatify/php-seo`.
+This is the canonical current-state index for durable engineering decisions in `Maatify-ltd/php-seo`.
 
 | Decision ID | Title | Status | Scope / Concern | Decision Record | Canonical Contract / Current Owner | Supersedes | Superseded By |
 |---|---|---|---|---|---|---|---|

@@ -6,7 +6,7 @@ The Composer package identity is `maatify/php-seo`. This standalone, framework-a
 
 Code, tests, examples, and documentation improvements are welcome. Before changing a public API, package boundary, dependency contract, or architecture, raise the design question with the maintainers so the intended compatibility impact is clear. A GitHub Issue is not required for every contribution.
 
-The [new issue page](https://github.com/Maatify/php-seo/issues/new/choose) has a form for a bug, a feature request, and a question. A new pull request opens with a short template; remove the parts that do not apply.
+The [new issue page](https://github.com/Maatify-ltd/php-seo/issues/new/choose) has a form for a bug, a feature request, and a question. A new pull request opens with a short template; remove the parts that do not apply.
 
 Keep changes focused, update relevant documentation and tests, and describe the behavior and verification in the pull request. Do not include unrelated generated files or a `composer.lock` file.
 
@@ -15,7 +15,7 @@ Keep changes focused, update relevant documentation and tests, and describe the 
 The repository does not track `composer.lock`; resolve the current compatible development dependencies from the repository root:
 
 ```bash
-git clone https://github.com/Maatify/php-seo.git
+git clone https://github.com/Maatify-ltd/php-seo.git
 cd php-seo
 composer validate --strict
 composer update --no-interaction --prefer-dist --no-progress
@@ -62,7 +62,7 @@ bash scripts/ci/mysql-persistence-integration.sh
 bash scripts/ci/consumer-verification.sh
 ```
 
-Both scripts fail when the required local database configuration or service is unavailable. The Integration script repeats its test and checks cleanup; the Consumer Verification Harness installs the package through Composer from a separate consumer root and uses the package's production autoload. SQLite, mocks, and fakes are not substitutes for these real persistence gates. See [docs/CI.md](https://github.com/Maatify/php-seo/blob/main/docs/CI.md) for database setup, matrix details, and complete local/CI parity requirements.
+Both scripts fail when the required local database configuration or service is unavailable. The Integration script repeats its test and checks cleanup; the Consumer Verification Harness installs the package through Composer from a separate consumer root and uses the package's production autoload. SQLite, mocks, and fakes are not substitutes for these real persistence gates. See [docs/CI.md](https://github.com/Maatify-ltd/php-seo/blob/main/docs/CI.md) for database setup, matrix details, and complete local/CI parity requirements.
 
 ## Pull Requests and Public Contracts
 
