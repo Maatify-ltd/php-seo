@@ -289,7 +289,7 @@ The runtime contains supporting types that are not presented here as consumer co
 - The default title is trimmed. A null or blank trimmed default description becomes null; otherwise the trimmed value is used.
 - Active title and description overrides are applied independently. Null or blank trimmed override values do not clear defaults; non-blank values replace only their corresponding default.
 - A missing active override represented by SeoNotFoundException leaves defaults in place. Other override lookup failures propagate.
-- Canonical precedence is: non-blank explicit command canonical, then the value returned by optional HostUrlGeneratorInterface, then null. An explicit usable canonical short-circuits the Host URL generator. The Host-generated value is returned as supplied; this service does not trim or validate it.
+- Canonical precedence is: non-blank explicit command canonical, then the value returned by optional HostUrlGeneratorInterface, then null. An explicit usable canonical short-circuits the Host URL generator. Both URLs are trimmed, and a blank Host-generated one becomes null. A URL that is not an absolute HTTP or HTTPS URL throws `SeoInvalidArgumentException`, without a fallback.
 - The service trims robots only; it does not apply additional robots normalization.
 - It mirrors final title/description into the current Open Graph and Twitter title/description fields and the final canonical into Open Graph URL and canonical URL. Open Graph type/image and Twitter card/image come from the optional `social` argument, a `SocialDefaultsDTO`, and are null without it.
 

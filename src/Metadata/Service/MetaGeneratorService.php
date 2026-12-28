@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Maatify\Seo\Metadata\Service;
 
 use Maatify\Seo\Common\Service\BlankText;
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Contract\HostUrlGeneratorInterface;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
@@ -24,6 +26,8 @@ final readonly class MetaGeneratorService
      *
      * Missing SEO overrides are expected for most entities, so the query service's
      * not-found exception is treated as "no override" and the defaults are used.
+     *
+     * @throws SeoInvalidArgumentException When the canonical URL of the command or of the URL generator is not a valid absolute HTTP or HTTPS URL.
      */
     public function generate(GenerateMetaTagsCommand $command): MetaTagsDTO
     {
@@ -82,7 +86,7 @@ final readonly class MetaGeneratorService
 
     private function resolveCanonicalUrl(GenerateMetaTagsCommand $command): ?string
     {
-        $canonicalUrl = BlankText::trimUrl($command->canonicalUrl ?? '');
+        $canonicalUrl = HttpUrlValidator::requireValidOrBlank($command->canonicalUrl, 'canonicalUrl') ?? '';
         if ($canonicalUrl !== '') {
             return $canonicalUrl;
         }
@@ -91,12 +95,15 @@ final readonly class MetaGeneratorService
             return null;
         }
 
-        return $this->urlGenerator->generateEntityUrl(
+        $generatedUrl = $this->urlGenerator->generateEntityUrl(
             $command->entityType,
             $command->entityId,
             $command->languageId,
             $command->slug,
         );
+        $generatedUrl = HttpUrlValidator::requireValidOrBlank($generatedUrl, 'generateEntityUrl');
+
+        return $generatedUrl === '' ? null : $generatedUrl;
     }
 
     private function normalizeNullableString(?string $value): ?string

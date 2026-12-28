@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\Exception\SeoErrorCode;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
@@ -303,12 +305,40 @@ phase24RunCase('16 no explicit canonical or host generator produces null', stati
     phase24AssertSame('canonical without host generator', null, $meta->canonicalUrl);
 });
 
-phase24RunCase('17 host-generated URL is returned unchanged with surrounding spaces', static function (): void {
-    $hostUrl = " \thttps://host.test/generated\n ";
-    $host = new Phase24FakeHostUrlGenerator($hostUrl);
+phase24RunCase('17 host-generated URL is trimmed', static function (): void {
+    $host = new Phase24FakeHostUrlGenerator(" \thttps://host.test/generated\n ");
     $meta = phase24Service(new Phase24FakeSeoOverrideRepository(), $host)->generate(phase24Command());
 
-    phase24AssertSame('host URL remains unchanged', $hostUrl, $meta->canonicalUrl);
+    phase24AssertSame('host URL trim', 'https://host.test/generated', $meta->canonicalUrl);
+    phase24AssertSame('host URL copy', 'https://host.test/generated', $meta->openGraphUrl);
+});
+
+phase24RunCase('17a blank host-generated URL produces null', static function (): void {
+    $meta = phase24Service(new Phase24FakeSeoOverrideRepository(), new Phase24FakeHostUrlGenerator(" \n "))->generate(phase24Command());
+
+    phase24AssertSame('blank host URL', [null, null], [$meta->canonicalUrl, $meta->openGraphUrl]);
+});
+
+phase24RunCase('17b canonical URL that is not absolute HTTP or HTTPS is refused', static function (): void {
+    foreach (['/products/super', 'products/super', '//host.test/a', 'ftp://host.test/a', 'https://host.test/a b'] as $url) {
+        $host = new Phase24FakeHostUrlGenerator('https://host.test/generated');
+        $explicit = phase24CaptureException(
+            "explicit {$url}",
+            static fn() => phase24Service(new Phase24FakeSeoOverrideRepository(), $host)->generate(phase24Command(canonicalUrl: $url)),
+        );
+        $generated = phase24CaptureException(
+            "generated {$url}",
+            static fn() => phase24Service(new Phase24FakeSeoOverrideRepository(), new Phase24FakeHostUrlGenerator($url))->generate(phase24Command()),
+        );
+        phase24AssertSame('no fallback for a wrong explicit URL', 0, count($host->calls));
+        foreach (['canonicalUrl' => $explicit, 'generateEntityUrl' => $generated] as $field => $exception) {
+            phase24AssertSame(
+                "{$field} {$url}",
+                [SeoInvalidArgumentException::class, SeoErrorCode::INVALID_URL, true],
+                [get_class($exception), $exception->getCode(), str_starts_with($exception->getMessage(), "Field [{$field}]: URL [{$url}] is invalid")],
+            );
+        }
+    }
 });
 
 phase24RunCase('18 final title propagates to base, Open Graph, and Twitter title fields', static function (): void {
@@ -411,5 +441,5 @@ phase24RunCase('22 MetaTagsDTO constructor order and serialized keys remain publ
     ], array_keys($meta->jsonSerialize()));
 });
 
-phase24AssertSame('exact contract case count', 22, Phase24ContractCaseCounter::$count);
+phase24AssertSame('exact contract case count', 24, Phase24ContractCaseCounter::$count);
 fwrite(STDOUT, "Phase 24 MetaGeneratorService contract tests passed (22 cases).\n");

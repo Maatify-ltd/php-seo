@@ -263,6 +263,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `openGraphImage()`, `openGraphUrl()`, and `twitterImage()` of `FluentSeoBuilder`, `OpenGraphBuilder::setUrl()`, `TwitterCardBuilder::setPlayer()`, and the URLs of `SocialImage`, `SocialVideo`, and `SocialAudio` now throw `SeoInvalidArgumentException` for a URL that is not an absolute HTTP or HTTPS URL. They also remove spaces around it.
 - **Changed (breaking):** `SeoMetaValidator` reports `og_image_svg`, `twitter_image_svg`, `og_image_too_small`, and `invalid_twitter_card` as warnings, which lower the score.
 - **Added:** `Rfc9309RobotsValidator` reports `robots_rfc9309_group_without_wildcard_rules` / info when a crawler with its own group does not block paths that the `*` group blocks.
+- **Changed (breaking):** `MetaGeneratorService::generate()` throws `SeoInvalidArgumentException` when the canonical URL of the command or of `HostUrlGeneratorInterface` is not an absolute HTTP or HTTPS URL. A blank URL from the generator gives `null`.
 
 ## [1.0.0-rc.2] - 2026-09-14
 - **Summary:** Corrected Release Candidate for the `maatify/php-seo` package identity, with the current SEO ownership boundary, expanded validation capabilities, hardened CI, real MySQL persistence verification, consumer verification, and synchronized release-facing documentation.

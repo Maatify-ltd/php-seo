@@ -27,12 +27,14 @@ Active overrides are applied independently for each field:
 The canonical value is selected in this order:
 
 1. A non-blank explicit `GenerateMetaTagsCommand::$canonicalUrl`.
-2. The value returned by `HostUrlGeneratorInterface::generateEntityUrl(...)`, when a host URL generator is supplied.
-3. `null`, when neither a usable explicit canonical nor a host URL generator is available.
+2. The non-blank value returned by `HostUrlGeneratorInterface::generateEntityUrl(...)`, when a host URL generator is supplied.
+3. `null`, when neither gives a value.
 
 The explicit canonical loses spaces at its ends, also Unicode spaces, a zero width space, a word joiner, and a byte order mark. A blank trimmed value is absent; a non-blank value is returned trimmed. When a non-blank explicit canonical exists, the host URL generator is not called.
 
-The host owns the URL returned by `generateEntityUrl(...)`. `MetaGeneratorService` returns that value as supplied, without trimming, URL validation, or provider validation. This contract introduces no canonical validity policy.
+The host owns the URL returned by `generateEntityUrl(...)`. It loses the same characters at its ends, and a blank value gives `null`.
+
+The selected canonical must be a valid absolute HTTP or HTTPS URL, as in `FluentSeoBuilder::canonical()`, because it is also the `og:url`. For any other non-blank value, `generate()` throws `SeoInvalidArgumentException` with `SeoErrorCode::INVALID_URL`. The message names `canonicalUrl` or `generateEntityUrl`. An invalid explicit canonical does not fall back to the host URL.
 
 Internal execution order is not part of the public contract, except for the observable short-circuit that prevents a host URL generator call when a non-blank explicit canonical is present.
 
@@ -101,11 +103,11 @@ The serialized keys of `MetaTagsDTO` are:
 
 This contract does not add:
 
-- URL validation or canonical provider rules.
+- Canonical provider rules, such as those of Google.
 - Open Graph provider validation or Twitter/X provider validation.
 - Scoring or companion diagnostics.
 - Network or DNS behavior.
 - Repository behavior.
 - Override fields for the social values.
 - Identifier or slug normalization.
-- New exceptions.
+- New exception classes.
