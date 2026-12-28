@@ -299,7 +299,8 @@ final class SeoPagePresetFactory
     ): SeoPagePresetOutputDTO {
         $schemas = array_merge($baseSchemas, self::breadcrumbSchemas($options), self::extraSchemas($options));
         $social = new SocialMetaCollection();
-        foreach (self::social($title, $description, $canonical, $options, $defaultOgType, $article, $product)->toCollection()->all() as $tag) {
+        [$preview, $moreOpenGraph] = self::social($title, $description, $canonical, $options, $defaultOgType, $article, $product);
+        foreach ([...$preview->openGraph()->toCollection()->all(), ...$moreOpenGraph->toCollection()->all(), ...$preview->twitter()->toCollection()->all()] as $tag) {
             // The other head tags also leave out blank values.
             if (!BlankText::isBlank($tag->getContent())) {
                 $social->add($tag);
@@ -328,6 +329,7 @@ final class SeoPagePresetFactory
             ->openGraphType($openGraphType)
             ->openGraphImage($imageUrl, DomainSeoPresetFactoryHelper::imageSize($options, 'imageWidth'), DomainSeoPresetFactoryHelper::imageSize($options, 'imageHeight'))
             ->openGraphImageAlt($imageAlt)
+            ->openGraphTags($moreOpenGraph)
             ->twitterTitle($title)
             ->twitterDescription($description)
             ->twitterCard($twitterCard)
@@ -435,9 +437,11 @@ final class SeoPagePresetFactory
      * @param array<string, mixed> $options
      * @param array<string, mixed> $article
      * @param array<string, mixed> $product
+     * @return array{SocialPreviewBuilder, OpenGraphBuilder} the usual tags, and the Open Graph tags that MetaTagsDTO has no field for
      */
-    private static function social(string $title, ?string $description, ?string $canonical, array $options, string $type, array $article, array $product): SocialPreviewBuilder
+    private static function social(string $title, ?string $description, ?string $canonical, array $options, string $type, array $article, array $product): array
     {
+        $more = new OpenGraphBuilder();
         $social = (new SocialPreviewBuilder())
             ->setTitle($title)
             ->setTwitterCard(self::twitterCard($options));
@@ -467,7 +471,7 @@ final class SeoPagePresetFactory
             // A list of article images holds other crops of one picture, but the images of a product differ.
             foreach (isset($product['image']) ? array_unique((array) self::normalizeImageValue($product['image'], 'product.image')) : [] as $productImage) {
                 if ($productImage !== $imageUrl) {
-                    $social->openGraph()->addImage($productImage);
+                    $more->addImage($productImage);
                 }
             }
         }
@@ -493,15 +497,16 @@ final class SeoPagePresetFactory
         }
 
         if (isset($options['alternateLocales'])) {
-            $social->openGraph()->setAlternateLocales(self::normalizeStringList($options['alternateLocales'], 'alternateLocales'));
+            $locales = self::normalizeStringList($options['alternateLocales'], 'alternateLocales');
+            $more->setAlternateLocales(array_values(array_diff(array_unique($locales), [self::stringOption($options, 'locale') ?? ''])));
         }
 
         $openGraphType = self::stringOption($options, 'openGraphType') ?? $type;
-        $openGraph = $social->openGraph()->setType($openGraphType);
+        $social->openGraph()->setType($openGraphType);
 
         if ($openGraphType === 'article') {
             // The author is left out: Open Graph expects a profile URL, and the preset takes a name.
-            foreach (['datePublished' => $openGraph->setArticlePublishedTime(...), 'dateModified' => $openGraph->setArticleModifiedTime(...), 'section' => $openGraph->setArticleSection(...)] as $key => $setter) {
+            foreach (['datePublished' => $more->setArticlePublishedTime(...), 'dateModified' => $more->setArticleModifiedTime(...), 'section' => $more->setArticleSection(...)] as $key => $setter) {
                 if (array_key_exists($key, $article)) {
                     $setter(self::expectString($article[$key], 'article.' . $key));
                 }
@@ -509,15 +514,15 @@ final class SeoPagePresetFactory
         }
 
         if ($openGraphType === 'product' || $openGraphType === 'og:product') {
-            self::addProductTags($openGraph, $product);
+            self::addProductTags($more, $product);
         }
 
         $facebookAppId = self::stringOption($options, 'facebookAppId');
         if ($facebookAppId !== null) {
-            $openGraph->setFacebookAppId($facebookAppId);
+            $more->setFacebookAppId($facebookAppId);
         }
 
-        return $social;
+        return [$social, $more];
     }
 
     /** @param array<string, mixed> $product */

@@ -8,6 +8,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Metadata\DTO\SocialDefaultsDTO;
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;
+use Maatify\Seo\Social\ValueObject\SocialImage;
 
 /* FluentSeoBuilder writes the image size, and the Open Graph tags that have no method of their own. */
 
@@ -55,7 +56,24 @@ openGraphTagsAssertSame(
     $page()->openGraphTags((new OpenGraphBuilder())->setProductBrand('A'))->openGraphTags((new OpenGraphBuilder())->setFacebookAppId('2'))->renderDto()->openGraphHtml,
 );
 
-foreach (['og:title' => (new OpenGraphBuilder())->setTitle('A'), 'og:type' => (new OpenGraphBuilder())->setType('article'), 'og:url' => (new OpenGraphBuilder())->setUrl($image)] as $name => $tags) {
+$sameImage = (new OpenGraphBuilder())->addImage((new SocialImage($image))->setWidth(5)->setAlt('same'))->addImage((new SocialImage('https://example.com/b.jpg'))->setWidth(7));
+$expected = '<meta property="og:image" content="https://example.com/a.jpg">
+<meta property="og:image" content="https://example.com/b.jpg">
+<meta property="og:image:width" content="7">';
+openGraphTagsAssertSame('the main image is written once', $expected, $page()->openGraphImage($image)->openGraphTags($sameImage)->renderDto()->openGraphHtml);
+openGraphTagsAssertSame('the main image is written once, in the other order', $expected, $page()->openGraphTags($sameImage)->openGraphImage($image)->renderDto()->openGraphHtml);
+openGraphTagsAssertSame('a blank tag is left out', [], $page()->openGraphTags((new OpenGraphBuilder())->setFacebookAppId(' '))->buildMetaTags()->openGraphTags);
+openGraphTagsAssertRefused('blank image', '[og:image] is empty', static fn() => $page()->openGraphImage($image)->openGraphTags((new OpenGraphBuilder())->addImage((new SocialImage(' '))->setWidth(5))));
+
+$tagsWithMethod = [
+    'og:title' => (new OpenGraphBuilder())->setTitle('A'),
+    'og:description' => (new OpenGraphBuilder())->setDescription('A'),
+    'og:type' => (new OpenGraphBuilder())->setType('article'),
+    'og:url' => (new OpenGraphBuilder())->setUrl($image),
+    'og:site_name' => (new OpenGraphBuilder())->setSiteName('A'),
+    'og:locale' => (new OpenGraphBuilder())->setLocale('ar_EG'),
+];
+foreach ($tagsWithMethod as $name => $tags) {
     openGraphTagsAssertRefused("{$name} has a method", "[{$name}]", static fn() => $page()->openGraphTags($tags));
 }
 openGraphTagsAssertRefused('width of zero', 'width', static fn() => $page()->openGraphImage($image, 0, 630));

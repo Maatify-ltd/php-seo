@@ -234,9 +234,10 @@ final class FluentSeoBuilder
 
     /**
      * Adds the Open Graph tags that have no method here, such as the product, article, and video tags, `fb:app_id`, and more images.
-     * They follow the tags of this builder. The tags are read here, and a second call replaces them.
+     * The first image belongs in openGraphImage(), because the Twitter tags and the validators read only that one.
+     * An image with the same URL is left out here. The tags are read here, and a second call replaces them.
      *
-     * @throws SeoInvalidArgumentException for a tag that has a method here, because the page would have it twice
+     * @throws SeoInvalidArgumentException for a text tag that has a method here, because the page would have it twice, or for a blank URL
      */
     public function openGraphTags(OpenGraphBuilder $tags): self
     {
@@ -244,6 +245,13 @@ final class FluentSeoBuilder
         foreach ($tags->toArray() as $tag) {
             if (in_array($tag['name'], ['og:title', 'og:description', 'og:type', 'og:url', 'og:site_name', 'og:locale'], true)) {
                 throw SeoInvalidArgumentException::invalidValue('openGraphTags', "Set [{$tag['name']}] with the method of FluentSeoBuilder, not here.");
+            }
+            if (BlankText::isBlank($tag['content'])) {
+                // Its size and text would describe the image before it.
+                if (in_array($tag['name'], ['og:image', 'og:video', 'og:audio'], true)) {
+                    throw SeoInvalidArgumentException::invalidValue('openGraphTags', "The URL of [{$tag['name']}] is empty.");
+                }
+                continue;
             }
             $list[] = ['name' => $tag['name'], 'content' => $tag['content']];
         }
@@ -415,7 +423,7 @@ final class FluentSeoBuilder
             siteVerifications: $this->siteVerifications,
             openGraphImageWidth: $hasOpenGraphImage ? $this->openGraphImageWidth : null,
             openGraphImageHeight: $hasOpenGraphImage ? $this->openGraphImageHeight : null,
-            openGraphTags: $this->openGraphTags,
+            openGraphTags: $this->openGraphTagsWithoutMainImage(),
         );
     }
 
@@ -447,6 +455,22 @@ final class FluentSeoBuilder
         }
 
         return null;
+    }
+
+    /** @return list<array{name: string, content: string}> */
+    private function openGraphTagsWithoutMainImage(): array
+    {
+        $tags = [];
+        $isMainImage = false;
+        foreach ($this->openGraphTags as $tag) {
+            // The size and text of an image follow its URL.
+            $isMainImage = $tag['name'] === 'og:image' ? $tag['content'] === $this->openGraphImage : $isMainImage && str_starts_with($tag['name'], 'og:image:');
+            if (!$isMainImage) {
+                $tags[] = $tag;
+            }
+        }
+
+        return $tags;
     }
 
     private function requiredTitle(): string

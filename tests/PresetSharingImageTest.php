@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Metadata\Mapper\OpenGraphHtmlRenderer;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Page\Factory\ContentSeoPresetFactory;
 use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
@@ -71,12 +72,13 @@ foreach ([
 }
 
 $images = static fn(SeoPagePresetOutputDTO $page): array => array_values(array_map(static fn(array $tag): string => $tag['content'], array_filter($page->socialTags, static fn(array $tag): bool => $tag['name'] === 'og:image')));
-$sized = SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'image' => [$a, $b, $a]], ['imageAlt' => 'A mug', 'imageWidth' => 1200, 'imageHeight' => 630, 'locale' => 'ar_EG', 'alternateLocales' => ['en_US', 'fr_FR']]);
+$sized = SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'image' => [$a, $b, $b, $a]], ['imageAlt' => 'A mug', 'imageWidth' => 1200, 'imageHeight' => 630, 'locale' => 'ar_EG', 'alternateLocales' => ['en_US', 'ar_EG', 'fr_FR', 'en_US']]);
 foreach ([
     'every image of a product, once' => [[$a, $b], $images($sized)],
     'the option image comes first' => [[$b, $a], $images(SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'image' => [$a, $b]], ['imageUrl' => $b]))],
     'an article shares one image' => [[$a], $images(ContentSeoPresetFactory::blogPost('News', null, $article + ['image' => [$a, $b]]))],
-    'the size belongs to the first image' => [true, str_contains($sized->html, '<meta property="og:image" content="' . $a . '">' . "\n" . '<meta property="og:image:width" content="1200">' . "\n" . '<meta property="og:image:height" content="630">' . "\n" . '<meta property="og:image:alt" content="A mug">' . "\n" . '<meta property="og:image" content="' . $b . '">')],
+    'the size belongs to the first image' => [true, str_contains($sized->html, '<meta property="og:image" content="' . $a . '">' . "\n" . '<meta property="og:image:width" content="1200">' . "\n" . '<meta property="og:image:height" content="630">' . "\n" . '<meta property="og:image:alt" content="A mug">')],
+    'the meta tags give the same Open Graph tags' => [implode("\n", array_filter(explode("\n", $sized->socialHtml), static fn(string $tag): bool => !str_contains($tag, 'twitter:'))), (new OpenGraphHtmlRenderer())->render($sized->metaTags)],
     'the size in the meta tags' => [[1200, 630], [$sized->metaTags->openGraphImageWidth, $sized->metaTags->openGraphImageHeight]],
     'a size without an image' => [SeoPagePresetFactory::generic('Page')->html, SeoPagePresetFactory::generic('Page', null, ['imageWidth' => 1200])->html],
     'the other locales' => [['en_US', 'fr_FR'], array_column(array_filter($sized->socialTags, static fn(array $tag): bool => $tag['name'] === 'og:locale:alternate'), 'content')],

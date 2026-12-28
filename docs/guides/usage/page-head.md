@@ -133,6 +133,7 @@ echo (new FluentSeoBuilder())
 ```
 
 A title, description, type, URL, site name, or locale in that builder throws, because it has a method here.
+Set the first image with `openGraphImage()`, because the Twitter tags and the validators read only that one.
 [Social Metadata](social-metadata.md) lists what `OpenGraphBuilder` can write.
 
 `schema()` and `schemas()` accept a JSON-LD builder, a `JsonLdSchemaDTO`, or an array.
