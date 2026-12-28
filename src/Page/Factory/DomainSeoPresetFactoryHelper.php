@@ -6,6 +6,7 @@ namespace Maatify\Seo\Page\Factory;
 
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\ImageSize;
 use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
@@ -22,6 +23,7 @@ final class DomainSeoPresetFactoryHelper
     private const OPTIONS = [
         'canonicalUrl', 'canonicalBaseUrl', 'canonicalPath', 'queryParams', 'allowedQueryParams', 'robots', 'imageUrl', 'imageAlt', 'siteName',
         'locale', 'openGraphType', 'twitterCard', 'twitterSite', 'twitterCreator', 'breadcrumbs', 'extraSchemas', 'hreflang', 'facebookAppId',
+        'imageWidth', 'imageHeight', 'alternateLocales',
     ];
 
     /** @param array<string, mixed> $options */
@@ -58,6 +60,22 @@ final class DomainSeoPresetFactoryHelper
     public static function expectOption(mixed $value, string $field): string
     {
         return is_string($value) && $value !== '' ? $value : self::expectString($value, $field);
+    }
+
+    /**
+     * Reads the width or height of the sharing image.
+     *
+     * @param array<string, mixed> $options
+     */
+    public static function imageSize(array $options, string $field): ?int
+    {
+        $pixels = $options[$field] ?? null;
+        if ($pixels !== null && !is_int($pixels)) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'Expected an integer, ' . get_debug_type($pixels) . ' given.');
+        }
+        ImageSize::requirePositive($pixels, $field);
+
+        return $pixels;
     }
 
     /**

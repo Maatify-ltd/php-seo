@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Page\Factory\ContentSeoPresetFactory;
 use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
@@ -18,7 +19,8 @@ use Maatify\Seo\Validation\Service\OpenGraphProtocolValidator;
 /** @param array{?string, string} $expected the image and the card */
 function presetSharingImageAssert(string $label, array $expected, SeoPagePresetOutputDTO $page): void
 {
-    $tags = array_column($page->socialTags, 'content', 'name');
+    // The first tag of each name: a product also writes its other images.
+    $tags = array_column(array_reverse($page->socialTags), 'content', 'name');
     $actual = [
         'social tags' => [$tags['og:image'] ?? null, $tags['twitter:card'] ?? null],
         'twitter image' => [$tags['twitter:image'] ?? null, $tags['twitter:card'] ?? null],
@@ -66,6 +68,35 @@ foreach ([
         fwrite(STDERR, "Assertion failed: {$label}\nExpected: " . json_encode($expected) . "\nActual: " . json_encode($actual) . "\n");
         exit(1);
     }
+}
+
+$images = static fn(SeoPagePresetOutputDTO $page): array => array_values(array_map(static fn(array $tag): string => $tag['content'], array_filter($page->socialTags, static fn(array $tag): bool => $tag['name'] === 'og:image')));
+$sized = SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'image' => [$a, $b, $a]], ['imageAlt' => 'A mug', 'imageWidth' => 1200, 'imageHeight' => 630, 'locale' => 'ar_EG', 'alternateLocales' => ['en_US', 'fr_FR']]);
+foreach ([
+    'every image of a product, once' => [[$a, $b], $images($sized)],
+    'the option image comes first' => [[$b, $a], $images(SeoPagePresetFactory::product('Mug', null, ['name' => 'Mug', 'image' => [$a, $b]], ['imageUrl' => $b]))],
+    'an article shares one image' => [[$a], $images(ContentSeoPresetFactory::blogPost('News', null, $article + ['image' => [$a, $b]]))],
+    'the size belongs to the first image' => [true, str_contains($sized->html, '<meta property="og:image" content="' . $a . '">' . "\n" . '<meta property="og:image:width" content="1200">' . "\n" . '<meta property="og:image:height" content="630">' . "\n" . '<meta property="og:image:alt" content="A mug">' . "\n" . '<meta property="og:image" content="' . $b . '">')],
+    'the size in the meta tags' => [[1200, 630], [$sized->metaTags->openGraphImageWidth, $sized->metaTags->openGraphImageHeight]],
+    'a size without an image' => [SeoPagePresetFactory::generic('Page')->html, SeoPagePresetFactory::generic('Page', null, ['imageWidth' => 1200])->html],
+    'the other locales' => [['en_US', 'fr_FR'], array_column(array_filter($sized->socialTags, static fn(array $tag): bool => $tag['name'] === 'og:locale:alternate'), 'content')],
+] as $label => [$expected, $actual]) {
+    if ($expected !== $actual) {
+        fwrite(STDERR, "Assertion failed: {$label}\nExpected: " . json_encode($expected) . "\nActual: " . json_encode($actual) . "\n");
+        exit(1);
+    }
+}
+
+foreach ([['imageWidth' => 0], ['imageHeight' => -1], ['imageWidth' => '1200'], ['alternateLocales' => 'en_US']] as $options) {
+    try {
+        SeoPagePresetFactory::generic('Page', null, $options + ['imageUrl' => $a]);
+    } catch (SeoInvalidArgumentException $exception) {
+        if (str_contains($exception->getMessage(), (string) array_key_first($options))) {
+            continue;
+        }
+    }
+    fwrite(STDERR, 'Assertion failed: accepted ' . json_encode($options) . "\n");
+    exit(1);
 }
 
 echo "Preset sharing image tests passed\n";

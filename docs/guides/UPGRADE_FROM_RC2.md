@@ -27,13 +27,14 @@ migration.
 | `canonical('/about')` was written in the page | It throws, because a canonical URL must be absolute | Pass an absolute URL, or join the base URL and the path with `CanonicalUrlBuilder` |
 | `CanonicalUrlBuilder` with the base `https://example.com/` gave `https://example.com`, and it put a path after the query of the base URL | It keeps the slash, and puts the path before the query | Compare your canonical URLs, also those of presets with `canonicalBaseUrl` |
 | `title()` and `robots()` accepted a text of spaces only, and the page had no such tag, or a blank one for non-breaking spaces | They throw | Pass a real title. Do not call `robots()` to get the default |
-| The JSON of `MetaTagsDTO` had 13 keys, and the JSON of a page payload or preset had no language links | `MetaTagsDTO` has eight more keys, such as `open_graph_site_name`. The payload and preset have `hreflang_links` | Change code that compares or stores the whole JSON |
+| The JSON of `MetaTagsDTO` had 13 keys, and the JSON of a page payload or preset had no language links | `MetaTagsDTO` has eleven more keys, such as `open_graph_site_name`. The payload and preset have `hreflang_links` | Change code that compares or stores the whole JSON |
 | A schema that JSON cannot represent threw `JsonException` | It throws `JsonLdBuildException` | Catch `JsonLdBuildException` or `SeoExceptionInterface` |
 
 ## Page presets
 
 | Before | Now | What to do |
 | --- | --- | --- |
+| A product preset wrote only the first image of the product as `og:image` | It writes all of them, each once, with the sharing image first | Pass only the images to share in the `image` key of the product |
 | An unknown option, such as `canonical`, was ignored | It throws and lists the options | Use the correct name, such as `canonicalUrl` |
 | A price such as `19,99 $`, a wrong currency or date, or a relative image URL was written | It throws | Pass `19.99`, `EUR`, an ISO 8601 date, and an absolute URL |
 | A relative `canonicalUrl`, or a `canonicalPath` without `canonicalBaseUrl`, was written | It throws | Pass the full `canonicalUrl`, or both `canonicalBaseUrl` and `canonicalPath` |

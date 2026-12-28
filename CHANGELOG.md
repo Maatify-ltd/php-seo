@@ -243,6 +243,9 @@ All notable changes to this project will be documented in this file.
 - **Added:** `IndexNowService` builds and checks an IndexNow request, so your application can tell Bing and other search engines which pages changed.
 - **Changed (breaking):** The product page presets now also write `product:brand`, `product:availability`, `product:condition`, `og:price:amount`, `og:price:currency`, `product:price:amount`, `product:price:currency`, and `product:retailer_item_id` from the product data, for Facebook catalogs. The ID comes from the new optional key `retailerItemId`.
 - **Added:** `OpenGraphBuilder` has `setProductBrand()`, `setProductAvailability()`, `setProductCondition()`, `setProductPrice()`, `setProductRetailerItemId()`, and `setFacebookAppId()`. The page presets have the option `facebookAppId`.
+- **Changed (breaking):** Product page presets now write every image of the product as `og:image`, not only the first. The JSON of `MetaTagsDTO` also has `open_graph_image_width`, `open_graph_image_height`, and `open_graph_tags`.
+- **Added:** The size of the sharing image, which lets Facebook show it on the first share: `FluentSeoBuilder::openGraphImage()` takes a width and height, `SocialDefaultsDTO` has `imageWidth` and `imageHeight`, and the page presets have options with the same names.
+- **Added:** `FluentSeoBuilder::openGraphTags()` adds the tags of an `OpenGraphBuilder` that have no method of their own, such as product prices, article dates, videos, and `fb:app_id`. The page presets have the `alternateLocales` option for `og:locale:alternate`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

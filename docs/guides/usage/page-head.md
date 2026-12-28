@@ -81,7 +81,7 @@ echo (new FluentSeoBuilder())
     ->canonical('https://example.com/shoes')
     ->siteName('Example Store')
     ->locale('en_US')
-    ->openGraphImage('https://example.com/shoes.jpg')
+    ->openGraphImage('https://example.com/shoes.jpg', width: 1200, height: 630)
     ->openGraphImageAlt('A pair of red running shoes')
     ->twitterSite('@example')
     ->render();
@@ -97,6 +97,8 @@ echo (new FluentSeoBuilder())
 <meta property="og:site_name" content="Example Store">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://example.com/shoes.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A pair of red running shoes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@example">
@@ -105,8 +107,33 @@ echo (new FluentSeoBuilder())
 <meta name="twitter:image:alt" content="A pair of red running shoes">
 ```
 
-For the dates of an article (`article:published_time`), use the article presets or `OpenGraphBuilder`.
-For the price of a product (`product:price:amount`) or `fb:app_id`, see [Social Metadata](social-metadata.md).
+The size is in pixels. With it, Facebook can [show the image on the first share](https://developers.facebook.com/docs/sharing/webmasters/images).
+
+For the Open Graph tags without a method here, such as the price of a product, the dates of an article, a video,
+more images, or `fb:app_id`, pass an `OpenGraphBuilder` that has only these values:
+
+```php
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
+
+echo (new FluentSeoBuilder())
+    ->title('Running Shoes')
+    ->openGraphType('product')
+    ->openGraphTags((new OpenGraphBuilder())->setProductPrice('1500.00', 'EGP'))
+    ->renderDto()->openGraphHtml;
+```
+
+```html
+<meta property="og:title" content="Running Shoes">
+<meta property="og:type" content="product">
+<meta property="og:price:amount" content="1500.00">
+<meta property="og:price:currency" content="EGP">
+<meta property="product:price:amount" content="1500.00">
+<meta property="product:price:currency" content="EGP">
+```
+
+A title, description, type, URL, site name, or locale in that builder throws, because it has a method here.
+[Social Metadata](social-metadata.md) lists what `OpenGraphBuilder` can write.
 
 `schema()` and `schemas()` accept a JSON-LD builder, a `JsonLdSchemaDTO`, or an array.
 They read a builder when you call them, so a later change to it has no effect on the page.

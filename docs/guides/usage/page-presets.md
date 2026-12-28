@@ -84,10 +84,12 @@ Every preset accepts these options. All of them are optional, and any other name
 | `canonicalBaseUrl`, `canonicalPath` | the site URL and the path of the page | — |
 | `queryParams`, `allowedQueryParams` | the query of a canonical URL that is built from `canonicalPath`, and the names to keep in it; without `allowedQueryParams`, every parameter is kept | no query |
 | `robots` | a string, a list of directives, or a `MetaRobotsBuilder` | `index, follow`, or `noindex, follow` in `searchResults()` |
-| `imageUrl` | the full URL of the sharing image, for `og:image` and `twitter:image` | the first `image` of a product or an article, or no image tags |
+| `imageUrl` | the full URL of the sharing image, for `og:image` and `twitter:image` | the first `image` of a product or an article, or no image tags. A product also writes its other images as `og:image` |
 | `imageAlt` | the text of the sharing image for people who cannot see it, for `og:image:alt` and `twitter:image:alt` | left out, also when the page has no image |
+| `imageWidth`, `imageHeight` | the size of the sharing image in pixels, for `og:image:width` and `og:image:height` | left out; Facebook then may [not show the image on the first share](https://developers.facebook.com/docs/sharing/webmasters/images) |
 | `siteName` | `og:site_name`, and the name of the `WebSite` schema in `home()` | left out; `home()` uses the title |
 | `locale` | `og:locale`, such as `ar_EG` | left out |
+| `alternateLocales` | a list of the other locales of the page, such as `['en_US']`, for `og:locale:alternate` | left out |
 | `openGraphType` | `og:type` | `website`, `product`, or `article` |
 | `twitterCard` | `summary` or `summary_large_image` | `summary_large_image` with an image, or `summary` without one |
 | `twitterSite`, `twitterCreator` | the accounts of the site and the author, such as `@example` | left out |
@@ -219,7 +221,10 @@ this serialized payload for the exact command above:
     "twitter_creator": null,
     "twitter_image_alt": null,
     "favicon_url": null,
-    "site_verifications": []
+    "site_verifications": [],
+    "open_graph_image_width": null,
+    "open_graph_image_height": null,
+    "open_graph_tags": []
   },
   "schemas": [
     {

@@ -38,6 +38,8 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
  * - `robots` (string, list of strings, or MetaRobotsBuilder)
  * - `imageUrl` (string), the sharing image; without it, a product or an article uses its own first image
  * - `imageAlt` (string), the text of the sharing image for people who cannot see it
+ * - `imageWidth`, `imageHeight` (integers), the size of the sharing image in pixels
+ * - `alternateLocales` (list of strings), the other locales of the page, such as `en_US`
  * - `siteName`, `locale`, `openGraphType`, `twitterCard`, `twitterSite`, `twitterCreator` (strings)
  * - `facebookAppId` (string), for Facebook Insights
  * - `breadcrumbs` (list of arrays with `name` and the full `url`)
@@ -324,7 +326,7 @@ final class SeoPagePresetFactory
             ->openGraphDescription($description)
             ->openGraphUrl($canonical)
             ->openGraphType($openGraphType)
-            ->openGraphImage($imageUrl)
+            ->openGraphImage($imageUrl, DomainSeoPresetFactoryHelper::imageSize($options, 'imageWidth'), DomainSeoPresetFactoryHelper::imageSize($options, 'imageHeight'))
             ->openGraphImageAlt($imageAlt)
             ->twitterTitle($title)
             ->twitterDescription($description)
@@ -451,7 +453,23 @@ final class SeoPagePresetFactory
         $imageUrl = self::stringOption($options, 'imageUrl');
         if ($imageUrl !== null && !BlankText::isBlank($imageUrl)) {
             $imageAlt = self::stringOption($options, 'imageAlt');
-            $social->setImage($imageAlt === null ? $imageUrl : SocialImageFactory::fromUrlWithAlt($imageUrl, $imageAlt));
+            $image = $imageAlt === null ? SocialImageFactory::fromUrl($imageUrl) : SocialImageFactory::fromUrlWithAlt($imageUrl, $imageAlt);
+            $width = DomainSeoPresetFactoryHelper::imageSize($options, 'imageWidth');
+            $height = DomainSeoPresetFactoryHelper::imageSize($options, 'imageHeight');
+            if ($width !== null) {
+                $image->setWidth($width);
+            }
+            if ($height !== null) {
+                $image->setHeight($height);
+            }
+            $social->setImage($image);
+
+            // A list of article images holds other crops of one picture, but the images of a product differ.
+            foreach (isset($product['image']) ? array_unique((array) self::normalizeImageValue($product['image'], 'product.image')) : [] as $productImage) {
+                if ($productImage !== $imageUrl) {
+                    $social->openGraph()->addImage($productImage);
+                }
+            }
         }
 
         $siteName = self::stringOption($options, 'siteName');
@@ -472,6 +490,10 @@ final class SeoPagePresetFactory
         $twitterCreator = self::stringOption($options, 'twitterCreator');
         if ($twitterCreator !== null) {
             $social->setTwitterCreator($twitterCreator);
+        }
+
+        if (isset($options['alternateLocales'])) {
+            $social->openGraph()->setAlternateLocales(self::normalizeStringList($options['alternateLocales'], 'alternateLocales'));
         }
 
         $openGraphType = self::stringOption($options, 'openGraphType') ?? $type;

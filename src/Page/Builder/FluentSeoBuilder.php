@@ -6,6 +6,7 @@ namespace Maatify\Seo\Page\Builder;
 
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\ImageSize;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
@@ -16,6 +17,7 @@ use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoHeadHtmlDTO;
 use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
 
 /**
  * Collects the metadata of one page and renders its head tags.
@@ -35,6 +37,8 @@ final class FluentSeoBuilder
     private ?string $openGraphType = null;
     private ?string $openGraphUrl = null;
     private ?string $openGraphImage = null;
+    private ?int $openGraphImageWidth = null;
+    private ?int $openGraphImageHeight = null;
     private ?string $twitterCard = null;
     private ?string $twitterTitle = null;
     private ?string $twitterDescription = null;
@@ -50,6 +54,9 @@ final class FluentSeoBuilder
 
     /** @var list<array{name: string, content: string}> */
     private array $siteVerifications = [];
+
+    /** @var list<array{name: string, content: string}> */
+    private array $openGraphTags = [];
 
     /** @var list<JsonLdSchemaDTO> */
     private array $schemas = [];
@@ -137,9 +144,14 @@ final class FluentSeoBuilder
         return $this;
     }
 
-    public function openGraphImage(?string $image): self
+    /** Sets the sharing image. With its width and height in pixels, Facebook can show it on the first share. */
+    public function openGraphImage(?string $image, ?int $width = null, ?int $height = null): self
     {
+        ImageSize::requirePositive($width, 'width');
+        ImageSize::requirePositive($height, 'height');
         $this->openGraphImage = $image;
+        $this->openGraphImageWidth = $width;
+        $this->openGraphImageHeight = $height;
 
         return $this;
     }
@@ -216,6 +228,26 @@ final class FluentSeoBuilder
     public function twitterImageAlt(?string $alt): self
     {
         $this->twitterImageAlt = $alt;
+
+        return $this;
+    }
+
+    /**
+     * Adds the Open Graph tags that have no method here, such as the product, article, and video tags, `fb:app_id`, and more images.
+     * They follow the tags of this builder. The tags are read here, and a second call replaces them.
+     *
+     * @throws SeoInvalidArgumentException for a tag that has a method here, because the page would have it twice
+     */
+    public function openGraphTags(OpenGraphBuilder $tags): self
+    {
+        $list = [];
+        foreach ($tags->toArray() as $tag) {
+            if (in_array($tag['name'], ['og:title', 'og:description', 'og:type', 'og:url', 'og:site_name', 'og:locale'], true)) {
+                throw SeoInvalidArgumentException::invalidValue('openGraphTags', "Set [{$tag['name']}] with the method of FluentSeoBuilder, not here.");
+            }
+            $list[] = ['name' => $tag['name'], 'content' => $tag['content']];
+        }
+        $this->openGraphTags = $list;
 
         return $this;
     }
@@ -381,6 +413,9 @@ final class FluentSeoBuilder
             twitterImageAlt: $hasTwitterImage ? $twitterImageAlt : null,
             faviconUrl: $this->faviconUrl,
             siteVerifications: $this->siteVerifications,
+            openGraphImageWidth: $hasOpenGraphImage ? $this->openGraphImageWidth : null,
+            openGraphImageHeight: $hasOpenGraphImage ? $this->openGraphImageHeight : null,
+            openGraphTags: $this->openGraphTags,
         );
     }
 
