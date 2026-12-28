@@ -126,21 +126,48 @@ trait HasTypedValueNormalization
     }
 
     /**
-     * Adds the default type to the image of a step.
+     * Adds the default type to a step, to its image, and to the steps of a `HowToSection`.
      *
-     * @template T of array<string, mixed>|JsonLdBuilderInterface
-     * @param T $step
-     * @return array<string, mixed>|T
+     * @param array<string, mixed>|JsonLdBuilderInterface $step
+     * @return array<string, mixed>|JsonLdBuilderInterface
      */
-    protected function typeImage(array|JsonLdBuilderInterface $step): array|JsonLdBuilderInterface
+    protected function typeStep(array|JsonLdBuilderInterface $step): array|JsonLdBuilderInterface
     {
-        if (is_array($step) && is_array($step['image'] ?? null)) {
+        if (!is_array($step)) {
+            return $step;
+        }
+
+        if ($this->isContainer($step)) {
+            return $this->mapContainer($step, function (array $item): array {
+                /** @var array<string, mixed> $item */
+                return (array) $this->typeStep($item);
+            });
+        }
+
+        if (JsonDepth::isTooDeep($step)) {
+            throw JsonLdBuildException::schemaContainsItself();
+        }
+
+        if (is_array($step['image'] ?? null)) {
             /** @var array<string, mixed>|list<mixed> $image */
             $image = $step['image'];
             $step['image'] = $this->typeNodesAndKeepText($image, 'ImageObject');
         }
 
-        return $step;
+        if (in_array('HowToSection', (array) ($step['@type'] ?? []), true) && is_array($step['itemListElement'] ?? null)) {
+            $steps = $this->reindexList($step['itemListElement']);
+            $type = function (mixed $item): mixed {
+                if (!is_array($item)) {
+                    return $item;
+                }
+
+                /** @var array<string, mixed> $item */
+                return $this->typeStep($item);
+            };
+            $step['itemListElement'] = array_is_list($steps) ? array_map($type, $steps) : $type($steps);
+        }
+
+        return $this->defaultTypedValue($step, 'HowToStep');
     }
 
     /**
@@ -152,7 +179,7 @@ trait HasTypedValueNormalization
     private function refuseEmptyItems(array $items, string $type): void
     {
         foreach ($items as $item) {
-            if ($item === null || is_bool($item) || (is_object($item) && !$item instanceof JsonLdBuilderInterface && !$item instanceof \JsonSerializable)) {
+            if ($item === null || is_bool($item) || (is_object($item) && !$item instanceof JsonLdBuilderInterface && !$item instanceof \JsonSerializable && !$item instanceof \BackedEnum)) {
                 throw SeoInvalidArgumentException::invalidValue("list of {$type} values", 'Expected strings, arrays, and builders, ' . get_debug_type($item) . ' given.');
             }
         }

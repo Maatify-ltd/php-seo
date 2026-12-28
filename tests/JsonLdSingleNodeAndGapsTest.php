@@ -26,6 +26,8 @@ use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\SearchResultsPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\SoftwareApplicationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\VacationRentalJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ServiceJsonLdBuilder;
+use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
@@ -97,6 +99,22 @@ singleNodeAssertSame('text answer', [['name' => 'Q', 'acceptedAnswer' => ['@type
 singleNodeAssertThrows('null author', static fn() => (new ArticleJsonLdBuilder())->setAuthor(['A', null]));
 singleNodeAssertThrows('boolean seller', static fn() => (new OfferJsonLdBuilder())->setSeller([true]));
 singleNodeAssertThrows('null question type', static fn() => (new MathSolverJsonLdBuilder())->addSolveMathAction('https://example.com/?q={math_expression_string}', [null, 'X'] /* @phpstan-ignore argument.type */));
+singleNodeAssertSame('enum in a list', [ItemAvailabilityEnum::InStock], (new ServiceJsonLdBuilder())->setAreaServed([ItemAvailabilityEnum::InStock])->get('areaServed'));
+$action = (new MathSolverJsonLdBuilder())->addSolveMathAction('https://example.com/?q={math_expression_string}', ['a' => 'X', 'b' => 'Y'])->get('potentialAction'); // @phpstan-ignore argument.type (a caller without PHPStan)
+singleNodeAssertSame('question types with string keys', ['X', 'Y'], is_array($action) && is_array($action[0]) ? $action[0]['eduQuestionType'] : null);
+
+// Steps inside a container and a section.
+$step = ['name' => 'S', 'image' => $image];
+$typedStep = ['name' => 'S', 'image' => $typedImage, '@type' => 'HowToStep'];
+$section = ['@type' => 'HowToSection', 'name' => 'Part'];
+foreach ([
+    'step list' => [['@list' => [$step]], ['@list' => [$typedStep]]],
+    'section' => [$section + ['itemListElement' => [$step, 'text']], $section + ['itemListElement' => [$typedStep, 'text']]],
+    'section with one step' => [$section + ['itemListElement' => $step], $section + ['itemListElement' => $typedStep]],
+] as $label => [$given, $expected]) {
+    singleNodeAssertSame("how-to {$label}", [$expected], (new HowToJsonLdBuilder())->setSteps([$given])->get('step'));
+    singleNodeAssertSame("recipe {$label}", [$expected], (new RecipeJsonLdBuilder())->addRecipeInstruction($given)->get('recipeInstructions'));
+}
 
 // Reviews and ratings.
 $review = ['reviewBody' => 'Good'];

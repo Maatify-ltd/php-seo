@@ -123,6 +123,6 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
         if (is_string($instruction)) {
             return ['@type' => 'HowToStep', 'text' => $instruction];
         }
-        return $this->defaultTypedValue($this->typeImage($instruction), 'HowToStep');
+        return $this->typeStep($instruction);
     }
 }
