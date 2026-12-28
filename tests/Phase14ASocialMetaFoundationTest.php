@@ -77,11 +77,7 @@ testPhase14ASocialMetaFoundationTestAssertSameValue(null, $image->getAlt(), 'Soc
 $imageArray = $image->toArray();
 testPhase14ASocialMetaFoundationTestAssertSameValue(['url' => 'https://example.com/image.jpg'], $imageArray, 'SocialImage toArray default');
 
-$image->setSecureUrl('https://secure.example.com/image.jpg')
-      ->setType('image/jpeg')
-      ->setWidth(1200)
-      ->setHeight(630)
-      ->setAlt('Example Image');
+$image = new SocialImage('https://example.com/image.jpg', 'https://secure.example.com/image.jpg', 'image/jpeg', 1200, 630, 'Example Image');
 
 testPhase14ASocialMetaFoundationTestAssertSameValue('https://secure.example.com/image.jpg', $image->getSecureUrl(), 'SocialImage getSecureUrl after set');
 testPhase14ASocialMetaFoundationTestAssertSameValue('image/jpeg', $image->getType(), 'SocialImage getType after set');
@@ -107,8 +103,7 @@ testPhase14ASocialMetaFoundationTestAssertSameValue([], $collection->all(), 'Soc
 testPhase14ASocialMetaFoundationTestAssertSameValue([], $collection->toArray(), 'SocialMetaCollection toArray initial');
 testPhase14ASocialMetaFoundationTestAssertSameValue('', $collection->toHtml(), 'SocialMetaCollection toHtml initial');
 
-$collection->add(new SocialMetaTag('og:title', 'Collection Title'));
-$collection->addTag('twitter:title', 'Twitter Title', 'name');
+$collection = new SocialMetaCollection([new SocialMetaTag('og:title', 'Collection Title'), new SocialMetaTag('twitter:title', 'Twitter Title', 'name')]);
 
 testPhase14ASocialMetaFoundationTestAssertFalseValue($collection->isEmpty(), 'SocialMetaCollection isEmpty after add');
 testPhase14ASocialMetaFoundationTestAssertSameValue(2, $collection->count(), 'SocialMetaCollection count after add');
@@ -128,13 +123,20 @@ testPhase14ASocialMetaFoundationTestAssertSameValue($expectedCollectionHtml, $co
 testPhase14ASocialMetaFoundationTestAssertSameValue('<meta property="og:title" content="Collection Title">|<meta name="twitter:title" content="Twitter Title">', $collection->toHtml('|'), 'SocialMetaCollection toHtml custom separator');
 
 // Test preserves insertion order and does not deduplicate duplicate tags
-$collection->addTag('og:title', 'Second Title');
+$collection = new SocialMetaCollection([...$collection->all(), new SocialMetaTag('og:title', 'Second Title')]);
 testPhase14ASocialMetaFoundationTestAssertSameValue(3, $collection->count(), 'SocialMetaCollection count after duplicate add');
 $tags = $collection->all();
 testPhase14ASocialMetaFoundationTestAssertSameValue('og:title', $tags[0]->getName(), 'SocialMetaCollection tags[0] name (duplicate test)');
 testPhase14ASocialMetaFoundationTestAssertSameValue('og:title', $tags[2]->getName(), 'SocialMetaCollection tags[2] name (duplicate test)');
 testPhase14ASocialMetaFoundationTestAssertSameValue('Collection Title', $tags[0]->getContent(), 'SocialMetaCollection tags[0] content (duplicate test)');
 testPhase14ASocialMetaFoundationTestAssertSameValue('Second Title', $tags[2]->getContent(), 'SocialMetaCollection tags[2] content (duplicate test)');
+
+testPhase14ASocialMetaFoundationTestAssertSameValue([0], array_keys((new SocialMetaCollection(['og:title' => new SocialMetaTag('og:title', 'T')]))->all()), 'SocialMetaCollection drops the keys');
+try {
+    (new ReflectionClass(SocialMetaCollection::class))->newInstance(['bad']);
+    throw new RuntimeException('SocialMetaCollection must refuse a text.');
+} catch (TypeError) {
+}
 
 // 4. SocialMetaRenderOutput tests
 $renderOutput = new SocialMetaRenderOutput($collection);

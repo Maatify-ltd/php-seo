@@ -7,7 +7,7 @@ namespace Maatify\Seo\Validation\DTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A page of an hreflang group, with the links that it contains. */
-final readonly class HreflangValidationPageDTO
+final readonly class HreflangValidationPageDTO implements \JsonSerializable
 {
     /**
      * @param list<HreflangValidationLinkDTO> $links
@@ -34,5 +34,14 @@ final readonly class HreflangValidationPageDTO
                 throw SeoInvalidArgumentException::invalidValue("links.{$index}", 'Expected a HreflangValidationLinkDTO.');
             }
         }
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'page_url' => $this->pageUrl,
+            'links' => $this->links,
+        ];
     }
 }

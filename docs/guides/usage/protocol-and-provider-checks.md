@@ -113,7 +113,7 @@ The last two describe one image, so several images need the first form.
 In a `MetaTagsDTO`, set `openGraphImageAlt`. In `FluentSeoBuilder`, call
 `openGraphImageAlt()`. In a page preset, pass the `imageAlt` option. It describes the sharing image.
 For the images of a product, pass `['url' => …, 'alt' => …]` in its `image` key. This check reads only the sharing image, not the
-other images of a product or those of `openGraphTags()`. In `OpenGraphBuilder`, use `SocialImage::setAlt()`.
+other images of a product or those of `openGraphTags()`. In `OpenGraphBuilder`, pass a `SocialImage` with `alt`.
 
 `GoogleRobotsMetaValidator` also checks each directive and their combination:
 

@@ -56,7 +56,7 @@ $setters = [
     'OpenGraphBuilder audio' => ['audio', static fn(string $url): mixed => (new OpenGraphBuilder())->addAudio($url)],
     'TwitterCardBuilder image' => ['image', static fn(string $url): mixed => (new TwitterCardBuilder())->setImage($url)],
     'TwitterCardBuilder player' => ['twitter:player', static fn(string $url): mixed => (new TwitterCardBuilder())->setPlayer($url)],
-    'SocialImage secureUrl' => ['image secureUrl', static fn(string $url): mixed => (new SocialImage('https://example.com/a.jpg'))->setSecureUrl($url)],
+    'SocialImage secureUrl' => ['image secureUrl', static fn(string $url): mixed => new SocialImage('https://example.com/a.jpg', secureUrl: $url)],
     'SocialVideo secureUrl' => ['video secureUrl', static fn(string $url): mixed => new SocialVideo('https://example.com/a.mp4', $url)],
     'SocialAudio secureUrl' => ['audio secureUrl', static fn(string $url): mixed => new SocialAudio('https://example.com/a.mp3', $url)],
 ];

@@ -36,6 +36,7 @@ compare text exactly, so step 3 is needed also for empty tables.
 | `title()` and `robots()` accepted a text of spaces only, and the page had no such tag, or a blank one for non-breaking spaces | They throw | Pass a real title. Do not call `robots()` to get the default |
 | The JSON of `MetaTagsDTO` had 13 keys, and the JSON of a page payload or preset had no language links | `MetaTagsDTO` has twelve more keys, such as `open_graph_site_name`. The payload and preset have `hreflang_links` | Change code that compares or stores the whole JSON |
 | A schema that JSON cannot represent threw `JsonException` | It throws `JsonLdBuildException` | Catch `JsonLdBuildException` or `SeoExceptionInterface` |
+| `SocialImage` had setters such as `setAlt()`, and `SocialMetaCollection` had `add()` and `addTag()` | Both take their values in the constructor and cannot change | Write `new SocialImage($url, width: 1200, height: 630, alt: 'A mug')` and `new SocialMetaCollection([$tag])` |
 
 ## Page presets
 
@@ -78,6 +79,7 @@ compare text exactly, so step 3 is needed also for empty tables.
 | `JsonLdScriptRenderer` wrote nothing for a value that is no schema, such as an `stdClass` object, text, or `false` | It throws | Pass a builder, a schema DTO, or an array, and `null` for a schema that a page does not have |
 | `setPostalAddress()` wrote blank parts, and an address with only a type when it had no part | It leaves out blank parts, and removes the address when it has no part | Nothing, unless a test compares the output |
 | `BreadcrumbItemDTO::$url` was always a string | It can be `null` for the last item | Handle `null` |
+| `setPrice(19.99)`, `setLowPrice()`, `setHighPrice()`, and the presets wrote a number for a number | They write a text, such as `"19.99"`. A float keeps at most six decimals | Change code that reads the price as a number, and pass prices as text |
 
 ## Redirects and SEO overrides
 
@@ -102,6 +104,9 @@ compare text exactly, so step 3 is needed also for empty tables.
 | A connection with `PDO::CASE_UPPER` was accepted, and records were empty | The PDO repositories throw `SeoConfigurationException` | Remove this setting from the connection |
 | `SeoMetadataExporter` accepted rows that the import refuses, and any key | It converts an integer ID, and throws for another wrong value or an unknown key | Pass only the columns of the table |
 | `HostUrlGeneratorInterface` had `generateHomeUrl()` | The method is gone, and so are `HostEntityProviderInterface` and `HostSearchContextInterface` | Remove `implements` of the two interfaces. Your generator may keep its method |
+| Every broken constraint gave `SeoCodeAlreadyExistsException` | Only a duplicate does. Other errors are a `PDOException` | Handle `PDOException` where you handle other database errors |
+| A row with a missing value, or a wrong one such as status `200`, was read as `0`, an empty text, or a permanent redirect | It throws `SeoPersistenceException` | Repair rows that were changed outside the package. The message names the table, the column, and the ID of the row |
+| `SeoMetadataImporter` reported a database error as a wrong row and continued | The error stops the import and reaches you | Run the import in a transaction when you need all rows or none |
 
 ### Change the tables
 
@@ -164,3 +169,14 @@ than before. The [changelog](../../CHANGELOG.md) names the new codes.
 - A Merchant Center name with `%`, `?`, `#`, or `\` is also refused. Encode
   the product ID as the [Merchant Center guide](usage/merchant-center.md) shows.
 - `isRetryable()` of a transport exception returns `true` for status 429 and 503.
+- The classes that you pass to the services have new names and namespaces, so
+  change them in your transports and calls:
+
+  | Before, in `DTO` | Now, in `Criteria` |
+  | --- | --- |
+  | `SearchConsoleInspectionRequestDTO` | `SearchConsoleInspectionCriteria` |
+  | `MerchantCenterProductRequestDTO` | `MerchantCenterProductCriteria` |
+  | `MerchantCenterAggregateRequestDTO` | `MerchantCenterAggregateCriteria` |
+
+- The JSON of the result DTOs has names such as `product_name`, not
+  `productName`. Change code that reads or stores this JSON.

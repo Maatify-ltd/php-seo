@@ -57,7 +57,7 @@ openGraphTagsAssertSame(
     $page()->openGraphTags((new OpenGraphBuilder())->setProductBrand('A'))->openGraphTags((new OpenGraphBuilder())->setFacebookAppId('2'))->renderDto()->openGraphHtml,
 );
 
-$sameImage = (new OpenGraphBuilder())->addImage((new SocialImage($image))->setWidth(5)->setAlt('same'))->addImage((new SocialImage('https://example.com/b.jpg'))->setWidth(7));
+$sameImage = (new OpenGraphBuilder())->addImage(new SocialImage($image, width: 5, alt: 'same'))->addImage(new SocialImage('https://example.com/b.jpg', width: 7));
 $expected = '<meta property="og:image" content="https://example.com/a.jpg">
 <meta property="og:image" content="https://example.com/b.jpg">
 <meta property="og:image:width" content="7">';
@@ -66,7 +66,7 @@ openGraphTagsAssertSame('the main image is written once, in the other order', $e
 openGraphTagsAssertSame('a blank tag is left out', [], $page()->openGraphTags((new OpenGraphBuilder())->setFacebookAppId(' '))->buildMetaTags()->openGraphTags);
 openGraphTagsAssertRefused('blank video', '[og:video] is empty', static fn() => $page()->openGraphTags((new OpenGraphBuilder())->addVideo(' ')));
 openGraphTagsAssertRefused('blank audio', '[og:audio] is empty', static fn() => $page()->openGraphTags((new OpenGraphBuilder())->addAudio(' ')));
-openGraphTagsAssertRefused('blank image', '[og:image] is empty', static fn() => $page()->openGraphImage($image)->openGraphTags((new OpenGraphBuilder())->addImage((new SocialImage(' '))->setWidth(5))));
+openGraphTagsAssertRefused('blank image', '[og:image] is empty', static fn() => $page()->openGraphImage($image)->openGraphTags((new OpenGraphBuilder())->addImage(new SocialImage(' ', width: 5))));
 
 $tagsWithMethod = [
     'og:title' => (new OpenGraphBuilder())->setTitle('A'),

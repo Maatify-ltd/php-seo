@@ -100,17 +100,7 @@ final class SocialPreviewBuilder
 
     public function toCollection(): SocialMetaCollection
     {
-        $collection = new SocialMetaCollection();
-
-        foreach ($this->openGraph->toCollection()->all() as $tag) {
-            $collection->add($tag);
-        }
-
-        foreach ($this->twitter->toCollection()->all() as $tag) {
-            $collection->add($tag);
-        }
-
-        return $collection;
+        return new SocialMetaCollection([...$this->openGraph->toCollection()->all(), ...$this->twitter->toCollection()->all()]);
     }
 
     public function toRenderOutput(): SocialMetaRenderOutput

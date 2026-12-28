@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO;
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterAggregateCriteria;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterProductCriteria;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
 use Maatify\Seo\MerchantCenter\Exception\MerchantCenterInvalidRequestException;
 use Maatify\Seo\MerchantCenter\Contract\MerchantCenterTransportInterface;
@@ -99,12 +99,12 @@ foreach (['seo_overrides' => 3, 'redirects' => 4] as $section => $errorsOfRow) {
 $transport = new class implements MerchantCenterTransportInterface {
     public int $calls = 0;
 
-    public function getProduct(MerchantCenterProductRequestDTO $request): MerchantCenterTransportResponseDTO
+    public function getProduct(MerchantCenterProductCriteria $request): MerchantCenterTransportResponseDTO
     {
         return $this->respond();
     }
 
-    public function listAggregateProductStatuses(MerchantCenterAggregateRequestDTO $request): MerchantCenterTransportResponseDTO
+    public function listAggregateProductStatuses(MerchantCenterAggregateCriteria $request): MerchantCenterTransportResponseDTO
     {
         return $this->respond();
     }
@@ -119,16 +119,16 @@ $transport = new class implements MerchantCenterTransportInterface {
 $service = new MerchantCenterDiagnosticsService($transport, new MerchantCenterResponseMapper());
 foreach (['a?b', 'a#b', 'a%2Fb', "a\r\nb", "a\x7Fb", 'a\\b', '.', '..'] as $part) {
     foreach ([
-        static fn() => $service->getProductDiagnostics(new MerchantCenterProductRequestDTO("accounts/123/products/{$part}")),
-        static fn() => $service->getProductDiagnostics(new MerchantCenterProductRequestDTO("accounts/{$part}/products/1")),
-        static fn() => $service->listAggregateProductDiagnostics(new MerchantCenterAggregateRequestDTO("accounts/{$part}")),
+        static fn() => $service->getProductDiagnostics(new MerchantCenterProductCriteria("accounts/123/products/{$part}")),
+        static fn() => $service->getProductDiagnostics(new MerchantCenterProductCriteria("accounts/{$part}/products/1")),
+        static fn() => $service->listAggregateProductDiagnostics(new MerchantCenterAggregateCriteria("accounts/{$part}")),
     ] as $index => $call) {
         limitsAssertSame("name {$index} " . rawurlencode($part), MerchantCenterInvalidRequestException::class, explode(':', limitsMessage($call))[0]);
     }
 }
 limitsAssertSame('refused names do not reach the transport', 0, $transport->calls);
 foreach (['en~US~sku123', 'local~en~US~sku.1', '..a', 'ZW5-VVN-c2t1LzEyMw', 'en~US~sku 1', 'en~US~قميص'] as $part) {
-    limitsMessage(static fn() => $service->getProductDiagnostics(new MerchantCenterProductRequestDTO("accounts/123/products/{$part}")));
+    limitsMessage(static fn() => $service->getProductDiagnostics(new MerchantCenterProductCriteria("accounts/123/products/{$part}")));
 }
 limitsAssertSame('valid names reach the transport', 6, $transport->calls);
 

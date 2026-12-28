@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\Criteria\SearchConsoleInspectionCriteria;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleInvalidRequestException;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException;
@@ -113,7 +113,7 @@ function phase22Service(array $body, int $httpStatus = 200): Phase22FakeTranspor
 final class Phase22FakeTransport implements SearchConsoleTransportInterface
 {
     public int $calls = 0;
-    public ?SearchConsoleInspectionRequestDTO $receivedRequest = null;
+    public ?SearchConsoleInspectionCriteria $receivedRequest = null;
 
     /**
      * @param ?SearchConsoleTransportResponseDTO $response
@@ -123,7 +123,7 @@ final class Phase22FakeTransport implements SearchConsoleTransportInterface
         private ?\Throwable $failure = null,
     ) {}
 
-    public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleTransportResponseDTO
+    public function inspect(SearchConsoleInspectionCriteria $request): SearchConsoleTransportResponseDTO
     {
         $this->calls++;
         $this->receivedRequest = $request;
@@ -139,7 +139,7 @@ final class Phase22FakeTransport implements SearchConsoleTransportInterface
     }
 }
 
-$request = new SearchConsoleInspectionRequestDTO(
+$request = new SearchConsoleInspectionCriteria(
     inspectionUrl: 'https://example.com/articles/search-console',
     siteUrl: 'sc-domain:example.com',
     languageCode: 'en-US',
@@ -168,7 +168,7 @@ assertSameValue22('serialized canonicals', ['https://example.com/google-selected
 
 $paddedTransport = phase22Service(phase22BaseResponse());
 (new SearchConsoleInspectionService($paddedTransport, new SearchConsoleResponseMapper()))->inspect(
-    new SearchConsoleInspectionRequestDTO(" https://example.com/page\n", "\tsc-domain:example.com ", ' en-US '),
+    new SearchConsoleInspectionCriteria(" https://example.com/page\n", "\tsc-domain:example.com ", ' en-US '),
 );
 assertSameValue22(
     'transport receives the trimmed values',
@@ -184,7 +184,7 @@ foreach ([
 ] as $validSiteUrl) {
     $validSiteTransport = phase22Service(phase22BaseResponse());
     $validSiteResult = (new SearchConsoleInspectionService($validSiteTransport, new SearchConsoleResponseMapper()))->inspect(
-        new SearchConsoleInspectionRequestDTO(
+        new SearchConsoleInspectionCriteria(
             inspectionUrl: $validSiteUrl === 'sc-domain:articles.example.com' ? 'https://articles.example.com/search-console' : 'https://example.com/articles/search-console',
             siteUrl: $validSiteUrl,
         ),
@@ -201,7 +201,7 @@ foreach ([
 ] as $urlLabel => [$inspectionUrl, $sentInspectionUrl, $urlSite]) {
     $urlTransport = phase22Service(phase22BaseResponse());
     (new SearchConsoleInspectionService($urlTransport, new SearchConsoleResponseMapper()))->inspect(
-        new SearchConsoleInspectionRequestDTO($inspectionUrl, $urlSite, 'ar'),
+        new SearchConsoleInspectionCriteria($inspectionUrl, $urlSite, 'ar'),
     );
     assertSameValue22("sent URLs: {$urlLabel}", [$sentInspectionUrl, $urlSite, 'ar'], [
         $urlTransport->receivedRequest?->inspectionUrl,
@@ -235,7 +235,7 @@ foreach ([
     $propertyTransport = phase22Service(phase22BaseResponse());
     $propertyMessage = '';
     try {
-        (new SearchConsoleInspectionService($propertyTransport, new SearchConsoleResponseMapper()))->inspect(new SearchConsoleInspectionRequestDTO($inspectionUrl, $propertyUrl));
+        (new SearchConsoleInspectionService($propertyTransport, new SearchConsoleResponseMapper()))->inspect(new SearchConsoleInspectionCriteria($inspectionUrl, $propertyUrl));
     } catch (SearchConsoleInvalidRequestException $exception) {
         $propertyMessage = $exception->getMessage();
     }
@@ -246,7 +246,7 @@ foreach ([
 foreach (['en' => true, 'de-CH' => true, 'zh-Hant-TW' => true, 'es-419' => true, 'not a language!' => false, 'en_US' => false, 'en-' => false, 'e' => false, 'عربي' => false] as $languageCode => $isLanguageTag) {
     $languageTransport = phase22Service(phase22BaseResponse());
     try {
-        (new SearchConsoleInspectionService($languageTransport, new SearchConsoleResponseMapper()))->inspect(new SearchConsoleInspectionRequestDTO('https://example.com/a', 'https://example.com/', $languageCode));
+        (new SearchConsoleInspectionService($languageTransport, new SearchConsoleResponseMapper()))->inspect(new SearchConsoleInspectionCriteria('https://example.com/a', 'https://example.com/', $languageCode));
     } catch (SearchConsoleInvalidRequestException $exception) {
         assertTrueValue22('a wrong language code names its field', str_contains($exception->getMessage(), 'languageCode'));
     }
@@ -257,7 +257,7 @@ $unicodeHostMessage = '';
 $unicodeHostTransport = phase22Service(phase22BaseResponse());
 try {
     (new SearchConsoleInspectionService($unicodeHostTransport, new SearchConsoleResponseMapper()))->inspect(
-        new SearchConsoleInspectionRequestDTO('https://مثال.example/a', 'https://example.com/'),
+        new SearchConsoleInspectionCriteria('https://مثال.example/a', 'https://example.com/'),
     );
 } catch (SearchConsoleInvalidRequestException $exception) {
     $unicodeHostMessage = $exception->getMessage();
@@ -265,7 +265,7 @@ try {
 foreach (['sc-domain:مثال.example' => 'Punycode', 'sc-domain:-shop.example.com' => 'property is required', 'sc-domain:my shop.example.com' => 'property is required'] as $wrongProperty => $expectedMessage) {
     $wrongPropertyMessage = '';
     try {
-        (new SearchConsoleInspectionService($unicodeHostTransport, new SearchConsoleResponseMapper()))->inspect(new SearchConsoleInspectionRequestDTO('https://example.com/a', $wrongProperty));
+        (new SearchConsoleInspectionService($unicodeHostTransport, new SearchConsoleResponseMapper()))->inspect(new SearchConsoleInspectionCriteria('https://example.com/a', $wrongProperty));
     } catch (SearchConsoleInvalidRequestException $exception) {
         $wrongPropertyMessage = $exception->getMessage();
     }
@@ -409,7 +409,7 @@ assertTrueValue22('non-2xx response throws provider exception', $nonTwoHundredCa
 $invalidInspectionTransport = phase22Service(phase22BaseResponse());
 try {
     (new SearchConsoleInspectionService($invalidInspectionTransport, new SearchConsoleResponseMapper()))->inspect(
-        new SearchConsoleInspectionRequestDTO('not-a-url', 'https://example.com/'),
+        new SearchConsoleInspectionCriteria('not-a-url', 'https://example.com/'),
     );
     assertTrueValue22('invalid inspection URL throws', false);
 } catch (SearchConsoleInvalidRequestException) {
@@ -425,7 +425,7 @@ foreach ([
 ] as $invalidSiteUrl) {
     try {
         (new SearchConsoleInspectionService($invalidSiteTransport, new SearchConsoleResponseMapper()))->inspect(
-            new SearchConsoleInspectionRequestDTO('https://example.com/', $invalidSiteUrl),
+            new SearchConsoleInspectionCriteria('https://example.com/', $invalidSiteUrl),
         );
         assertTrueValue22('invalid site property throws', false);
     } catch (SearchConsoleInvalidRequestException) {

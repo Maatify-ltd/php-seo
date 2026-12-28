@@ -5,8 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\MerchantCenter\Contract\MerchantCenterTransportInterface;
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO;
-use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterAggregateCriteria;
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterProductCriteria;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
 use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
 use Maatify\Seo\MerchantCenter\Service\MerchantCenterDiagnosticsService;
@@ -74,12 +74,12 @@ $transport = new class ($fixture['cases']) implements MerchantCenterTransportInt
      */
     public function __construct(private readonly array $cases) {}
 
-    public function getProduct(MerchantCenterProductRequestDTO $request): MerchantCenterTransportResponseDTO
+    public function getProduct(MerchantCenterProductCriteria $request): MerchantCenterTransportResponseDTO
     {
         return new MerchantCenterTransportResponseDTO($this->cases['disapproved_product']['httpStatus'], $this->cases['disapproved_product']['body']);
     }
 
-    public function listAggregateProductStatuses(MerchantCenterAggregateRequestDTO $request): MerchantCenterTransportResponseDTO
+    public function listAggregateProductStatuses(MerchantCenterAggregateCriteria $request): MerchantCenterTransportResponseDTO
     {
         return new MerchantCenterTransportResponseDTO($this->cases['empty_aggregate_list']['httpStatus'], $this->cases['empty_aggregate_list']['body']);
     }
@@ -88,35 +88,35 @@ $service = new MerchantCenterDiagnosticsService($transport, new MerchantCenterRe
 
 $product = $fixture['cases']['disapproved_product'];
 $status = $product['body']['productStatus'];
-$result = $service->getProductDiagnostics(new MerchantCenterProductRequestDTO($product['request']['name']));
+$result = $service->getProductDiagnostics(new MerchantCenterProductCriteria($product['request']['name']));
 // The second issue has no attribute, and the destination has no approved or pending countries.
 assertSameMerchantFixture('disapproved_product: mapped result', [
-    'productName' => $product['body']['name'],
-    'destinationStatuses' => array_map(static fn(array $destination): array => [
-        'reportingContext' => $destination['reportingContext'],
-        'approvedCountries' => [],
-        'pendingCountries' => [],
-        'disapprovedCountries' => $destination['disapprovedCountries'],
+    'product_name' => $product['body']['name'],
+    'destination_statuses' => array_map(static fn(array $destination): array => [
+        'reporting_context' => $destination['reportingContext'],
+        'approved_countries' => [],
+        'pending_countries' => [],
+        'disapproved_countries' => $destination['disapprovedCountries'],
     ], $status['destinationStatuses']),
-    'itemLevelIssues' => array_map(static fn(array $issue): array => [
+    'item_level_issues' => array_map(static fn(array $issue): array => [
         'code' => $issue['code'],
         'severity' => $issue['severity'],
         'resolution' => $issue['resolution'],
         'attribute' => $issue['attribute'] ?? null,
-        'reportingContext' => $issue['reportingContext'],
+        'reporting_context' => $issue['reportingContext'],
         'description' => $issue['description'],
         'detail' => $issue['detail'],
         'documentation' => $issue['documentation'],
-        'applicableCountries' => $issue['applicableCountries'],
+        'applicable_countries' => $issue['applicableCountries'],
     ], $status['itemLevelIssues']),
-    'creationDate' => $status['creationDate'],
-    'lastUpdateDate' => $status['lastUpdateDate'],
-    'googleExpirationDate' => $status['googleExpirationDate'],
-    'base64EncodedName' => $product['body']['base64EncodedName'],
+    'creation_date' => $status['creationDate'],
+    'last_update_date' => $status['lastUpdateDate'],
+    'google_expiration_date' => $status['googleExpirationDate'],
+    'base64_encoded_name' => $product['body']['base64EncodedName'],
 ], json_decode(json_encode($result, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR));
 assertSameMerchantFixture('product issue resolution is lowercase', 'merchant_action', $result->itemLevelIssues[0]->resolution);
 
-$aggregate = $service->listAggregateProductDiagnostics(new MerchantCenterAggregateRequestDTO($fixture['cases']['empty_aggregate_list']['request']['parent']));
+$aggregate = $service->listAggregateProductDiagnostics(new MerchantCenterAggregateCriteria($fixture['cases']['empty_aggregate_list']['request']['parent']));
 assertSameMerchantFixture('empty_aggregate_list: no statuses', [], $aggregate->statuses);
 assertSameMerchantFixture('empty_aggregate_list: no page token', null, $aggregate->nextPageToken);
 

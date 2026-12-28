@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\MerchantCenter\DTO;
 
 /** An issue of one product, as Google reports it. */
-final readonly class MerchantCenterItemIssueDTO
+final readonly class MerchantCenterItemIssueDTO implements \JsonSerializable
 {
     /**
      * @param list<string> $applicableCountries
@@ -21,4 +21,20 @@ final readonly class MerchantCenterItemIssueDTO
         public ?string $documentation,
         public array $applicableCountries,
     ) {}
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'code' => $this->code,
+            'severity' => $this->severity,
+            'resolution' => $this->resolution,
+            'attribute' => $this->attribute,
+            'reporting_context' => $this->reportingContext,
+            'description' => $this->description,
+            'detail' => $this->detail,
+            'documentation' => $this->documentation,
+            'applicable_countries' => $this->applicableCountries,
+        ];
+    }
 }

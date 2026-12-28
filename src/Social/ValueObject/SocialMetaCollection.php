@@ -5,21 +5,16 @@ declare(strict_types=1);
 namespace Maatify\Seo\Social\ValueObject;
 
 /** An ordered list of social meta tags. */
-final class SocialMetaCollection
+final readonly class SocialMetaCollection
 {
     /** @var list<SocialMetaTag> */
-    private array $tags = [];
+    private array $tags;
 
-    public function add(SocialMetaTag $tag): static
+    /** @param array<array-key, SocialMetaTag> $tags in the order of the output. The keys are not used. */
+    public function __construct(array $tags = [])
     {
-        $this->tags[] = $tag;
-
-        return $this;
-    }
-
-    public function addTag(string $name, string $content, string $attribute = 'property'): static
-    {
-        return $this->add(new SocialMetaTag($name, $content, $attribute));
+        // PHP throws a TypeError for an entry of another type.
+        $this->tags = array_map(static fn(SocialMetaTag $tag): SocialMetaTag => $tag, array_values($tags));
     }
 
     /**

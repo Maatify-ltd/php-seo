@@ -108,8 +108,7 @@ testPhase14CTwitterCardBuilderTestAssertSameValue('https://example.com/image1.jp
 testPhase14CTwitterCardBuilderTestAssertSameValue(1, count($array), 'setImage(string) creates exactly one tag (no alt)');
 
 // setImage(SocialImage) replaces existing images and uses alt from SocialImage
-$image2 = new SocialImage('https://example.com/image2.jpg');
-$image2->setAlt('Image 2 Alt');
+$image2 = new SocialImage('https://example.com/image2.jpg', alt: 'Image 2 Alt');
 $builder->setImage($image2);
 $array = $builder->toArray();
 testPhase14CTwitterCardBuilderTestAssertSameValue('twitter:image', $array[0]['name'], 'setImage(SocialImage) correct tag name');
@@ -126,8 +125,7 @@ testPhase14CTwitterCardBuilderTestAssertSameValue('Override Alt', $array[1]['con
 // setImageAlt() before setImage() still takes precedence
 $builder = new TwitterCardBuilder();
 $builder->setImageAlt('Precedence Alt');
-$image3 = new SocialImage('https://example.com/image3.jpg');
-$image3->setAlt('SocialImage Alt');
+$image3 = new SocialImage('https://example.com/image3.jpg', alt: 'SocialImage Alt');
 $builder->setImage($image3);
 $array = $builder->toArray();
 testPhase14CTwitterCardBuilderTestAssertSameValue('Precedence Alt', $array[1]['content'], 'setImageAlt() before setImage() takes precedence over SocialImage alt');

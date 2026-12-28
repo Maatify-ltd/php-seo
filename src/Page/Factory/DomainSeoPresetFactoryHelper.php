@@ -128,27 +128,22 @@ final class DomainSeoPresetFactoryHelper
         return self::schemaOrgEnumValue($value, $enum, $field);
     }
 
-    public static function expectPrice(mixed $value, string $field): string|int|float
+    /** Returns the price as text. A float keeps at most six decimals. */
+    public static function expectPrice(mixed $value, string $field): string
     {
         if (!is_string($value) && !is_int($value) && !is_float($value)) {
             throw SeoInvalidArgumentException::invalidValue($field, 'Expected string, integer, or float price.');
         }
-
-        if (is_string($value) && $value === '') {
+        if ($value === '') {
             throw SeoInvalidArgumentException::emptyField($field);
         }
 
-        if (is_float($value) && !is_finite($value)) {
-            throw SeoInvalidArgumentException::invalidValue($field, 'Expected a price such as 19.99, but the value is INF or NAN.');
+        $price = SchemaLiteral::priceText($value, $field);
+        if (!SchemaLiteral::isPrice($price)) {
+            throw SeoInvalidArgumentException::invalidValue($field, "[{$price}] is not a price such as 19.99: digits with a dot, and no currency or thousands separator.");
         }
 
-        if (is_string($value) ? !SchemaLiteral::isPrice($value) : $value < 0) {
-            throw SeoInvalidArgumentException::invalidValue($field, "[{$value}] is not a price such as 19.99: digits with a dot, and no currency or thousands separator.");
-        }
-
-        // A calculated price such as 0.1 + 0.2 is not exactly 0.3 in PHP.
-        // The sum turns -0.0 into 0.
-        return is_float($value) ? round($value, 6) + 0.0 : $value;
+        return $price;
     }
 
     public static function expectCurrency(mixed $value, string $field): string
@@ -175,7 +170,7 @@ final class DomainSeoPresetFactoryHelper
      * Reads the discount of a product: its price, and its start and end when the product has them. A price of 0 means no discount.
      *
      * @param array<string, mixed> $product
-     * @return array{price: string|int|float, start: ?string, end: ?string}|null
+     * @return array{price: string, start: ?string, end: ?string}|null
      */
     public static function sale(array $product): ?array
     {
@@ -185,13 +180,13 @@ final class DomainSeoPresetFactoryHelper
 
         $sale = self::expectPrice($product['salePrice'], 'product.salePrice');
         // Shops store 0 for a product without a discount, and Google refuses a price of 0.
-        if ((float) $sale === 0.0) {
+        if (SchemaLiteral::comparePrices($sale, '0') === 0) {
             return null;
         }
         if (!isset($product['price'], $product['currency'])) {
             throw SeoInvalidArgumentException::invalidValue('product.salePrice', 'It needs product.price, the price without the discount, and product.currency.');
         }
-        if ((float) $sale >= (float) self::expectPrice($product['price'], 'product.price')) {
+        if (SchemaLiteral::comparePrices($sale, self::expectPrice($product['price'], 'product.price')) >= 0) {
             throw SeoInvalidArgumentException::invalidValue('product.salePrice', 'It must be lower than product.price, the price without the discount.');
         }
 

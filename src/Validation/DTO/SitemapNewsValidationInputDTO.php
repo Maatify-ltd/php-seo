@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Validation\DTO;
 
 /** A sitemap news entry to check. It may hold invalid values, so that the validators can report them. */
-final readonly class SitemapNewsValidationInputDTO
+final readonly class SitemapNewsValidationInputDTO implements \JsonSerializable
 {
     public function __construct(
         public ?string $publicationName = null,
@@ -17,4 +17,19 @@ final readonly class SitemapNewsValidationInputDTO
         public ?string $keywords = null,
         public ?string $stockTickers = null,
     ) {}
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'publication_name' => $this->publicationName,
+            'publication_language' => $this->publicationLanguage,
+            'publication_date' => $this->publicationDate,
+            'title' => $this->title,
+            'access' => $this->access,
+            'genres' => $this->genres,
+            'keywords' => $this->keywords,
+            'stock_tickers' => $this->stockTickers,
+        ];
+    }
 }

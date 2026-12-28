@@ -7,7 +7,7 @@ namespace Maatify\Seo\Validation\DTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A sitemap page to check. It may hold invalid values, so that the validators can report them. */
-final readonly class SitemapUrlValidationInputDTO
+final readonly class SitemapUrlValidationInputDTO implements \JsonSerializable
 {
     /**
      * @param list<SitemapImageValidationInputDTO> $images
@@ -40,5 +40,19 @@ final readonly class SitemapUrlValidationInputDTO
                 throw SeoInvalidArgumentException::invalidValue("{$field}.{$index}", "Expected {$expectedClass}.");
             }
         }
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'loc' => $this->loc,
+            'lastmod' => $this->lastmod,
+            'changefreq' => $this->changefreq,
+            'priority' => $this->priority,
+            'images' => $this->images,
+            'videos' => $this->videos,
+            'news' => $this->news,
+        ];
     }
 }

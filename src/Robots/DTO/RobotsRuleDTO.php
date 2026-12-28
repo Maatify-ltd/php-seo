@@ -8,7 +8,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Robots\Service\RobotsTxtText;
 
 /** The rules of one robots.txt group: its user agents and the paths that they may or may not crawl. */
-final readonly class RobotsRuleDTO
+final readonly class RobotsRuleDTO implements \JsonSerializable
 {
     /**
      * The user agent of a group that says which paths may train generative AI models. It is no crawler, so it blocks no visit.
@@ -89,5 +89,19 @@ final readonly class RobotsRuleDTO
         if (str_contains($userAgent, '#')) {
             throw SeoInvalidArgumentException::invalidValue($field, 'must not contain #, which starts a comment.');
         }
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'user_agent' => $this->userAgent,
+            'allow' => $this->allow,
+            'disallow' => $this->disallow,
+            'crawl_delay' => $this->crawlDelay,
+            'comments' => $this->comments,
+            'additional_user_agents' => $this->additionalUserAgents,
+            'request_rate' => $this->requestRate,
+        ];
     }
 }

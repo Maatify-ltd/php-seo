@@ -18,17 +18,17 @@ final class SocialImageFactory
 
     public static function fromUrlWithAlt(string $url, string $alt): SocialImage
     {
-        return self::fromUrl($url)->setAlt($alt);
+        return new SocialImage($url, alt: $alt);
     }
 
     public static function openGraph(string $url, ?string $alt = null): SocialImage
     {
-        return self::withOptionalAlt(self::fromUrl($url), $alt);
+        return new SocialImage($url, alt: $alt);
     }
 
     public static function twitterLargeImage(string $url, ?string $alt = null): SocialImage
     {
-        return self::withOptionalAlt(self::fromUrl($url), $alt);
+        return new SocialImage($url, alt: $alt);
     }
 
     public static function jpeg(string $url, int $width, int $height, ?string $alt = null): SocialImage
@@ -49,40 +49,17 @@ final class SocialImageFactory
     /** Creates an image whose type is not known, with its size in pixels. */
     public static function withDimensions(string $url, int $width, int $height, ?string $alt = null): SocialImage
     {
-        return self::withOptionalAlt(
-            self::fromUrl($url)
-                ->setWidth($width)
-                ->setHeight($height),
-            $alt,
-        );
+        return new SocialImage($url, width: $width, height: $height, alt: $alt);
     }
 
     /** Creates an image that has another URL for HTTPS pages. */
     public static function withSecureUrl(string $url, string $secureUrl, ?string $alt = null): SocialImage
     {
-        return self::withOptionalAlt(
-            self::fromUrl($url)->setSecureUrl($secureUrl),
-            $alt,
-        );
+        return new SocialImage($url, $secureUrl, alt: $alt);
     }
 
     private static function typedImage(string $url, string $type, int $width, int $height, ?string $alt): SocialImage
     {
-        return self::withOptionalAlt(
-            self::fromUrl($url)
-                ->setType($type)
-                ->setWidth($width)
-                ->setHeight($height),
-            $alt,
-        );
-    }
-
-    private static function withOptionalAlt(SocialImage $image, ?string $alt): SocialImage
-    {
-        if ($alt !== null) {
-            $image->setAlt($alt);
-        }
-
-        return $image;
+        return new SocialImage($url, null, $type, $width, $height, $alt);
     }
 }

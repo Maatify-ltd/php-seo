@@ -227,11 +227,11 @@ $variadicOffers = (new ProductJsonLdBuilder())->setOffers(
 assertSameValue13B('setOffers accepts variadic builders', [
     [
         '@type' => 'Offer',
-        'price' => 10,
+        'price' => '10',
     ],
     [
         '@type' => 'Offer',
-        'price' => 20,
+        'price' => '20',
     ],
 ], $variadicOffers);
 
@@ -239,17 +239,17 @@ $mixedOffers = (new ProductJsonLdBuilder())->setOffers(
     (new OfferJsonLdBuilder())->setPrice(30),
     [
         '@type' => 'Offer',
-        'price' => 40,
+        'price' => '40',
     ],
 )->toArray()['offers'];
 assertSameValue13B('setOffers accepts mixed builder and raw nodes', [
     [
         '@type' => 'Offer',
-        'price' => 30,
+        'price' => '30',
     ],
     [
         '@type' => 'Offer',
-        'price' => 40,
+        'price' => '40',
     ],
 ], $mixedOffers);
 
@@ -451,7 +451,7 @@ assertSameValue13B(
     'remove offers resets explicit state',
     [
         '@type' => 'Offer',
-        'price' => 10,
+        'price' => '10',
     ],
     (new ProductJsonLdBuilder())
         ->setOffers(['@type' => 'Offer', 'price' => 99])

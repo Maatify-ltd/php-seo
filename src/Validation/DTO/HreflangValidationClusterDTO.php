@@ -7,7 +7,7 @@ namespace Maatify\Seo\Validation\DTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** The pages of one hreflang group, for GoogleHreflangClusterValidator. */
-final readonly class HreflangValidationClusterDTO
+final readonly class HreflangValidationClusterDTO implements \JsonSerializable
 {
     /**
      * @param list<HreflangValidationPageDTO> $pages
@@ -37,5 +37,13 @@ final readonly class HreflangValidationClusterDTO
 
             $seenPageUrls[$identity] = true;
         }
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'pages' => $this->pages,
+        ];
     }
 }

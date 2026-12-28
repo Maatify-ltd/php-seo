@@ -97,8 +97,7 @@ testPhase14BOpenGraphBuilderTestAssertSameValue(1, count($array), 'setImage(Soci
 
 // addImage(string) and addImage(SocialImage)
 $builder->addImage('https://example.com/image3.jpg');
-$image4 = new SocialImage('https://example.com/image4.jpg');
-$image4->setSecureUrl('https://secure.example.com/image4.jpg')->setType('image/jpeg')->setWidth(800)->setHeight(600)->setAlt('Alt Text');
+$image4 = new SocialImage('https://example.com/image4.jpg', 'https://secure.example.com/image4.jpg', 'image/jpeg', 800, 600, 'Alt Text');
 $builder->addImage($image4);
 
 $array = $builder->toArray();

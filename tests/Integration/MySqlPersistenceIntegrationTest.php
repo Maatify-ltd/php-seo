@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Maatify\Seo\Common\Service\StoredValue;
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\Exception\SeoNotFoundException;
+use Maatify\Seo\Exception\SeoPersistenceException;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
@@ -169,6 +171,42 @@ function mysqlPersistenceAssertNoResidue(PDO $pdo): void
     /** @var list<array<string, mixed>> $remainingTables */
     $remainingTables = $statement->fetchAll(PDO::FETCH_ASSOC);
     mysqlPersistenceAssertSame([], $remainingTables, 'No package-owned test tables remain after cleanup.');
+}
+
+/** The error codes of the server decide what is a duplicate, and a wrong value in a row throws. */
+function mysqlPersistenceVerifyErrorsAndWrongRows(PDO $pdo): void
+{
+    $redirects = new PdoRedirectRepository($pdo);
+    $overrides = new PdoSeoOverrideRepository($pdo);
+    $redirectId = $redirects->create(new CreateRedirectCommand('errors', 1, '/errors', 'article', '1'));
+    $overrideId = $overrides->create(new CreateSeoOverrideCommand('errors', '1', 1, 'Title', null));
+
+    foreach ([
+        static fn(): int => $redirects->create(new CreateRedirectCommand('errors', 1, '/errors', 'article', '2')),
+        static fn(): int => $overrides->create(new CreateSeoOverrideCommand('errors', '1', 1, 'Other', null)),
+    ] as $create) {
+        try {
+            $create();
+            throw new RuntimeException('A duplicate must throw.');
+        } catch (SeoCodeAlreadyExistsException $exception) {
+            $previous = $exception->getPrevious();
+            mysqlPersistenceAssertTrue($previous instanceof PDOException && ($previous->errorInfo[1] ?? null) === 1062, 'The duplicate keeps the error of the server.');
+        }
+    }
+
+    try {
+        $pdo->exec('UPDATE maa_seo_redirects SET requested_slug = NULL WHERE id = ' . $redirectId);
+        throw new RuntimeException('A NULL slug must throw.');
+    } catch (PDOException $exception) {
+        mysqlPersistenceAssertSame('23000', $exception->getCode(), 'A NULL slug has the SQLSTATE of a duplicate.');
+        mysqlPersistenceAssertSame(false, StoredValue::isDuplicateRecord($exception), 'A NULL slug is no duplicate.');
+    }
+
+    $pdo->exec('UPDATE maa_seo_redirects SET http_status = 200 WHERE id = ' . $redirectId);
+    mysqlPersistenceAssertThrows(SeoPersistenceException::class, static fn(): mixed => $redirects->findById($redirectId), 'A stored status of 200 throws');
+
+    $redirects->hardDelete($redirectId);
+    $overrides->hardDelete($overrideId);
 }
 
 function mysqlPersistenceVerifyRedirects(PDO $pdo): void
@@ -505,6 +543,7 @@ try {
     mysqlPersistenceVerifyRedirects($pdo);
     mysqlPersistenceVerifyOverrides($pdo);
     mysqlPersistenceVerifyExactIdentifiers($pdo);
+    mysqlPersistenceVerifyErrorsAndWrongRows($pdo);
     mysqlPersistenceVerifyUpdatesInsideOlderSnapshot($pdo, new PDO($dsn, $user, $password, $pdoOptions));
 } finally {
     try {

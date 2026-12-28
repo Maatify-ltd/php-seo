@@ -12,10 +12,12 @@ use Maatify\Seo\Validation\DTO\SeoValidationReportDTO;
 final class SeoValidationBatchReportBuilder
 {
     /**
+     * Builds one report for each page, in the same order, and the totals.
+     *
      * @param array<int, array{meta?: array<string, mixed>|object, context?: array<string, mixed>}> $items
-     * @param array<string, mixed> $validationOptions
-     * @param array<string, mixed> $scoreOptions
-     * @param array<string, mixed> $sharedContext
+     * @param array<string, mixed> $validationOptions the options of SeoMetaValidator::validate()
+     * @param array<string, mixed> $scoreOptions the options of SeoValidationScoreCalculator::score()
+     * @param array<string, mixed> $sharedContext your own data for every report. The context of an item replaces equal keys.
      */
     public static function build(
         array $items,

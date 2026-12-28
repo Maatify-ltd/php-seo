@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
@@ -176,9 +177,10 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setCurrency($currency);
     }
 
+    /** Stores the price as text. A float keeps at most six decimals, so pass a text such as `19.99` for an exact price. */
     public function setPrice(int|float|string $price): static
     {
-        return $this->setOfferField('price', $price);
+        return $this->setOfferField('price', SchemaLiteral::priceText($price, 'price'));
     }
 
     /**

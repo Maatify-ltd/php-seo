@@ -82,7 +82,7 @@ $offer = (new OfferJsonLdBuilder())
     ->toArray();
 
 testPhase13ICommerceJsonLdBuildersTestAssertSameValue('Offer', $offer['@type']);
-testPhase13ICommerceJsonLdBuildersTestAssertSameValue(29.99, $offer['price']);
+testPhase13ICommerceJsonLdBuildersTestAssertSameValue('29.99', $offer['price']);
 testPhase13ICommerceJsonLdBuildersTestAssertSameValue('USD', $offer['priceCurrency']);
 testPhase13ICommerceJsonLdBuildersTestAssertSameValue('https://schema.org/InStock', $offer['availability']);
 testPhase13ICommerceJsonLdBuildersTestAssertSameValue('https://example.com/offer', $offer['url']);

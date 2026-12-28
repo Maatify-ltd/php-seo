@@ -8,7 +8,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
 
 /** Facts that the package cannot check itself, such as image crawlability. Pass the ones that you verified. */
-final readonly class SeoValidationContextDTO
+final readonly class SeoValidationContextDTO implements \JsonSerializable
 {
     /**
      * @var array<string, array{shape: string, states: list<string>}>
@@ -93,5 +93,13 @@ final readonly class SeoValidationContextDTO
         if (!is_int($index) || $index < 0) {
             throw SeoInvalidArgumentException::invalidValue($field, 'Expected a zero-based non-negative integer index.');
         }
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'evidence' => $this->evidence,
+        ];
     }
 }

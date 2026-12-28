@@ -15,7 +15,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
  * An empty string leaves out its tag, as in FluentSeoBuilder. For $imageAlt, it leaves out the alt tags of both
  * Open Graph and Twitter. $imageWidth and $imageHeight are the size of the image in pixels. Only $imageUrl does not accept it: use null for no image.
  */
-final readonly class SocialDefaultsDTO
+final readonly class SocialDefaultsDTO implements \JsonSerializable
 {
     public function __construct(
         public ?string $imageUrl = null,
@@ -34,5 +34,22 @@ final readonly class SocialDefaultsDTO
         }
         ImageSize::requirePositive($this->imageWidth, 'imageWidth');
         ImageSize::requirePositive($this->imageHeight, 'imageHeight');
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return [
+            'image_url' => $this->imageUrl,
+            'image_alt' => $this->imageAlt,
+            'type' => $this->type,
+            'site_name' => $this->siteName,
+            'locale' => $this->locale,
+            'twitter_card' => $this->twitterCard,
+            'twitter_site' => $this->twitterSite,
+            'twitter_creator' => $this->twitterCreator,
+            'image_width' => $this->imageWidth,
+            'image_height' => $this->imageHeight,
+        ];
     }
 }

@@ -48,7 +48,7 @@ assertSameValue13OAggregateOffer('aggregate offer scalar fields', [
     '@context' => 'https://schema.org',
     '@type' => 'AggregateOffer',
     'lowPrice' => '10.00',
-    'highPrice' => 50,
+    'highPrice' => '50',
     'priceCurrency' => 'USD',
     'offerCount' => 7,
     'availability' => 'https://schema.org/InStock',
