@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Social\ValueObject;
 
 use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\ImageSize;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A social image and its optional properties, such as the size and the alt text. */
@@ -38,15 +39,19 @@ final class SocialImage
         return $this;
     }
 
+    /** @throws SeoInvalidArgumentException When the value is below 1. */
     public function setWidth(int $width): static
     {
+        ImageSize::requirePositive($width, 'image width');
         $this->width = $width;
 
         return $this;
     }
 
+    /** @throws SeoInvalidArgumentException When the value is below 1. */
     public function setHeight(int $height): static
     {
+        ImageSize::requirePositive($height, 'image height');
         $this->height = $height;
 
         return $this;

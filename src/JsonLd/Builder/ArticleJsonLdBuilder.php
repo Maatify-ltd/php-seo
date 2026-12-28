@@ -96,7 +96,7 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int, string> $images */
     public function setImages(array $images): static
     {
-        return $this->setImage($images);
+        return $this->setImage($this->requireTexts($images, 'image'));
     }
 
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
@@ -135,7 +135,7 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $keywords */
     public function setKeywords(string|array $keywords): static
     {
-        return $this->set('keywords', $keywords);
+        return $this->set('keywords', $this->requireTexts($keywords, 'keywords'));
     }
 
     /** Use `false` when the article, or a part of it, needs a subscription or a registration. */

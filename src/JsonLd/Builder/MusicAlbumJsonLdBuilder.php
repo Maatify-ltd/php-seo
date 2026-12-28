@@ -56,14 +56,14 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $genre */
     public function setGenre(string|array $genre): static
     {
-        return $this->set('genre', $genre);
+        return $this->set('genre', $this->requireTexts($genre, 'genre'));
     }
     /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $tracks */
     public function setTracks(array $tracks): static
     {
         /** @var list<array<string, mixed>|JsonLdBuilderInterface> $normalizedTracks */
         $normalizedTracks = [];
-        foreach ($tracks as $track) {
+        foreach ($this->requireItems($tracks, 'track') as $track) {
             $normalizedTracks[] = $this->normalizeTrack($track);
         }
 

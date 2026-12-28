@@ -41,7 +41,7 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setApplicableCountry(string|array $applicableCountry): static
     {
-        return $this->set('applicableCountry', $applicableCountry);
+        return $this->set('applicableCountry', $this->requireTexts($applicableCountry, 'applicableCountry'));
     }
 
     /**
@@ -51,7 +51,7 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setReturnPolicyCountry(string|array $returnPolicyCountry): static
     {
-        return $this->set('returnPolicyCountry', $returnPolicyCountry);
+        return $this->set('returnPolicyCountry', $this->requireTexts($returnPolicyCountry, 'returnPolicyCountry'));
     }
 
     /** The URL of the page that describes the policy. */

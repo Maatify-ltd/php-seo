@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\JsonLd\DTO\GenericSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
+use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
 
@@ -173,7 +174,7 @@ $nestedMissingType = SeoMetaValidator::validate(validMeta13P([
         ],
     ],
 ]));
-assertFalseValue13P('nested node without type is invalid', $nestedMissingType->isValid);
+assertSameValue13P('nested node without type is only a warning', [true, ['warning']], [$nestedMissingType->isValid, array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->severity, $nestedMissingType->issues)]);
 assertIssue13P('nested node keeps deterministic field path', $nestedMissingType, 'json_ld_missing_type', 'jsonLd.offers.seller.@type');
 
 $generator = new SchemaGeneratorService();
@@ -242,7 +243,7 @@ $graphNestedMissingType = SeoMetaValidator::validate(validMeta13P([
         ],
     ],
 ]));
-assertFalseValue13P('graph nested node without type is invalid', $graphNestedMissingType->isValid);
+assertSameValue13P('graph nested node without type is only a warning', [true, ['warning']], [$graphNestedMissingType->isValid, array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->severity, $graphNestedMissingType->issues)]);
 assertIssue13P('graph nested node keeps deterministic field path', $graphNestedMissingType, 'json_ld_missing_type', 'jsonLd.@graph.0.offers.seller.@type');
 
 // The structure of Google's published multi-page product variant example.

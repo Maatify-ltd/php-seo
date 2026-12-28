@@ -95,7 +95,7 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int, string> $openingHours */
     public function setOpeningHours(array $openingHours): static
     {
-        return $this->set('openingHours', $openingHours);
+        return $this->set('openingHours', $this->requireTexts($openingHours, 'openingHours'));
     }
 
     public function addOpeningHours(string $openingHours): static
@@ -111,7 +111,7 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int, string> $sameAs */
     public function setSameAs(array $sameAs): static
     {
-        return $this->set('sameAs', $sameAs);
+        return $this->set('sameAs', $this->requireTexts($sameAs, 'sameAs'));
     }
 
     public function addSameAs(string $url): static
@@ -156,6 +156,6 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setServesCuisine(string|array $servesCuisine): static
     {
-        return $this->set('servesCuisine', $servesCuisine);
+        return $this->set('servesCuisine', $this->requireTexts($servesCuisine, 'servesCuisine'));
     }
 }

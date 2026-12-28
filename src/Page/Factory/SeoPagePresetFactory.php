@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Page\Factory;
 
 use Maatify\Seo\Common\Service\BlankText;
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
@@ -413,7 +414,7 @@ final class SeoPagePresetFactory
         DomainSeoPresetFactoryHelper::requireKnownOptions($options);
 
         if (array_key_exists('canonicalUrl', $options)) {
-            return BlankText::trimUrl(DomainSeoPresetFactoryHelper::expectOption($options['canonicalUrl'], 'canonicalUrl'));
+            return HttpUrlValidator::requireValidOrBlank(DomainSeoPresetFactoryHelper::expectOption($options['canonicalUrl'], 'canonicalUrl'), 'canonicalUrl');
         }
 
         if (!array_key_exists('canonicalBaseUrl', $options) && !array_key_exists('canonicalPath', $options)) {
@@ -438,7 +439,7 @@ final class SeoPagePresetFactory
             $builder->preserveQueryParams(self::normalizeStringList($options['allowedQueryParams'], 'allowedQueryParams'));
         }
 
-        return BlankText::trimUrl($builder->build());
+        return HttpUrlValidator::requireValidOrBlank($builder->build(), 'canonicalBaseUrl and canonicalPath');
     }
 
     /** @param array<string, mixed> $options */

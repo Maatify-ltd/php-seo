@@ -6,7 +6,7 @@ namespace Maatify\Seo\Common\Service;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
-/** @internal Checks the width or height of a sharing image. */
+/** @internal Checks the width or height of a sharing image or video. */
 final class ImageSize
 {
     public static function requirePositive(?int $pixels, string $field): void

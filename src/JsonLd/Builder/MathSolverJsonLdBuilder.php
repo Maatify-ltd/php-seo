@@ -43,7 +43,7 @@ final class MathSolverJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setInLanguage(string|array $inLanguage): static
     {
-        return $this->set('inLanguage', $inLanguage);
+        return $this->set('inLanguage', $this->requireTexts($inLanguage, 'inLanguage'));
     }
 
     /**
@@ -53,7 +53,7 @@ final class MathSolverJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setAssesses(string|array $assesses): static
     {
-        return $this->set('assesses', $assesses);
+        return $this->set('assesses', $this->requireTexts($assesses, 'assesses'));
     }
 
     /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $potentialAction */

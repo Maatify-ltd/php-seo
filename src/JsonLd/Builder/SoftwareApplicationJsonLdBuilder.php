@@ -34,7 +34,7 @@ final class SoftwareApplicationJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $operatingSystem */
     public function setOperatingSystem(string|array $operatingSystem): static
     {
-        return $this->set('operatingSystem', $operatingSystem);
+        return $this->set('operatingSystem', $this->requireTexts($operatingSystem, 'operatingSystem'));
     }
     public function setSoftwareVersion(string $softwareVersion): static
     {
