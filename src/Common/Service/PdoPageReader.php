@@ -25,7 +25,7 @@ final readonly class PdoPageReader
     public function __construct(private PDO $pdo)
     {
         if (!class_exists(PdoPaginator::class)) {
-            throw SeoConfigurationException::missingPackage('maatify/php-persistence', '^1.1');
+            throw SeoConfigurationException::missingPackage('maatify/php-persistence', '^1.0');
         }
         PdoSettings::requireSupported($pdo);
     }

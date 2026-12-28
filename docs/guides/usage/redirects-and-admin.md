@@ -146,7 +146,7 @@ up its ID.
 order, and pages. The included repositories need one more package:
 
 ```bash
-composer require maatify/php-persistence
+composer require "maatify/php-persistence:^1.0"
 ```
 
 This package has its own license. It is free of charge, but you need to
@@ -176,15 +176,17 @@ echo $page->page, ' of ', $page->totalPages;
 
 | Value | Redirects | SEO overrides |
 |---|---|---|
-| Exact filters | `entityType`, `languageId`, `targetEntityType`, `targetEntityId`, `httpStatus` | `entityType`, `entityId`, `languageId` |
+| Filters | `entityType`, `languageId`, `targetEntityType`, `targetEntityId`, `httpStatus` | `entityType`, `entityId`, `languageId` |
 | `search` finds a part of | the requested slug | the title or the description |
 | `sortBy` | `id`, `created_at`, `requested_slug` | `id`, `created_at`, `updated_at`, `entity_id` |
 
-- Every filter is optional, and a record must match all of them. The search ignores upper and lower case.
+- Every filter is optional, and a record must match all of them. The search and the entity types ignore upper and lower case, and the IDs do not.
 - The newest record comes first. Pass `sortBy` and `sortDirection` (`ASC` or `DESC`) for another order. An unknown value gives the default order.
 - A page has 50 records, or `perPage`, up to 200. A page number after the last page gives the first page.
 - Soft-deleted records are left out. Pass `includeDeleted: true` for all of them.
 - `filtered` counts the records that match, and `total` counts the records without the filters. `hasNext` and `hasPrevious` tell you which links to show.
+- A list throws `SeoPersistenceException` when a row on the page has a missing or wrong value. The message names the row.
+- To read several pages as one state, for example for a file, use a transaction as in the [backup](#metadata-importexport).
 - Without the package, `PdoAdminRedirectListRepository` and `PdoAdminSeoOverrideListRepository` throw `SeoConfigurationException` when you create them. `SeoBindings::adminLists()` has the services for your container.
 
 ## Redirect resolution
@@ -427,30 +429,46 @@ to expose its result.
 `export()` throws `SeoInvalidArgumentException` for a row that the import would refuse, so a backup cannot fail only when you
 restore it. To back up all records, read them with the [lists](#list-the-records) and pass the rows. The values may be integers or
 their text, and a key that is no column of the table throws. The error names the wrong rows with their `id`, 20
-at most. Repair or delete those rows, for example a `301` without a target, and export again
-until no error is left:
+at most, for example a `301` without a target. A row that the list cannot read, for example with status `200`, stops earlier, with a
+`SeoPersistenceException` that names this one row. Repair or delete these rows, and export again until no error is left.
+
+Read all pages in one transaction. Otherwise, a record that somebody deletes in the meantime moves the others to another page, and
+the backup misses one:
 
 ```php
 use Maatify\Seo\Redirect\Management\Criteria\AdminRedirectListCriteria;
 use Maatify\Seo\SeoOverride\Management\Criteria\AdminSeoOverrideListCriteria;
 
-$redirects = $overrides = [];
-$number = 1;
-do {
-    // The oldest first, so a new record does not move the others to another page.
-    $page = $redirectList->list(new AdminRedirectListCriteria(includeDeleted: true, page: $number++, perPage: 200, sortDirection: 'ASC'));
-    foreach ($page->items as $item) {
-        $redirects[] = array_diff_key($item->jsonSerialize(), ['is_deleted' => true]);
-    }
-} while ($page->hasNext);
+$readAll = static function (callable $list): array {
+    $rows = [];
+    $number = 1;
+    do {
+        $page = $list($number);
+        // A page after the last one gives the first page.
+        if ($page->page !== $number) {
+            throw new RuntimeException('The records changed during the backup. Start it again.');
+        }
+        foreach ($page->items as $item) {
+            $rows[] = array_diff_key($item->jsonSerialize(), ['is_deleted' => true]);
+        }
+        $number++;
+    } while ($page->hasNext);
 
-$number = 1;
-do {
-    $page = $overrideList->list(new AdminSeoOverrideListCriteria(includeDeleted: true, page: $number++, perPage: 200, sortDirection: 'ASC'));
-    foreach ($page->items as $item) {
-        $overrides[] = array_diff_key($item->jsonSerialize(), ['is_deleted' => true]);
-    }
-} while ($page->hasNext);
+    return $rows;
+};
+
+$pdo->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+$pdo->beginTransaction();
+try {
+    $redirects = $readAll(static fn(int $number) => $redirectList->list(
+        new AdminRedirectListCriteria(includeDeleted: true, page: $number, perPage: 200, sortDirection: 'ASC'),
+    ));
+    $overrides = $readAll(static fn(int $number) => $overrideList->list(
+        new AdminSeoOverrideListCriteria(includeDeleted: true, page: $number, perPage: 200, sortDirection: 'ASC'),
+    ));
+} finally {
+    $pdo->rollBack();
+}
 
 $json = $exporter->toJson($exporter->export($overrides, $redirects));
 ```

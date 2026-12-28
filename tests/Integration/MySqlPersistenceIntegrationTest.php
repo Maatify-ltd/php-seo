@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Maatify\Seo\Common\DTO\PageDTO;
 use Maatify\Seo\Common\Service\StoredValue;
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
+use Maatify\Seo\Exception\SeoConfigurationException;
 use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\Exception\SeoPersistenceException;
 use Maatify\Seo\Factory\SeoBindings;
@@ -12,9 +13,12 @@ use Maatify\Seo\MetadataTransfer\Service\SeoMetadataExporter;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Management\Criteria\AdminRedirectListCriteria;
 use Maatify\Seo\Redirect\Management\DTO\AdminRedirectDTO;
+use Maatify\Seo\Redirect\Management\Repository\AdminRedirectListRepositoryInterface;
+use Maatify\Seo\Redirect\Management\Repository\Pdo\PdoAdminRedirectListRepository;
 use Maatify\Seo\Redirect\Management\Service\AdminRedirectListService;
 use Maatify\Seo\SeoOverride\Management\Criteria\AdminSeoOverrideListCriteria;
 use Maatify\Seo\SeoOverride\Management\DTO\AdminSeoOverrideDTO;
+use Maatify\Seo\SeoOverride\Management\Repository\Pdo\PdoAdminSeoOverrideListRepository;
 use Maatify\Seo\SeoOverride\Management\Service\AdminSeoOverrideListService;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
@@ -527,11 +531,15 @@ function mysqlPersistenceVerifyLists(PDO $pdo): void
     $c = $redirects->create(new CreateRedirectCommand('product', 1, '/a!b', 'article', '1'));
     $d = $redirects->create(new CreateRedirectCommand('product', 1, '/deleted', null, null, 410));
     $redirects->softDelete($d);
+    $pdo->exec("UPDATE maa_seo_redirects SET created_at = '2026-01-01' WHERE id = {$b}");
 
     mysqlPersistenceAssertSame([$c, $b, $a], mysqlPersistencePageIds($redirectList->list()), 'The newest redirect comes first, without the deleted one');
     foreach ([
         'the entity type' => [[$b, $a], new AdminRedirectListCriteria(entityType: 'article')],
         'the language' => [[$c, $a], new AdminRedirectListCriteria(languageId: 1)],
+        'an unknown language' => [[], new AdminRedirectListCriteria(languageId: 0)],
+        'an empty entity type' => [[], new AdminRedirectListCriteria(entityType: '')],
+        'the target type' => [[], new AdminRedirectListCriteria(targetEntityType: 'product', targetEntityId: '1')],
         'the target' => [[$c, $a], new AdminRedirectListCriteria(targetEntityType: 'article', targetEntityId: '1')],
         'the status' => [[$b], new AdminRedirectListCriteria(httpStatus: 302)],
         'two filters' => [[$c], new AdminRedirectListCriteria(entityType: 'product', languageId: 1)],
@@ -544,6 +552,7 @@ function mysqlPersistenceVerifyLists(PDO $pdo): void
         'SQL as text' => [[], new AdminRedirectListCriteria(search: "' OR 1=1 -- ")],
         // Byte order: "/s" is after "/a", and "/S" is before it.
         'the slug order' => [[$b, $c, $a], new AdminRedirectListCriteria(sortBy: 'requested_slug', sortDirection: 'DESC')],
+        'the creation order' => [[$b, $c, $a], new AdminRedirectListCriteria(sortBy: 'created_at', sortDirection: 'ASC')],
         'the oldest first' => [[$a, $b, $c], new AdminRedirectListCriteria(sortBy: 'id', sortDirection: 'asc')],
         'an unknown order' => [[$c, $b, $a], new AdminRedirectListCriteria(sortBy: 'id; DROP TABLE maa_seo_redirects', sortDirection: 'sideways')],
     ] as $label => [$expected, $criteria]) {
@@ -562,9 +571,16 @@ function mysqlPersistenceVerifyLists(PDO $pdo): void
     $f = $overrides->create(new CreateSeoOverrideCommand('article', '10', 2, null, 'A blue mug'));
     $g = $overrides->create(new CreateSeoOverrideCommand('product', '11', 1, 'Plate', 'White'));
     $overrides->softDelete($g);
+    foreach ([$e => ['2026-01-01', '2026-03-03'], $f => ['2026-03-03', '2026-01-01'], $g => ['2026-02-02', '2026-02-02']] as $id => [$created, $updated]) {
+        $pdo->exec("UPDATE maa_seo_overrides SET created_at = '{$created}', updated_at = '{$updated}' WHERE id = {$id}");
+    }
     foreach ([
         'no filter' => [[$f, $e], new AdminSeoOverrideListCriteria()],
         'the entity' => [[$f, $e], new AdminSeoOverrideListCriteria(entityType: 'article', entityId: '10')],
+        'the entity type alone' => [[$f, $e], new AdminSeoOverrideListCriteria(entityType: 'article', includeDeleted: true)],
+        'the entity ID alone' => [[$g], new AdminSeoOverrideListCriteria(entityId: '11', includeDeleted: true)],
+        'the creation order' => [[$f, $g, $e], new AdminSeoOverrideListCriteria(sortBy: 'created_at', includeDeleted: true)],
+        'the update order' => [[$e, $g, $f], new AdminSeoOverrideListCriteria(sortBy: 'updated_at', includeDeleted: true)],
         'the language' => [[$f], new AdminSeoOverrideListCriteria(languageId: 2)],
         'a search in the title and the description' => [[$f, $e], new AdminSeoOverrideListCriteria(search: 'MUG')],
         'a search across the title and the description' => [[], new AdminSeoOverrideListCriteria(search: 'platewhite', includeDeleted: true)],
@@ -575,23 +591,50 @@ function mysqlPersistenceVerifyLists(PDO $pdo): void
         mysqlPersistenceAssertSame($expected, mysqlPersistencePageIds($overrideList->list($criteria)), 'The override list handles ' . $label);
     }
 
-    // The backup of the guide: every row of the lists, without the flag, is a valid row of an export.
-    $rows = ['redirects' => [], 'overrides' => []];
-    for ($number = 1, $page = null; $page === null || $page->hasNext; $number++) {
-        $page = $redirectList->list(new AdminRedirectListCriteria(includeDeleted: true, page: $number, perPage: 3, sortDirection: 'ASC'));
-        foreach ($page->items as $item) {
-            $rows['redirects'][] = array_diff_key($item->jsonSerialize(), ['is_deleted' => true]);
-        }
-    }
-    foreach ($overrideList->list(new AdminSeoOverrideListCriteria(includeDeleted: true))->items as $item) {
-        $rows['overrides'][] = array_diff_key($item->jsonSerialize(), ['is_deleted' => true]);
-    }
-    $export = (new SeoMetadataExporter())->export($rows['overrides'], $rows['redirects']);
-    mysqlPersistenceAssertSame([$a, $b, $c, $d], array_column($export->redirects, 'id'), 'A backup has every redirect once');
-    mysqlPersistenceAssertSame(3, count($export->seoOverrides), 'A backup has every override');
-
     $pdo->exec('UPDATE maa_seo_redirects SET http_status = 200 WHERE id = ' . $a);
     mysqlPersistenceAssertThrows(SeoPersistenceException::class, static fn(): mixed => $redirectList->list(), 'The list refuses a damaged row');
+
+    $pdo->exec('DELETE FROM maa_seo_redirects');
+    $pdo->exec('DELETE FROM maa_seo_overrides');
+}
+
+/** Runs the backup of the guide with pages of two records, while another connection deletes a record after the first page. */
+function mysqlPersistenceVerifyGuideBackup(PDO $pdo, PDO $otherConnection): void
+{
+    $guide = (string) file_get_contents(dirname(__DIR__, 2) . '/docs/guides/usage/redirects-and-admin.md');
+    if (preg_match('/^```php\n((?:(?!```).)*\$readAll = .*?)^```$/ms', $guide, $match) !== 1) {
+        throw new RuntimeException('The guide has no backup example.');
+    }
+
+    $redirects = new PdoRedirectRepository($pdo);
+    $ids = [];
+    foreach (['/1', '/2', '/3', '/4', '/5'] as $slug) {
+        $ids[] = $redirects->create(new CreateRedirectCommand('backup', 1, $slug, 'article', '1'));
+    }
+    $redirects->softDelete($ids[4]);
+    $overrideId = (new PdoSeoOverrideRepository($pdo))->create(new CreateSeoOverrideCommand('backup', '1', 1, 'Title', null));
+
+    $redirectList = new AdminRedirectListService(new class (new PdoAdminRedirectListRepository($pdo), $otherConnection, $ids[0]) implements AdminRedirectListRepositoryInterface {
+        public function __construct(private readonly AdminRedirectListRepositoryInterface $inner, private readonly PDO $otherConnection, private readonly int $deletedId) {}
+
+        public function list(AdminRedirectListCriteria $criteria): PageDTO
+        {
+            $page = $this->inner->list(new AdminRedirectListCriteria(includeDeleted: $criteria->includeDeleted, page: $criteria->page, perPage: 2, sortDirection: $criteria->sortDirection));
+            (new PdoRedirectRepository($this->otherConnection))->hardDelete($this->deletedId);
+
+            return $page;
+        }
+    });
+    $overrideList = new AdminSeoOverrideListService(new PdoAdminSeoOverrideListRepository($pdo));
+    $exporter = new SeoMetadataExporter();
+    $json = (static function (string $code) use ($pdo, $redirectList, $overrideList, $exporter): mixed {
+        return eval($code . 'return $json;');
+    })($match[1]);
+    $export = is_string($json) ? json_decode($json, true) : null;
+    $data = is_array($export) && is_array($export['data'] ?? null) ? $export['data'] : [];
+    mysqlPersistenceAssertSame($ids, array_column(is_array($data['redirects'] ?? null) ? $data['redirects'] : [], 'id'), 'The backup has every redirect once');
+    mysqlPersistenceAssertSame([$overrideId], array_column(is_array($data['seo_overrides'] ?? null) ? $data['seo_overrides'] : [], 'id'), 'The backup has every override once');
+    mysqlPersistenceAssertTrue(!$pdo->inTransaction(), 'The backup closes its transaction');
 
     $pdo->exec('DELETE FROM maa_seo_redirects');
     $pdo->exec('DELETE FROM maa_seo_overrides');
@@ -651,6 +694,10 @@ try {
     mysqlPersistenceVerifyLists($pdo);
     $emulated = new PDO($dsn, $user, $password, [PDO::ATTR_EMULATE_PREPARES => true]);
     mysqlPersistenceVerifyLists($emulated);
+    mysqlPersistenceVerifyGuideBackup($pdo, $emulated);
+    $silent = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT]);
+    mysqlPersistenceAssertThrows(SeoConfigurationException::class, static fn(): object => new PdoAdminRedirectListRepository($silent), 'The redirect list refuses a connection without exceptions');
+    mysqlPersistenceAssertThrows(SeoConfigurationException::class, static fn(): object => new PdoAdminSeoOverrideListRepository($silent), 'The override list refuses a connection without exceptions');
     mysqlPersistenceVerifyErrorsAndWrongRows($pdo);
     mysqlPersistenceVerifyUpdatesInsideOlderSnapshot($pdo, new PDO($dsn, $user, $password, $pdoOptions));
 } finally {

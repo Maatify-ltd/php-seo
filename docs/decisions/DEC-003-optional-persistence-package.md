@@ -18,7 +18,7 @@ The redirect list returned every record at once. Package Building Standard secti
 3. The package is optional, under Composer Package Standard section 15.4. It is in `suggest` and `require-dev`, not in `require`.
 4. The lists have their own contracts, `AdminRedirectListRepositoryInterface` and `AdminSeoOverrideListRepositoryInterface`, without a type of the other package. A Host can implement them.
 5. The included implementations throw `SeoConfigurationException` when the package is missing. `SeoBindings::all()` does not create them.
-6. The lowest supported version is 1.1, the lowest one that Composer can install on PHP 8.4.0.
+6. The supported versions are `^1.0`. Version 1.0.0 needs PHP 8.4.27, or 8.5.12 in the 8.5 line, so on an older patch Composer installs 1.1 or later. The lowest-dependency job of CI uses PHP 8.4.0 and therefore verifies 1.1.0. Version 1.0.0 passed the MySQL integration test and PHPStan on 2026-12-29.
 
 ## Rationale
 

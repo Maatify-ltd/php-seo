@@ -6,6 +6,8 @@ CI validates the library against current Composer dependencies, the declared pla
 
 Local parity requires PHP 8.4 or newer with the extensions that [composer.json](../composer.json) requires, plus `dom`, `pdo_mysql`, `pdo_sqlite`, and `simplexml` for the development packages and the tests, Composer 2, Bash, `curl`, `tar`, `rsync`, and either `sha256sum` or `shasum`. Running real persistence Integration or Consumer Verification additionally requires Docker with Compose. The repository does not track `composer.lock`; dependency checks resolve a fresh compatible set.
 
+The development packages include `maatify/php-persistence`, which has a [proprietary license](https://github.com/Maatify-ltd/php-persistence/blob/main/LICENSE). It is free of charge, but you need a written authorization before you use it. Ask support@maatify.dev for it.
+
 ## Current dependencies
 
 Run strict metadata validation and resolve the newest compatible dependency set:

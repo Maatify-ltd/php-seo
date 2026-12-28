@@ -124,7 +124,7 @@ php vendor/maatify/php-seo/examples/basic-head-render.php
 
 - PHP `^8.4` with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`
 - `maatify/exceptions ^1.0`, which Composer installs for you
-- `maatify/php-persistence ^1.1`, only for the [lists of an admin page](docs/guides/usage/redirects-and-admin.md#list-the-records). It has its own license.
+- `maatify/php-persistence ^1.0`, only for the [lists of an admin page](docs/guides/usage/redirects-and-admin.md#list-the-records). It has its own license.
 - A MySQL-compatible database, only for redirects and SEO overrides. CI tests MySQL `8.4.11`; this is not a declared minimum version.
 
 ## Public Runtime API

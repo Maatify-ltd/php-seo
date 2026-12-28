@@ -62,7 +62,7 @@ do
     cd "$consumer_directory"
     if [[ "$consumer_number" -eq 2 ]]; then
       # The second consumer also installs the optional package of the admin lists.
-      composer require --no-update --no-interaction 'maatify/php-persistence:^1.1'
+      composer require --no-update --no-interaction 'maatify/php-persistence:^1.0'
     fi
     composer validate --strict
     composer update --no-dev --no-interaction --prefer-dist --no-progress

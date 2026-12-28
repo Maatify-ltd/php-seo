@@ -42,7 +42,7 @@ foreach ([PdoAdminRedirectListRepository::class, PdoAdminSeoOverrideListReposito
     } catch (SeoConfigurationException $exception) {
         $message = $exception->getMessage();
     }
-    optionalPersistenceAssertSame($class, 'This capability needs the package [maatify/php-persistence] ^1.1. Install it with Composer, or use your own repository.', $message);
+    optionalPersistenceAssertSame($class, 'This capability needs the package [maatify/php-persistence] ^1.0. Install it with Composer, or use your own repository.', $message);
 }
 
 echo "Optional persistence package tests passed\n";
