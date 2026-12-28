@@ -69,5 +69,6 @@ folder and below.
 | `IndexNowTransportException` | The search engine refused the request. The message gives the status and its meaning, and `isRetryable()` is `true` for 429 and 503 only. |
 
 On 2026-12-28, `api.indexnow.org` accepted one page from this package with status 202, so `isKeyPending` was `true`. Bing read the key file
-two seconds later. The refusals in the table follow the IndexNow documentation and were not tested with the live service.
+two seconds later. Status 200, `keyLocation`, several pages in one call, and refused requests were not tested with the live service.
+The meanings of 400, 403, 422, and 429 come from the IndexNow documentation.
 [`index-now.php`](../../../examples/index-now.php) shows a request without sending it.
