@@ -72,7 +72,7 @@ regionalAssertSame('the place of the lines', "User-agent: x\nCrawl-delay: 1\nReq
 foreach (['1/30s', '100/15m', '400/1h', '1/30s 1800-1900', '1/30s 0000-2400'] as $rate) {
     regionalAssertSame("rate {$rate}", $rate, (new RobotsRuleDTO('x', requestRate: $rate))->requestRate);
 }
-foreach (['', '1', '1/30', '0/30s', '1/0s', '1/30 s', '1/30S', '1/30s 1800', '1/30s 2500-2600', '1/30s 1860-1900', "1/30s\n", "1/30s\nDisallow: /"] as $rate) {
+foreach (['', '1', '1/30', '0/30s', '1/0s', '1/30 s', '1/30S', '1/30s 1800', '1/30s 2500-2600', '1/30s 1860-1900', "1/30s\n", "1/30s\nDisallow: /", "1/1s\nDisallow: /\nRequest-rate: 1/30s"] as $rate) {
     regionalRefuses('rate ' . json_encode($rate), 'requestRate', static fn() => new RobotsRuleDTO('x', requestRate: $rate));
 }
 regionalAssertSame('500 characters', 500, strlen(trim($render(new RobotsTxtDTO(cleanParams: [str_repeat('a', 487)])))));
@@ -102,7 +102,14 @@ foreach ([
     ['index, follow', 'yandex', 'noarchive, archive', []],
     ['index, follow', 'bingbot', 'noindex', []],
     ['index, follow', 'seznambot', 'noindex', ['seznambot_rule_unsupported']],
+    ['index, follow', 'seznambot', 'none', ['seznambot_rule_unsupported', 'seznambot_rule_unsupported']],
+    ['index, follow', 'seznambot', 'nofollow', ['seznambot_rule_unsupported']],
+    ['nofollow', 'seznambot', 'follow', ['seznambot_rule_unsupported']],
     ['noindex', 'SeznamBot', 'all', ['seznambot_rule_unsupported']],
+    ['noindex', 'seznambot', 'noindex', []],
+    ['none', 'seznambot', 'noindex, nofollow', []],
+    ['index, follow', 'seznambot', 'index', []],
+    ['index, follow', 'Pinterest', 'nopin', []],
     ['index, follow', 'seznambot', 'nosnippet, nofeaturedsnippet', []],
     ['index, follow', 'pinterest', 'nopin', []],
     ['index, follow', 'bingbot', 'nopin', ['robots_unknown_directive']],

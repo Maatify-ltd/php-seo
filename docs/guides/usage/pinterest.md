@@ -2,14 +2,20 @@
 
 [Back to the usage guide](../USAGE_GUIDE.md)
 
-A Rich Pin shows data from your page, such as the price. Pinterest reads it from the tags and schemas that this package already writes, so a
-normal page needs no extra code.
+A Rich Pin shows data from your page, such as the price. Pinterest reads it from the tags that this package already writes for
+products and articles, so those pages need no extra code.
 
 | Page | What Pinterest needs | How to write it |
 |---|---|---|
 | [Product](https://developers.pinterest.com/docs/web-features/product-rich-pins/) | `og:title`, `og:type`, `product:price:amount`, `product:price:currency` | A [product preset](page-presets.md) with `price` and `currency` |
 | [Article](https://developers.pinterest.com/docs/web-features/article-rich-pins/) | `og:title`, `og:description`, `og:type` | An [article preset](page-presets.md) with a description |
-| [Recipe](https://developers.pinterest.com/docs/web-features/recipe-rich-pins/) | A recipe schema with a name and ingredients | The [recipe builder](json-ld.md) |
+| [Recipe](https://developers.pinterest.com/docs/web-features/recipe-rich-pins/) | A recipe in the attributes of your HTML, with a name and `ingredients` | In your template. See below |
+
+**Recipes:** Pinterest documents only attributes in the HTML, microdata or h-recipe, which this package does not write. The
+[recipe builder](json-ld.md) writes JSON-LD, with the name `recipeIngredient` that Google wants. Pinterest does not say whether it reads that.
+
+**Products:** Pinterest [shows the product data](https://help.pinterest.com/en/business/article/rich-pins) only when the product is in stock and
+you follow its merchant guidelines.
 
 ## A product
 
@@ -70,8 +76,8 @@ $seo = (new FluentSeoBuilder())
     ->crawlerRobots('pinterest', 'nopin'); // <meta name="pinterest" content="nopin">
 ```
 
-This asks Pinterest not to save from the page. A person can still copy an image. The help page of Pinterest about this
-tag was not available on December 28, 2026, so try it on one page first.
+This is the [tag of Pinterest](https://help.pinterest.com/en/business/article/prevent-saves-to-pinterest-from-your-site) that stops saves from
+the page. A person can still copy an image.
 
 ## The crawler
 

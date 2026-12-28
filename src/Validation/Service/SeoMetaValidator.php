@@ -217,8 +217,14 @@ final class SeoMetaValidator
                 }
             }
         }
-        if ($name === 'seznambot' && array_intersect($directives, ['index', 'noindex', 'follow', 'nofollow']) !== []) {
-            $issues[] = self::issue('seznambot_rule_unsupported', 'warning', 'Seznam follows index, noindex, follow, and nofollow only in the robots tag for all crawlers. To keep out only Seznam, block SeznamBot in robots.txt.', 'crawlerRobots.' . $crawler);
+        if ($name === 'seznambot') {
+            foreach (['index', 'follow'] as $rule) {
+                $isForbidden = in_array("no{$rule}", $directives, true);
+                // The same rule for all crawlers already does what the user wants.
+                if (($isForbidden || in_array($rule, $directives, true)) && $isForbidden !== in_array("no{$rule}", $general, true)) {
+                    $issues[] = self::issue('seznambot_rule_unsupported', 'warning', 'Seznam ignores ' . ($isForbidden ? "no{$rule}" : $rule) . ' in a tag with its name, and follows only the robots tag for all crawlers. Write the rule there.', 'crawlerRobots.' . $crawler);
+                }
+            }
         }
     }
 

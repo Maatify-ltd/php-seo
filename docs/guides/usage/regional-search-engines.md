@@ -89,14 +89,18 @@ A crawler follows only the group with its own name, so repeat in it the paths of
 ## Seznam
 
 - **Own the site:** `siteVerification('seznam-wmt', 'your-token')`.
-- **Keep a page out of Seznam only:** use `disallow` for `SeznamBot` in robots.txt. Seznam
+- **Keep a page out of Seznam:** use `noindex` for all crawlers, such as `noIndex()`, in the page and not in an `X-Robots-Tag` header. Seznam
   [does not follow](https://o-seznam.cz/napoveda/vyhledavani/seznambot/meta-tag-robots/) `noindex` in a tag with its name, and the page check
-  reports it as `seznambot_rule_unsupported`. A `noindex` for all crawlers works, but only in the page, not in an `X-Robots-Tag` header.
+  reports it as `seznambot_rule_unsupported`. We found no sure way to keep a page out of Seznam only. A `disallow` for `SeznamBot` in robots.txt
+  stops it from opening the page, but Seznam does not say that a page it already knows leaves the results. Do not use both, because SeznamBot
+  then never reads the `noindex`.
 - **No text under the result:** `crawlerRobots('seznambot', 'nosnippet')`. `nofeaturedsnippet` removes only the
   [large answer box](https://o-seznam.cz/napoveda/vyhledavani/seznambot/zakazani-tvorby-snippetu/).
 - **Speed:** `requestRate` writes [`Request-rate`](https://o-seznam.cz/napoveda/vyhledavani/seznambot/robots-txt/): pages, `/`, and a time in `s`,
-  `m`, `h`, or `d`. `1/30s 1800-1900` is only for these hours, in UTC. The slowest rate that Seznam accepts is one page in 30 seconds.
+  `m`, `h`, or `d`. `1/30s 1800-1900` is only for these hours, in [UTC](https://o-seznam.cz/napoveda/vyhledavani/en/crawling-control/). Seznam
+  does not go slower than one page in 30 seconds by its Czech page, or 10 seconds by its English page.
 - **AI answers:** [`Seznam-Extended`](https://o-seznam.cz/napoveda/vyhledavani/seznambot/zakaz-tvorby-ai-odpovedi-z-vaseho-webu/) in robots.txt.
+  For one page, `nosnippet` also does it, but it removes the text under the normal result too.
 - **Changed pages:** [IndexNow](index-now.md).
 
 ## Baidu
