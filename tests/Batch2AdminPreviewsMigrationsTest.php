@@ -124,6 +124,7 @@ $redirectDryRun = $redirectImporter->importArray($redirectPayload, true);
 same(0, $redirectRepository->creates, 'Importer dry-run writes nothing');
 $redirectImport = $redirectImporter->importArray($redirectPayload);
 same(3, $redirectRepository->creates, 'Importer writes only the accepted redirects');
+same(true, str_starts_with($redirectImport->errors[0] ?? '', 'redirects[0]: '), 'Importer names the row of a rejected redirect');
 same([3, 2], [$redirectDryRun->created, $redirectDryRun->failed], 'Importer dry-run rejects a 308 redirect and a 301 redirect without a target');
 same([$redirectImport->created, $redirectImport->failed, $redirectImport->errors], [$redirectDryRun->created, $redirectDryRun->failed, $redirectDryRun->errors], 'Importer dry-run reports the same rows as the import');
 $result = new SeoMetadataImportResultDTO(1, 2, 3, 4, ['err'], true);

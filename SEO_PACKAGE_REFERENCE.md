@@ -259,7 +259,7 @@ The runtime contains supporting types that are not presented here as consumer co
 - A missing active override represented by SeoNotFoundException leaves defaults in place. Other override lookup failures propagate.
 - Canonical precedence is: non-blank explicit command canonical, then the value returned by optional HostUrlGeneratorInterface, then null. An explicit usable canonical short-circuits the Host URL generator. The Host-generated value is returned as supplied; this service does not trim or validate it.
 - The service trims robots only; it does not apply additional robots normalization.
-- It mirrors final title/description into the current Open Graph and Twitter title/description fields and the final canonical into Open Graph URL and canonical URL. Open Graph type/image and Twitter card/image remain null in this service output.
+- It mirrors final title/description into the current Open Graph and Twitter title/description fields and the final canonical into Open Graph URL and canonical URL. Open Graph type/image and Twitter card/image come from the optional `social` argument, a `SocialDefaultsDTO`, and are null without it.
 
 ## Redirects and SEO overrides
 

@@ -23,6 +23,7 @@ migration.
 | Before | Now | What to do |
 | --- | --- | --- |
 | `FluentSeoBuilder` wrote only the Open Graph and Twitter values that you set | It fills the missing ones from the title, description, and canonical URL | Pass an empty string to leave out one tag, or call `withoutSocialDefaults()` to keep the old output |
+| A page could print `SocialPreviewBuilder::toHtml()` beside `FluentSeoBuilder::render()` | Both write the Open Graph and Twitter tags, so the page has them twice | Set the values on `FluentSeoBuilder` and print only it, or call `withoutSocialDefaults()` and set no sharing value on it |
 | `canonical('/about')` was written in the page | It throws, because a canonical URL must be absolute | Pass an absolute URL, or join the base URL and the path with `CanonicalUrlBuilder` |
 | `CanonicalUrlBuilder` with the base `https://example.com/` gave `https://example.com`, and it put a path after the query of the base URL | It keeps the slash, and puts the path before the query | Compare your canonical URLs, also those of presets with `canonicalBaseUrl` |
 | `title()` and `robots()` accepted a text of spaces only, and the page had no such tag, or a blank one for non-breaking spaces | They throw | Pass a real title. Do not call `robots()` to get the default |

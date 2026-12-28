@@ -197,4 +197,10 @@ testPhase7ARenderersTestAssertSameValue(
     $renderer->renderPayloadDto($payload)->fullHtml,
 );
 
+testPhase7ARenderersTestAssertSameValue(
+    'a robots value is escaped',
+    '<title>A</title>' . "\n" . '<meta name="robots" content="noindex&quot;&gt;">',
+    (new MetaTagsHtmlRenderer())->render(new MetaTagsDTO('A', null, null, 'noindex">')),
+);
+
 echo "Phase 7A renderer tests passed.\n";
