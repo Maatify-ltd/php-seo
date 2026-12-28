@@ -148,5 +148,7 @@ A crawler follows only the group with its own name in robots.txt, so repeat in i
 
 ## Check the result
 
+[Read the reports of Bing](bing-webmaster.md) in your application: search queries, traffic, and pages that Bing could not read.
+
 Open the page in URL Inspection of Bing Webmaster Tools. The package follows the documentation of Microsoft for the AI rules. They were
 not tested with Bing, which starts to follow them on February 1, 2027.

@@ -63,7 +63,7 @@ The table records the final Stage 2 result for both activations.
 | `std-ci-workflow` | `10.3.0` | [CI_WORKFLOW_STANDARD.md](standards/packages/CI_WORKFLOW_STANDARD.md) | Direct requirement of composer-package. CI verifies the package, including its database behavior. |
 | `std-library-presentation` | `7.1.0` | [LIBRARY_PRESENTATION_STANDARD.md](standards/packages/LIBRARY_PRESENTATION_STANDARD.md) | Direct requirement of composer-package. SEO owns its consumer documentation and distribution presentation. |
 | `std-testing` | `5.2.0` | [TESTING_STANDARD.md](standards/testing/TESTING_STANDARD.md) | Direct requirement of composer-package. SEO owns executable rendering, validation, mapping, and persistence contracts. |
-| `std-external-provider-verification` | `1.0.0` | [EXTERNAL_PROVIDER_VERIFICATION_STANDARD.md](standards/integrations/EXTERNAL_PROVIDER_VERIFICATION_STANDARD.md) | Direct requirement of composer-package. SEO owns the response mapping and failure semantics for Google Search Console URL Inspection and Search Analytics, Merchant Center product status, and IndexNow. |
+| `std-external-provider-verification` | `1.0.0` | [EXTERNAL_PROVIDER_VERIFICATION_STANDARD.md](standards/integrations/EXTERNAL_PROVIDER_VERIFICATION_STANDARD.md) | Direct requirement of composer-package. SEO owns the response mapping and failure semantics for Google Search Console URL Inspection and Search Analytics, Merchant Center product status, IndexNow, and Bing Webmaster reports. |
 | `std-documentation-lifecycle` | `3.1.1` | [DOCUMENTATION_LIFECYCLE_STANDARD_AR.md](standards/governance/DOCUMENTATION_LIFECYCLE_STANDARD_AR.md) | Direct requirement of both profiles. SEO maintains consumer documents and repository governance records. |
 | `std-php-source-documentation` | `1.0.0` | [PHP_SOURCE_DOCUMENTATION_STANDARD.md](standards/php/PHP_SOURCE_DOCUMENTATION_STANDARD.md) | Direct requirement of composer-package. SEO owns maintained PHP source. |
 | `std-php-coding-style` | `1.1.0` | [PHP_CODING_STYLE_STANDARD.md](standards/php/PHP_CODING_STYLE_STANDARD.md) | Direct requirement of composer-package. SEO owns maintained PHP source. |
@@ -81,5 +81,5 @@ Lifecycle and Public Contract Evolution, giving 13 unique candidates.
 
 All 13 candidates pass Stage 2. External Provider Verification applies because
 SEO implements provider-specific response mapping and failure semantics under
-`src/SearchConsole`, `src/MerchantCenter`, and `src/IndexNow`. The Host still
-owns HTTP transport, OAuth, and credentials.
+`src/SearchConsole`, `src/MerchantCenter`, `src/IndexNow`, and
+`src/BingWebmaster`. The Host still owns HTTP transport, OAuth, and credentials.

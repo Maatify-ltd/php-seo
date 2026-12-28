@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maatify\Seo\BingWebmaster\Exception;
+
+use Maatify\Exceptions\Contracts\ErrorCategoryInterface;
+use Maatify\Exceptions\Contracts\ErrorCodeInterface;
+use Maatify\Exceptions\Enum\ErrorCategoryEnum;
+use Maatify\Exceptions\Enum\ErrorCodeEnum;
+
+/** A request value is not valid, so nothing was sent to Bing. */
+final class BingWebmasterInvalidRequestException extends BingWebmasterException
+{
+    public static function forField(string $field, string $reason): self
+    {
+        return new self("Bing Webmaster request field [{$field}] is invalid: {$reason}.");
+    }
+
+    protected function defaultErrorCode(): ErrorCodeInterface
+    {
+        return ErrorCodeEnum::INVALID_ARGUMENT;
+    }
+
+    protected function defaultCategory(): ErrorCategoryInterface
+    {
+        return ErrorCategoryEnum::VALIDATION;
+    }
+
+    protected function defaultHttpStatus(): int
+    {
+        return 400;
+    }
+
+    protected function defaultIsSafe(): bool
+    {
+        return true;
+    }
+}
