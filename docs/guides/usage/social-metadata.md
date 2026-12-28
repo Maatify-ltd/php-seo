@@ -96,10 +96,10 @@ echo (new OpenGraphBuilder())
 Facebook builds a catalog only from pages that use its Meta Pixel, which this package does not write. It also requires the
 title, description, URL, and image tags. The builder writes the values as you pass them. The availability is one of `in stock`, `out of stock`, `preorder`,
 `available for order`, and `discontinued`. `setFacebookAppId()` is only for
-[Facebook Insights](https://developers.facebook.com/docs/sharing/webmasters). None of these tags was tested with the tools of Facebook.
+[Facebook Insights](https://developers.facebook.com/docs/sharing/webmasters). See [what was tested with Facebook](facebook.md#check-the-result).
 
 `setAlternateLocales()` writes one `og:locale:alternate` tag for each other locale
-of the page, such as `fr_FR`.
+of the page, such as `fr_FR`. Facebook can ask your page for [one of these locales](facebook.md#share-a-link).
 
 `addVideo()` and `addAudio()` accept several files. Pass a `SocialVideo` or
 `SocialAudio` instead of a URL to add the secure URL and the type, and
