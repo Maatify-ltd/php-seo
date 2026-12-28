@@ -200,7 +200,8 @@ a `MetaTagsDTO`. The Host may configure the service with an implementation of
 `HostUrlGeneratorInterface`; that adapter owns URL construction from the Host's
 route and entity rules. A non-blank explicit canonical in the command takes
 precedence over the optional generated URL, and no URL generator means the
-canonical may remain `null`. See the [MetaGeneratorService contract](../SEO/library/META_GENERATOR_SERVICE_CONTRACT.md)
+canonical may remain `null`. Either URL must be an absolute HTTP or HTTPS URL, or the
+service throws `SeoInvalidArgumentException`. See the [MetaGeneratorService contract](../SEO/library/META_GENERATOR_SERVICE_CONTRACT.md)
 for the exact trimming, fallback, exception, and output rules.
 
 ```php

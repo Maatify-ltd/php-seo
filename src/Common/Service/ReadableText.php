@@ -15,7 +15,8 @@ final class ReadableText
             $end = '…';
             // Removes the bytes of a character that the cut leaves incomplete.
             $cut = substr($value, 0, $maxLength);
-            $value = (preg_match('//u', $value) === 1 ? (string) preg_replace('/[\xC0-\xFF][\x80-\xBF]*\z/', '', $cut) : $cut);
+            $isCutInCharacter = preg_match('//u', $value) === 1 && preg_match('//u', $cut) !== 1;
+            $value = $isCutInCharacter ? (string) preg_replace('/[\xC0-\xFF][\x80-\xBF]*\z/', '', $cut) : $cut;
         }
 
         return (preg_match('//u', $value) === 1

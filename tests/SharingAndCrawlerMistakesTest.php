@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\Common\Service\ReadableText;
 use Maatify\Seo\Exception\SeoErrorCode;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
@@ -172,6 +173,9 @@ mistakesAssertSame('parts of a wildcard do not overlap', [['info', 3, '/a$']], $
 mistakesAssertSame('shorter Allow of *', [['info', 4, '/admin/']], $notes("User-agent: *\nDisallow: /admin/\nAllow: /admin\nUser-agent: G\nDisallow: /b"));
 mistakesAssertSame('Allow of * for one page', [['info', 4, '/admin/']], $notes("User-agent: *\nDisallow: /admin/\nAllow: /admin/x\nUser-agent: G\nDisallow: /b"));
 mistakesAssertSame('long path is cut', [['info', 3, '/' . str_repeat('é', 99) . '…']], $notes("User-agent: *\nDisallow: /" . str_repeat('é', 500) . "\nUser-agent: G"));
+foreach ([[3, 'é…'], [4, 'éé…'], [5, 'ééa']] as [$length, $expected]) {
+    mistakesAssertSame("text cut to {$length} bytes", $expected, ReadableText::from('ééa', $length));
+}
 mistakesAssertSame('long path that is not UTF-8', [['info', 3, '/' . str_repeat('%E9', 199) . '…']], $notes("User-agent: *\nDisallow: /" . str_repeat("\xE9", 500) . "\nUser-agent: G"));
 $many = "User-agent: *\nDisallow: /admin/\n";
 for ($i = 0; $i < 1001; $i++) {
@@ -195,6 +199,8 @@ $processTime = static function (): float {
 
     return is_int($seconds) && is_int($microseconds) ? $seconds + $microseconds / 1_000_000 : 0.0;
 };
+$sameLetters = str_replace('folder/', 'pppppppp', $paths);
+$shortRules = implode('', array_map(static fn(int $number): string => "Disallow: /z{$number}\n", range(1, 3000)));
 $large = [
     'shared group' => ["{$agents}User-agent: *\n{$paths}", 0],
     'many groups' => ["User-agent: *\n{$paths}{$groups}", null],
@@ -204,6 +210,8 @@ $large = [
     'many longer Allow rules' => ["User-agent: *\n{$paths}User-agent: x\n" . str_replace(['Disallow', '/folder'], ['Allow', '/another-folder'], $paths), null],
     'one large group shared in different ways' => ["User-agent: *\nDisallow: /q\n" . $agents . str_replace('folder', str_repeat('f', 100), $paths) . $groups, null],
     'long rules shared in different ways' => ["User-agent: *\nDisallow: /q\n{$agents}Disallow: /q\n" . implode('', array_map(static fn(int $number): string => 'Disallow: /' . str_repeat('f', 1_900) . "{$number}\n", range(1, 100))) . $groups, null],
+    'many rules that are too short to win' => ["User-agent: *\n{$sameLetters}User-agent: x\nDisallow: /*p*p*p*p*p*p*p\n{$shortRules}", null],
+    'many Allow rules of * that are too short to win' => ["User-agent: *\n{$sameLetters}Allow: /" . str_repeat('q', 30) . "\n" . str_replace('Disallow', 'Allow', $shortRules) . "User-agent: x\nDisallow: /k", null],
     'long wildcards' => ["User-agent: *\nDisallow: /" . str_repeat('a', 1_900) . "b\nUser-agent: x\n" . implode('', array_map(static fn(int $number): string => 'Disallow: /' . str_repeat('*a', 900) . "c{$number}\n", range(1, 250))), 1],
 ];
 foreach ($large as $label => [$robots, $expected]) {
