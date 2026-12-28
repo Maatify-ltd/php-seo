@@ -383,6 +383,9 @@ $headRenderer = new SeoHeadHtmlRenderer();
 $metaTags = new MetaTagsDTO('Page', null, null);
 jsonLdValueListAssertSame('schemas with gaps in the keys get a script each', $articleScript . "\n" . $productScript, $scriptRenderer->render([1 => $article, 4 => $product]));
 jsonLdValueListAssertSame('and so do those of a page payload', $articleScript . "\n" . $productScript, $headRenderer->renderPayloadDto(new SeoPagePayloadDTO($metaTags, [1 => $article, 4 => $product]))->jsonLdHtml);
+$named = new SeoPagePayloadDTO($metaTags, ['main' => $article, 'extra' => $product]);
+jsonLdValueListAssertSame('schemas of a page payload with names as keys get a script each', $articleScript . "\n" . $productScript, $headRenderer->renderPayloadDto($named)->jsonLdHtml);
+jsonLdValueListAssertSame('and the same in one string', $headRenderer->renderPayloadDto($named)->fullHtml, $headRenderer->renderPayload($named));
 jsonLdValueListAssertSame('one schema array stays one script', $articleScript, $scriptRenderer->render(['@type' => 'Article']));
 
 $offers = ['a' => ['@type' => 'Offer', 'price' => 1], 'b' => ['@type' => 'Offer', 'price' => 2]];
