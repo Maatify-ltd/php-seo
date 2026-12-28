@@ -7,8 +7,9 @@ and Telegram. For Facebook, see [Share a link](facebook.md#share-a-link).
 
 ## Write the tags once
 
-WhatsApp and LinkedIn read Open Graph tags, and X also has its own tags. We found no official list for Telegram. `FluentSeoBuilder` writes both
-kinds from one set of values:
+WhatsApp and LinkedIn read Open Graph tags, and X also has its own tags. Telegram has no official list that we
+found. In our check it showed the X tags and `og:site_name`. We did not test a page with only Open Graph tags there. `FluentSeoBuilder` writes
+both kinds from one set of values:
 
 ```php
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
@@ -75,20 +76,31 @@ An image of 2 MB is within the limits of Facebook and LinkedIn, but too large fo
 
 ## LinkedIn
 
-LinkedIn needs the title, description, image, and URL tags, so call `description()` and `canonical()` here too. It can keep an old image. Open the page in the
-[Post Inspector](https://www.linkedin.com/post-inspector/) to [refresh it](https://www.linkedin.com/help/linkedin/answer/a6233775). Posts that
-already exist keep the old preview.
+LinkedIn needs the title, description, image, and URL tags, so call `description()` and `canonical()` here too.
+In our check, the Android app showed a small picture, the title, and the domain in a new post before posting, and no description, although
+the image was 1200 pixels wide. We did not check a published post.
+
+It can keep an old image. Open the page in the [Post Inspector](https://www.linkedin.com/post-inspector/) to
+[refresh it](https://www.linkedin.com/help/linkedin/answer/a6233775). Posts that already exist keep the old preview.
 
 ## X
 
-- By default, `twitter:card` is `summary_large_image` when the page has an image, and `summary` without one. For a small square image, call `->twitterCard('summary')`.
+- By default, `twitter:card` is `summary_large_image` when the page has an image, and `summary` without one. For a small
+  square image, call `->twitterCard('summary')`.
 - The crawler is `Twitterbot`. If robots.txt blocks it from the page, X shows no card, and if it blocks the image, X may show no image.
-- To show another title or image only on X, use `twitterTitle()` and `twitterImage()`. Describe that image with `twitterImageAlt()`.
+- To show another title, description, or image on X, use `twitterTitle()`, `twitterDescription()`, and `twitterImage()`. Describe that image with
+  `twitterImageAlt()`. In our check, Telegram also showed the title, description, and image for X, so do not write a text that fits only X.
 
 ## Telegram
 
-We found no official list of the tags or the image limits of Telegram, so test your page. When a preview is old or missing, send the link to
-[@WebpageBot](https://t.me/WebpageBot), which [makes a new one](https://bugs.telegram.org/c/57).
+We found no official list of the tags or the image limits of Telegram, so test your page. In our check:
+
+- When a page had different values in the two kinds of tags, Telegram showed the title, description, and image of the X tags. The builder writes
+  the X tags after the Open Graph tags. We did not test the other order, so the order may be the reason.
+- It showed the site name from `siteName()`. On a page without any Open Graph tags, it showed the domain.
+- A page with only the X tags also showed a title, description, and image.
+
+When a preview is old or missing, send the link to [@WebpageBot](https://t.me/WebpageBot), which [makes a new one](https://bugs.telegram.org/c/57).
 
 ## Check the result
 
@@ -98,8 +110,17 @@ Test the public URL of the page, because an app cannot open a page on your compu
 |---|---|
 | WhatsApp | Write the link in a message and wait up to ten seconds. You do not need to send it |
 | LinkedIn | Post Inspector |
-| X | Write the link in a new post, without posting it |
+| X | Publish a post and look at it. We did not test this |
 | Telegram | Send the link to yourself in Saved Messages |
 
 This page follows the documentation of WhatsApp and LinkedIn on December 28, 2026. The pages of X did not open for our check, so its rules come
-from what a search engine shows of them. The advice to use @WebpageBot is a tip from 2019 on the official bug tracker of Telegram. Nothing here was tested in the four apps.
+from what a search engine shows of them. The advice to use @WebpageBot is a tip from 2019 on the official bug tracker
+of Telegram.
+
+On the same day, we tested a page with images of 1200 x 630 pixels and `noindex` in the four Android apps, and a second page without Open
+Graph tags in Telegram. We did not test larger images:
+
+- **WhatsApp** showed the Open Graph title, description, and image. **LinkedIn** showed the title and image.
+- **Telegram** showed the X title, description, and image.
+- **X** showed no preview before posting. The server log shows that `Twitterbot` read the page, but not the image. We do not know if `noindex`
+  was the reason.
