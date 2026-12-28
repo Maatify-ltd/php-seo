@@ -99,7 +99,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 
 - **Breaking:** The package needs PHP 8.4 or later. Before, it was 8.2.
 - **Breaking:** The package requires `maatify/php-persistence`, and with it the `pdo_mysql` extension.
-- **Breaking:** The license is the [Maatify Proprietary License](LICENSE) of Maatify Ltd., no longer MIT. It is free of charge, but you need a [written authorization](README.md#license) before use. `v1.0.0-rc.1` and `v1.0.0-rc.2` stay under the MIT License.
+- **Breaking:** The license is the [Maatify Proprietary License](LICENSE) of Maatify Ltd., no longer MIT. It is free of charge, but you need a [written authorization](README.md#license) before use. `v1.0.0-rc.1`, `v1.0.0-rc.2`, and the earlier commits of `main` stay under the MIT License.
 - The support address, also for private security reports, is now `support@maatify.dev`. `composer.json` names the security policy.
 - The repository moved to `https://github.com/Maatify-ltd/php-seo`. The Composer package is still `maatify/php-seo`, and old links redirect to the new address.
 - **Breaking:** The tables now compare entity IDs and redirect slugs exactly (`utf8mb4_bin`). IDs such as `aB3xK9` and `Ab3Xk9` shared one record before, so one page got the title of another. Run the `ALTER TABLE` statements in the [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md#change-the-tables).

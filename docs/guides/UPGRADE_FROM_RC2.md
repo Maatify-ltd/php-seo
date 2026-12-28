@@ -9,7 +9,8 @@ This guide lists the changes that most applications meet. The
    `filter`, and `pdo_mysql` extensions; the first two are on by default. The new version and
    `maatify/php-persistence`, which Composer installs with it, are proprietary. The
    [license](../../README.md#license) is free of charge, but ask for it before you use the
-   new version. `v1.0.0-rc.2` stays under the MIT License.
+   new version. `v1.0.0-rc.2` and the earlier commits of `main` stay
+   under the MIT License.
 2. Change the namespaces with the table in the
    [namespace migration guide](NAMESPACE_MIGRATION.md). There are no aliases for
    the old names.
