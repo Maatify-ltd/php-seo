@@ -5,8 +5,8 @@ This guide lists the changes that most applications meet. The
 
 ## Steps
 
-1. Install the new version. PHP needs the `ctype` and `filter` extensions, which
-   are on by default.
+1. Install PHP 8.4 or later, and then the new version. PHP needs the `ctype` and
+   `filter` extensions, which are on by default.
 2. Change the namespaces with the table in the
    [namespace migration guide](NAMESPACE_MIGRATION.md). There are no aliases for
    the old names.
@@ -106,6 +106,7 @@ compare text exactly, so step 3 is needed also for empty tables.
 | `HostUrlGeneratorInterface` had `generateHomeUrl()` | The method is gone, and so are `HostEntityProviderInterface` and `HostSearchContextInterface` | Remove `implements` of the two interfaces. Your generator may keep its method |
 | Every broken constraint gave `SeoCodeAlreadyExistsException` | Only a duplicate does. Other errors are a `PDOException` | Handle `PDOException` where you handle other database errors |
 | A row with a missing value, or a wrong one such as status `200`, was read as `0`, an empty text, or a permanent redirect | It throws `SeoPersistenceException` | Repair rows that were changed outside the package. The message names the table, the column, and the ID of the row |
+| `RedirectQueryService` and `AdminRedirectQueryService` had `listByEntity()`, and the redirect repository had `findByEntity()`. They read every redirect at once | The methods are gone | Use [`AdminRedirectListService`](usage/redirects-and-admin.md#list-the-records), which has pages. The included repository needs `maatify/php-persistence`, which has its own license. A repository of your own can keep its method |
 | `SeoMetadataImporter` reported a database error as a wrong row and continued | The error stops the import and reaches you | Run the import in a transaction when you need all rows or none |
 
 ### Change the tables

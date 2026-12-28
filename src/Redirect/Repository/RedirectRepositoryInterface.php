@@ -29,14 +29,6 @@ interface RedirectRepositoryInterface
     /** Finds the exact slug. Returns null when no active redirect has it. */
     public function findActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): ?RedirectDTO;
 
-    /**
-     * Returns the active redirects of an entity type, or all of them with $includeDeleted. Null for the language gives every
-     * language. Return the newest ID first.
-     *
-     * @return list<RedirectDTO>
-     */
-    public function findByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array;
-
     /** Hides the redirect but keeps its row. Returns false when no active row has this ID. */
     public function softDelete(int $id): bool;
 

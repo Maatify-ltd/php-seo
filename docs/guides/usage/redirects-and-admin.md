@@ -36,7 +36,6 @@ $adminRedirectCommands->update(new UpdateAdminRedirectCommand(
 )); // void
 
 $redirect = $adminRedirectQueries->getActiveByRequestedSlug('admin-example', 1, '/admin-old-path'); // AdminRedirectDTO
-$redirects = $adminRedirectQueries->listByEntity('admin-example', 1); // list<AdminRedirectDTO>
 $adminRedirectCommands->softDelete($redirectId); // void
 $deleted = $adminRedirectQueries->getById($redirectId); // DTO remains queryable; isDeleted is true
 $adminRedirectCommands->hardDelete($redirectId); // void; physical deletion
@@ -72,7 +71,6 @@ The serialized `AdminRedirectDTO` after the update has this shape; the runnable 
 
 What the other calls do:
 
-- `listByEntity()` returns the active redirects. Pass `includeDeleted: true` for all of them.
 - `getById()` also returns a soft-deleted redirect, with `isDeleted: true`.
 - `update()` and `softDelete()` throw `SeoNotFoundException` for a missing or soft-deleted redirect.
 - `hardDelete()` removes an active or soft-deleted redirect, and throws `SeoNotFoundException` only when the row is missing.
@@ -140,8 +138,54 @@ The commands reject a value that does not fit its column, with `SeoInvalidArgume
 
 A redirect points to one of your entities, not to a free URL: your `HostUrlGeneratorInterface` turns the entity into the
 URL. For a target outside your entities, use an entity type of your own, such as `external`, and let your generator look
-up its ID. `listByEntity()` returns the redirects of one entity type, without paging. To list all redirects in an admin
-page, query the `maa_seo_redirects` table with your own SQL.
+up its ID.
+
+## List the records
+
+`AdminRedirectListService` and `AdminSeoOverrideListService` give the list of an admin page: with filters, a search, an
+order, and pages. The included repositories need one more package:
+
+```bash
+composer require maatify/php-persistence
+```
+
+This package has its own license. It is free of charge, but you need to
+[ask for it](https://github.com/Maatify-ltd/php-persistence/blob/main/LICENSE) before you use it. Everything else in
+`maatify/php-seo` works without it, under the MIT License. You can also write your own
+`AdminRedirectListRepositoryInterface` or `AdminSeoOverrideListRepositoryInterface`, which needs no other package.
+
+```php
+use Maatify\Seo\Redirect\Management\Criteria\AdminRedirectListCriteria;
+use Maatify\Seo\Redirect\Management\Repository\Pdo\PdoAdminRedirectListRepository;
+use Maatify\Seo\Redirect\Management\Service\AdminRedirectListService;
+
+$redirectList = new AdminRedirectListService(new PdoAdminRedirectListRepository($pdo));
+
+$page = $redirectList->list(new AdminRedirectListCriteria(
+    entityType: 'product',
+    search: 'widget',
+    page: 1,
+    perPage: 25,
+)); // PageDTO<AdminRedirectDTO>
+
+foreach ($page->items as $redirect) {
+    echo $redirect->requestedSlug, "\n";
+}
+echo $page->page, ' of ', $page->totalPages;
+```
+
+| Value | Redirects | SEO overrides |
+|---|---|---|
+| Exact filters | `entityType`, `languageId`, `targetEntityType`, `targetEntityId`, `httpStatus` | `entityType`, `entityId`, `languageId` |
+| `search` finds a part of | the requested slug | the title or the description |
+| `sortBy` | `id`, `created_at`, `requested_slug` | `id`, `created_at`, `updated_at`, `entity_id` |
+
+- Every filter is optional, and a record must match all of them. The search ignores upper and lower case.
+- The newest record comes first. Pass `sortBy` and `sortDirection` (`ASC` or `DESC`) for another order. An unknown value gives the default order.
+- A page has 50 records, or `perPage`, up to 200. A page number after the last page gives the first page.
+- Soft-deleted records are left out. Pass `includeDeleted: true` for all of them.
+- `filtered` counts the records that match, and `total` counts the records without the filters. `hasNext` and `hasPrevious` tell you which links to show.
+- Without the package, `PdoAdminRedirectListRepository` and `PdoAdminSeoOverrideListRepository` throw `SeoConfigurationException` when you create them. `SeoBindings::adminLists()` has the services for your container.
 
 ## Redirect resolution
 
@@ -381,14 +425,34 @@ package repositories; the Host still decides when to invoke the import and how
 to expose its result.
 
 `export()` throws `SeoInvalidArgumentException` for a row that the import would refuse, so a backup cannot fail only when you
-restore it. To back up all records, read the two tables with your own SQL and pass the rows. The values may be integers or
-their text, as PDO returns them, and a key that is no column of the table throws. The error names the wrong rows with their `id`, 20
+restore it. To back up all records, read them with the [lists](#list-the-records) and pass the rows. The values may be integers or
+their text, and a key that is no column of the table throws. The error names the wrong rows with their `id`, 20
 at most. Repair or delete those rows, for example a `301` without a target, and export again
 until no error is left:
 
 ```php
-$rows = static fn(string $table): array => $pdo->query("SELECT * FROM {$table}")->fetchAll(PDO::FETCH_ASSOC);
-$json = $exporter->toJson($exporter->export($rows('maa_seo_overrides'), $rows('maa_seo_redirects')));
+use Maatify\Seo\Redirect\Management\Criteria\AdminRedirectListCriteria;
+use Maatify\Seo\SeoOverride\Management\Criteria\AdminSeoOverrideListCriteria;
+
+$redirects = $overrides = [];
+$number = 1;
+do {
+    // The oldest first, so a new record does not move the others to another page.
+    $page = $redirectList->list(new AdminRedirectListCriteria(includeDeleted: true, page: $number++, perPage: 200, sortDirection: 'ASC'));
+    foreach ($page->items as $item) {
+        $redirects[] = array_diff_key($item->jsonSerialize(), ['is_deleted' => true]);
+    }
+} while ($page->hasNext);
+
+$number = 1;
+do {
+    $page = $overrideList->list(new AdminSeoOverrideListCriteria(includeDeleted: true, page: $number++, perPage: 200, sortDirection: 'ASC'));
+    foreach ($page->items as $item) {
+        $overrides[] = array_diff_key($item->jsonSerialize(), ['is_deleted' => true]);
+    }
+} while ($page->hasNext);
+
+$json = $exporter->toJson($exporter->export($overrides, $redirects));
 ```
 
 The import reports a wrong or duplicate row in its result and continues. A database error, such as a lost connection, stops it and reaches

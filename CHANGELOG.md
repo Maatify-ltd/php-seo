@@ -93,9 +93,12 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - `SeoPersistenceException` with the code `SeoErrorCode::INVALID_STORED_VALUE` (6001). The repositories throw it for a row with a missing or wrong value, and for a new row without a valid ID.
 - Every DTO implements `JsonSerializable`. The JSON of `IndexNowRequestDTO` leaves out the key, also in the address of the key file.
 - The package is tested on PHP 8.6.
+- `AdminRedirectListService` and `AdminSeoOverrideListService` list the records of an admin page with filters, search, order, and pages. The included repositories need the optional package `maatify/php-persistence`, which has its own license. `SeoBindings::adminLists()` creates the services. See the [guide](docs/guides/usage/redirects-and-admin.md#list-the-records).
 
 ### Changed
 
+- **Breaking:** The package needs PHP 8.4 or later. Before, it was 8.2.
+- The copyright holder in the license is Maatify Ltd. The license is still MIT.
 - The support address, also for private security reports, is now `support@maatify.dev`. `composer.json` names the security policy.
 - The repository moved to `https://github.com/Maatify-ltd/php-seo`. The Composer package is still `maatify/php-seo`, and old links redirect to the new address.
 - **Breaking:** The tables now compare entity IDs and redirect slugs exactly (`utf8mb4_bin`). IDs such as `aB3xK9` and `Ab3Xk9` shared one record before, so one page got the title of another. Run the `ALTER TABLE` statements in the [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md#change-the-tables).
@@ -253,6 +256,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 
 - **Breaking:** `HostEntityProviderInterface`, `HostSearchContextInterface`, and `HostUrlGeneratorInterface::generateHomeUrl()`. No service of the package called them. Your URL generator may keep its `generateHomeUrl()` method.
 - **Breaking:** `AdminRedirectCommandService::createManualRedirect()`. No guide named it, and it did the same as `create()`, except that it turned status 410 into 301. Call `create()`.
+- **Breaking:** `listByEntity()` of `RedirectQueryService` and `AdminRedirectQueryService`, and `findByEntity()` of `RedirectRepositoryInterface`. They read every redirect at once. Use `AdminRedirectListService`.
 
 ### Fixed
 

@@ -5,9 +5,10 @@ This document describes the current repository/package contract for Maatify SEO.
 ## Package identity and requirements
 
 - Composer package: **maatify/php-seo**
-- PHP: **^8.2**
+- PHP: **^8.4**
 - Runtime requirements: **ext-ctype**, **ext-filter**, **ext-json**, **ext-pdo**, **ext-xmlwriter**, and **maatify/exceptions ^1.0**
 - Optional integration: **spatie/schema-org**, suggested for adapting Spatie schema objects
+- Optional package: **maatify/php-persistence ^1.1**, only for PdoAdminRedirectListRepository and PdoAdminSeoOverrideListRepository. It needs **ext-pdo_mysql** and has its own proprietary license. Without it, creating one of the two throws SeoConfigurationException, and everything else works. A Host can implement AdminRedirectListRepositoryInterface or AdminSeoOverrideListRepositoryInterface instead.
 - PSR-4 namespace prefix `Maatify\Seo\` maps to `src/`
 
 The package is standalone and framework-neutral. It has no Laravel, Symfony, Slim, or PHP-DI dependency. It computes SEO values and returns DTOs, arrays, HTML/XML strings, or typed results. It does not own host controllers, routes, HTTP requests or responses, templates, credentials, or application data.
@@ -36,7 +37,7 @@ Capabilities:
 - BingWebmaster
 ```
 
-Each capability is a directory under `src/`, divided by responsibility: for example, `src/Redirect/Repository/Pdo/` or `src/Sitemap/DTO/`. The `Management/` directory inside Redirect and SeoOverride holds their host-facing admin commands, DTOs, and services.
+Each capability is a directory under `src/`, divided by responsibility: for example, `src/Redirect/Repository/Pdo/` or `src/Sitemap/DTO/`. The `Management/` directory inside Redirect and SeoOverride holds their host-facing admin commands, criteria, DTOs, list repositories, and services.
 
 | Capability | Owns | Uses |
 | --- | --- | --- |
@@ -57,9 +58,9 @@ Each capability is a directory under `src/`, divided by responsibility: for exam
 | IndexNow | IndexNow requests and the meaning of their responses | — |
 | BingWebmaster | Bing Webmaster report requests and mapping | — |
 
-Four responsibilities are package-wide and sit directly under `src/`: `Common/` for the HTTP URL rule, encoding, and comparison, the PDO settings check, and the Google API error reader that several capabilities share, `Contract/` for Host integration ports, `Exception/` for the SEO exception families and error codes, and `Factory/` for the framework-neutral service bindings. Any capability may use `Common/`, `Contract/`, and `Exception/`.
+Four responsibilities are package-wide and sit directly under `src/`: `Common/` for the HTTP URL rule, encoding, and comparison, the PDO settings check, the page of a list, and the Google API error reader that several capabilities share, `Contract/` for Host integration ports, `Exception/` for the SEO exception families and error codes, and `Factory/` for the framework-neutral service bindings. Any capability may use `Common/`, `Contract/`, and `Exception/`.
 
-**SeoBindings** supplies reusable service maps for shared, admin, web, or combined bindings. The host supplies a configured PDO instance and may supply HostUrlGeneratorInterface; a host container can adapt the maps to its own resolution mechanism. This does not couple the package to a specific container.
+**SeoBindings** supplies reusable service maps for shared, admin, web, or combined bindings. `adminLists()` is separate, because it needs maatify/php-persistence. The host supplies a configured PDO instance and may supply HostUrlGeneratorInterface; a host container can adapt the maps to its own resolution mechanism. This does not couple the package to a specific container.
 
 Services, builders, and renderers return values for the host to use. The host decides how to route requests, emit HTTP responses, render templates, deliver files, and integrate its own entities and application lifecycle.
 
@@ -84,7 +85,7 @@ A generic update never changes the identity of a record.
 | Stable identity, unique together | entity_type, language_id, requested_slug | entity_type, entity_id, language_id |
 | Business fields that an update changes | target_entity_type, target_entity_id, http_status | meta_title, meta_description |
 | Lifecycle fields | created_at, deleted_at | created_at, updated_at, deleted_at |
-| Ordering fields | none; lists are sorted by id, newest first | none; lists are sorted by id, newest first |
+| Ordering fields | none; lists are sorted by id, newest first, unless the Host asks for another order | none; lists are sorted by id, newest first, unless the Host asks for another order |
 
 - To change the identity, delete the record and create another one.
 - A soft-deleted record keeps its identity in the unique key. Creating a record with that identity takes the old row: it keeps the ID, gets the new values and the current time as `created_at` (and as `updated_at` of an override), and becomes active. There is no other restore operation.
@@ -95,8 +96,9 @@ A generic update never changes the identity of a record.
 This capability is **in scope**, because the package owns persisted records: redirects and SEO overrides.
 
 - **Records with operational value:** which redirects and overrides exist, their targets and texts, and whether they are active or soft-deleted.
-- **Public read contracts:** `AdminRedirectQueryService` and `AdminSeoOverrideQueryService` for management, with filters for language and deleted records. `RedirectManagerService` and `MetaGeneratorService` are the consumer side, and use active records only. `SeoMetadataExporter` writes rows that the Host passes to it.
-- **Not supported:** paging, counts, time windows, and usage numbers. A list returns every matching record. A redirect list needs one entity type, and an override list needs one entity. The package does not record how often a redirect is used.
+- **Public read contracts:** `AdminRedirectListService` and `AdminSeoOverrideListService` for management, with filters, search, order, pages, counts, and deleted records. `AdminRedirectQueryService` and `AdminSeoOverrideQueryService` read one record, or the overrides of one entity. `RedirectManagerService` and `MetaGeneratorService` are the consumer side, and use active records only. `SeoMetadataExporter` writes rows that the Host passes to it.
+- **Pages:** the counts and the records are separate queries. They agree only inside a REPEATABLE READ transaction of the Host.
+- **Not supported:** time windows and usage numbers. The package does not record how often a redirect is used.
 - **Boundary:** the results hold Host IDs as they were saved. Names, permissions, and joins with Host tables belong to the Host.
 
 ### Schema delivery
@@ -113,6 +115,7 @@ The inventory below is organized by capability and namespace. It lists intended 
 
 - **Maatify\Seo\Factory**: SeoBindings.
 - **Maatify\Seo\Contract**: HostUrlGeneratorInterface.
+- **Maatify\Seo\Common\DTO**: PageDTO.
 - **Maatify\Seo\Exception**: SeoExceptionInterface, SeoInvalidArgumentException, SeoNotFoundException, SeoConflictException, SeoCodeAlreadyExistsException, SeoConfigurationException, SeoPersistenceException, SeoErrorCode.
 
 SeoExceptionInterface extends Throwable. Package exceptions use maatify/exceptions while preserving the existing numeric SEO PHP exception codes through normal getCode() behavior where a numeric SEO code is defined.
@@ -173,11 +176,15 @@ The command and query services operate through the repository contracts. Redirec
 ### Admin capabilities
 
 - **Maatify\Seo\Redirect\Management\Command**: CreateAdminRedirectCommand, UpdateAdminRedirectCommand.
+- **Maatify\Seo\Redirect\Management\Criteria**: AdminRedirectListCriteria.
+- **Maatify\Seo\Redirect\Management\Repository**: AdminRedirectListRepositoryInterface, and PdoAdminRedirectListRepository in its Pdo namespace.
 - **Maatify\Seo\Redirect\Management\DTO**: AdminRedirectDTO.
-- **Maatify\Seo\Redirect\Management\Service**: AdminRedirectCommandService, AdminRedirectQueryService.
+- **Maatify\Seo\Redirect\Management\Service**: AdminRedirectCommandService, AdminRedirectListService, AdminRedirectQueryService.
 - **Maatify\Seo\SeoOverride\Management\Command**: CreateSeoOverrideCommand, UpdateSeoOverrideCommand.
+- **Maatify\Seo\SeoOverride\Management\Criteria**: AdminSeoOverrideListCriteria.
+- **Maatify\Seo\SeoOverride\Management\Repository**: AdminSeoOverrideListRepositoryInterface, and PdoAdminSeoOverrideListRepository in its Pdo namespace.
 - **Maatify\Seo\SeoOverride\Management\DTO**: AdminSeoOverrideDTO.
-- **Maatify\Seo\SeoOverride\Management\Service**: AdminSeoOverrideCommandService, AdminSeoOverrideQueryService.
+- **Maatify\Seo\SeoOverride\Management\Service**: AdminSeoOverrideCommandService, AdminSeoOverrideListService, AdminSeoOverrideQueryService.
 - **Maatify\Seo\MetadataTransfer\DTO**: SeoMetadataExportDTO, SeoMetadataImportResultDTO.
 - **Maatify\Seo\MetadataTransfer\Service**: SeoMetadataExporter, SeoMetadataImporter.
 - **Maatify\Seo\Preview\DTO**: SerpPreviewDTO, SocialPreviewDTO.
@@ -346,12 +353,12 @@ Open Graph behavior is source-reviewed where documented. Twitter/X provider conf
 
 The repository's CI configuration includes:
 
-- Standalone verification on PHP 8.2, 8.3, 8.4, 8.5, and 8.6.
+- Standalone verification on PHP 8.4, 8.5, and 8.6.
 - PHPStan level max over src, tests, examples, consumer-harness, and scripts, dependency resolution, lowest-dependency verification on minimum PHP, strict Composer validation, and platform requirement checks.
 - Composer security audit with abandoned-package failures and workflow lint.
-- Real MySQL persistence Integration with PHP 8.2/current dependencies, PHP 8.6/current dependencies, and PHP 8.2/lowest dependencies.
+- Real MySQL persistence Integration with PHP 8.4/current dependencies, PHP 8.6/current dependencies, and PHP 8.4/lowest dependencies.
 - Package archive check, which also reads the documents of a prepared version.
-- Consumer Verification Harness on PHP 8.2 and PHP 8.6. It installs through a staged Composer path repository, loads the consumer's production autoloader, and runs the MySQL workflow from a separate consumer root.
+- Consumer Verification Harness on PHP 8.4 and PHP 8.6. It installs through a staged Composer path repository, loads the consumer's production autoloader, and runs the MySQL workflow from a separate consumer root.
 
 The staged path repository proves package-consumer behavior; it does not prove external Packagist publication. mysql:8.4.11 is the CI reproducibility fixture, not a minimum-product compatibility claim. The required terminal status is CI Gate. Configured gates alone do not establish that a current workflow run has passed or that the package is Stable or release-ready.
 

@@ -42,15 +42,17 @@
         "ext-pdo": "*",
         "ext-xmlwriter": "*",
         "maatify/exceptions": "^1.0",
-        "php": "^8.2"
+        "php": "^8.4"
     },
     "require-dev": {
         "composer/semver": "^3.4",
+        "maatify/php-persistence": "^1.1",
         "php-cs-fixer/shim": "^3.95",
         "phpstan/phpstan": "^2.2"
     },
     "suggest": {
-        "spatie/schema-org": "Optional integration for converting Spatie schema objects into Maatify JSON-LD DTOs."
+        "maatify/php-persistence": "^1.1 for PdoAdminRedirectListRepository and PdoAdminSeoOverrideListRepository, the lists of an admin page. It has its own license, which is free of charge but needs a request.",
+        "spatie/schema-org": "For SpatieSchemaAdapter, which converts Spatie schema objects into Maatify JSON-LD DTOs."
     },
     "scripts": {
         "analyse": "phpstan analyse",
@@ -73,7 +75,7 @@
         "optimize-autoloader": true,
         "sort-packages": true,
         "platform": {
-            "php": "8.2.0"
+            "php": "8.4.0"
         }
     },
     "minimum-stability": "stable",

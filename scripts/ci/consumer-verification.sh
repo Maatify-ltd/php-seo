@@ -60,6 +60,10 @@ do
   printf 'Installing and verifying clean external consumer %s of 2.\n' "$consumer_number"
   (
     cd "$consumer_directory"
+    if [[ "$consumer_number" -eq 2 ]]; then
+      # The second consumer also installs the optional package of the admin lists.
+      composer require --no-update --no-interaction 'maatify/php-persistence:^1.1'
+    fi
     composer validate --strict
     composer update --no-dev --no-interaction --prefer-dist --no-progress
     composer check-platform-reqs --no-dev

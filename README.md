@@ -10,7 +10,7 @@
 
 [![Status](https://img.shields.io/badge/Status-Release%20Candidate-orange)](CHANGELOG.md)
 [![Version](https://img.shields.io/badge/Version-1.0.0--rc.2-blue)](https://packagist.org/packages/maatify/php-seo)
-[![PHP](https://img.shields.io/badge/PHP-%5E8.2-8892BF)](composer.json)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-8892BF)](composer.json)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![PHPStan](https://img.shields.io/badge/PHPStan-Level%20Max-4E8CAE)](https://github.com/Maatify-ltd/php-seo/blob/main/docs/CI.md)
 
@@ -122,8 +122,9 @@ php vendor/maatify/php-seo/examples/basic-head-render.php
 
 ## Requirements
 
-- PHP `^8.2` with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`
+- PHP `^8.4` with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`
 - `maatify/exceptions ^1.0`, which Composer installs for you
+- `maatify/php-persistence ^1.1`, only for the [lists of an admin page](docs/guides/usage/redirects-and-admin.md#list-the-records). It has its own license.
 - A MySQL-compatible database, only for redirects and SEO overrides. CI tests MySQL `8.4.11`; this is not a declared minimum version.
 
 ## Public Runtime API
@@ -170,11 +171,11 @@ Every exception of the package implements `Maatify\Seo\Exception\SeoExceptionInt
 
 The repository configures these verification gates:
 
-- Standalone test matrix on PHP 8.2, 8.3, 8.4, 8.5, and 8.6.
+- Standalone test matrix on PHP 8.4, 8.5, and 8.6.
 - PHPStan level max over `src`, `tests`, `examples`, `consumer-harness`, and `scripts`.
-- Strict Composer validation, platform requirement checks, compatible dependency resolution, Composer security and abandoned-package audit, and lowest dependencies on PHP 8.2.
-- Real MySQL persistence Integration, including PHP 8.2/current dependencies, PHP 8.6/current dependencies, and PHP 8.2/lowest dependencies.
-- Consumer Verification Harness on PHP 8.2 and PHP 8.6.
+- Strict Composer validation, platform requirement checks, compatible dependency resolution, Composer security and abandoned-package audit, and lowest dependencies on PHP 8.4.
+- Real MySQL persistence Integration, including PHP 8.4/current dependencies, PHP 8.6/current dependencies, and PHP 8.4/lowest dependencies.
+- Consumer Verification Harness on PHP 8.4 and PHP 8.6.
 - Package archive check, with the documents of a prepared version.
 - GitHub Actions workflow lint and the terminal required check, `CI Gate`.
 

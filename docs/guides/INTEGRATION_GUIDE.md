@@ -160,7 +160,7 @@ Both repositories follow the same rules:
 | `softDelete()` | Sets `deleted_at`. The repository returns `false` for a missing or already deleted record. |
 | `hardDelete()` | Removes the row, active or soft-deleted. |
 | `findById()` | Finds soft-deleted records too, and returns `null` when there is none. `getById()` of the query services throws `SeoNotFoundException` instead. |
-| `findByEntity()` | Lists the active records. Pass `includeDeleted: true` for all of them. |
+| `findByEntity()` of the overrides | Returns the active overrides of one entity, one for each language. Pass `includeDeleted: true` for all of them. |
 
 The command services return nothing for an update or a delete, and throw `SeoNotFoundException` where the repository returns `false`.
 The query services throw the same exception for a record that does not exist.
@@ -329,9 +329,9 @@ $redirect = $adminRedirectQueries->getById($redirectId); // AdminRedirectDTO
 ```
 
 `update()`, `softDelete()`, and `hardDelete()` return nothing, and throw `SeoNotFoundException` as described in
-[Persistence Integration](#6-persistence-integration-guidance). To see the new values after an update, call `getById()`. `listByEntity()` returns a list of `AdminRedirectDTO`.
+[Persistence Integration](#6-persistence-integration-guidance). To see the new values after an update, call `getById()`. `AdminRedirectListService` lists, filters, and searches the redirects [page by page](usage/redirects-and-admin.md#list-the-records).
 
-`AdminSeoOverrideCommandService` and `AdminSeoOverrideQueryService` work the same way, with `AdminSeoOverrideDTO`. For the preview and import helpers, see
+`AdminSeoOverrideCommandService` and `AdminSeoOverrideQueryService` work the same way, with `AdminSeoOverrideDTO` and `AdminSeoOverrideListService`. For the preview and import helpers, see
 [Redirects and admin tools](usage/redirects-and-admin.md).
 
 The other Admin service constructors wrap their corresponding SeoOverride services from the persistence wiring above:

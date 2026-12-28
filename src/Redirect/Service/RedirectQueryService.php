@@ -8,7 +8,7 @@ use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\Redirect\DTO\RedirectDTO;
 use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
 
-/** Reads redirects by ID, entity type, or requested slug. */
+/** Reads a redirect by ID or requested slug. AdminRedirectListService has the list. */
 final readonly class RedirectQueryService
 {
     public function __construct(private RedirectRepositoryInterface $repository) {}
@@ -23,17 +23,6 @@ final readonly class RedirectQueryService
         }
 
         return $redirect;
-    }
-
-    /**
-     * Returns the redirects of one entity type, the newest ID first, without paging.
-     * Null for the language gives every language. Soft-deleted redirects come only with $includeDeleted.
-     *
-     * @return list<RedirectDTO>
-     */
-    public function listByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array
-    {
-        return $this->repository->findByEntity($entityType, $languageId, $includeDeleted);
     }
 
     /** Finds the slug without spaces at its ends, as CreateRedirectCommand stores it. */

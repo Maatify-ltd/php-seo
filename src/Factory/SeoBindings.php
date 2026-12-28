@@ -9,6 +9,12 @@ use Maatify\Seo\Exception\SeoConfigurationException;
 use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
 use Maatify\Seo\Metadata\Service\MetaGeneratorService;
 use Maatify\Seo\Page\Service\SeoPageRenderService;
+use Maatify\Seo\Redirect\Management\Repository\Pdo\PdoAdminRedirectListRepository;
+use Maatify\Seo\Redirect\Management\Repository\AdminRedirectListRepositoryInterface;
+use Maatify\Seo\Redirect\Management\Service\AdminRedirectListService;
+use Maatify\Seo\SeoOverride\Management\Repository\Pdo\PdoAdminSeoOverrideListRepository;
+use Maatify\Seo\SeoOverride\Management\Repository\AdminSeoOverrideListRepositoryInterface;
+use Maatify\Seo\SeoOverride\Management\Service\AdminSeoOverrideListService;
 use Maatify\Seo\Redirect\Management\Service\AdminRedirectCommandService;
 use Maatify\Seo\Redirect\Management\Service\AdminRedirectQueryService;
 use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
@@ -92,6 +98,23 @@ final class SeoBindings
     }
 
     /**
+     * The lists of an admin screen. They need PDO and the package maatify/php-persistence, so all() leaves them out.
+     *
+     * @return BindingMap
+     */
+    public static function adminLists(): array
+    {
+        return [
+            PdoAdminRedirectListRepository::class => static fn(array $services): PdoAdminRedirectListRepository => new PdoAdminRedirectListRepository(self::get($services, PDO::class)),
+            AdminRedirectListRepositoryInterface::class => static fn(array $services): AdminRedirectListRepositoryInterface => self::get($services, PdoAdminRedirectListRepository::class),
+            AdminRedirectListService::class => static fn(array $services): AdminRedirectListService => new AdminRedirectListService(self::get($services, AdminRedirectListRepositoryInterface::class)),
+            PdoAdminSeoOverrideListRepository::class => static fn(array $services): PdoAdminSeoOverrideListRepository => new PdoAdminSeoOverrideListRepository(self::get($services, PDO::class)),
+            AdminSeoOverrideListRepositoryInterface::class => static fn(array $services): AdminSeoOverrideListRepositoryInterface => self::get($services, PdoAdminSeoOverrideListRepository::class),
+            AdminSeoOverrideListService::class => static fn(array $services): AdminSeoOverrideListService => new AdminSeoOverrideListService(self::get($services, AdminSeoOverrideListRepositoryInterface::class)),
+        ];
+    }
+
+    /**
      * The page render service. It needs the services of shared().
      *
      * @return BindingMap
@@ -108,7 +131,11 @@ final class SeoBindings
         ];
     }
 
-    /** @return BindingMap */
+    /**
+     * Everything except adminLists().
+     *
+     * @return BindingMap
+     */
     public static function all(): array
     {
         return self::shared() + self::admin() + self::web();
