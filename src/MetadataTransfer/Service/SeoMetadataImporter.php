@@ -149,7 +149,7 @@ final class SeoMetadataImporter
                 $errors[] = 'Invalid seo_overrides[' . $index . '] row.';
                 continue;
             }
-            $errors = array_merge($errors, $this->validateSeoOverrideRow($this->normalizeStringKeyArray($row), $index));
+            array_push($errors, ...$this->validateSeoOverrideRow($this->normalizeStringKeyArray($row), $index));
         }
 
         foreach ($typedData['redirects'] as $index => $row) {
@@ -157,7 +157,7 @@ final class SeoMetadataImporter
                 $errors[] = 'Invalid redirects[' . $index . '] row.';
                 continue;
             }
-            $errors = array_merge($errors, $this->validateRedirectRow($this->normalizeStringKeyArray($row), $index));
+            array_push($errors, ...$this->validateRedirectRow($this->normalizeStringKeyArray($row), $index));
         }
 
         return $errors;

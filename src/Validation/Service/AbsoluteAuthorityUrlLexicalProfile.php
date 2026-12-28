@@ -250,11 +250,12 @@ final class AbsoluteAuthorityUrlLexicalProfile
 
     private static function matches(string $value, string $asciiCharacterClass): bool
     {
-        return preg_match('#\A(?:[' . $asciiCharacterClass . ']|%[0-9A-Fa-f]{2}|[^\x00-\x7F])*\z#u', $value) === 1;
+        // Looks for the first wrong character. A pattern that repeats a group fails on a long value.
+        return preg_match('#%(?![0-9A-Fa-f]{2})|[^' . $asciiCharacterClass . '%\x{80}-\x{10FFFF}]#u', $value) === 0;
     }
 
     private static function matchesAsciiAndPercent(string $value, string $asciiCharacterClass): bool
     {
-        return preg_match('#\A(?:[' . $asciiCharacterClass . ']|%[0-9A-Fa-f]{2})*\z#', $value) === 1;
+        return preg_match('#%(?![0-9A-Fa-f]{2})|[^' . $asciiCharacterClass . '%]#', $value) === 0;
     }
 }

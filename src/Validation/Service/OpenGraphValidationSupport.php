@@ -344,7 +344,7 @@ final class OpenGraphValidationSupport
             return null;
         }
 
-        if (is_string($value) || is_numeric($value)) {
+        if (is_string($value) || is_int($value) || (is_float($value) && !is_nan($value))) {
             return BlankText::isBlank((string) $value) ? '' : trim((string) $value);
         }
 

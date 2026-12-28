@@ -121,12 +121,13 @@ final class SeoMetadataExporter
         return $this->normalizeArrayRow($value, $section);
     }
 
-    /**
-     * @param array<array-key, mixed> $row
-     * @return array<string, mixed>
-     */
-    private function normalizeArrayRow(array $row, string $section): array
+    /** @return array<string, mixed> */
+    private function normalizeArrayRow(mixed $row, string $section): array
     {
+        if (!is_array($row)) {
+            throw SeoInvalidArgumentException::invalidValue($section, 'Expected a list of DTOs and arrays, ' . get_debug_type($row) . ' given.');
+        }
+
         $normalized = [];
         foreach ($row as $key => $value) {
             if (!is_string($key)) {

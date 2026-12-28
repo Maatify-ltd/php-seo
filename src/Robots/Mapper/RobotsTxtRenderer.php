@@ -73,7 +73,7 @@ final class RobotsTxtRenderer
         }
 
         if ($rule->crawlDelay !== null) {
-            $lines[] = "Crawl-delay: {$rule->crawlDelay}";
+            $lines[] = 'Crawl-delay: ' . self::decimal($rule->crawlDelay);
         }
 
         if ($rule->requestRate !== null) {
@@ -94,6 +94,17 @@ final class RobotsTxtRenderer
         }
 
         return implode("\n", $lines);
+    }
+
+    /** PHP writes a very small or large float with an exponent, such as `1.0E-5`, which crawlers do not read. */
+    private static function decimal(int|float $number): string
+    {
+        $text = (string) $number;
+        if (!is_float($number) || preg_match('/\A\d(?:\.(\d+))?E([+-]\d+)\z/', $text, $parts) !== 1) {
+            return $text;
+        }
+
+        return number_format($number, max(0, strlen(rtrim($parts[1], '0')) - (int) $parts[2]), '.', '');
     }
 
     /** Crawlers read an unencoded "#" as the start of a comment, which would shorten and widen the rule. */
