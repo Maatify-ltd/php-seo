@@ -466,6 +466,19 @@ final class OpenGraphBuilder
         foreach ($this->productCustomLabels as $index => $label) {
             $this->addTagWhenPresent($collection, 'product:custom_label_' . $index, $label);
         }
+
+        // Pinterest has its own names for these. It reads the price from `product:price:*`.
+        $this->addTagWhenPresent($collection, 'og:brand', $this->productBrand);
+        $this->addTagWhenPresent($collection, 'og:availability', match ($this->productAvailability) {
+            'in stock' => 'instock',
+            'available for order' => 'backorder',
+            default => $this->productAvailability,
+        });
+        if ($this->productSalePriceAmount !== null) {
+            $this->addTagWhenPresent($collection, 'og:price:standard_amount', $this->productPriceAmount);
+            $this->addTagWhenPresent($collection, 'og:price:start_date', $this->productSaleStart);
+            $this->addTagWhenPresent($collection, 'og:price:end_date', $this->productSaleEnd);
+        }
     }
 
     private function addTagWhenPresent(SocialMetaCollection $collection, string $name, ?string $content): void

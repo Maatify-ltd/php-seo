@@ -26,13 +26,13 @@ function productSocialAssertSame(string $label, mixed $expected, mixed $actual):
 /**
  * @param array<string, mixed> $product
  * @param array<string, mixed> $options
- * @return array<string, string> the tags whose name starts with `product:`, `og:price:`, or `fb:`
+ * @return array<string, string> the tags of Facebook: `og:price:amount`, `og:price:currency`, and the names that start with `product:` or `fb:`
  */
 function productSocialTags(array $product, array $options = []): array
 {
     $page = EcommerceSeoPresetFactory::productDetail('Mug', null, ['name' => 'Mug', ...$product], $options);
     $tags = array_column($page->socialTags, 'content', 'name');
-    $tags = array_filter($tags, static fn(string $name): bool => str_starts_with($name, 'product:') || str_starts_with($name, 'og:price:') || str_starts_with($name, 'fb:'), ARRAY_FILTER_USE_KEY);
+    $tags = array_filter($tags, static fn(string $name): bool => str_starts_with($name, 'product:') || in_array($name, ['og:price:amount', 'og:price:currency'], true) || str_starts_with($name, 'fb:'), ARRAY_FILTER_USE_KEY);
     foreach ($tags as $name => $content) {
         productSocialAssertSame("{$name} is in the page once", 1, substr_count($page->html, "<meta property=\"{$name}\" content=\"" . htmlspecialchars($content) . '">'));
     }
@@ -59,6 +59,8 @@ productSocialAssertSame('the tags of the builder', implode("\n", [
     '<meta property="product:price:amount" content="1500.00">',
     '<meta property="product:price:currency" content="EGP">',
     '<meta property="product:retailer_item_id" content="mug-1">',
+    '<meta property="og:brand" content="Black &amp; White">',
+    '<meta property="og:availability" content="instock">',
     '<meta property="fb:app_id" content="1234567890">',
 ]), (new OpenGraphBuilder())
     ->setFacebookAppId('1234567890')

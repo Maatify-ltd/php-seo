@@ -24,6 +24,7 @@ final readonly class RobotsRuleDTO
      * @param int|float|null $crawlDelay
      * @param list<string> $comments
      * @param list<string> $additionalUserAgents other crawlers that follow the same rule
+     * @param string|null $requestRate How often Seznam may visit: pages, `/`, and a time in `s`, `m`, `h`, or `d`, such as `1/30s`. It can have hours in UTC, such as `1/30s 1800-1900`.
      */
     public function __construct(
         public string $userAgent,
@@ -32,6 +33,7 @@ final readonly class RobotsRuleDTO
         public int|float|null $crawlDelay = null,
         public array $comments = [],
         public array $additionalUserAgents = [],
+        public ?string $requestRate = null,
     ) {
         self::assertUserAgent($this->userAgent, 'userAgent');
         foreach ($this->additionalUserAgents as $index => $additionalUserAgent) {
@@ -54,6 +56,11 @@ final readonly class RobotsRuleDTO
 
         if ($this->crawlDelay !== null && $this->crawlDelay < 0) {
             throw SeoInvalidArgumentException::invalidValue('crawlDelay', 'must be greater than or equal to 0.');
+        }
+
+        $time = '(?:[01]\d|2[0-3])[0-5]\d|2400';
+        if ($this->requestRate !== null && preg_match("#\A0*[1-9]\d*/0*[1-9]\d*[smhd](?: (?:{$time})-(?:{$time}))?\z#", $this->requestRate) !== 1) {
+            throw SeoInvalidArgumentException::invalidValue('requestRate', 'must be a number of pages and a time, such as 1/30s, with optional hours, such as 1/30s 1800-1900.');
         }
     }
 
