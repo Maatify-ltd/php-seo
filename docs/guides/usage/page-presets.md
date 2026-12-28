@@ -85,7 +85,7 @@ Every preset accepts these options. All of them are optional, and any other name
 | `queryParams`, `allowedQueryParams` | the query of a canonical URL that is built from `canonicalPath`, and the names to keep in it; without `allowedQueryParams`, every parameter is kept | no query |
 | `robots` | a string, a list of directives, or a `MetaRobotsBuilder` | `index, follow`, or `noindex, follow` in `searchResults()` |
 | `imageUrl` | the full URL of the sharing image, for `og:image` and `twitter:image` | the first `image` of a product or an article, or no image tags. A product also writes its other images as `og:image` |
-| `imageAlt` | the text of the sharing image for people who cannot see it, for `og:image:alt` and `twitter:image:alt` | left out, also when the page has no image |
+| `imageAlt` | the text of the sharing image for people who cannot see it, for `og:image:alt` and `twitter:image:alt` | the `alt` of the same image in a product, or left out, also when the page has no image |
 | `imageWidth`, `imageHeight` | the size of the sharing image in pixels, for `og:image:width` and `og:image:height` | left out; Facebook then may [not show the image on the first share](https://developers.facebook.com/docs/sharing/webmasters/images) |
 | `siteName` | `og:site_name`, and the name of the `WebSite` schema in `home()` | left out; `home()` uses the title |
 | `locale` | `og:locale`, such as `ar_EG` | left out |
@@ -105,7 +105,7 @@ description of the page come from the `$title` and `$description` parameters, no
 
 | Data | Required keys | Optional keys |
 |---|---|---|
-| product | `name` | `sku`, `retailerItemId`, `itemGroupId`, `gtin`, `mpn`, `brand`, `category`, `googleProductCategory`, `price`, `currency`, `salePrice`, `salePriceStart`, `salePriceEnd`, `availability`, `condition`, `image`, `aggregateRating` |
+| product | `name` | `sku`, `retailerItemId`, `itemGroupId`, `gtin`, `mpn`, `brand`, `category`, `googleProductCategory`, `gender`, `isbn`, `customLabels`, `facebookCondition`, `price`, `currency`, `salePrice`, `salePriceStart`, `salePriceEnd`, `availability`, `condition`, `image`, `aggregateRating` |
 | offer | — | `price`, `currency`, `availability`, `condition`, `seller` |
 | article, blog post, news article | `author`, `datePublished` | `type`, `publisher`, `dateModified`, `image`, `section` |
 | author | — | `name` |
@@ -121,7 +121,7 @@ throws. A count of `0` leaves the rating out. For reviews and other
 product details, build the schema with `ProductJsonLdBuilder`.
 
 A title, or a text directly in these arrays, that is empty or holds only spaces, also non-breaking ones, throws `SeoInvalidArgumentException`.
-Pass `null` for a missing `gtin`, `mpn`, `retailerItemId`, `itemGroupId`, `googleProductCategory`, `salePrice`, `salePriceStart`, `salePriceEnd`, `aggregateRating`, or item `name`, and leave any other key out.
+Pass `null` for a missing `gtin`, `mpn`, `retailerItemId`, `itemGroupId`, `googleProductCategory`, `gender`, `isbn`, `customLabels`, `facebookCondition`, `salePrice`, `salePriceStart`, `salePriceEnd`, `aggregateRating`, or item `name`, and leave any other key out.
 
 A value in a wrong format also throws: a `price` is a plain number such as `19.99` (the
 [merchant listings](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing) of Google need one above `0`), a
@@ -144,7 +144,7 @@ Product presets also write the tags that a [Facebook catalog](https://developers
 |---|---|
 | `product:brand` | `brand` |
 | `product:availability` | `availability`, in the words of Facebook: `in stock` (also for `LimitedAvailability` and `OnlineOnly`), `out of stock` (also for `SoldOut`), `preorder` (also for `PreSale`), `available for order` (for `BackOrder` and `MadeToOrder`), or `discontinued`. `InStoreOnly` and `Reserved` have no such word, so they write no tag |
-| `product:condition` | `condition`, as `new`, `refurbished`, or `used`. `DamagedCondition` writes no tag |
+| `product:condition` | `condition`, as `new`, `refurbished`, or `used`. `DamagedCondition` writes no tag. `facebookCondition` replaces it with a more exact word of Facebook, such as `used_like_new` |
 | `og:price:amount`, `og:price:currency`, `product:price:amount`, `product:price:currency` | `price` and `currency`, only when both are there |
 | `product:retailer_item_id` | `retailerItemId`, your own ID of the product, as in your Facebook catalog. The `sku` is not used for it. The JSON-LD has it as `productID` |
 | `product:sale_price:amount`, `product:sale_price:currency` | `salePrice` and `currency`. A `salePrice` of `0` means no sale. With a sale, the JSON-LD has the reduced price, and the old one beside it |
@@ -152,6 +152,13 @@ Product presets also write the tags that a [Facebook catalog](https://developers
 | `product:item_group_id` | `itemGroupId`, which is `inProductGroupWithID` in the JSON-LD |
 | `product:gtin` | `gtin`, only when it has digits only |
 | `product:category` | `googleProductCategory` |
+| `product:mfr_part_no` | `mpn` |
+| `product:gender` | `gender`: `female`, `male`, or `unisex` |
+| `product:isbn` | `isbn`, only when it has 13 digits; dashes and spaces are removed |
+| `product:custom_label_0` to `product:custom_label_4` | `customLabels`, a list of at most five texts of 100 characters |
+
+An image of a product is a URL, or an array with a `url` and an `alt`, the text for people who cannot see it. The text is written as
+`og:image:alt`, and the JSON-LD has only the URL.
 
 Facebook builds a catalog from pages that use its Meta Pixel, which this package does not write. It requires the tags
 up to `product:retailer_item_id`, and a description, a canonical URL, and an image. See the [Facebook guide](facebook.md) for an example. Without a key, its tag is left out. Sharing a link does not need the tags in the table.

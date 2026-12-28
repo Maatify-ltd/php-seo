@@ -131,7 +131,32 @@ productSocialAssertSame('a large sale price', '1000000000000000', productSocialT
 productSocialAssertSame('dates with different offsets', '2026-11-20T08:00+00:00', productSocialTags([...$product, 'salePrice' => 9, 'salePriceStart' => '2026-11-20T10:00+05:00', 'salePriceEnd' => '2026-11-20T08:00+00:00'])['product:sale_price_dates:end'] ?? null);
 productSocialAssertSame('the offer without a sale', ['@type' => 'Offer', 'priceCurrency' => 'EGP', 'price' => '1500.00', 'availability' => 'https://schema.org/InStock', 'itemCondition' => 'https://schema.org/NewCondition'], productSocialSchema($product)['offers']);
 
+$optional = ['mpn' => 'M-1', 'gender' => 'unisex', 'isbn' => '978-3-16-148410-0', 'customLabels' => ['Summer', str_repeat('ص', 100), 'c', 'd', 'e'], 'facebookCondition' => 'used_like_new', 'condition' => 'UsedCondition'];
+productSocialAssertSame('the other optional tags', [
+    ...$tags,
+    'product:condition' => 'used_like_new',
+    'product:mfr_part_no' => 'M-1',
+    'product:gender' => 'unisex',
+    'product:isbn' => '9783161484100',
+    'product:custom_label_0' => 'Summer',
+    'product:custom_label_1' => str_repeat('ص', 100),
+    'product:custom_label_2' => 'c',
+    'product:custom_label_3' => 'd',
+    'product:custom_label_4' => 'e',
+], productSocialTags([...$product, ...$optional]));
+productSocialAssertSame('null is a missing value', $tags, productSocialTags([...$product, 'mpn' => null, 'gender' => null, 'isbn' => null, 'customLabels' => null, 'facebookCondition' => null]));
+productSocialAssertSame('an ISBN of 10 characters has no tag', $tags, productSocialTags([...$product, 'isbn' => '3-16-148410-X']));
+productSocialAssertSame('a condition of Facebook only', 'open_box_new', productSocialTags(['facebookCondition' => 'open_box_new'])['product:condition'] ?? null);
+
 foreach ([
+    'gender' => ['gender' => 'women'],
+    'facebookCondition' => ['facebookCondition' => 'like new'],
+    'isbn' => ['isbn' => 9783161484100],
+    'customLabels' => ['customLabels' => ['a', 'b', 'c', 'd', 'e', 'f']],
+    'customLabels, too long' => ['customLabels' => [str_repeat('a', 101)]],
+    'customLabels, no list' => ['customLabels' => 'Summer'],
+    'image.url' => ['image' => [['url' => '/a.jpg']]],
+    'image.alt' => ['image' => ['url' => 'https://example.com/a.jpg', 'alt' => ' ']],
     'salePrice' => ['salePrice' => '1500'],
     'salePrice, higher' => ['salePrice' => 2000],
     'salePriceEnd' => ['salePrice' => 9, 'salePriceEnd' => '2026-11-30'],

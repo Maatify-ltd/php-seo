@@ -147,9 +147,13 @@ final class SeoPagePresetFactory
         }
 
         if (array_key_exists('image', $product)) {
-            $image = self::normalizeImageValue($product['image'], 'product.image');
+            [$image, $imageAlts] = self::productImages($product['image']);
             $builder->setImage($image);
             $options += ['imageUrl' => is_array($image) ? $image[0] : $image];
+            $sharingImageAlt = $imageAlts[self::stringOption($options, 'imageUrl') ?? ''] ?? null;
+            if ($sharingImageAlt !== null) {
+                $options += ['imageAlt' => $sharingImageAlt];
+            }
         }
 
         return self::build(
@@ -495,9 +499,10 @@ final class SeoPagePresetFactory
             $social->setImage($image);
 
             // A list of article images holds other crops of one picture, but the images of a product differ.
-            foreach (isset($product['image']) ? array_unique((array) self::normalizeImageValue($product['image'], 'product.image')) : [] as $productImage) {
+            [$productImages, $imageAlts] = isset($product['image']) ? self::productImages($product['image']) : [[], []];
+            foreach (array_unique((array) $productImages) as $productImage) {
                 if ($productImage !== $imageUrl) {
-                    $more->addImage($productImage);
+                    $more->addImage(SocialImageFactory::openGraph($productImage, $imageAlts[$productImage] ?? null));
                 }
             }
         }
@@ -559,6 +564,7 @@ final class SeoPagePresetFactory
             'retailerItemId' => $openGraph->setProductRetailerItemId(...),
             'itemGroupId' => $openGraph->setProductItemGroupId(...),
             'googleProductCategory' => $openGraph->setProductCategory(...),
+            'mpn' => $openGraph->setProductMfrPartNo(...),
         ];
         foreach ($setters as $key => $setter) {
             if (isset($product[$key])) {
@@ -591,6 +597,9 @@ final class SeoPagePresetFactory
             OfferItemConditionEnum::UsedCondition => 'used',
             OfferItemConditionEnum::DamagedCondition, null => null,
         };
+        if (isset($product['facebookCondition'])) {
+            $conditionText = self::expectOneOf($product['facebookCondition'], ['new', 'refurbished', 'used', 'used_like_new', 'used_good', 'used_fair', 'open_box_new', 'cpo'], 'product.facebookCondition');
+        }
         if ($conditionText !== null) {
             $openGraph->setProductCondition($conditionText);
         }
@@ -610,6 +619,67 @@ final class SeoPagePresetFactory
         if (isset($product['gtin']) && is_string($product['gtin']) && ctype_digit($product['gtin'])) {
             $openGraph->setProductGtin($product['gtin']);
         }
+
+        if (isset($product['gender'])) {
+            $openGraph->setProductGender(self::expectOneOf($product['gender'], ['female', 'male', 'unisex'], 'product.gender'));
+        }
+
+        if (isset($product['isbn'])) {
+            // The tag needs 13 digits, so an older ISBN of 10 characters writes none.
+            $isbn = str_replace(['-', ' '], '', self::expectString($product['isbn'], 'product.isbn'));
+            if (preg_match('/\A\d{13}\z/', $isbn) === 1) {
+                $openGraph->setProductIsbn($isbn);
+            }
+        }
+
+        if (isset($product['customLabels'])) {
+            $labels = self::normalizeStringList($product['customLabels'], 'product.customLabels');
+            if (count($labels) > 5) {
+                throw SeoInvalidArgumentException::invalidValue('product.customLabels', 'Expected at most 5 labels.');
+            }
+            foreach ($labels as $label) {
+                if (preg_match('/\A.{1,100}\z/us', $label) !== 1) {
+                    throw SeoInvalidArgumentException::invalidValue('product.customLabels', 'Expected labels of at most 100 characters.');
+                }
+            }
+            $openGraph->setProductCustomLabels($labels);
+        }
+    }
+
+    /** @param non-empty-list<string> $words */
+    private static function expectOneOf(mixed $value, array $words, string $field): string
+    {
+        $word = self::expectString($value, $field);
+        if (!in_array($word, $words, true)) {
+            throw SeoInvalidArgumentException::invalidValue($field, "[{$word}] is not one of " . implode(', ', $words) . '.');
+        }
+
+        return $word;
+    }
+
+    /**
+     * Reads the images of a product. Each one is a URL, or an array with `url` and `alt`.
+     *
+     * @return array{string|list<string>, array<string, string>} the URLs, and the text of each URL that has one
+     */
+    private static function productImages(mixed $value): array
+    {
+        $alts = [];
+        $url = static function (mixed $image) use (&$alts): mixed {
+            if (!is_array($image) || !array_key_exists('url', $image)) {
+                return $image;
+            }
+
+            $url = DomainSeoPresetFactoryHelper::expectImageUrl($image['url'], 'product.image.url');
+            if (isset($image['alt'])) {
+                $alts[$url] ??= DomainSeoPresetFactoryHelper::expectString($image['alt'], 'product.image.alt');
+            }
+
+            return $url;
+        };
+        $urls = is_array($value) && array_is_list($value) ? array_map($url, $value) : $url($value);
+
+        return [self::normalizeImageValue($urls, 'product.image'), $alts];
     }
 
     /** A cast can write a float with an exponent, such as 1.0E+15. */
