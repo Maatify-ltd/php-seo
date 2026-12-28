@@ -9,8 +9,8 @@ The package builds the request and explains the response. Your application sends
 
 ## 1. Get an API key
 
-Add your site to Bing Webmaster Tools, and [prove that you own it](bing.md#get-found). Then create a key under **Settings > API access**.
-The key opens every site of your account, so keep it on the server, outside your code.
+Add your site to Bing Webmaster Tools, and [prove that you own it](bing.md#get-found). Then open **Settings > API access**,
+accept the terms the first time, and choose **API Key > Generate API Key**. The key opens every site of your account, so keep it on the server, outside your code.
 
 ## 2. Send the request
 
@@ -47,7 +47,8 @@ final class CurlBingWebmasterTransport implements BingWebmasterTransportInterfac
 
 The key is a part of the address, so do not write the full address to a log. Microsoft recommends
 [OAuth](https://learn.microsoft.com/en-us/bingwebmaster/oauth2) instead of a key, for example to read the sites of your customers. The scope
-`webmaster.read` is enough.
+`webmaster.read` is enough. With OAuth, leave out `&apikey=` and send the header `Authorization: Bearer <access token>`. The OAuth sample of
+Microsoft uses the host `www.bing.com` instead of `ssl.bing.com`. The package was tested with neither.
 
 ## 3. Read the reports
 
@@ -76,6 +77,7 @@ Write the address of the site as it stands in Bing Webmaster Tools.
 | `crawlIssues()` | The pages with a problem, such as `Code4xx`, `DnsErrors`, or `BlockedByRobotsTxt` | A fixed page can stay for a few days |
 
 - **Dates:** each row of the first four reports belongs to one `date`. Bing takes no dates in the request, so filter the rows yourself.
+- **Positions:** Microsoft does not say what `averageClickPosition` is when nobody clicked, so check `clicks` first.
 - **Several problems:** `issues` is a list, because a page can have more than one. `issueFlags` is the number that Bing sent. It also holds a
   problem that the package does not know yet.
 

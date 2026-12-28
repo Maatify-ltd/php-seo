@@ -63,6 +63,9 @@ final class BingWebmasterResponseMapper
             otherStatusPages: $this->integer($row, 'AllOtherCodes', $path),
             blockedByRobotsTxt: $this->integer($row, 'BlockedByRobotsTxt', $path),
             malwarePages: $this->integer($row, 'ContainsMalware', $path),
+            // Microsoft documents these two fields, but its sample response does not have them.
+            connectionTimeouts: isset($row['ConnectionTimeout']) ? $this->integer($row, 'ConnectionTimeout', $path) : null,
+            dnsFailures: isset($row['DnsFailures']) ? $this->integer($row, 'DnsFailures', $path) : null,
         ));
     }
 

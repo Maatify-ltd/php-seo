@@ -13,7 +13,7 @@ final readonly class BingWebmasterRequestDTO
         public string $siteUrl,
     ) {}
 
-    /** Returns the address without your API key, which your transport adds as the parameter `apikey`. */
+    /** Returns the address without the parameter `apikey`, which your transport adds unless it uses OAuth. */
     public function url(): string
     {
         return "https://ssl.bing.com/webmaster/api.svc/json/{$this->method}?siteUrl=" . rawurlencode($this->siteUrl);

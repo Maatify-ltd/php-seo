@@ -9,6 +9,8 @@ final readonly class BingWebmasterCrawlStatsDTO implements \JsonSerializable
 {
     /**
      * @param string $date as `YYYY-MM-DD`
+     * @param ?int $connectionTimeouts null when Bing does not send it
+     * @param ?int $dnsFailures null when Bing does not send it
      */
     public function __construct(
         public string $date,
@@ -24,6 +26,8 @@ final readonly class BingWebmasterCrawlStatsDTO implements \JsonSerializable
         public int $otherStatusPages,
         public int $blockedByRobotsTxt,
         public int $malwarePages,
+        public ?int $connectionTimeouts = null,
+        public ?int $dnsFailures = null,
     ) {}
 
     /** @return array<string, mixed> */
@@ -43,6 +47,8 @@ final readonly class BingWebmasterCrawlStatsDTO implements \JsonSerializable
             'other_status_pages' => $this->otherStatusPages,
             'blocked_by_robots_txt' => $this->blockedByRobotsTxt,
             'malware_pages' => $this->malwarePages,
+            'connection_timeouts' => $this->connectionTimeouts,
+            'dns_failures' => $this->dnsFailures,
         ];
     }
 }

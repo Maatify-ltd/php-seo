@@ -87,7 +87,7 @@ $samples = [
     'crawlStats' => [
         'GetCrawlStats',
         ['__type' => 'CrawlStats:#Microsoft.Bing.Webmaster.Api', 'AllOtherCodes' => 0, 'BlockedByRobotsTxt' => 0, 'Code2xx' => 9998, 'Code301' => 0, 'Code302' => 0, 'Code4xx' => 1, 'Code5xx' => 1, 'ContainsMalware' => 5, 'CrawlErrors' => 0, 'CrawledPages' => 0, 'Date' => '/Date(1316156400000-0700)/', 'InIndex' => 1000, 'InLinks' => 2048],
-        ['date' => '2011-09-16', 'crawled_pages' => 0, 'pages_in_index' => 1000, 'inbound_links' => 2048, 'crawl_errors' => 0, 'status_2xx_pages' => 9998, 'status_301_pages' => 0, 'status_302_pages' => 0, 'status_4xx_pages' => 1, 'status_5xx_pages' => 1, 'other_status_pages' => 0, 'blocked_by_robots_txt' => 0, 'malware_pages' => 5],
+        ['date' => '2011-09-16', 'crawled_pages' => 0, 'pages_in_index' => 1000, 'inbound_links' => 2048, 'crawl_errors' => 0, 'status_2xx_pages' => 9998, 'status_301_pages' => 0, 'status_302_pages' => 0, 'status_4xx_pages' => 1, 'status_5xx_pages' => 1, 'other_status_pages' => 0, 'blocked_by_robots_txt' => 0, 'malware_pages' => 5, 'connection_timeouts' => null, 'dns_failures' => null],
     ],
     'crawlIssues' => [
         'GetCrawlIssues',
@@ -110,7 +110,7 @@ foreach ($samples as $report => [$method, $row, $expected]) {
         }
         $without = $row;
         unset($without[$field]);
-        foreach ([$without, [$field => [], ...$without], [$field => null, ...$without]] as $wrong) {
+        foreach ([$without, [$field => [], ...$without], [$field => null, ...$without], [$field => is_int($value) ? (string) $value : 15, ...$without]] as $wrong) {
             bingReportsAssertSame("{$report}: a wrong {$field}", true, str_starts_with(bingMalformed($report, ['d' => [$row, $wrong]]), "Bing Webmaster response field [d.1.{$field}] is malformed: "));
         }
         if (is_int($value)) {
@@ -126,18 +126,25 @@ foreach ($samples as $report => [$method, $row, $expected]) {
 
 // The crawl statistics have many numbers, so each one must reach its own name.
 $numbers = array_combine(
-    ['CrawledPages', 'InIndex', 'InLinks', 'CrawlErrors', 'Code2xx', 'Code301', 'Code302', 'Code4xx', 'Code5xx', 'AllOtherCodes', 'BlockedByRobotsTxt', 'ContainsMalware'],
-    range(1, 12),
+    ['CrawledPages', 'InIndex', 'InLinks', 'CrawlErrors', 'Code2xx', 'Code301', 'Code302', 'Code4xx', 'Code5xx', 'AllOtherCodes', 'BlockedByRobotsTxt', 'ContainsMalware', 'ConnectionTimeout', 'DnsFailures'],
+    range(1, 14),
 );
 bingReportsAssertSame(
     'the crawl statistics',
-    ['date' => '2011-09-16', 'crawled_pages' => 1, 'pages_in_index' => 2, 'inbound_links' => 3, 'crawl_errors' => 4, 'status_2xx_pages' => 5, 'status_301_pages' => 6, 'status_302_pages' => 7, 'status_4xx_pages' => 8, 'status_5xx_pages' => 9, 'other_status_pages' => 10, 'blocked_by_robots_txt' => 11, 'malware_pages' => 12],
+    ['date' => '2011-09-16', 'crawled_pages' => 1, 'pages_in_index' => 2, 'inbound_links' => 3, 'crawl_errors' => 4, 'status_2xx_pages' => 5, 'status_301_pages' => 6, 'status_302_pages' => 7, 'status_4xx_pages' => 8, 'status_5xx_pages' => 9, 'other_status_pages' => 10, 'blocked_by_robots_txt' => 11, 'malware_pages' => 12, 'connection_timeouts' => 13, 'dns_failures' => 14],
     bingReport('crawlStats', new BingReportsTestTransport(['d' => [['Date' => '/Date(1316156400000-0700)/', ...$numbers]]]))[0]->jsonSerialize(),
 );
+
+foreach (['ConnectionTimeout', 'DnsFailures'] as $field) {
+    bingReportsAssertSame("a wrong {$field}", "Bing Webmaster response field [d.0.{$field}] is malformed: a whole number is required.", bingMalformed('crawlStats', ['d' => [[...$samples['crawlStats'][1], $field => '1']]]));
+}
 
 // The date is the day in the time zone that Bing sends, whatever the time zone of the server is.
 $dates = [
     '/Date(1316156400000)/' => '2011-09-16',
+    '/Date(1316206800000)/' => '2011-09-16',
+    '/Date(1293840000000)/' => '2011-01-01',
+    '/Date(-86400000)/' => '1969-12-31',
     '/Date(1316152800000-0700)/' => '2011-09-15',
     '/Date(1316120400000+0530)/' => '2011-09-16',
     '/Date(0+0000)/' => '1970-01-01',
@@ -148,9 +155,10 @@ foreach (['UTC', 'Asia/Tokyo'] as $zone) {
         bingReportsAssertSame("{$date} in {$zone}", $day, (new BingWebmasterReportService(new BingReportsTestTransport(['d' => [['Clicks' => 1, 'Impressions' => 1, 'Date' => $date]]])))->traffic('http://example.com')[0]->date);
     }
 }
-foreach (['2011-09-16', '/Date(x)/', '/Date(1316156400000-9900)/', "/Date(1316156400000)/\n"] as $date) {
+foreach (['2011-09-16', '/Date(x)/', '/Date(1316156400000-9900)/', "/Date(1316156400000)/\n", 'x/Date(1316156400000)/', '/Date(1316156400000000)/'] as $date) {
     bingReportsAssertSame("the date {$date}", 'Bing Webmaster response field [d.0.Date] is malformed: a date such as /Date(1316156400000-0700)/ is required.', bingMalformed('traffic', ['d' => [['Clicks' => 1, 'Impressions' => 1, 'Date' => $date]]]));
 }
+// Microsoft documents whole positions. A fraction is accepted too.
 bingReportsAssertSame('a position with a fraction', 3.5, (new BingWebmasterReportService(new BingReportsTestTransport(['d' => [[...$search, 'AvgClickPosition' => 3.5]]])))->queries('http://example.com')[0]->averageClickPosition);
 
 // One number holds several problems. An unknown one stays in the number.
@@ -158,12 +166,15 @@ $issues = (new BingWebmasterReportService(new BingReportsTestTransport(['d' => [
 bingReportsAssertSame('several problems', [BingWebmasterCrawlIssueEnum::Code4xx, BingWebmasterCrawlIssueEnum::ImportantUrlBlockedByRobotsTxt], $issues[0]->issues);
 bingReportsAssertSame('the number of Bing', 1092, $issues[0]->issueFlags);
 bingReportsAssertSame('no problem', [], BingWebmasterCrawlIssueEnum::fromFlags(0));
-bingReportsAssertSame('every problem', ['Code301', 'Code302', 'Code4xx', 'Code5xx', 'BlockedByRobotsTxt', 'ContainsMalware', 'ImportantUrlBlockedByRobotsTxt', 'DnsErrors', 'TimeOutErrors'], array_column(BingWebmasterCrawlIssueEnum::fromFlags(511), 'name'));
+bingReportsAssertSame('every problem', ['Code301' => 1, 'Code302' => 2, 'Code4xx' => 4, 'Code5xx' => 8, 'BlockedByRobotsTxt' => 16, 'ContainsMalware' => 32, 'ImportantUrlBlockedByRobotsTxt' => 64, 'DnsErrors' => 128, 'TimeOutErrors' => 256], array_column(BingWebmasterCrawlIssueEnum::fromFlags(511), 'value', 'name'));
 
 // The site.
 $transport = new BingReportsTestTransport(['d' => []]);
 bingReport('traffic', $transport, " https://example.com/a/?x=1&y=\u{0645} ");
 bingReportsAssertSame('an encoded site', 'https://ssl.bing.com/webmaster/api.svc/json/GetRankAndTrafficStats?siteUrl=https%3A%2F%2Fexample.com%2Fa%2F%3Fx%3D1%26y%3D%D9%85', $transport->request?->url());
+bingReport('traffic', $transport, 'https://example.com/~a%20b/');
+bingReportsAssertSame('the site stays as given', 'https://ssl.bing.com/webmaster/api.svc/json/GetRankAndTrafficStats?siteUrl=https%3A%2F%2Fexample.com%2F~a%2520b%2F', $transport->request?->url());
+bingReportsAssertSame('another 2xx status', [], bingReport('traffic', new BingReportsTestTransport(['d' => []], 299)));
 foreach (['', 'example.com', 'sc-domain:example.com', 'ftp://example.com'] as $siteUrl) {
     $transport = new BingReportsTestTransport(['d' => []]);
     try {
@@ -180,16 +191,19 @@ foreach (['', 'example.com', 'sc-domain:example.com', 'ftp://example.com'] as $s
 // The errors.
 $cases = [
     [400, ['ErrorCode' => 3, 'Message' => 'InvalidApiKey'], ': InvalidApiKey.', ['provider_error_code' => 3, 'provider_reason' => 'InvalidApiKey'], false],
-    [400, ['ErrorCode' => 4, 'Message' => 'key abc'], ': ThrottleUser.', ['provider_error_code' => 4, 'provider_reason' => 'ThrottleUser'], true],
-    [400, ['ErrorCode' => 5], ': ThrottleHost.', ['provider_error_code' => 5, 'provider_reason' => 'ThrottleHost'], true],
-    [400, ['ErrorCode' => 16], ': Deprecated.', ['provider_error_code' => 16, 'provider_reason' => 'Deprecated'], false],
     [400, ['ErrorCode' => 99, 'Message' => 'key abc'], '.', ['provider_error_code' => 99], false],
     [400, ['ErrorCode' => '4'], '.', [], false],
     [429, [], '.', [], true],
+    [500, [], '.', [], false],
     [503, [], '.', [], true],
     [199, [], '.', [], false],
     [300, [], '.', [], false],
 ];
+$codes = ['InternalError', 'UnknownError', 'InvalidApiKey', 'ThrottleUser', 'ThrottleHost', 'UserBlocked', 'InvalidUrl', 'InvalidParameter', 'TooManySites', 'UserNotFound', 'NotFound', 'AlreadyExists', 'NotAllowed', 'NotAuthorized', 'UnexpectedState', 'Deprecated'];
+foreach ($codes as $index => $name) {
+    $code = $index + 1;
+    $cases[] = [400, ['ErrorCode' => $code, 'Message' => 'key abc'], ": {$name}.", ['provider_error_code' => $code, 'provider_reason' => $name], $code === 4 || $code === 5];
+}
 foreach ($cases as [$status, $body, $ending, $meta, $isRetryable]) {
     try {
         bingReport('queries', new BingReportsTestTransport($body, $status));
