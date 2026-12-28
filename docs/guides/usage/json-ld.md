@@ -246,9 +246,26 @@ use Maatify\Seo\JsonLd\Builder\VacationRentalJsonLdBuilder;
 
 $rental = (new VacationRentalJsonLdBuilder())
     ->setName('House by the sea')
+    ->setDescription('A quiet house with two bedrooms, a few steps from the beach.')
     ->setIdentifier('rental-42')
     ->setAdditionalType('House')
-    ->setImage(['https://example.com/rentals/42/bedroom.jpg', 'https://example.com/rentals/42/bathroom.jpg'])
+    ->setImage([
+        'https://example.com/rentals/42/front.jpg',
+        'https://example.com/rentals/42/living-room.jpg',
+        'https://example.com/rentals/42/kitchen.jpg',
+        'https://example.com/rentals/42/bedroom-1.jpg',
+        'https://example.com/rentals/42/bedroom-2.jpg',
+        'https://example.com/rentals/42/bathroom.jpg',
+        'https://example.com/rentals/42/balcony.jpg',
+        'https://example.com/rentals/42/beach.jpg',
+    ])
+    ->setAddress([
+        'streetAddress' => '12 Sea Road',
+        'addressLocality' => 'Alexandria',
+        'addressRegion' => 'Alexandria Governorate',
+        'postalCode' => '21500',
+        'addressCountry' => 'EG',
+    ])
     ->setGeo('31.20010', '29.91870')
     ->setCheckinTime('15:00:00+02:00')
     ->setCheckoutTime('11:00:00+02:00')
@@ -256,9 +273,11 @@ $rental = (new VacationRentalJsonLdBuilder())
         'additionalType' => 'EntirePlace',
         'occupancy' => ['value' => 4],
         'numberOfBedrooms' => 2,
+        'numberOfBathroomsTotal' => 1,
         'bed' => [['numberOfBeds' => 2, 'typeOfBed' => 'Double']],
         'amenityFeature' => [['name' => 'wifi', 'value' => true], ['name' => 'beachAccess', 'value' => true]],
     ])
+    ->setAggregateRating(['ratingValue' => 4.8, 'reviewCount' => 25])
     ->addReview([
         'author' => ['name' => 'Mary Stone'],
         'reviewRating' => ['ratingValue' => 5],
