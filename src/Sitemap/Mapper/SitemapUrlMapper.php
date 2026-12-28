@@ -19,17 +19,7 @@ final class SitemapUrlMapper
      */
     public static function toSitemapUrl(string $url, ?string $field = null): string
     {
-        $ascii = HttpUrlEncoder::toAscii(BlankText::trimUrl($url), $field);
-
-        // Square brackets are allowed only around an IPv6 host, which the first group keeps.
-        $encoded = (string) preg_replace_callback(
-            '~(\A[^:]+://[^/?#]*)|[\x00-\x20\x7F"<>\\\\^`{|}\[\]]|%(?![0-9A-Fa-f]{2})~',
-            static fn(array $matches): string => isset($matches[1]) ? $matches[0] : rawurlencode($matches[0]),
-            $ascii,
-        );
-        $parts = explode('#', $encoded, 2);
-
-        return $parts[0] . (isset($parts[1]) ? '#' . str_replace('#', '%23', $parts[1]) : '');
+        return HttpUrlEncoder::toRfc3986(BlankText::trimUrl($url), $field);
     }
 
     /**

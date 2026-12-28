@@ -32,6 +32,7 @@ Capabilities:
 - Validation
 - SearchConsole
 - MerchantCenter
+- IndexNow
 ```
 
 Each capability is a directory under `src/`, divided by responsibility: for example, `src/Redirect/Repository/Pdo/` or `src/Sitemap/DTO/`. The `Management/` directory inside Redirect and SeoOverride holds their host-facing admin commands, DTOs, and services.
@@ -50,8 +51,9 @@ Each capability is a directory under `src/`, divided by responsibility: for exam
 | Sitemap | Sitemap DTOs, generation, and XML output | Hreflang |
 | JsonLd | Schema DTOs, JSON-LD builders, and script output | — |
 | Validation | SEO, protocol, and Google profile validation and reports | Hreflang, JsonLd, Page, Sitemap |
-| SearchConsole | Search Console URL Inspection mapping | — |
+| SearchConsole | Search Console URL Inspection and Search Analytics mapping | — |
 | MerchantCenter | Merchant Center diagnostics mapping | — |
+| IndexNow | IndexNow requests and the meaning of their responses | — |
 
 Four responsibilities are package-wide and sit directly under `src/`: `Common/` for the HTTP URL rule, encoding, and comparison, the PDO error mode check, and the Google API error reader that several capabilities share, `Contract/` for Host integration ports, `Exception/` for the SEO exception families and error codes, and `Factory/` for the framework-neutral service bindings. Any capability may use `Common/`, `Contract/`, and `Exception/`.
 
@@ -95,7 +97,7 @@ The core taxonomy is:
 | Conflict / code already exists | CONFLICT | CONFLICT | 409 | yes |
 | Configuration | MAATIFY_ERROR | SYSTEM | 500 | no |
 
-Search Console and Merchant Center exceptions have separate catchable family bases:
+Search Console, Merchant Center, and IndexNow exceptions have separate catchable family bases:
 
 - **SearchConsoleException**
   - SearchConsoleInvalidRequestException
@@ -105,6 +107,9 @@ Search Console and Merchant Center exceptions have separate catchable family bas
   - MerchantCenterInvalidRequestException
   - MerchantCenterMalformedResponseException
   - MerchantCenterTransportException
+- **IndexNowException**
+  - IndexNowInvalidRequestException
+  - IndexNowTransportException
 
 Provider invalid requests map to **INVALID_ARGUMENT / VALIDATION / 400 / safe**. Malformed provider responses and transport failures map to **MAATIFY_ERROR / SYSTEM / 500 / unsafe**. Each transport exception may also expose its provider response code through the readonly httpStatus property. That property is distinct from the shared application getHttpStatus(): a provider HTTP 403 does not by itself become an application HTTP 403.
 
@@ -214,11 +219,12 @@ This layer does not claim complete Schema.org coverage, required-property comple
 
 **Search Console** types live under **Maatify\Seo\SearchConsole**:
 
-- Service and transport boundary: SearchConsoleInspectionService, SearchConsoleTransportInterface, SearchConsoleResponseMapper.
-- Request/transport/result DTOs: SearchConsoleInspectionRequestDTO, SearchConsoleTransportResponseDTO, SearchConsoleInspectionResultDTO, SearchConsoleIndexStatusResultDTO, SearchConsoleRichResultsResultDTO, SearchConsoleRichResultItemDTO, SearchConsoleRichResultIssueDTO, SearchConsoleDetectedItemDTO.
+- URL Inspection: SearchConsoleInspectionService, SearchConsoleTransportInterface, SearchConsoleResponseMapper.
+- Search Analytics: SearchConsoleAnalyticsService, SearchConsoleAnalyticsTransportInterface, SearchConsoleAnalyticsResponseMapper, SearchConsoleAnalyticsRequestDTO, SearchConsoleAnalyticsFilterDTO, SearchConsoleAnalyticsResultDTO, SearchConsoleAnalyticsRowDTO.
+- URL Inspection request/transport/result DTOs: SearchConsoleInspectionRequestDTO, SearchConsoleTransportResponseDTO, SearchConsoleInspectionResultDTO, SearchConsoleIndexStatusResultDTO, SearchConsoleRichResultsResultDTO, SearchConsoleRichResultItemDTO, SearchConsoleRichResultIssueDTO, SearchConsoleDetectedItemDTO.
 - Exceptions: SearchConsoleException and its invalid-request, malformed-response, and transport subclasses.
 
-This optional boundary maps URL Inspection API results. It is not a live page fetch or a replacement for the Rich Results Test. The Host supplies HTTP and OAuth behavior and credentials; the package transport interface does not make network calls or provide retries, persistence, queues, or scheduling. Missing rich-results data remains null rather than becoming a passing verdict, and unknown provider values are preserved.
+This optional boundary maps URL Inspection and Search Analytics API results. URL Inspection is not a live page fetch or a replacement for the Rich Results Test. The Host supplies HTTP and OAuth behavior and credentials; the package transport interface does not make network calls or provide retries, persistence, queues, or scheduling. Missing rich-results data remains null rather than becoming a passing verdict, and unknown provider values are preserved.
 
 **Merchant Center** types live under **Maatify\Seo\MerchantCenter**:
 
@@ -228,23 +234,28 @@ This optional boundary maps URL Inspection API results. It is not a live page fe
 
 This boundary maps product and aggregate product-status diagnostics from already-decoded provider response data. The Host supplies HTTP, OAuth, and credential handling. Provider results remain separate from core SEO validation; unknown provider values are preserved, missing values remain null or empty as modeled, except that a missing counter in the aggregate `stats` is `"0"`, and no synthetic overall eligibility verdict is derived. No retry behavior is promised.
 
+**IndexNow** types live under **Maatify\Seo\IndexNow**: IndexNowService, IndexNowTransportInterface, IndexNowRequestDTO, IndexNowResultDTO, IndexNowException, and its invalid-request and transport subclasses. The service checks and encodes the URLs and the key, builds the request, and maps the HTTP status. The Host sends the request and publishes the key file. An accepted request does not mean that a page is indexed.
+
 **Provider verification status**
 
-The package owns the mapping from decoded Google responses to its DTOs and exceptions, so External Provider Verification applies to both boundaries.
+The package owns the provider requests and the mapping of the responses to its DTOs and exceptions, so External Provider Verification applies to every boundary below.
 
 | Boundary | Provider contract | Deterministic verification | Controlled live verification |
 | --- | --- | --- | --- |
 | Search Console | URL Inspection API v1, `urlInspection.index.inspect` | tests/Phase22SearchConsoleExternalVerificationTest.php and tests/SearchConsoleProviderFixtureTest.php | `MATCH` for the response mapping in three read-only scenarios (2026-12-26) |
+| Search Console | Search Analytics API v3, `searchanalytics.query` | tests/SearchConsoleAnalyticsTest.php | Outstanding |
+| IndexNow | IndexNow protocol, `POST /indexnow` | tests/IndexNowTest.php | Outstanding |
 | Merchant Center | Merchant API v1, `products.get` and `aggregateProductStatuses.list` | tests/Phase23MerchantCenterEligibilityDiagnosticsTest.php and tests/MerchantCenterProviderFixtureTest.php | `MATCH` for the response mapping of one disapproved product and one empty aggregate list in a test account (2026-12-27); a non-empty aggregate list is outstanding |
 
 - **Fixtures:** The payloads in the Phase22 and Phase23 tests and in the provider examples are classified as `SYNTHETIC_CONTRACT_CASE`. They use placeholder identifiers such as `example.com` and `accounts/123`, and no captured provider response is recorded for them (`contains_real_secrets = false`).
 - **Search Console live check (2026-12-26):** Three read-only requests on one Domain property covered an indexed page, a URL unknown to Google, and an indexed page with product rich results. The service and mapper at revision `01b1340` accepted the three response shapes, and no required field was missing. A URL unknown to Google came without `lastCrawlTime`, both canonicals, `crawledAs`, and `referringUrls`, and only the page with rich results had `richResultsResult`. None of the three had `sitemap`. The sanitized responses are in tests/Fixtures/SearchConsole/url-inspection.json, classified as `REAL_PROVIDER_CAPTURE` with their provenance and limits. The requests were sent from Google APIs Explorer, so they prove nothing about a Host transport, error responses, or other rich result types.
 - **Merchant Center live check (2026-12-27):** Requests in a Merchant Center test account read one placeholder product without an image, and the aggregate statuses of the account. The service and mapper at revision `1ece81e` accepted both response shapes, and no required field was missing. The product was disapproved in one country: Google left out `approvedCountries` and `pendingCountries`, and one of its two issues came without `attribute`. The product issues had the `resolution` value `merchant_action` in lowercase; the mapper passes this value on unchanged. The aggregate list came back as an empty object, also about 20 minutes after the product was added. The sanitized responses are in tests/Fixtures/MerchantCenter/merchant-api.json, classified as `REAL_PROVIDER_CAPTURE` with their provenance and limits. The requests were sent from Google APIs Explorer, so they prove nothing about a Host transport or a live account.
 - **Documentation check (2026-12-25):** The names and JSON types of the fields read by both mappers match the official Google references for the [URL Inspection method](https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect) and its [result](https://developers.google.com/webmaster-tools/v1/urlInspection.index/UrlInspectionResult), [products](https://developers.google.com/merchant/api/reference/rest/products_v1/accounts.products), [aggregate product statuses](https://developers.google.com/merchant/api/reference/rest/issueresolution_v1/accounts.aggregateProductStatuses), and their [list method](https://developers.google.com/merchant/api/reference/rest/issueresolution_v1/accounts.aggregateProductStatuses/list). This is a documentation comparison, not an observed provider response.
+- **Documentation check (2026-12-28):** The Search Analytics request and response fields match the [Google reference](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) and the public API definition of Google (revision `20261216`). The two spell the fields of `metadata` differently, `first_incomplete_date` and `firstIncompleteDate`, so the mapper reads both. The IndexNow request, key rules, and status codes match the [IndexNow documentation](https://www.indexnow.org/documentation). The test payloads are `SYNTHETIC_CONTRACT_CASE`.
 - **Why live verification matters:** The mappers reject a response that lacks a field they require, but the Google references do not say whether every such field is always present. An example is the `items` list of each Search Console detected item. A real response shows whether Google sends them in the scenario it covers; it cannot prove that they are always present. An aggregate status with a zero count is still unobserved: the mapper reads a missing count in `stats` as `"0"`, because JSON APIs based on Protocol Buffers [can omit fields that hold default values](https://protobuf.dev/programming-guides/json/), but it is not confirmed that Google omits it.
-- **What stays open:** No aggregate status with `stats` or issues, no page token, and no provider error mapping was checked against a real Merchant Center response. That needs an account whose aggregate statuses are filled, OAuth credentials, and authorization for that account and scenario.
+- **What stays open:** Search Analytics and IndexNow have no live check yet: the first needs OAuth credentials for a property, and the second submits real URLs of a site. No aggregate status with `stats` or issues, no page token, and no provider error mapping was checked against a real Merchant Center response. That needs an account whose aggregate statuses are filled, OAuth credentials, and authorization for that account and scenario.
 
-Baseline CI does not call Google. Repeat the affected checks when Google changes one of these contracts or the package changes its mapping.
+Baseline CI does not call a provider. Repeat the affected checks when a provider changes one of these contracts or the package changes its mapping.
 
 ### Implementation-only details
 

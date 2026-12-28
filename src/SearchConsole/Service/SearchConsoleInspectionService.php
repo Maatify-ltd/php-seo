@@ -82,23 +82,7 @@ final readonly class SearchConsoleInspectionService
             );
         }
 
-        if ($request->siteUrl === '') {
-            throw SearchConsoleInvalidRequestException::forField('siteUrl', 'a Search Console property is required');
-        }
-
-        if (preg_match('/\Asc-domain:.*[^\x00-\x7F]/is', $request->siteUrl) === 1) {
-            throw SearchConsoleInvalidRequestException::forField(
-                'siteUrl',
-                'a non-ASCII sc-domain property must be given in its Punycode (xn--) form',
-            );
-        }
-
-        if (!$this->isValidSiteProperty($request->siteUrl)) {
-            throw SearchConsoleInvalidRequestException::forField(
-                'siteUrl',
-                'a URL-prefix property or sc-domain property is required',
-            );
-        }
+        SearchConsoleProperty::validate($request->siteUrl);
 
         if ($request->languageCode === '') {
             throw SearchConsoleInvalidRequestException::forField(
@@ -111,16 +95,6 @@ final readonly class SearchConsoleInspectionService
         if ($request->languageCode !== null && preg_match('/\A(?:[A-Za-z]{2,8}|[ix](?=-))(?:-[A-Za-z0-9]{1,8})*\z/i', $request->languageCode) !== 1) {
             throw SearchConsoleInvalidRequestException::forField('languageCode', 'a BCP 47 language tag, such as en-US, is required');
         }
-    }
-
-    private function isValidSiteProperty(string $siteUrl): bool
-    {
-        if (str_starts_with(strtolower($siteUrl), 'sc-domain:')) {
-            $domain = substr($siteUrl, strlen('sc-domain:'));
-            return $this->isValidHostname($domain);
-        }
-
-        return str_ends_with($siteUrl, '/') && HttpUrlValidator::isValid($siteUrl);
     }
 
     /**
@@ -137,25 +111,5 @@ final readonly class SearchConsoleInspectionService
         // A non-ASCII host cannot be compared with the Punycode form of the inspected URL.
         return preg_match('/[^\x00-\x7F]/', HttpUrlValidator::host($siteUrl)) === 1
             || str_starts_with(HttpUrlNormalizer::normalize($inspectionUrl), HttpUrlNormalizer::normalize($siteUrl));
-    }
-
-    private function isValidHostname(string $hostname): bool
-    {
-        if ($hostname === '' || strlen($hostname) > 253) {
-            return false;
-        }
-
-        $labels = explode('.', $hostname);
-        foreach ($labels as $label) {
-            if ($label === '' || strlen($label) > 63) {
-                return false;
-            }
-
-            if (preg_match('/\A[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?\z/', $label) !== 1) {
-                return false;
-            }
-        }
-
-        return HttpUrlValidator::isValid('https://' . $hostname);
     }
 }
