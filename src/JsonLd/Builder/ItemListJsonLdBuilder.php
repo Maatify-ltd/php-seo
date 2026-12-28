@@ -48,7 +48,7 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
     public function setItems(array $items): static
     {
         $normalized = [];
-        foreach (array_values($items) as $item) {
+        foreach ($this->requireItems($items, 'itemListElement') as $item) {
             $normalized[] = $this->normalizeItem($item, count($normalized) + 1);
         }
         return $this->set('itemListElement', $normalized);

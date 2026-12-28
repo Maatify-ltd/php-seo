@@ -56,7 +56,7 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $recipeYield */
     public function setRecipeYield(string|array $recipeYield): static
     {
-        return $this->set('recipeYield', $recipeYield);
+        return $this->set('recipeYield', $this->requireTexts($recipeYield, 'recipeYield'));
     }
     public function setRecipeCategory(string $recipeCategory): static
     {
@@ -69,7 +69,7 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int, string> $ingredients */
     public function setRecipeIngredient(array $ingredients): static
     {
-        return $this->set('recipeIngredient', array_values($ingredients));
+        return $this->set('recipeIngredient', $this->requireTexts(array_values($ingredients), 'recipeIngredient'));
     }
     public function addRecipeIngredient(string $ingredient): static
     {
@@ -78,7 +78,7 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $instructions */
     public function setRecipeInstructions(array $instructions): static
     {
-        return $this->set('recipeInstructions', array_map([$this, 'normalizeInstruction'], array_values($instructions)));
+        return $this->set('recipeInstructions', array_map($this->normalizeInstruction(...), $this->requireItems($instructions, 'recipeInstructions')));
     }
     /** @param string|array<string, mixed>|JsonLdBuilderInterface $instruction */
     public function addRecipeInstruction(string|array|JsonLdBuilderInterface $instruction): static

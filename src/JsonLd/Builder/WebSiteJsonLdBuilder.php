@@ -58,6 +58,6 @@ final class WebSiteJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $alternateName */
     public function setAlternateName(string|array $alternateName): static
     {
-        return $this->set('alternateName', $alternateName);
+        return $this->set('alternateName', $this->requireTexts($alternateName, 'alternateName'));
     }
 }

@@ -45,7 +45,13 @@ trait HasSchemaOrgEnumValues
             throw SeoInvalidArgumentException::emptyField($property);
         }
 
-        $url = static fn(string|\BackedEnum $item): string => self::schemaOrgEnumValue($item, $enum, $property);
+        $url = static function (mixed $item) use ($enum, $property): string {
+            if (!is_string($item) && !$item instanceof \BackedEnum) {
+                throw SeoInvalidArgumentException::invalidValue($property, 'Expected strings and enum cases, ' . get_debug_type($item) . ' given.');
+            }
+
+            return self::schemaOrgEnumValue($item, $enum, $property);
+        };
 
         return is_array($value) ? array_map($url, array_values($value)) : $url($value);
     }

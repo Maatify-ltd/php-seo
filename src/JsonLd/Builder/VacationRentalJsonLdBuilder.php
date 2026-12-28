@@ -103,7 +103,7 @@ final class VacationRentalJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setKnowsLanguage(string|array $knowsLanguage): static
     {
-        return $this->set('knowsLanguage', $knowsLanguage);
+        return $this->set('knowsLanguage', $this->requireTexts($knowsLanguage, 'knowsLanguage'));
     }
 
     /**

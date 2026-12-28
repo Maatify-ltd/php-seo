@@ -54,7 +54,7 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int, string> $sameAs */
     public function setSameAs(array $sameAs): static
     {
-        return $this->set('sameAs', $sameAs);
+        return $this->set('sameAs', $this->requireTexts($sameAs, 'sameAs'));
     }
 
     public function addSameAs(string $url): static
@@ -109,7 +109,7 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $alternateName */
     public function setAlternateName(string|array $alternateName): static
     {
-        return $this->set('alternateName', $alternateName);
+        return $this->set('alternateName', $this->requireTexts($alternateName, 'alternateName'));
     }
 
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $identifier */

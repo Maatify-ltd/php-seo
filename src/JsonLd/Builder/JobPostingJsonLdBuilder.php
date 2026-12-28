@@ -38,7 +38,7 @@ final class JobPostingJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $employmentType */
     public function setEmploymentType(string|array $employmentType): static
     {
-        return $this->set('employmentType', $employmentType);
+        return $this->set('employmentType', $this->requireTexts($employmentType, 'employmentType'));
     }
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hiringOrganization */
     public function setHiringOrganization(string|array|JsonLdBuilderInterface $hiringOrganization): static

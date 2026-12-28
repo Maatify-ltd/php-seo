@@ -54,7 +54,7 @@ above; the runnable example prints the full nested DTO:
   "canonical_url": "https://example.com/product/tshirt",
   "robots": "index, follow",
   "social_tags[0]": {"name":"og:title","content":"Super Cool T-Shirt - MySite","attribute":"property"},
-  "social_tags[14]": {"name":"twitter:image","content":"https://example.com/tshirt.png","attribute":"name"},
+  "social_tags[15]": {"name":"twitter:image","content":"https://example.com/tshirt.png","attribute":"name"},
   "schemas[0]": {
     "@context":"https://schema.org",
     "@type":"Product",

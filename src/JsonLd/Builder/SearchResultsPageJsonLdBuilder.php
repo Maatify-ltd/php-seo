@@ -81,7 +81,7 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
     public function setItemListElement(array $items): static
     {
         $normalized = [];
-        foreach (array_values($items) as $item) {
+        foreach ($this->requireItems($items, 'itemListElement') as $item) {
             $normalized[] = $this->normalizeResult($item, count($normalized) + 1);
         }
 

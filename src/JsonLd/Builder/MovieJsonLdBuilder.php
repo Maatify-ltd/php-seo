@@ -46,7 +46,7 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         /** @var list<array<string, mixed>|JsonLdBuilderInterface> $normalizedActors */
         $normalizedActors = [];
-        foreach ($actors as $actor) {
+        foreach ($this->requireItems($actors, 'actor') as $actor) {
             $normalizedActors[] = $this->normalizePerson($actor);
         }
 
@@ -73,7 +73,7 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $genre */
     public function setGenre(string|array $genre): static
     {
-        return $this->set('genre', $genre);
+        return $this->set('genre', $this->requireTexts($genre, 'genre'));
     }
     /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
     public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static

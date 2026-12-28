@@ -49,7 +49,7 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int, string> $properties */
     public function setVariesBy(array $properties): static
     {
-        return $this->set('variesBy', $properties);
+        return $this->set('variesBy', $this->requireTexts($properties, 'variesBy'));
     }
 
     /** @param array<int|string, mixed>|JsonLdBuilderInterface ...$variants */

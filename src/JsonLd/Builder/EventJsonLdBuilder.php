@@ -95,6 +95,6 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setPreviousStartDate(string|array $previousStartDate): static
     {
-        return $this->set('previousStartDate', $previousStartDate);
+        return $this->set('previousStartDate', $this->requireTexts($previousStartDate, 'previousStartDate'));
     }
 }

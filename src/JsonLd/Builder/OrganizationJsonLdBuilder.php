@@ -119,7 +119,7 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int, string> $sameAs */
     public function setSameAs(array $sameAs): static
     {
-        return $this->set('sameAs', $sameAs);
+        return $this->set('sameAs', $this->requireTexts($sameAs, 'sameAs'));
     }
 
     public function addSameAs(string $url): static
@@ -176,7 +176,7 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $alternateName */
     public function setAlternateName(string|array $alternateName): static
     {
-        return $this->set('alternateName', $alternateName);
+        return $this->set('alternateName', $this->requireTexts($alternateName, 'alternateName'));
     }
 
     public function setLegalName(string $legalName): static
@@ -237,7 +237,7 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int, string> $iso6523Code */
     public function setIso6523Code(string|array $iso6523Code): static
     {
-        return $this->set('iso6523Code', $iso6523Code);
+        return $this->set('iso6523Code', $this->requireTexts($iso6523Code, 'iso6523Code'));
     }
 
     public function setGlobalLocationNumber(string $globalLocationNumber): static
