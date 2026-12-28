@@ -239,6 +239,8 @@ final class OpenGraphBuilder
     }
 
     /**
+     * Writes the price as `og:price:*` and as `product:price:*`.
+     *
      * @param string $amount the current price with a dot and without a symbol, such as `1500.00`
      * @param string $currency a three-letter ISO 4217 code, such as `USD`
      */
@@ -354,6 +356,9 @@ final class OpenGraphBuilder
         $this->addTagWhenPresent($collection, 'product:brand', $this->productBrand);
         $this->addTagWhenPresent($collection, 'product:availability', $this->productAvailability);
         $this->addTagWhenPresent($collection, 'product:condition', $this->productCondition);
+        // The Facebook catalog reference requires the price under both names.
+        $this->addTagWhenPresent($collection, 'og:price:amount', $this->productPriceAmount);
+        $this->addTagWhenPresent($collection, 'og:price:currency', $this->productPriceCurrency);
         $this->addTagWhenPresent($collection, 'product:price:amount', $this->productPriceAmount);
         $this->addTagWhenPresent($collection, 'product:price:currency', $this->productPriceCurrency);
         $this->addTagWhenPresent($collection, 'product:retailer_item_id', $this->productRetailerItemId);

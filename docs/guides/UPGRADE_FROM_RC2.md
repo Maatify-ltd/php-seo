@@ -40,7 +40,7 @@ migration.
 | Every page had `twitter:card` `summary_large_image` | A page without an image has `summary` | Set the `twitterCard` option to keep the large card |
 | `html` had no `og:site_name`, `og:locale`, `twitter:site`, or `twitter:creator` | It has the ones that you pass in the options | Remove your own copies of these tags |
 | An article had its dates and section only in the JSON-LD | It also has `article:published_time`, `article:modified_time`, and `article:section` | Remove your own copies of these tags |
-| A product had its brand, price, availability, and condition only in the JSON-LD | It also has `product:*` tags, such as `product:price:amount` | Remove your own copies of these tags |
+| A product had its brand, price, availability, and condition only in the JSON-LD | It also has `product:*` and `og:price:*` tags, such as `product:price:amount` | Remove your own copies of these tags |
 | The `condition` of an offer in `offerLanding()` was ignored | It is written as `itemCondition` | Check that it is correct |
 | The image of a product or article was only in the JSON-LD | It is also the sharing image of the page | Set `imageUrl` to use another image |
 | `gtin`, `mpn`, and `aggregateRating` of a product were ignored | They are written, and an empty value, a blank value, or a value of a wrong type throws. A `gtin` must be a string | Check that these values are correct. Pass `(string) $gtin`, or `null` when there is no value |

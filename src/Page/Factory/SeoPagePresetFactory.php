@@ -282,7 +282,7 @@ final class SeoPagePresetFactory
      * @param list<JsonLdSchemaDTO> $baseSchemas
      * @param array<string, mixed> $options
      * @param array<string, mixed> $article the article data, for the `article:*` tags
-     * @param array<string, mixed> $product the product data, for the `product:*` tags
+     * @param array<string, mixed> $product the product data, for the `product:*` and `og:price:*` tags
      */
     private static function build(
         string $title,
@@ -486,7 +486,7 @@ final class SeoPagePresetFactory
             }
         }
 
-        if ($openGraphType === 'product') {
+        if ($openGraphType === 'product' || $openGraphType === 'og:product') {
             self::addProductTags($openGraph, $product);
         }
 

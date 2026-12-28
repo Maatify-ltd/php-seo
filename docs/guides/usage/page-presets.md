@@ -54,7 +54,7 @@ above; the runnable example prints the full nested DTO:
   "canonical_url": "https://example.com/product/tshirt",
   "robots": "index, follow",
   "social_tags[0]": {"name":"og:title","content":"Super Cool T-Shirt - MySite","attribute":"property"},
-  "social_tags[12]": {"name":"twitter:image","content":"https://example.com/tshirt.png","attribute":"name"},
+  "social_tags[14]": {"name":"twitter:image","content":"https://example.com/tshirt.png","attribute":"name"},
   "schemas[0]": {
     "@context":"https://schema.org",
     "@type":"Product",
@@ -133,19 +133,20 @@ type throws `SeoInvalidArgumentException`. For another type, such as `TechArticl
 Product presets set `og:type` to `product`. The [Open Graph protocol](https://ogp.me/#types)
 does not define this type, but Pinterest [requires](https://developers.pinterest.com/docs/web-features/product-rich-pins/)
 `product` or `og:product` when product Rich Pins use Open Graph. To use only types from the protocol, pass
-`'openGraphType' => 'website'`, which also leaves out the tags below.
+`'openGraphType' => 'website'`, which also leaves out the tags below, as any type other than `product` and `og:product` does.
 
 Product presets also write the tags that a [Facebook catalog](https://developers.facebook.com/documentation/ads-commerce/catalog/reference) reads:
 
 | Tag | Data key |
 |---|---|
 | `product:brand` | `brand` |
-| `product:availability` | `availability`, in the words of Facebook, such as `in stock`. `InStoreOnly` and `Reserved` have no such word, so they write no tag |
+| `product:availability` | `availability`, in the words of Facebook: `in stock` (also for `LimitedAvailability` and `OnlineOnly`), `out of stock` (also for `SoldOut`), `preorder` (also for `PreSale`), `available for order` (for `BackOrder` and `MadeToOrder`), or `discontinued`. `InStoreOnly` and `Reserved` have no such word, so they write no tag |
 | `product:condition` | `condition`, as `new`, `refurbished`, or `used`. `DamagedCondition` writes no tag |
-| `product:price:amount`, `product:price:currency` | `price` and `currency`, only when both are there |
+| `og:price:amount`, `og:price:currency`, `product:price:amount`, `product:price:currency` | `price` and `currency`, only when both are there |
 | `product:retailer_item_id` | `retailerItemId`, your own ID of the product, as in your Facebook catalog. The `sku` is not used for it |
 
-Facebook requires all of these tags to build a catalog from a page. Without a key, its tag is left out. Sharing a link does not need them.
+Facebook builds a catalog from pages that use its Meta Pixel, which this package does not write. It requires all of these tags, and a
+description, a canonical URL, and an image. Without a key, its tag is left out. Sharing a link does not need the tags in the table.
 
 `social_html` and `html` are newline-separated rendered strings. The runnable
 [`seo-page-presets.php`](../../../examples/seo-page-presets.php) prints their full

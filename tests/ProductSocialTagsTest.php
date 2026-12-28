@@ -12,7 +12,7 @@ use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;
 
 /*
- * The `product:*` tags of a Facebook catalog, and `fb:app_id`.
+ * The `product:*` and `og:price:*` tags of a Facebook catalog, and `fb:app_id`.
  */
 
 function productSocialAssertSame(string $label, mixed $expected, mixed $actual): void
@@ -26,13 +26,13 @@ function productSocialAssertSame(string $label, mixed $expected, mixed $actual):
 /**
  * @param array<string, mixed> $product
  * @param array<string, mixed> $options
- * @return array<string, string> the tags whose name starts with `product:` or `fb:`
+ * @return array<string, string> the tags whose name starts with `product:`, `og:price:`, or `fb:`
  */
 function productSocialTags(array $product, array $options = []): array
 {
     $page = EcommerceSeoPresetFactory::productDetail('Mug', null, ['name' => 'Mug', ...$product], $options);
     $tags = array_column($page->socialTags, 'content', 'name');
-    $tags = array_filter($tags, static fn(string $name): bool => str_starts_with($name, 'product:') || str_starts_with($name, 'fb:'), ARRAY_FILTER_USE_KEY);
+    $tags = array_filter($tags, static fn(string $name): bool => str_starts_with($name, 'product:') || str_starts_with($name, 'og:price:') || str_starts_with($name, 'fb:'), ARRAY_FILTER_USE_KEY);
     foreach ($tags as $name => $content) {
         productSocialAssertSame("{$name} is in the page once", 1, substr_count($page->html, "<meta property=\"{$name}\" content=\"" . htmlspecialchars($content) . '">'));
     }
@@ -45,6 +45,8 @@ productSocialAssertSame('the tags of the builder', implode("\n", [
     '<meta property="product:brand" content="Black &amp; White">',
     '<meta property="product:availability" content="in stock">',
     '<meta property="product:condition" content="new">',
+    '<meta property="og:price:amount" content="1500.00">',
+    '<meta property="og:price:currency" content="EGP">',
     '<meta property="product:price:amount" content="1500.00">',
     '<meta property="product:price:currency" content="EGP">',
     '<meta property="product:retailer_item_id" content="mug-1">',
@@ -64,6 +66,8 @@ $tags = [
     'product:brand' => 'Acme',
     'product:availability' => 'in stock',
     'product:condition' => 'new',
+    'og:price:amount' => '1500.00',
+    'og:price:currency' => 'EGP',
     'product:price:amount' => '1500.00',
     'product:price:currency' => 'EGP',
     'product:retailer_item_id' => 'mug-1',
@@ -74,6 +78,7 @@ productSocialAssertSame('another page with an app', ['fb:app_id'], array_values(
     array_column(SeoPagePresetFactory::generic('Home', null, ['facebookAppId' => '123'])->socialTags, 'name'),
     static fn(string $name): bool => !str_starts_with($name, 'og:') && !str_starts_with($name, 'twitter:'),
 )));
+productSocialAssertSame('the other type name of Pinterest', $tags, productSocialTags($product, ['openGraphType' => 'og:product']));
 productSocialAssertSame('a page that is not a product', [], productSocialTags($product, ['openGraphType' => 'website']));
 productSocialAssertSame('a blank app ID', [], productSocialTags([], ['facebookAppId' => ' ']));
 
