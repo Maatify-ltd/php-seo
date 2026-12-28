@@ -72,6 +72,7 @@ bingAssertSame('a repeated training value', 'ai-training:disallow', (new MetaRob
 bingAssertSame('spaces around a colon', 'ai-grounding:disallow, max-snippet:5', (new MetaRobotsBuilder())->aiGrounding('allow')->add('AI-Grounding : Disallow')->maxSnippet(9)->add('max-snippet : 5')->build());
 bingAssertSame('a date with spaces before the colon', 'unavailable_after: Sat, 1 Dec 2029', (new MetaRobotsBuilder())->unavailableAfter('2029-01-01')->add('Unavailable_After : Sat, 1 Dec 2029')->build());
 bingAssertSame('a date with a comma is one rule', ['unavailable_after: Sat, 1 Dec 2029'], (new MetaRobotsBuilder())->add('Unavailable_After : Sat, 1 Dec 2029')->toArray());
+bingAssertSame('a date after another rule', ['noindex', 'unavailable_after: Sat, 1 Dec 2029'], (new MetaRobotsBuilder())->add('noindex, unavailable_after: Sat, 1 Dec 2029')->toArray());
 bingAssertSame('another rule stays as given', 'My-Rule : X', (new MetaRobotsBuilder())->add('My-Rule : X')->build());
 bingAssertThrows('a wrong training value', 'allow, disallow', static fn() => (new MetaRobotsBuilder())->aiTraining('disallowextended'));
 bingAssertThrows('a wrong grounding value', 'disallowextended', static fn() => (new MetaRobotsBuilder())->aiGrounding('dissallow'));

@@ -13,7 +13,7 @@ This page has what differs.
    [`lastmod`](sitemaps.md), best with a time.
 3. Tell Bing about each new, changed, or removed page with [IndexNow](index-now.md).
 4. When a page moves for good, use a [301 redirect](redirects-and-admin.md). Bing wants 302 only for a move of less than two days.
-   For a deleted page, it asks for the status 404.
+   For a deleted page, it asks for the status 404, which your application sends.
 
 The [guidelines of Bing](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a) have the rest, such as how to write the content.
 
@@ -116,7 +116,8 @@ The guidelines of Bing also name a `data-snippet` attribute for the text that it
 
 ## Products
 
-Bing reads the [product schema](product-data.md) of a page. For ads, Microsoft Merchant Center also needs a
+For search, Bing [reads JSON-LD](https://www.bing.com/webmasters/help/marking-up-your-site-with-structured-data-3a93e731), the format of the
+[product schema](product-data.md) that this package writes. For ads, Microsoft Merchant Center also needs a
 [product feed](https://help.ads.microsoft.com/apex/index/3/en/51084), which this package does not write. The price in the feed must be the
 price on the page. In the feed, write the availability of the schema in the words of Microsoft:
 
@@ -125,6 +126,12 @@ price on the page. In the feed, write the availability of the schema in the word
 | `InStock`, `LimitedAvailability` | `in stock` |
 | `OutOfStock`, `SoldOut`, `Discontinued` | `out of stock` |
 | `PreOrder`, `PreSale` | `preorder` |
+
+Microsoft gives no word for the other values, such as `BackOrder`. Choose one of the three yourself, because a product without a value counts
+as `in stock`.
+
+For the schema of your page, Merchant Center [names only microdata](https://help.ads.microsoft.com/apex/index/3/en/56885), which is the
+schema as attributes in the HTML. This package does not write it. If Merchant Center does not read your prices, add it in your template.
 
 [`MerchantCenterDiagnosticsService`](merchant-center.md) reads only the Merchant Center of Google.
 
