@@ -107,6 +107,7 @@ php vendor/maatify/php-seo/examples/basic-head-render.php
 ## Key Features
 
 - **Page head:** title, description, canonical, robots, hreflang, Open Graph, and Twitter Card tags.
+- **Facebook:** sharing tags, and the product tags of a Facebook catalog. See the [Facebook guide](docs/guides/usage/facebook.md).
 - **JSON-LD:** typed builders for products, articles, events, organizations, recipes, and other Schema.org types.
 - **Sitemaps and robots.txt:** URL sets, indexes, images, videos, news, and crawler rules.
 - **Validation:** issues, scores, and reports for your metadata, plus separate checks for Google and protocol rules.

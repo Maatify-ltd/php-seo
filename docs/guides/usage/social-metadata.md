@@ -64,7 +64,7 @@ For the `article` type, `OpenGraphBuilder` also has `setArticlePublishedTime()`,
 the URLs of their profile pages, not their names. The article page presets fill
 the published time, modified time, and section from the article data.
 
-For a product page, `OpenGraphBuilder` also writes the product tags that a [Facebook catalog](https://developers.facebook.com/documentation/ads-commerce/catalog/reference) requires. The product
+For a product page, `OpenGraphBuilder` also writes the product tags that a [Facebook catalog](https://developers.facebook.com/documentation/ads-commerce/catalog/reference) reads. The [Facebook guide](facebook.md) has the sale price and the other optional tags. The product
 page presets fill them from the product data. With `FluentSeoBuilder`, pass a builder that has only these values to
 [`openGraphTags()`](page-head.md):
 

@@ -51,6 +51,13 @@ final class OpenGraphBuilder
     private ?string $productPriceAmount = null;
     private ?string $productPriceCurrency = null;
     private ?string $productRetailerItemId = null;
+    private ?string $productSalePriceAmount = null;
+    private ?string $productSalePriceCurrency = null;
+    private ?string $productSaleStart = null;
+    private ?string $productSaleEnd = null;
+    private ?string $productItemGroupId = null;
+    private ?string $productGtin = null;
+    private ?string $productCategory = null;
     private ?string $facebookAppId = null;
 
     public function __construct() {}
@@ -241,13 +248,56 @@ final class OpenGraphBuilder
     /**
      * Writes the price as `og:price:*` and as `product:price:*`.
      *
-     * @param string $amount the current price with a dot and without a symbol, such as `1500.00`
+     * @param string $amount the price without a discount, with a dot and without a symbol, such as `1500.00`
      * @param string $currency a three-letter ISO 4217 code, such as `USD`
      */
     public function setProductPrice(string $amount, string $currency): static
     {
         $this->productPriceAmount = $amount;
         $this->productPriceCurrency = $currency;
+
+        return $this;
+    }
+
+    /**
+     * Writes the reduced price as `product:sale_price:*`, and its period as `product:sale_price_dates:*`.
+     * setProductPrice() keeps the price without the discount.
+     *
+     * @param string $amount with a dot and without a symbol, such as `1200.00`
+     * @param string $currency the same code as in setProductPrice()
+     * @param string|null $start a date and time with an offset, such as `2026-11-24T09:30+02:00`
+     * @param string|null $end in the same format
+     */
+    public function setProductSalePrice(string $amount, string $currency, ?string $start = null, ?string $end = null): static
+    {
+        $this->productSalePriceAmount = $amount;
+        $this->productSalePriceCurrency = $currency;
+        $this->productSaleStart = $start;
+        $this->productSaleEnd = $end;
+
+        return $this;
+    }
+
+    /** @param string $id one ID for all variants of a product, such as its colors and sizes */
+    public function setProductItemGroupId(string $id): static
+    {
+        $this->productItemGroupId = $id;
+
+        return $this;
+    }
+
+    /** @param string $gtin the barcode number, digits only */
+    public function setProductGtin(string $gtin): static
+    {
+        $this->productGtin = $gtin;
+
+        return $this;
+    }
+
+    /** @param string $category the name or ID of a category in the product taxonomy of Google, such as `212` */
+    public function setProductCategory(string $category): static
+    {
+        $this->productCategory = $category;
 
         return $this;
     }
@@ -361,7 +411,14 @@ final class OpenGraphBuilder
         $this->addTagWhenPresent($collection, 'og:price:currency', $this->productPriceCurrency);
         $this->addTagWhenPresent($collection, 'product:price:amount', $this->productPriceAmount);
         $this->addTagWhenPresent($collection, 'product:price:currency', $this->productPriceCurrency);
+        $this->addTagWhenPresent($collection, 'product:sale_price:amount', $this->productSalePriceAmount);
+        $this->addTagWhenPresent($collection, 'product:sale_price:currency', $this->productSalePriceCurrency);
+        $this->addTagWhenPresent($collection, 'product:sale_price_dates:start', $this->productSaleStart);
+        $this->addTagWhenPresent($collection, 'product:sale_price_dates:end', $this->productSaleEnd);
         $this->addTagWhenPresent($collection, 'product:retailer_item_id', $this->productRetailerItemId);
+        $this->addTagWhenPresent($collection, 'product:item_group_id', $this->productItemGroupId);
+        $this->addTagWhenPresent($collection, 'product:gtin', $this->productGtin);
+        $this->addTagWhenPresent($collection, 'product:category', $this->productCategory);
     }
 
     private function addTagWhenPresent(SocialMetaCollection $collection, string $name, ?string $content): void
