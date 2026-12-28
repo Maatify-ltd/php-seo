@@ -135,7 +135,11 @@ bingReportsAssertSame(
     bingReport('crawlStats', new BingReportsTestTransport(['d' => [['Date' => '/Date(1316156400000-0700)/', ...$numbers]]]))[0]->jsonSerialize(),
 );
 
-foreach (['ConnectionTimeout', 'DnsFailures'] as $field) {
+foreach (['ConnectionTimeout' => 'connection_timeouts', 'DnsFailures' => 'dns_failures'] as $field => $key) {
+    foreach ([0, null] as $value) {
+        $row = bingReport('crawlStats', new BingReportsTestTransport(['d' => [[...$samples['crawlStats'][1], $field => $value]]]))[0]->jsonSerialize();
+        bingReportsAssertSame("{$field} is kept", [$key => $value], array_intersect_key((array) $row, [$key => true]));
+    }
     bingReportsAssertSame("a wrong {$field}", "Bing Webmaster response field [d.0.{$field}] is malformed: a whole number is required.", bingMalformed('crawlStats', ['d' => [[...$samples['crawlStats'][1], $field => '1']]]));
 }
 
