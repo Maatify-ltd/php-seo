@@ -11,6 +11,9 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
+use Maatify\Seo\Page\Factory\ContentSeoPresetFactory;
+use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
 
 function assertSameValue13C(string $label, mixed $expected, mixed $actual): void
 {
@@ -89,5 +92,15 @@ assertSameValue13C('static article factory', 'Article', ArticleJsonLdBuilder::ar
 assertSameValue13C('static blogPosting factory', 'BlogPosting', ArticleJsonLdBuilder::blogPosting()->get('@type'));
 assertSameValue13C('static newsArticle factory', 'NewsArticle', ArticleJsonLdBuilder::newsArticle()->get('@type'));
 
+// An author or a publisher without a type gets the usual one, alone and in a list.
+$people = (new ArticleJsonLdBuilder())
+    ->setAuthor([['name' => 'Jane'], 'Joe', ['@type' => 'Organization', 'name' => 'Desk'], ['@id' => '#mary']])
+    ->setPublisher(['name' => 'Daily', 'logo' => 'https://example.com/logo.png'])
+    ->toArray();
+assertSameValue13C('authors get a type', [['name' => 'Jane', '@type' => 'Person'], ['@type' => 'Person', 'name' => 'Joe'], ['@type' => 'Organization', 'name' => 'Desk'], ['@id' => '#mary']], $people['author']);
+assertSameValue13C('a publisher gets a type', ['name' => 'Daily', 'logo' => 'https://example.com/logo.png', '@type' => 'Organization'], $people['publisher']);
+assertSameValue13C('a page of the article gets a type', ['@id' => 'https://example.com/a', 'name' => 'A', '@type' => 'WebPage'], (new ArticleJsonLdBuilder())->setMainEntityOfPage(['@id' => 'https://example.com/a', 'name' => 'A'])->get('mainEntityOfPage'));
+$news = ContentSeoPresetFactory::newsArticle('News', 'About', ['author' => 'Jane', 'publisher' => ['name' => 'Daily'], 'datePublished' => '2026-07-04']);
+assertSameValue13C('a preset with a publisher array is valid', [], array_values(array_filter(SeoMetaValidator::validate(['schemas' => $news->schemas])->issues, static fn(SeoValidationIssueDTO $issue): bool => str_starts_with((string) $issue->field, 'jsonLd'))));
 
 echo "Phase 13C article JSON-LD builder tests passed.\n";

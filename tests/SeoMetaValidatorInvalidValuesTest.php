@@ -94,6 +94,10 @@ foreach ([5, '4.4', 1, '88%', '6/10', '6 / 10'] as $rating) {
 }
 invalidValuesAssert('an audience label', [], ['jsonLd' => ['@type' => 'Movie', 'contentRating' => ['@type' => 'Rating', 'ratingValue' => 'PG-13']]]);
 invalidValuesAssert('a list of audience labels', [], ['jsonLd' => ['@type' => 'Movie', 'contentRating' => [['@type' => 'Rating', 'ratingValue' => 'PG-13']]]]);
+foreach (['one' => 'D', 'a list' => [['@type' => 'Rating', 'ratingValue' => 'A+', 'bestRating' => 'A++', 'worstRating' => 'D']], 'a set' => ['@set' => [['@type' => 'Rating', 'ratingValue' => 'E']]]] as $label => $rating) {
+    $rating = is_string($rating) ? ['@type' => 'Rating', 'ratingValue' => $rating] : $rating;
+    invalidValuesAssert('a certification class, ' . $label, [], ['jsonLd' => ['@type' => 'Product', 'name' => 'Car', 'hasCertification' => ['@type' => 'Certification', 'name' => 'Vehicle_CO2_Class', 'certificationRating' => $rating]]]);
+}
 invalidValuesAssert('a wider scale', [], ['jsonLd' => ['@type' => 'Rating', 'ratingValue' => 11, 'bestRating' => '20']]);
 invalidValuesAssert('a scale from zero', [], ['jsonLd' => ['@type' => 'Rating', 'ratingValue' => 0, 'worstRating' => 0]]);
 

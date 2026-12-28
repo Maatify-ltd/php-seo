@@ -45,7 +45,8 @@ The validator natively covers:
   `19.99`, that `priceCurrency` is a three-letter code such as `USD`, and that dates such as
   `datePublished`, `startDate`, and `priceValidUntil` are in the ISO 8601 format. In a rating,
   checks that `ratingValue` is inside its scale, which is 1 to 5 by default. A `contentRating`
-  is a label such as `PG-13`, so it is not checked, and neither is a value inside `@value`.
+  is a label such as `PG-13`, and a `certificationRating` a class such as `A+`, so they are not
+  checked, and neither is a value inside `@value`.
 
 A score of 100 means that these checks found nothing. It does not prove that the page is
 complete or that Google will show a rich result. For example, the validator does not know

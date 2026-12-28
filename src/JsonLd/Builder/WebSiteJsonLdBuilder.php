@@ -34,17 +34,10 @@ final class WebSiteJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('description', $description);
     }
 
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $publisher */
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
     public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
-        if (is_string($publisher)) {
-            $publisher = [
-                '@type' => 'Organization',
-                'name' => $publisher,
-            ];
-        }
-
-        return $this->set('publisher', $publisher);
+        return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
 
     public function setSearchAction(string $targetUrlTemplate, string $searchTermParameter = 'search_term_string'): static
