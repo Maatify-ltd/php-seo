@@ -68,12 +68,52 @@ above; the runnable example prints the full nested DTO:
 }
 ```
 
-`SeoPagePresetFactory` also provides generic, product, category, article, home,
-and breadcrumb composition. `ContentSeoPresetFactory` covers article,
-blog-post, news-article, tag, and author pages; `LocalBusinessSeoPresetFactory`
-covers business-home, location, service, and contact pages. Ecommerce presets
-include product detail, category listing, search results, brand, and offer
-pages.
+These are all the presets. Each one takes the title and the description first, then the arguments of its row in this order:
+
+| Factory | Methods | Arguments after the description |
+|---|---|---|
+| `SeoPagePresetFactory` | `generic()`, `home()` | `$options` |
+| | `product()` | `$product`, `$options` |
+| | `category()` | `$items`, `$options` |
+| | `article()` | `$article`, `$options` |
+| | `breadcrumb()` | `$breadcrumbs`, `$options` |
+| `EcommerceSeoPresetFactory` | `productDetail()` | `$product`, `$options` |
+| | `categoryListing()`, `searchResults()`, `brandPage()` | `$items`, `$options` |
+| | `offerLanding()` | `$offer`, `$options` |
+| `ContentSeoPresetFactory` | `article()`, `blogPost()`, `newsArticle()` | the article, `$options` |
+| | `authorPage()` | `$author`, `$options` |
+| | `tagPage()` | `$items`, `$options` |
+| `LocalBusinessSeoPresetFactory` | `businessHome()`, `locationPage()` | `$business`, `$options` |
+| | `servicePage()` | `$service`, `$business`, `$options` |
+| | `contactPage()` | `$business`, `$contact`, `$options` |
+
+A category page and the home page of a business:
+
+```php
+use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
+use Maatify\Seo\Page\Factory\LocalBusinessSeoPresetFactory;
+
+$category = EcommerceSeoPresetFactory::categoryListing(
+    'Running shoes',
+    'All our running shoes.',
+    [
+        ['url' => 'https://example.com/shoes/alpha', 'name' => 'Alpha'],
+        'https://example.com/shoes/beta',
+    ],
+    ['canonicalUrl' => 'https://example.com/shoes'],
+);
+
+$business = LocalBusinessSeoPresetFactory::businessHome(
+    'Example Store in Cairo',
+    'Shoes and repairs.',
+    [
+        'name' => 'Example Store',
+        'telephone' => '+20 2 1234 5678',
+        'address' => ['streetAddress' => '1 Nile St', 'addressLocality' => 'Cairo', 'addressCountry' => 'EG'],
+    ],
+    ['canonicalUrl' => 'https://example.com/', 'siteName' => 'Example Store'],
+);
+```
 
 Every preset accepts these options. All of them are optional, and any other name throws
 `SeoInvalidArgumentException`, so a typo such as `canonicalURL` cannot leave the page without a tag.
@@ -82,13 +122,13 @@ Every preset accepts these options. All of them are optional, and any other name
 |---|---|---|
 | `canonicalUrl` | the full URL of the page | built from `canonicalBaseUrl` and `canonicalPath`, or left out |
 | `canonicalBaseUrl`, `canonicalPath` | the site URL and the path of the page | — |
-| `queryParams`, `allowedQueryParams` | the query of a canonical URL that is built from `canonicalPath`, and the names to keep in it; without `allowedQueryParams`, every parameter is kept | no query |
+| `queryParams`, `allowedQueryParams` | the query of a canonical URL that is built from `canonicalPath`, and the names to keep in it, also in a query that `canonicalPath` already has; without `allowedQueryParams`, every parameter is kept | no query |
 | `robots` | a string, a list of directives, or a `MetaRobotsBuilder` | `index, follow`, or `noindex, follow` in `searchResults()` |
 | `crawlerRobots` | rules that only one crawler follows, by its name, such as `['bingbot' => 'ai-grounding:disallow']`; each value is like that of `robots` | left out |
 | `imageUrl` | the full URL of the sharing image, for `og:image` and `twitter:image` | the first `image` of a product or an article, or no image tags. A product also writes its other images as `og:image` |
 | `imageAlt` | the text of the sharing image for people who cannot see it, for `og:image:alt` and `twitter:image:alt` | the `alt` of the same image in a product, or left out, also when the page has no image |
 | `imageWidth`, `imageHeight` | the size of the sharing image in pixels, for `og:image:width` and `og:image:height` | left out; Facebook then may [not show the image on the first share](https://developers.facebook.com/docs/sharing/webmasters/images) |
-| `siteName` | `og:site_name`, and the name of the `WebSite` schema in `home()` | left out; `home()` uses the title |
+| `siteName` | `og:site_name`, and the name of the `WebSite` schema in `home()` and `businessHome()` | left out; the schema uses the title |
 | `locale` | `og:locale`, such as `ar_EG` | left out |
 | `alternateLocales` | a list of the other locales of the page, such as `['en_US']`, for `og:locale:alternate` | left out |
 | `openGraphType` | `og:type` | `website`, `product`, or `article` |
@@ -114,6 +154,10 @@ description of the page come from the `$title` and `$description` parameters, no
 | business | `name`, and one of `address`, `telephone`, `email`, or a canonical URL in the options | `logo`, `priceRange` |
 | service | `name` | `serviceType`, `areaServed` |
 | contact | — | `contactType` |
+
+The `address` of a business is an array with the names of Schema.org: `streetAddress`, `addressLocality` (the city), `addressRegion`,
+`postalCode`, and `addressCountry`, such as `EG`. The `seller` of an offer and the `areaServed` of a service are a name, or an array with
+the properties of the schema, such as `['@type' => 'Person', 'name' => 'Mona']`. A name becomes an `Organization` or a `Place`.
 
 An item of a list page can also be a full URL string. The `aggregateRating` of a product is an array with `ratingValue`, and
 `reviewCount` or `ratingCount`, for example `['ratingValue' => 4.5, 'reviewCount' => 12]`. The scale

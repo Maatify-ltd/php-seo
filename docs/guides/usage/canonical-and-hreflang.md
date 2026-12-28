@@ -59,8 +59,28 @@ Syntactically valid tags with a three-letter language, such as `fil`, or a numer
 region, such as `es-419`, give `hreflang_tag_unsupported_by_google`, because
 Google supports only two-letter codes. The reserved regions `EU`, `UN`, and `UK`
 give `hreflang_region_ignored_by_google`; the United Kingdom is `GB`. The builder
-still generates all of these tags.
-Generation alone does not assert that a cluster passes validation.
+still generates all of these tags. It writes `ar_EG` as `ar-EG`, and throws for text that is no language tag, such as `arabic`.
+Generation alone does not assert that a cluster passes validation. To check that the versions of a page link to each other, give the
+links that each page writes:
+
+```php
+use Maatify\Seo\Validation\DTO\HreflangValidationClusterDTO;
+use Maatify\Seo\Validation\DTO\HreflangValidationLinkDTO;
+use Maatify\Seo\Validation\DTO\HreflangValidationPageDTO;
+use Maatify\Seo\Validation\Service\GoogleHreflangClusterValidator;
+
+$english = new HreflangValidationLinkDTO('en', 'https://example.com/en/page');
+$arabic = new HreflangValidationLinkDTO('ar', 'https://example.com/ar/page');
+
+$result = (new GoogleHreflangClusterValidator())->validate(new HreflangValidationClusterDTO([
+    new HreflangValidationPageDTO('https://example.com/en/page', [$english, $arabic]),
+    new HreflangValidationPageDTO('https://example.com/ar/page', [$arabic]), // no link back to the English page
+]));
+
+foreach ($result->diagnostics as $diagnostic) {
+    echo $diagnostic->code, ': ', $diagnostic->message, "\n";
+}
+```
 
 A file without HTML, such as a PDF, needs these links in the HTTP `Link` header.
 `toLinkHeader()` on both builders returns the value, and the Host sends it:

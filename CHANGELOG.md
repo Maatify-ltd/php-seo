@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+- **Fixed:** `RobotsTxtRenderer` now writes a space in a path as `%20`. Crawlers compare the encoded URL, so a rule with a raw space blocked nothing.
+- **Added:** `Rfc9309RobotsValidator` reports a raw space in a path as `robots_rfc9309_path_space_unencoded` (error).
+- **Changed (breaking):** Hreflang links now throw `SeoInvalidArgumentException` for text that is no language tag, such as `arabic`, as sitemaps do. It was written to the page.
+- **Fixed:** `zh_Hant_TW` and other hreflang codes with an underscore and a script now become `zh-Hant-TW`, not `zh-HANT-TW`. A page with both spellings could keep the old URL or get two links for one language.
+- **Changed (breaking):** `CanonicalUrlBuilder::preserveQueryParams()` and the `allowedQueryParams` option now also filter the query inside the path and the base URL, so tracking parameters there are removed. A parameter that you set replaces one with the same name in the path or the base URL.
+- **Fixed:** Page presets now round a calculated price, such as `0.1 + 0.2`, also in the JSON-LD. It was `0.3` in the tags and `0.30000000000000004` in the JSON-LD.
+- **Changed (breaking):** List page presets, such as `categoryListing()`, now throw when the items hold a page option such as `canonicalUrl`. The option was read as an item, so the page had no canonical.
+- **Fixed:** Preset errors now name the wrong entry of `hreflang` and of a list page, such as `items[1].name`.
+- **Fixed:** Sitemap generation needs less memory for many entries with alternates, because it writes one entry at a time.
 - **Changed (breaking):** `SeoMetaValidator` now reports a JSON-LD schema without `@context` as `json_ld_missing_context` (error), and one whose context is not Schema.org, such as a misspelled URL, as `json_ld_unknown_context` (warning). Such a schema had a score of 100, although search engines cannot read it.
 - **Changed (breaking):** JSON-LD validation now reports a date that is a number or a boolean, such as a Unix timestamp, in every node, also inside `@list` and `@set`. It did so only in an offer. A year such as `1999` is accepted.
 - **Added:** `SeoMetaValidator` reports `index` or `follow` in the `googlebot` or `googlebot-news` tag as `googlebot_rule_without_effect` when the general tag has `noindex` or `nofollow`.

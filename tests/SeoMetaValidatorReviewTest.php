@@ -64,6 +64,8 @@ foreach ([
     'object' => ['', ['@context' => (object) ['name' => 'https://schema.org/name']] + $product],
     'language of a nested node' => ['', ['@context' => 'https://schema.org', 'offers' => ['@context' => ['@language' => 'ar'], '@type' => 'Offer', 'price' => 1]] + $product],
     'empty context of a nested node' => ['', ['@context' => 'https://schema.org', 'offers' => ['@context' => '', '@type' => 'Offer', 'price' => 1], 'review' => ['@context' => [], '@type' => 'Review']] + $product],
+    'only a language in a graph node' => [$missing, ['@graph' => [['@context' => ['@language' => 'ar']] + $product]]],
+    'imported context' => ['', ['@context' => ['@version' => 1.1, '@import' => 'https://schema.org/']] + $product],
     'own names' => ['', ['@context' => ['name' => 'https://schema.org/name']] + $product],
     'misspelled in a graph' => ['warning json_ld_unknown_context jsonLd.@graph.0.@context', ['@graph' => [['@context' => 'https://shema.org'] + $product]]],
     'misspelled in a nested node' => ['warning json_ld_unknown_context jsonLd.offers.@context', ['@context' => 'https://schema.org', 'offers' => ['@context' => 'https://shema.org', '@type' => 'Offer', 'price' => 1]] + $product],
@@ -134,6 +136,8 @@ foreach ([
     'node' => $card + ['image' => ['url' => $svg]],
     'its name' => $card + ['twitter:image' => $svg],
     'its name in a node' => $card + ['image' => ['twitter:image' => $svg]],
+    'its old name as a key' => $card + ['twitter:image:src' => $svg],
+    'its old name in a node' => $card + ['image' => ['twitter:image:src' => $svg]],
     'its old name' => [...$twitter->toArray(), ['name' => 'twitter:image:src', 'content' => $svg]],
     'builder' => (clone $twitter)->setImage($svg),
     'tags' => (clone $twitter)->setImage($svg)->toArray(),
@@ -155,7 +159,7 @@ foreach ([$both($jpg, $svg), $both($jpg, $svg)->toCollection(), $both($jpg, $svg
     reviewAssert('the SVG image of X', 'warning twitter_image_svg twitter.image', ['title' => 'T', 'twitter' => $preview]);
 }
 reviewAssert('an og:image is no image of X', '', ['title' => 'T', 'twitter' => $both($svg, $jpg)]);
-reviewAssert('only an image of X', 'warning missing_og_image og:image', ['title' => 'T', 'openGraph' => [['name' => 'og:title', 'content' => 'T'], ['name' => 'og:description', 'content' => 'D'], ['name' => 'twitter:image', 'content' => $jpg]]]);
+reviewAssert('only an image of X', 'warning missing_og_image og:image', ['title' => 'T', 'openGraph' => [['name' => 'og:title', 'content' => 'T'], ['name' => 'og:description', 'content' => 'D'], ['name' => 'twitter:image', 'content' => $jpg], ['name' => 'og:image:src', 'content' => $jpg]]]);
 foreach ([
     'one image with two names' => ['og:image' => $jpg, 'og:image:url' => $jpg, 'og:image:alt' => 'a'],
     'two images without og:image' => ['og:image:url' => $jpg, 'og:image:alt' => 'a'],
@@ -206,6 +210,15 @@ $pages = [
 ];
 if ((new GoogleHreflangClusterValidator())->validate(new HreflangValidationClusterDTO($pages))->diagnostics !== []) {
     throw new RuntimeException('Assertion failed: return links in another spelling are the same.');
+}
+$self = new HreflangValidationLinkDTO('fr', 'https://example.com/fr');
+$pages = [
+    new HreflangValidationPageDTO('https://example.com/a', [new HreflangValidationLinkDTO('en', 'https://example.com/a'), $self]),
+    new HreflangValidationPageDTO('https://Example.com/fr', [$self]),
+];
+$codes = array_map(static fn($diagnostic): string => $diagnostic->code, (new GoogleHreflangClusterValidator())->validate(new HreflangValidationClusterDTO($pages))->diagnostics);
+if (!in_array('hreflang_reciprocal_link_missing', $codes, true)) {
+    throw new RuntimeException('Assertion failed: a missing return link of a page in another spelling should be found.');
 }
 $pages = [new HreflangValidationPageDTO('https://example.com/a', [new HreflangValidationLinkDTO('english!', 'https://Example.com/a')])];
 $codes = array_map(static fn($diagnostic): string => $diagnostic->code, (new GoogleHreflangClusterValidator())->validate(new HreflangValidationClusterDTO($pages))->diagnostics);

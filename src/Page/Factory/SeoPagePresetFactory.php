@@ -45,6 +45,7 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
  * - `alternateLocales` (list of strings), the other locales of the page, such as `en_US`
  * - `siteName`, `locale`, `openGraphType`, `twitterCard`, `twitterSite`, `twitterCreator` (strings)
  * - `facebookAppId` (string), for Facebook Insights
+ * - `hreflang` (array of URLs by language code, such as `['ar' => 'https://example.com/ar']`), the page itself included
  * - `breadcrumbs` (list of arrays with `name` and the full `url`)
  * - `extraSchemas` (list of arrays, JsonLdSchemaDTO objects, or JSON-LD builders)
  */
@@ -186,16 +187,18 @@ final class SeoPagePresetFactory
             $builder->setDescription($description);
         }
 
-        foreach ($items as $item) {
+        DomainSeoPresetFactoryHelper::refuseOptionsAsItems($items);
+        foreach ($items as $index => $item) {
+            $field = "items[{$index}]";
             if (is_string($item)) {
-                $builder->addItem(DomainSeoPresetFactoryHelper::expectPageUrl($item, 'items'));
+                $builder->addItem(DomainSeoPresetFactoryHelper::expectPageUrl($item, $field));
                 continue;
             }
 
-            $item = DomainSeoPresetFactoryHelper::associativeArray($item, 'items', 'a string or an associative array');
+            $item = DomainSeoPresetFactoryHelper::associativeArray($item, $field, 'a string or an associative array');
 
-            $url = DomainSeoPresetFactoryHelper::expectPageUrl($item['url'] ?? $item['item'] ?? null, 'items.url');
-            $name = isset($item['name']) ? DomainSeoPresetFactoryHelper::expectString($item['name'], 'items.name') : null;
+            $url = DomainSeoPresetFactoryHelper::expectPageUrl($item['url'] ?? $item['item'] ?? null, "{$field}.url");
+            $name = isset($item['name']) ? DomainSeoPresetFactoryHelper::expectString($item['name'], "{$field}.name") : null;
             $builder->addItem($url, $name);
         }
 
@@ -406,7 +409,16 @@ final class SeoPagePresetFactory
         }
 
         /** @var array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $links */
-        return (new HreflangLinkBuilder())->addMany($links)->all();
+        $builder = new HreflangLinkBuilder();
+        foreach ($links as $key => $link) {
+            try {
+                $builder->addMany([$key => $link]);
+            } catch (SeoInvalidArgumentException $exception) {
+                throw SeoInvalidArgumentException::inEntry("hreflang.{$key}", $exception);
+            }
+        }
+
+        return $builder->all();
     }
 
     /** @param array<string, mixed> $options */

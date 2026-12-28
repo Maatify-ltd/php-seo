@@ -32,6 +32,19 @@ final class DomainSeoPresetFactoryHelper
         OptionNames::requireKnown($options, self::OPTIONS);
     }
 
+    /**
+     * The items and the options are both arrays, so one is easily passed in the place of the other.
+     *
+     * @param array<array-key, mixed> $items
+     */
+    public static function refuseOptionsAsItems(array $items): void
+    {
+        $names = array_intersect(self::OPTIONS, array_keys($items));
+        if ($names !== []) {
+            throw SeoInvalidArgumentException::invalidValue('items', 'It holds the option [' . reset($names) . ']. Pass the items as the third argument and the options as the fourth.');
+        }
+    }
+
     /** @param array<string, mixed> $data */
     public static function requireString(array $data, string $key, string $field): string
     {
@@ -110,7 +123,8 @@ final class DomainSeoPresetFactoryHelper
             throw SeoInvalidArgumentException::invalidValue($field, "[{$value}] is not a price such as 19.99: digits with a dot, and no currency or thousands separator.");
         }
 
-        return $value;
+        // A calculated price such as 0.1 + 0.2 is not exactly 0.3 in PHP.
+        return is_float($value) ? round($value, 6) : $value;
     }
 
     public static function expectCurrency(mixed $value, string $field): string

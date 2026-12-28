@@ -9,7 +9,8 @@ final class HreflangTagNormalizer
 {
     public static function normalize(string $value): string
     {
-        $value = trim($value);
+        // `zh_Hant` is the form of ICU and the PHP Locale class.
+        $value = trim((string) preg_replace('/[-_]+/', '-', trim($value)), '-');
         if ($value === '') {
             return '';
         }
@@ -33,19 +34,10 @@ final class HreflangTagNormalizer
             return $normalized;
         }
 
-        // Preserve the historical strict Web acceptance surface for values
-        // outside the fixed candidate grammar while sharing normalization.
-        $parts = preg_split('/[-_]+/', $value) ?: [];
-        $normalized = [];
-        foreach ($parts as $index => $part) {
-            if ($part === '') {
-                continue;
-            }
+        // A tag with other parts, such as a variant.
+        [$language, $rest] = explode('-', $value, 2) + [1 => ''];
 
-            $normalized[] = $index === 0 ? strtolower($part) : strtoupper($part);
-        }
-
-        return implode('-', $normalized);
+        return strtolower($language) . ($rest === '' ? '' : '-' . strtoupper($rest));
     }
 
     public static function isValidSyntax(?string $value): bool
