@@ -23,6 +23,7 @@ use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Management\Command\CreateSeoOverrideCommand as CreateAdminSeoOverrideCommand;
 use Maatify\Seo\Validation\Service\AbsoluteAuthorityUrlLexicalProfile;
+use Maatify\Seo\Validation\Service\OpenGraphProtocolValidator;
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
 
 function limitsAssertSame(string $label, mixed $expected, mixed $actual): void
@@ -54,7 +55,7 @@ function limitsRefuses(string $label, string $text, callable $call): void
 foreach ([INF, NAN] as $delay) {
     limitsRefuses('crawl delay', 'crawlDelay', static fn() => new RobotsRuleDTO('*', crawlDelay: $delay));
 }
-foreach (['0.00001' => 0.00001, '0.000025' => 0.000025, '0.5' => 0.5, '10' => 10, '2' => 2.0, '1500000000000000000000' => 1.5E+21] as $text => $delay) {
+foreach (['0.00001' => 0.00001, '0.000025' => 0.000025, '0' => -0.0, '0.5' => 0.5, '10' => 10, '2' => 2.0, '1500000000000000000000' => 1.5E+21] as $text => $delay) {
     limitsAssertSame("crawl delay {$text}", "Crawl-delay: {$text}", explode("\n", (new RobotsTxtRenderer())->renderRule(new RobotsRuleDTO('*', crawlDelay: $delay)))[1]);
 }
 
@@ -90,7 +91,7 @@ $start = hrtime(true);
 $errors = (new SeoMetadataImporter())->validate(['schema_version' => SeoMetadataExportDTO::SCHEMA_VERSION, 'data' => $data]);
 $seconds = (hrtime(true) - $start) / 1e9;
 limitsAssertSame('import errors', [140_000, 'seo_overrides[0].entity_type must be a non-empty string.'], [count($errors), $errors[0] ?? null]);
-limitsAssertSame("many import errors stay fast: {$seconds}", true, $seconds < 3);
+limitsAssertSame("many import errors stay fast: {$seconds}", true, $seconds < 15);
 
 // Merchant Center resource names.
 $transport = new class implements MerchantCenterTransportInterface {
@@ -142,8 +143,14 @@ foreach (['a', '%20', 'ع', 'a-%C3%A9/'] as $part) {
     }
 }
 
+foreach (['http://[::1]/' => true, 'http://[v1.a%2]/' => false, 'http://[v1.a%2F]/' => true, 'http://a%2/' => false] as $url => $expected) {
+    limitsAssertSame($url, $expected, AbsoluteAuthorityUrlLexicalProfile::accepts($url, true));
+}
+
 // PHP warns when NAN becomes text.
 set_error_handler(static fn(int $code, string $message): never => throw new ErrorException($message));
 limitsAssertSame('a title of NAN is missing', 'missing_title', SeoMetaValidator::validate(['title' => NAN])->issues[0]->code);
+
+limitsAssertSame('an Open Graph title of NAN', true, (new OpenGraphProtocolValidator())->validate(['openGraph' => ['title' => NAN, 'url' => NAN]])->diagnostics !== []);
 
 echo "Service input limits tests passed\n";

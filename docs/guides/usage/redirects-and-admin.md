@@ -164,7 +164,8 @@ echo json_encode($decision, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 then for one that is stored under the slug, so your records may use either form.
 
 The manager does not look for loops: a redirect to the same page, or two redirects to each other, are returned as they
-are. Check the target when you create a redirect, or compare `targetUrl` with the requested URL before you send it.
+are. Comparing `targetUrl` with the requested URL before you send it finds only a redirect to the same page. To prevent a
+pair, check when you create a redirect that its target does not redirect back.
 
 The Host owns entity and route lifecycle, decides when to create a redirect record, and sends the returned HTTP status and `Location` response. The runnable [`redirect-management.php`](../../../examples/redirect-management.php) demonstrates Redirect CRUD and resolution without slug lifecycle storage.
 

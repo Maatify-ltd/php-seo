@@ -99,7 +99,8 @@ final class RobotsTxtRenderer
     /** PHP writes a very small or large float with an exponent, such as `1.0E-5`, which crawlers do not read. */
     private static function decimal(int|float $number): string
     {
-        $text = (string) $number;
+        // This also removes the sign of -0.0.
+        $text = $number == 0 ? '0' : (string) $number;
         if (!is_float($number) || preg_match('/\A\d(?:\.(\d+))?E([+-]\d+)\z/', $text, $parts) !== 1) {
             return $text;
         }
