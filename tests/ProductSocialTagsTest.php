@@ -171,6 +171,8 @@ foreach ([
     'image.alt' => ['image' => ['url' => 'https://example.com/a.jpg', 'alt' => 123]],
     'image.alt, repeated image' => ['image' => [['url' => 'https://example.com/a.jpg', 'alt' => 'A'], ['url' => 'https://example.com/a.jpg', 'alt' => 123]]],
     'image' => ['image' => ['src' => 'https://example.com/a.jpg']],
+    'image, a number' => ['image' => 5],
+    'image, null in a list' => ['image' => ['https://example.com/a.jpg', null]],
     'image, in a list' => ['image' => [['src' => 'https://example.com/a.jpg']]],
     'salePrice' => ['salePrice' => '1500'],
     'salePrice, higher' => ['salePrice' => 2000],

@@ -665,11 +665,11 @@ final class SeoPagePresetFactory
     private static function productImages(mixed $value): array
     {
         $alts = [];
-        $url = static function (mixed $image) use (&$alts): mixed {
-            if (!is_array($image)) {
+        $url = static function (mixed $image) use (&$alts): string {
+            if (is_string($image)) {
                 return $image;
             }
-            if (!array_key_exists('url', $image)) {
+            if (!is_array($image) || !array_key_exists('url', $image)) {
                 throw SeoInvalidArgumentException::invalidValue('product.image', 'Expected each image as a URL, or as an array with [url] and an optional [alt].');
             }
 
@@ -684,7 +684,7 @@ final class SeoPagePresetFactory
 
             return $url;
         };
-        $urls = is_array($value) && array_is_list($value) ? array_map($url, $value) : $url($value);
+        $urls = is_array($value) && array_is_list($value) ? array_map($url, $value) : ($value === null ? null : $url($value));
 
         return [self::normalizeImageValue($urls, 'product.image'), $alts];
     }
