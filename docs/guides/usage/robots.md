@@ -66,6 +66,11 @@ A `#` in an `allow` or `disallow` path is rendered as `%23`, because crawlers
 read an unencoded `#` as the start of a comment. URL fragments never reach the
 server, so a rule such as `/#/admin` cannot block a client-side route.
 
+### AI crawlers
+
+[AI crawlers](ai-crawlers.md) lists the names of ChatGPT, Perplexity, Claude, Gemini, and Apple, and shows how to stay in their answers but not
+in their training.
+
 ### The crawlers of Meta
 
 Meta, the company of Facebook, has [several crawlers](https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers):
