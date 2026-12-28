@@ -65,10 +65,12 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
             return $this->mapContainer($question, fn(array $item): array => (array) $this->normalizeQuestion($item));
         }
 
-        if (isset($question['acceptedAnswer']) && (is_array($question['acceptedAnswer']) || is_string($question['acceptedAnswer']))) {
-            /** @var string|array<string, mixed>|list<mixed> $answer */
-            $answer = $question['acceptedAnswer'];
-            $question['acceptedAnswer'] = $this->normalizeTypedValues($answer, 'Answer', 'text');
+        foreach (['acceptedAnswer', 'suggestedAnswer'] as $property) {
+            if (is_array($question[$property] ?? null) || is_string($question[$property] ?? null)) {
+                /** @var string|array<string, mixed>|list<mixed> $answer */
+                $answer = $question[$property];
+                $question[$property] = $this->normalizeTypedValues($answer, 'Answer', 'text');
+            }
         }
 
         /** @var array<string, mixed> $question */

@@ -126,16 +126,34 @@ trait HasTypedValueNormalization
     }
 
     /**
-     * Refuses null and booleans in a list, because no entity, text, or number has such a value.
+     * Adds the default type to the image of a step.
+     *
+     * @template T of array<string, mixed>|JsonLdBuilderInterface
+     * @param T $step
+     * @return array<string, mixed>|T
+     */
+    protected function typeImage(array|JsonLdBuilderInterface $step): array|JsonLdBuilderInterface
+    {
+        if (is_array($step) && is_array($step['image'] ?? null)) {
+            /** @var array<string, mixed>|list<mixed> $image */
+            $image = $step['image'];
+            $step['image'] = $this->typeNodesAndKeepText($image, 'ImageObject');
+        }
+
+        return $step;
+    }
+
+    /**
+     * Refuses null, booleans, and unknown objects in a list, because no entity, text, or number has such a value.
      *
      * @param list<mixed> $items
-     * @throws SeoInvalidArgumentException When a value is null or a boolean.
+     * @throws SeoInvalidArgumentException When a value is one of these.
      */
     private function refuseEmptyItems(array $items, string $type): void
     {
         foreach ($items as $item) {
-            if ($item === null || is_bool($item)) {
-                throw SeoInvalidArgumentException::invalidValue($type, 'Expected a list of strings, arrays, and builders, ' . get_debug_type($item) . ' given.');
+            if ($item === null || is_bool($item) || (is_object($item) && !$item instanceof JsonLdBuilderInterface && !$item instanceof \JsonSerializable)) {
+                throw SeoInvalidArgumentException::invalidValue("list of {$type} values", 'Expected strings, arrays, and builders, ' . get_debug_type($item) . ' given.');
             }
         }
     }

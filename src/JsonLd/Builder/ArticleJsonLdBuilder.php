@@ -96,7 +96,10 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int, string> $images */
     public function setImages(array $images): static
     {
-        return $this->setImage(array_values($this->requireTexts($images, 'image')));
+        /** @var list<string> $list An array with a string key is one image, as in setImage(). */
+        $list = $this->reindexList($this->requireTexts($images, 'image'));
+
+        return $this->setImage($list);
     }
 
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */

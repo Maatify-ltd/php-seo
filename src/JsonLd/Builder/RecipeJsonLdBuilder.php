@@ -53,10 +53,10 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('totalTime', $totalTime);
     }
-    /** @param string|int|array<int, string|int> $recipeYield the number of servings, or text such as `4 servings` */
-    public function setRecipeYield(string|int|array $recipeYield): static
+    /** @param string|int|float|array<int, string|int|float> $recipeYield the number of servings, or text such as `4 servings` */
+    public function setRecipeYield(string|int|float|array $recipeYield): static
     {
-        return $this->set('recipeYield', is_int($recipeYield) ? $recipeYield : $this->requireTexts($recipeYield, 'recipeYield'));
+        return $this->set('recipeYield', is_int($recipeYield) || is_float($recipeYield) ? $recipeYield : $this->requireTexts($recipeYield, 'recipeYield'));
     }
     public function setRecipeCategory(string $recipeCategory): static
     {
@@ -123,6 +123,6 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
         if (is_string($instruction)) {
             return ['@type' => 'HowToStep', 'text' => $instruction];
         }
-        return $this->defaultTypedValue($instruction, 'HowToStep');
+        return $this->defaultTypedValue($this->typeImage($instruction), 'HowToStep');
     }
 }

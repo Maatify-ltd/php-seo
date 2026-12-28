@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Builder\Concerns\HasPostalAddress;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds an Organization, LocalBusiness, Corporation, Store, or OnlineStore. */
 final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasPostalAddress;
     use HasTypedValueNormalization;
 
     private const TYPE_ORGANIZATION = 'Organization';
@@ -144,35 +146,6 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
     public function setAddress(array|JsonLdBuilderInterface $address): static
     {
         return $this->set('address', $this->normalizeTypedValues($address, 'PostalAddress'));
-    }
-
-    public function setPostalAddress(
-        ?string $streetAddress = null,
-        ?string $addressLocality = null,
-        ?string $addressRegion = null,
-        ?string $postalCode = null,
-        ?string $addressCountry = null,
-    ): static {
-        $address = ['@type' => 'PostalAddress'];
-
-        if ($streetAddress !== null) {
-            $address['streetAddress'] = $streetAddress;
-        }
-        if ($addressLocality !== null) {
-            $address['addressLocality'] = $addressLocality;
-        }
-        if ($addressRegion !== null) {
-            $address['addressRegion'] = $addressRegion;
-        }
-        if ($postalCode !== null) {
-            $address['postalCode'] = $postalCode;
-        }
-        if ($addressCountry !== null) {
-            $address['addressCountry'] = $addressCountry;
-        }
-
-        // An address without a value says nothing.
-        return count($address) === 1 ? $this->remove('address') : $this->setAddress($address);
     }
 
     /** @param string|array<int, string> $alternateName */

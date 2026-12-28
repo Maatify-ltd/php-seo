@@ -25,7 +25,10 @@ use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\SearchResultsPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\SoftwareApplicationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\VacationRentalJsonLdBuilder;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
 
 function singleNodeAssertSame(string $label, mixed $expected, mixed $actual): void
 {
@@ -64,7 +67,7 @@ singleNodeAssertSame('one step', [['@type' => 'HowToStep', 'text' => 'Mix']], (n
 // Nodes get a type, and text stays text.
 $image = ['url' => 'https://example.com/a.jpg'];
 $typedImage = [...$image, '@type' => 'ImageObject'];
-foreach ([ArticleJsonLdBuilder::class, BookJsonLdBuilder::class, EventJsonLdBuilder::class, HowToJsonLdBuilder::class, LocalBusinessJsonLdBuilder::class, MovieJsonLdBuilder::class, MusicAlbumJsonLdBuilder::class, PersonJsonLdBuilder::class, ProductJsonLdBuilder::class, RecipeJsonLdBuilder::class] as $class) {
+foreach ([ArticleJsonLdBuilder::class, BookJsonLdBuilder::class, EventJsonLdBuilder::class, HowToJsonLdBuilder::class, LocalBusinessJsonLdBuilder::class, MovieJsonLdBuilder::class, MusicAlbumJsonLdBuilder::class, PersonJsonLdBuilder::class, ProductJsonLdBuilder::class, RecipeJsonLdBuilder::class, VacationRentalJsonLdBuilder::class] as $class) {
     singleNodeAssertSame("{$class}: image", [$typedImage, 'https://example.com/b.jpg'], (new $class())->setImage([$image, 'https://example.com/b.jpg'])->get('image'));
     singleNodeAssertSame("{$class}: image URL", 'https://example.com/b.jpg', (new $class())->setImage('https://example.com/b.jpg')->get('image'));
     singleNodeAssertThrows("{$class}: null in the images", static fn() => (new $class())->setImage([null, 'https://example.com/b.jpg']));
@@ -77,6 +80,16 @@ singleNodeAssertSame('organization logo', $typedImage, (new OrganizationJsonLdBu
 singleNodeAssertSame('business logo', $typedImage, (new LocalBusinessJsonLdBuilder())->setLogo($image)->get('logo'));
 singleNodeAssertSame('size', ['name' => 'XL', 'sizeSystem' => 'US', '@type' => 'SizeSpecification'], (new ProductJsonLdBuilder())->setSize(['name' => 'XL', 'sizeSystem' => 'US'])->get('size'));
 singleNodeAssertSame('text size', 'XL', (new ProductJsonLdBuilder())->setSize('XL')->get('size'));
+singleNodeAssertSame('half servings', 4.5, (new RecipeJsonLdBuilder())->setRecipeYield(4.5)->get('recipeYield'));
+singleNodeAssertThrows('unknown object', static fn() => (new ArticleJsonLdBuilder())->setAuthor([new stdClass()]));
+singleNodeAssertThrows('null servings', static fn() => (new RecipeJsonLdBuilder())->setRecipeYield([null, 4])); // @phpstan-ignore argument.type (a caller without PHPStan)
+singleNodeAssertSame('step images', [$typedImage, $typedImage], [
+    (new HowToJsonLdBuilder())->setSteps([['name' => 'S', 'image' => $image]])->toArray()['step'][0]['image'] ?? null, // @phpstan-ignore offsetAccess.nonOffsetAccessible, offsetAccess.nonOffsetAccessible
+    (new RecipeJsonLdBuilder())->addRecipeInstruction(['text' => 'S', 'image' => $image])->toArray()['recipeInstructions'][0]['image'] ?? null, // @phpstan-ignore offsetAccess.nonOffsetAccessible, offsetAccess.nonOffsetAccessible
+]);
+singleNodeAssertSame('one image for setImages()', $typedImage, (new ArticleJsonLdBuilder())->setImages($image)->get('image')); // @phpstan-ignore argument.type (a caller without PHPStan)
+singleNodeAssertSame('images with gaps', ['a', 'b'], (new ArticleJsonLdBuilder())->setImages([1 => 'a', 3 => 'b'])->get('image'));
+singleNodeAssertSame('suggested answer', [['name' => 'Q', 'suggestedAnswer' => ['@type' => 'Answer', 'text' => 'A'], '@type' => 'Question']], (new FAQPageJsonLdBuilder())->addQuestionArray(['name' => 'Q', 'suggestedAnswer' => 'A'])->get('mainEntity'));
 singleNodeAssertSame('servings', 4, (new RecipeJsonLdBuilder())->setRecipeYield(4)->get('recipeYield'));
 singleNodeAssertSame('text answer', [['name' => 'Q', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'A'], '@type' => 'Question']], (new FAQPageJsonLdBuilder())->addQuestionArray(['name' => 'Q', 'acceptedAnswer' => 'A'])->get('mainEntity'));
 
@@ -95,9 +108,14 @@ foreach ([BookJsonLdBuilder::class, CourseJsonLdBuilder::class, EventJsonLdBuild
 // An address without a value, and a list item with its type in a list.
 foreach ([OrganizationJsonLdBuilder::class, LocalBusinessJsonLdBuilder::class, PersonJsonLdBuilder::class] as $class) {
     singleNodeAssertSame("{$class}: no address", false, (new $class())->setPostalAddress(streetAddress: 'S')->setPostalAddress()->has('address'));
+    singleNodeAssertSame("{$class}: blank parts", ['@type' => 'PostalAddress', 'addressCountry' => 'EG'], (new $class())->setPostalAddress(streetAddress: ' ', addressCountry: 'EG')->get('address'));
     singleNodeAssertSame("{$class}: address", ['@type' => 'PostalAddress', 'streetAddress' => 'S'], (new $class())->setPostalAddress(streetAddress: 'S')->get('address'));
 }
-singleNodeAssertSame('list item', [['@type' => ['ListItem'], 'url' => 'https://example.com', 'position' => 1]], (new ItemListJsonLdBuilder())->addItem(['@type' => ['ListItem'], 'url' => 'https://example.com'])->get('itemListElement'));
+foreach ([['ListItem'], ['ListItem', 'Thing']] as $type) {
+    $item = ['@type' => $type, 'url' => 'https://example.com'];
+    singleNodeAssertSame('list item', [[...$item, 'position' => 1]], (new ItemListJsonLdBuilder())->addItem($item)->get('itemListElement'));
+    singleNodeAssertSame('search result', ['@type' => 'ItemList', 'itemListElement' => [[...$item, 'position' => 1]]], (new SearchResultsPageJsonLdBuilder())->addResult($item)->toArray()['mainEntity']);
+}
 
 // The renderer.
 $renderer = new JsonLdScriptRenderer();
@@ -110,5 +128,24 @@ $expected = '<script type="application/ld+json">{"@type":"Thing","about":{"@type
 singleNodeAssertSame('gaps in an array', $expected, $renderer->render($gaps));
 singleNodeAssertSame('gaps in a list of arrays', $expected, $renderer->render([4 => $gaps]));
 singleNodeAssertSame('gaps in a builder', ['@type' => 'Thing', 'sameAs' => ['a', 'b']], (new ProductJsonLdBuilder())->set('about', $gaps['about'])->toArray()['about']);
+
+$loop = ['@type' => 'Thing'];
+$loop['about'] = &$loop;
+try {
+    $renderer->render($loop);
+    throw new RuntimeException('Assertion failed: an array that contains itself should throw.');
+} catch (JsonLdBuildException) {
+}
+
+// The validator reads gaps as the renderer does.
+$question = static fn(int $number): array => ['@type' => 'Question', 'name' => "Q{$number}", 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'A']];
+foreach ([
+    ['@type' => 'FAQPage', 'mainEntity' => [1 => $question(1), 3 => $question(2)]],
+    ['@type' => [1 => 'Product', 3 => 'Thing'], 'offers' => [2 => ['@type' => 'Offer', 'price' => 1]]],
+    ['@graph' => [1 => ['@type' => 'Thing'], 3 => ['@type' => 'Thing']]],
+] as $schema) {
+    $issues = SeoMetaValidator::validate(['title' => 'A title that is long enough', 'description' => str_repeat('word ', 20), 'jsonLd' => ['@context' => 'https://schema.org'] + $schema])->issues;
+    singleNodeAssertSame('no issue for gaps', [], $issues);
+}
 
 echo "JSON-LD single node and gaps tests passed\n";

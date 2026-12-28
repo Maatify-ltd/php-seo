@@ -99,6 +99,6 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         /** @var array<string, mixed> $step */
-        return $this->defaultTypedValue($step, 'HowToStep');
+        return $this->defaultTypedValue($this->typeImage($step), 'HowToStep');
     }
 }

@@ -73,7 +73,7 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
             return $listItem;
         }
 
-        if (is_array($item) && in_array($item['@type'] ?? null, ['ListItem', ['ListItem']], true)) {
+        if (is_array($item) && in_array('ListItem', (array) ($item['@type'] ?? []), true)) {
             $item['position'] = $position;
             if ($name !== null && !isset($item['name'])) {
                 $item['name'] = $name;
