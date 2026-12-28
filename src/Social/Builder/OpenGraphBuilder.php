@@ -6,7 +6,9 @@ namespace Maatify\Seo\Social\Builder;
 
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\ProductCode;
 use Maatify\Seo\Common\Service\ReadableText;
+use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Social\ValueObject\SocialAudio;
 use Maatify\Seo\Social\ValueObject\SocialImage;
@@ -320,9 +322,16 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** @param string $gtin the barcode number, digits only */
+    /**
+     * @param string $gtin the barcode number: 8, 12, 13, or 14 digits
+     * @throws SeoInvalidArgumentException When it is not such a number, or its last digit does not fit the others.
+     */
     public function setProductGtin(string $gtin): static
     {
+        if (!ProductCode::isGtin($gtin)) {
+            throw SeoInvalidArgumentException::invalidValue('product GTIN', '[' . ReadableText::from($gtin, 100) . '] is not a barcode number of 8, 12, 13, or 14 digits with a correct last digit.');
+        }
+
         $this->productGtin = $gtin;
 
         return $this;
@@ -344,9 +353,16 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** @param string $isbn 13 digits, without dashes */
+    /**
+     * @param string $isbn 13 digits, without dashes
+     * @throws SeoInvalidArgumentException When it is not such a number, or its last digit does not fit the others.
+     */
     public function setProductIsbn(string $isbn): static
     {
+        if (!ProductCode::isIsbn13($isbn)) {
+            throw SeoInvalidArgumentException::invalidValue('product ISBN', '[' . ReadableText::from($isbn, 100) . '] is not an ISBN of 13 digits without dashes, with a correct last digit.');
+        }
+
         $this->productIsbn = $isbn;
 
         return $this;
@@ -414,7 +430,7 @@ final class OpenGraphBuilder
      *
      * @param string $name the name in your shop, such as `Hazel`
      * @param string $map the closest color of PRODUCT_COLORS, such as `brown`
-     * @param string|null $imageUrl an image of the product in this color
+     * @param string|null $imageUrl an image of the product in this color, or null for none
      * @throws SeoInvalidArgumentException When the name is blank, the map is not a color of Pinterest, or the URL is not a full HTTP or HTTPS URL.
      */
     public function addProductColor(string $name, string $map, ?string $imageUrl = null): static
@@ -426,14 +442,25 @@ final class OpenGraphBuilder
             throw SeoInvalidArgumentException::invalidValue('product color map', '[' . ReadableText::from($map, 100) . '] is not one of ' . implode(', ', self::PRODUCT_COLORS) . '.');
         }
 
-        $this->productColors[] = ['name' => $name, 'map' => $map, 'image' => HttpUrlValidator::requireValidOrBlank($imageUrl, 'product color image')];
+        if ($imageUrl !== null && !HttpUrlValidator::isValid($imageUrl)) {
+            throw SeoInvalidArgumentException::invalidValue('product color image', '[' . ReadableText::from($imageUrl, 200) . '] is not an absolute HTTP or HTTPS URL.');
+        }
+
+        $this->productColors[] = ['name' => $name, 'map' => $map, 'image' => $imageUrl];
 
         return $this;
     }
 
-    /** @param string $time the ISO 8601 date when the product is no longer sold, for Pinterest */
+    /**
+     * @param string $time the ISO 8601 date when the product is no longer sold, such as `2027-01-31`, for Pinterest
+     * @throws SeoInvalidArgumentException When it is not such a date.
+     */
     public function setProductExpirationTime(string $time): static
     {
+        if (!SchemaLiteral::isDate($time)) {
+            throw SeoInvalidArgumentException::invalidValue('product expiration time', '[' . ReadableText::from($time, 100) . '] is not an ISO 8601 date such as 2027-01-31 or 2027-01-31T09:00:00+02:00.');
+        }
+
         $this->productExpirationTime = $time;
 
         return $this;

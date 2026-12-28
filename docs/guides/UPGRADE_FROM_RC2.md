@@ -39,7 +39,7 @@ migration.
 | Before | Now | What to do |
 | --- | --- | --- |
 | A product preset wrote only the `imageUrl` option as `og:image`, and not the images of the product | It writes all of them, each once, with the sharing image first | Usually nothing. For one shared image, pass only one in the `image` key, which also leaves the others out of the `Product` schema |
-| A product page had no `og:brand`, `og:availability`, `og:price:standard_amount`, `og:price:start_date`, or `og:price:end_date` | It has them for Pinterest, when the data is there. `OpenGraphBuilder` writes them too | Remove these tags from your template if you write them there |
+| A product page had no `og:brand`, `og:availability`, `og:price:standard_amount`, `og:price:start_date`, `og:price:end_date`, `og:rating`, `og:rating_scale`, `og:rating_count`, `og:isbn`, `og:upc`, or `og:ean` | It has them for Pinterest, when the data is there. `OpenGraphBuilder` writes them too, but the rating only after `setProductRating()` | Remove these tags from your template if you write them there |
 | An unknown option, such as `canonical`, was ignored | It throws and lists the options | Use the correct name, such as `canonicalUrl` |
 | A price such as `19,99 $`, a wrong currency or date, or a relative image URL was written | It throws | Pass `19.99`, `EUR`, an ISO 8601 date, and an absolute URL |
 | A relative `canonicalUrl`, or a `canonicalPath` without `canonicalBaseUrl`, was written | It throws | Pass the full `canonicalUrl`, or both `canonicalBaseUrl` and `canonicalPath` |

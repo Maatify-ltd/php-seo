@@ -114,6 +114,7 @@ echo $page->html;
 <meta property="og:price:standard_amount" content="15.00">
 <meta property="og:price:start_date" content="2026-11-20T08:00+00:00">
 <meta property="og:price:end_date" content="2026-11-30T23:59+00:00">
+<meta property="og:ean" content="4011200296908">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Blue Shirt">
 <meta name="twitter:description" content="A cotton shirt in four sizes.">
@@ -129,11 +130,11 @@ brand, availability, condition, price, and `retailerItemId`. The other keys are 
 | `salePrice` | The reduced price. Pass it only while the page shows it, and keep `price` as the price without the discount. The JSON-LD then has the reduced price as the price of the offer, and the old one beside it, [as Google expects](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing). It must be lower than `price`. A price of `0` means no sale |
 | `salePriceStart`, `salePriceEnd` | The start and end of the sale, with a time and an offset such as `+02:00` or `Z`. The tags leave out the seconds. Without a sale, both keys are ignored |
 | `itemGroupId` | One ID for all variants of a product, such as its sizes and colors |
-| `gtin` | The barcode number. Its tag is written only for a value of digits |
+| `gtin` | The barcode number. Its tag is written only for 8, 12, 13, or 14 digits with a correct last digit |
 | `googleProductCategory` | The name or ID of a category in the [product taxonomy of Google](https://support.google.com/merchants/answer/6324436). It is not the `category` key, which is your own name for the JSON-LD |
 | `mpn` | The part number from the manufacturer, also written in the JSON-LD |
 | `gender` | `female`, `male`, or `unisex` |
-| `isbn` | The number of a book. Its tag is written only for 13 digits, with or without dashes and spaces |
+| `isbn` | The number of a book. Its tag is written only for a correct number of 13 digits, with or without dashes and spaces |
 | `facebookCondition` | A more exact word than `condition`: `new`, `refurbished`, `used`, `used_like_new`, `used_good`, `used_fair`, `open_box_new`, or `cpo`, a certified used vehicle. The JSON-LD still uses `condition`, so pass both |
 | `customLabels` | A list of at most five texts for your ads, such as `Summer sale`. The first one is `product:custom_label_0`. Visitors can read them in the page, so do not write internal notes |
 

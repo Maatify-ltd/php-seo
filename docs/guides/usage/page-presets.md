@@ -151,11 +151,11 @@ Product presets also write the tags that a [Facebook catalog](https://developers
 | `product:sale_price:amount`, `product:sale_price:currency` | `salePrice` and `currency`. A `salePrice` of `0` means no sale. With a sale, the JSON-LD has the reduced price, and the old one beside it |
 | `product:sale_price_dates:start`, `product:sale_price_dates:end` | `salePriceStart` and `salePriceEnd` |
 | `product:item_group_id` | `itemGroupId`, which is `inProductGroupWithID` in the JSON-LD |
-| `product:gtin` | `gtin`, only when it has digits only |
+| `product:gtin` | `gtin`, only when it has 8, 12, 13, or 14 digits and its last digit is correct. The JSON-LD keeps any value |
 | `product:category` | `googleProductCategory` |
 | `product:mfr_part_no` | `mpn` |
 | `product:gender` | `gender`: `female`, `male`, or `unisex` |
-| `product:isbn` | `isbn`, only when it has 13 digits; dashes and spaces are removed |
+| `product:isbn` | `isbn`, only when it is a correct number of 13 digits; dashes and spaces are removed |
 | `og:brand`, `og:availability`, `og:price:standard_amount`, `og:price:start_date`, `og:price:end_date` | the same keys as above, for [Pinterest](pinterest.md). The last three only with a `salePrice` |
 | `og:rating`, `og:rating_scale`, `og:rating_count`, and `og:isbn`, `og:upc`, or `og:ean` | `aggregateRating`, and `isbn` or `gtin`, for [Pinterest](pinterest.md#more-product-data). Its colors, shipping countries, and other data are in the key `pinterest` |
 | `product:custom_label_0` to `product:custom_label_4` | `customLabels`, a list of at most five texts of 100 characters |

@@ -68,7 +68,7 @@ Pinterest documents more optional tags. The product presets write these from the
 | Tag | Data key |
 |---|---|
 | `og:rating`, `og:rating_scale`, `og:rating_count` | `aggregateRating`. The scale is `bestRating`, or 5. A `bestRating` that is not a whole number writes no tag |
-| `og:isbn`, `og:upc`, or `og:ean` | One of them: `isbn`, or a `gtin` of 12 digits, or one of 8 or 13 digits |
+| `og:isbn`, `og:upc`, or `og:ean` | One of them: a correct `isbn` of 13 digits, or a correct `gtin` of 12 digits, or one of 8 or 13 digits |
 
 The key `pinterest` holds the rest. All its keys are optional:
 
