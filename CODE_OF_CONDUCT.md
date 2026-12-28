@@ -21,6 +21,6 @@ Project maintainers are responsible for interpreting and enforcing this policy. 
 
 ## Reporting
 
-Report conduct concerns privately to **support@maatify.com**. Include the relevant project location, a description of what happened, and any context that can help the maintainers review it. Reports will be handled as discreetly as practical.
+Report conduct concerns privately to **support@maatify.dev**. Include the relevant project location, a description of what happened, and any context that can help the maintainers review it. Reports will be handled as discreetly as practical.
 
 Security vulnerabilities must also be reported privately to that address; do not post them in public project spaces. See [SECURITY.md](SECURITY.md).
