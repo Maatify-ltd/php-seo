@@ -8,6 +8,7 @@ use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
 use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
+use Maatify\Seo\Redirect\Service\RedirectQueryService;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Repository\Pdo\PdoSeoOverrideRepository;
@@ -89,5 +90,19 @@ foreach ($records as $table => [$create, $delete, $update, $read]) {
     $pdo->beforeLock = "UPDATE {$table} SET deleted_at = NULL WHERE id = {$id}";
     recreateSoftDeletedAssertSame("{$table}: a concurrent update", [true, 'updated'], [$update($id, 'updated'), $read()]);
 }
+
+// A new record keeps its own spelling when the collation matches another one, as MySQL does by default.
+$anyCase = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$anyCase->exec('CREATE TABLE maa_seo_redirects (id INTEGER PRIMARY KEY AUTOINCREMENT, entity_type TEXT COLLATE NOCASE, language_id INTEGER, requested_slug TEXT COLLATE NOCASE, target_entity_type TEXT, target_entity_id TEXT, http_status INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP, deleted_at TEXT, UNIQUE (entity_type, language_id, requested_slug))');
+$anyCase->exec('CREATE TABLE maa_seo_overrides (id INTEGER PRIMARY KEY AUTOINCREMENT, entity_type TEXT COLLATE NOCASE, entity_id TEXT COLLATE NOCASE, language_id INTEGER, meta_title TEXT, meta_description TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, deleted_at TEXT, UNIQUE (entity_type, entity_id, language_id))');
+$redirects = new PdoRedirectRepository($anyCase);
+$overrides = new PdoSeoOverrideRepository($anyCase);
+$redirects->softDelete($redirects->create(new CreateRedirectCommand('Page', 1, '/Old', 'page', '1')));
+$redirect = $redirects->findById($redirects->create(new CreateRedirectCommand('page', 1, " /old\n", 'page', '1')));
+recreateSoftDeletedAssertSame('a redirect with another spelling, without spaces', ['page', '/old'], [$redirect?->entityType, $redirect?->requestedSlug]);
+recreateSoftDeletedAssertSame('a redirect found by a slug with spaces', $redirect?->id, (new RedirectQueryService($redirects))->getActiveByRequestedSlug('page', 1, ' /old ')->id);
+$overrides->softDelete($overrides->create(new CreateSeoOverrideCommand('Video', 'dQw4', 1, 'A', null)));
+$override = $overrides->findById($overrides->create(new CreateSeoOverrideCommand('video', 'DQW4', 1, 'B', null)));
+recreateSoftDeletedAssertSame('an override with another spelling', ['video', 'DQW4'], [$override?->entityType, $override?->entityId]);
 
 echo "Recreate soft-deleted record tests passed\n";

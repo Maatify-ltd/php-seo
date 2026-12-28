@@ -41,7 +41,13 @@ function invalidValuesAssert(string $label, array $expected, array $meta): void
 foreach (['noidex', 'index, folow', ['noindx'], 'noindex nofolow', 'noindex; nofollow', 'max-snippet:50 noidex', 'max-image-preview: large folow'] as $robots) {
     invalidValuesAssert('robots ' . json_encode($robots), ['robots_unknown_directive robots'], ['robots' => $robots]);
 }
-foreach (['index,follow', 'NOINDEX, NoFollow', 'noindex nofollow', 'none', 'noarchive', 'max-snippet:-1, max-image-preview: large , max-video-preview:0', 'noindex, unavailable_after: Friday, 25-Aug-26 15:00:00 UTC', ['noindex', 'max-snippet:50'], '', 'indexifembedded, noindex'] as $robots) {
+foreach (['none, index' => 'index', 'all, noindex' => 'index', 'none, follow' => 'follow', 'nofollow all' => 'follow', 'index, noindex' => 'index'] as $robots => $kind) {
+    foreach ([$robots, preg_split('/[ ,]+/', $robots), [$robots]] as $form) {
+        invalidValuesAssert('robots ' . json_encode($form), ["robots_{$kind}_conflict robots"], ['robots' => $form]);
+    }
+}
+invalidValuesAssert('robots with an entry of two directives', ['robots_index_conflict robots'], ['robots' => ['noindex, nofollow', 'index']]);
+foreach (['index, follow, max-image-preview: none', ['index', 'max-image-preview : none'], 'none, noindex', 'all, index', 'index,follow', 'NOINDEX, NoFollow', 'noindex nofollow', 'none', 'noarchive', 'max-snippet:-1, max-image-preview: large , max-video-preview:0', 'noindex, unavailable_after: Friday, 25-Aug-26 15:00:00 UTC', ['noindex', 'max-snippet:50'], '', 'indexifembedded, noindex'] as $robots) {
     invalidValuesAssert('robots ' . json_encode($robots), [], ['robots' => $robots]);
 }
 

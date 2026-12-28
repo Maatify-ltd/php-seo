@@ -32,14 +32,8 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<int|string, mixed>|JsonLdBuilderInterface $brand */
     public function setBrand(string|array|JsonLdBuilderInterface $brand): static
     {
-        if (is_string($brand)) {
-            $brand = [
-                '@type' => 'Brand',
-                'name' => $brand,
-            ];
-        }
-
-        return $this->set('brand', $brand);
+        /** @var string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $brand */
+        return $this->set('brand', $this->normalizeTypedValues($brand, 'Brand'));
     }
 
     public function setUrl(string $url): static
@@ -77,6 +71,9 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
             $nodes = $first;
         }
 
+        /** @var list<mixed> $nodes */
+        $nodes = (array) $this->typeNodesAndKeepText($nodes, 'Product');
+
         return $this->set('hasVariant', count($nodes) === 1 ? $nodes[0] : $nodes);
     }
 
@@ -84,6 +81,10 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
     public function addVariant(array|JsonLdBuilderInterface $variant): static
     {
         $variants = $this->existingValues('hasVariant');
+
+        /** @var array<string, mixed>|JsonLdBuilderInterface $node */
+        $node = $variant;
+        $variant = $this->typeNodesAndKeepText($node, 'Product');
 
         return $this->set('hasVariant', $variants === [] ? $variant : [...$variants, $variant]);
     }

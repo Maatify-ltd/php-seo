@@ -165,19 +165,16 @@ final class SeoMetaValidator
     /** @param list<SeoValidationIssueDTO> $issues */
     private static function validateRobots(array &$issues, mixed $robots): void
     {
-        $directives = [];
-        if (is_string($robots)) {
-            $parts = preg_split('/[\s,]+/', strtolower($robots));
-            $directives = is_array($parts) ? $parts : [];
-        } elseif (is_array($robots)) {
-            foreach ($robots as $directive) {
-                if (is_string($directive) || is_numeric($directive)) {
-                    $directives[] = strtolower(trim((string) $directive));
-                }
+        // The value of `max-image-preview: none` is not a directive, so it stays with its name.
+        $text = (string) preg_replace('/(max-[a-z-]+)\s*:\s*/', '$1:', strtolower(implode(',', array_filter(is_array($robots) ? $robots : [$robots], is_string(...)))));
+        $directives = preg_split('/[\s,]+/', $text) ?: [];
+        // Google reads `none` as `noindex, nofollow`, and `all` as no limit, which is `index, follow`.
+        foreach (['none' => ['noindex', 'nofollow'], 'all' => ['index', 'follow']] as $short => $meaning) {
+            if (in_array($short, $directives, true)) {
+                array_push($directives, ...$meaning);
             }
         }
 
-        $directives = array_values(array_filter($directives, static fn(string $directive): bool => $directive !== ''));
         if (in_array('index', $directives, true) && in_array('noindex', $directives, true)) {
             $issues[] = self::issue('robots_index_conflict', 'warning', 'Robots directives include conflicting index values.', 'robots');
         }

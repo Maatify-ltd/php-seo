@@ -11,14 +11,18 @@ use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 /** One sitemap file in a sitemap index. */
 final readonly class SitemapIndexEntryDTO implements \JsonSerializable
 {
+    public ?string $lastmod;
+
     public function __construct(
         public string $loc,
-        public ?string $lastmod = null,
+        ?string $lastmod = null,
     ) {
         if (BlankText::isBlank($this->loc)) {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
         SitemapUrlMapper::toSitemapLoc($this->loc, 'loc');
+        // An empty date from a form or a database column is a missing one.
+        $this->lastmod = $lastmod === null || BlankText::isBlank($lastmod) ? null : $lastmod;
         if ($this->lastmod !== null && !SitemapUrlDTO::isValidLastmod($this->lastmod)) {
             throw SeoInvalidArgumentException::invalidValue('lastmod', 'must be YYYY-MM-DD or a full date and time with a time zone.');
         }
@@ -30,7 +34,7 @@ final readonly class SitemapIndexEntryDTO implements \JsonSerializable
     public function jsonSerialize(): array
     {
         return [
-            'loc' => trim($this->loc),
+            'loc' => BlankText::trimUrl($this->loc),
             'lastmod' => $this->lastmod === null ? null : trim($this->lastmod),
         ];
     }

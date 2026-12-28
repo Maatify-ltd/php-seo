@@ -6,6 +6,9 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\JsonLd\Builder\AbstractJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\AggregateOfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\BookJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\CourseJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\EventJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\FAQPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\HowToJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JobPostingJsonLdBuilder;
@@ -14,7 +17,9 @@ use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ReviewJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ServiceJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ShippingServiceJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\SoftwareApplicationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\WebPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\DTO\GenericSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
@@ -405,5 +410,24 @@ $variants = ['a' => ['@type' => 'Product', 'name' => 'A'], 'b' => ['@type' => 'P
 jsonLdValueListAssertSame('unpacked string keys do not reach Product offers', array_values($offers), (new ProductJsonLdBuilder())->setOffers(...$offers)->toArray()['offers']);
 jsonLdValueListAssertSame('unpacked string keys do not reach AggregateOffer offers', array_values($offers), (new AggregateOfferJsonLdBuilder())->setOffers(...$offers)->toArray()['offers']);
 jsonLdValueListAssertSame('unpacked string keys do not reach ProductGroup variants', array_values($variants), (new ProductGroupJsonLdBuilder())->setHasVariant(...$variants)->toArray()['hasVariant']);
+
+// An offer, a variant, a brand, or a group without a type gets the usual one.
+$offer = ['price' => 1];
+$range = ['lowPrice' => 1];
+$typedOffer = [...$offer, '@type' => 'Offer'];
+$typedRange = [...$range, '@type' => 'AggregateOffer'];
+foreach ([new EventJsonLdBuilder(), new CourseJsonLdBuilder(), new BookJsonLdBuilder(), new SoftwareApplicationJsonLdBuilder(), new ServiceJsonLdBuilder(), new ProductJsonLdBuilder(), new AggregateOfferJsonLdBuilder()] as $builder) {
+    $name = $builder::class;
+    jsonLdValueListAssertSame("{$name} types one offer", $typedOffer, $builder->setOffers($offer)->toArray()['offers']);
+    jsonLdValueListAssertSame("{$name} types each offer", [$typedOffer, $typedRange, ['@type' => 'Demand'], ['@id' => '#o']], $builder->setOffers([$offer, $range, ['@type' => 'Demand'], ['@id' => '#o']])->toArray()['offers']);
+    jsonLdValueListAssertSame("{$name} types a set", ['@set' => [$typedOffer, $typedRange]], $builder->setOffers(['@set' => [$offer, $range]])->toArray()['offers']);
+}
+jsonLdValueListAssertSame('an empty price range is not a range', 'Offer', ((array) (new EventJsonLdBuilder())->setOffers(['price' => 1, 'lowPrice' => null])->toArray()['offers'])['@type'] ?? null);
+jsonLdValueListAssertSame('added offers', [$typedOffer, $typedRange], (new ProductJsonLdBuilder())->addOffer($offer)->addOffer($range)->toArray()['offers']);
+jsonLdValueListAssertSame('added aggregate offers', [$typedOffer, $typedOffer], (new AggregateOfferJsonLdBuilder())->addOffer($offer)->addOffer($offer)->toArray()['offers']);
+$typedVariant = ['name' => 'A', '@type' => 'Product'];
+jsonLdValueListAssertSame('variants', [$typedVariant, $typedVariant, $typedVariant], (new ProductGroupJsonLdBuilder())->setHasVariant(['name' => 'A'], ['name' => 'A'])->addVariant(['name' => 'A'])->toArray()['hasVariant']);
+jsonLdValueListAssertSame('a brand', ['name' => 'B', '@type' => 'Brand'], (new ProductGroupJsonLdBuilder())->setBrand(['name' => 'B'])->toArray()['brand']);
+jsonLdValueListAssertSame('a group', ['name' => 'G', '@type' => 'ProductGroup'], (new ProductJsonLdBuilder())->setIsVariantOf(['name' => 'G'])->toArray()['isVariantOf']);
 
 echo "JSON-LD value list tests passed ({$checkedSetters} setters).\n";

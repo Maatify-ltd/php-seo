@@ -10,10 +10,13 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** The data of a new redirect. Status 410 means that the page is gone and has no target. */
 final readonly class CreateRedirectCommand
 {
+    /** Without spaces at its ends, because RedirectManagerService looks for the slug without them. */
+    public string $requestedSlug;
+
     public function __construct(
         public string $entityType,
         public int $languageId,
-        public string $requestedSlug,
+        string $requestedSlug,
         public ?string $targetEntityType,
         public ?string $targetEntityId,
         public int $httpStatus = 301,
@@ -24,7 +27,8 @@ final readonly class CreateRedirectCommand
         if ($this->languageId < 1) {
             throw SeoInvalidArgumentException::invalidId('languageId');
         }
-        if (trim($this->requestedSlug) === '') {
+        $this->requestedSlug = trim($requestedSlug);
+        if ($this->requestedSlug === '') {
             throw SeoInvalidArgumentException::emptyField('requestedSlug');
         }
         if (!in_array($this->httpStatus, [301, 302, 307, 410], true)) {

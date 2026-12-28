@@ -30,7 +30,7 @@ The canonical value is selected in this order:
 2. The value returned by `HostUrlGeneratorInterface::generateEntityUrl(...)`, when a host URL generator is supplied.
 3. `null`, when neither a usable explicit canonical nor a host URL generator is available.
 
-The explicit canonical is processed with PHP `trim()`. A blank trimmed value is absent; a non-blank value is returned trimmed. When a non-blank explicit canonical exists, the host URL generator is not called.
+The explicit canonical loses spaces at its ends, also Unicode spaces, a zero width space, a word joiner, and a byte order mark. A blank trimmed value is absent; a non-blank value is returned trimmed. When a non-blank explicit canonical exists, the host URL generator is not called.
 
 The host owns the URL returned by `generateEntityUrl(...)`. `MetaGeneratorService` returns that value as supplied, without trimming, URL validation, or provider validation. This contract introduces no canonical validity policy.
 
@@ -57,10 +57,10 @@ Once the final values are resolved, `MetaGeneratorService` populates `MetaTagsDT
 | `twitterImage` | `social.imageUrl` |
 | `openGraphSiteName` | `social.siteName` |
 | `openGraphLocale` | `social.locale` |
-| `openGraphImageAlt` | `social.imageAlt` |
+| `openGraphImageAlt` | `social.imageAlt`, or `null` without `social.imageUrl` |
 | `twitterSite` | `social.twitterSite` |
 | `twitterCreator` | `social.twitterCreator` |
-| `twitterImageAlt` | `social.imageAlt` |
+| `twitterImageAlt` | `social.imageAlt`, or `null` without `social.imageUrl` |
 
 ## Public DTO Shape
 

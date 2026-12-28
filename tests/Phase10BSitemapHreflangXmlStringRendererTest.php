@@ -105,7 +105,7 @@ assertSameValue10B(
 assertSameValue10B(
     'XML special characters in alternate URL attributes are escaped safely',
     $xmlHeader
-    . '<url xmlns:xhtml="http://www.w3.org/1999/xhtml"><loc>https://example.com/en/search</loc><xhtml:link rel="alternate" hreflang="en" href="https://example.com/en/search?q=seo&amp;name=&lt;tag&gt;&quot;quote&quot;"/></url>' . "\n",
+    . '<url xmlns:xhtml="http://www.w3.org/1999/xhtml"><loc>https://example.com/en/search</loc><xhtml:link rel="alternate" hreflang="en" href="https://example.com/en/search?q=seo&amp;name=%3Ctag%3E%22quote%22"/></url>' . "\n",
     $renderer->renderUrlEntry([
         'loc' => 'https://example.com/en/search',
         'alternates' => [

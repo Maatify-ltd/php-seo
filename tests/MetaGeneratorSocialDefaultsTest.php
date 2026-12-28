@@ -6,6 +6,7 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
+use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
 use Maatify\Seo\Metadata\DTO\SocialDefaultsDTO;
 use Maatify\Seo\Metadata\Service\MetaGeneratorService;
 use Maatify\Seo\Page\Command\RenderSeoPageCommand;
@@ -89,5 +90,9 @@ try {
     metaGeneratorSocialAssertSame('a relative image', 'an exception', 'no exception');
 } catch (SeoInvalidArgumentException) {
 }
+
+metaGeneratorSocialAssertSame('an image text without an image', false, str_contains($social(new SocialDefaultsDTO(imageAlt: 'A mug')), ':alt"'));
+$canonical = (new MetaGeneratorService(new SeoOverrideQueryService($repository)))->generate(new GenerateMetaTagsCommand('page', '1', 1, 'Page', null, canonicalUrl: "\u{FEFF} https://example.com/a\u{A0}\u{200B}"));
+metaGeneratorSocialAssertSame('a canonical URL without spaces at its ends', ['https://example.com/a', 'https://example.com/a'], [$canonical->canonicalUrl, $canonical->openGraphUrl]);
 
 echo "Meta generator social default tests passed\n";

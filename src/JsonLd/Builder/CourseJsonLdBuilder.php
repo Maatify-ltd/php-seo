@@ -53,7 +53,7 @@ final class CourseJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
     public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
-        return $this->set('offers', $offers);
+        return $this->set('offers', $this->typeOffers($offers));
     }
     /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
     public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
