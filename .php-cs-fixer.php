@@ -17,6 +17,7 @@ return (new Config())
                 __DIR__ . '/tests',
                 __DIR__ . '/examples',
                 __DIR__ . '/consumer-harness',
+                __DIR__ . '/scripts',
             ])
             ->append([__FILE__]),
     )

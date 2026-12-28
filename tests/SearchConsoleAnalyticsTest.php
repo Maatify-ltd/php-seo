@@ -45,8 +45,7 @@ final class AnalyticsTestTransport implements SearchConsoleAnalyticsTransportInt
 /** @param array<string, mixed> $values */
 function analyticsRequest(array $values = []): SearchConsoleAnalyticsCriteria
 {
-    /** @phpstan-ignore argument.type */
-    return new SearchConsoleAnalyticsCriteria(...['siteUrl' => 'https://example.com/', 'startDate' => '2026-12-01', 'endDate' => '2026-12-07', ...$values]);
+    return (new ReflectionClass(SearchConsoleAnalyticsCriteria::class))->newInstanceArgs(['siteUrl' => 'https://example.com/', 'startDate' => '2026-12-01', 'endDate' => '2026-12-07', ...$values]);
 }
 
 /** @param array<string, mixed> $values */

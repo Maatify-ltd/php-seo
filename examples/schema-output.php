@@ -39,6 +39,7 @@ $dtoSchema = new JsonLdSchemaDTO([
 // 3. Fake Spatie Schema object (mimics spatie/schema-org without depending on it)
 class FakeSpatieSchema
 {
+    /** @return array<string, string> */
     public function toArray(): array
     {
         return [

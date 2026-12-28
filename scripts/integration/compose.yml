@@ -1,0 +1,19 @@
+# The disposable MySQL of the integration checks. scripts/integration/with-mysql.sh starts and removes it.
+services:
+  mysql:
+    image: mysql:${MAATIFY_SEO_TEST_MYSQL_VERSION:-8.4.11}
+    environment:
+      MYSQL_DATABASE: maatify_seo_test
+      MYSQL_USER: maatify_seo
+      MYSQL_PASSWORD: ${MAATIFY_SEO_TEST_DB_PASSWORD:?Run scripts/integration/with-mysql.sh}
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    ports:
+      - '127.0.0.1::3306'
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      # Over TCP, because the server that only prepares the data directory answers on the socket.
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -u "$$MYSQL_USER" -e "SELECT 1" "$$MYSQL_DATABASE"']
+      interval: 2s
+      timeout: 5s
+      retries: 60

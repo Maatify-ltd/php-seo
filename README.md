@@ -170,11 +170,11 @@ Every exception of the package implements `Maatify\Seo\Exception\SeoExceptionInt
 
 The repository configures these verification gates:
 
-- Standalone test matrix on PHP 8.2, 8.3, 8.4, and 8.5.
-- PHPStan level max over `src` and `tests`.
+- Standalone test matrix on PHP 8.2, 8.3, 8.4, 8.5, and 8.6.
+- PHPStan level max over `src`, `tests`, `examples`, `consumer-harness`, and `scripts`.
 - Strict Composer validation, platform requirement checks, compatible dependency resolution, Composer security and abandoned-package audit, and lowest dependencies on PHP 8.2.
-- Real MySQL persistence Integration, including PHP 8.2/current dependencies, PHP 8.5/current dependencies, and PHP 8.2/lowest dependencies.
-- Consumer Verification Harness on PHP 8.2 and PHP 8.5.
+- Real MySQL persistence Integration, including PHP 8.2/current dependencies, PHP 8.6/current dependencies, and PHP 8.2/lowest dependencies.
+- Consumer Verification Harness on PHP 8.2 and PHP 8.6.
 - Package archive check, with the documents of a prepared version.
 - GitHub Actions workflow lint and the terminal required check, `CI Gate`.
 

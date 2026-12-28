@@ -45,6 +45,7 @@
         "php": "^8.2"
     },
     "require-dev": {
+        "composer/semver": "^3.4",
         "php-cs-fixer/shim": "^3.95",
         "phpstan/phpstan": "^2.2"
     },
@@ -52,8 +53,21 @@
         "spatie/schema-org": "Optional integration for converting Spatie schema objects into Maatify JSON-LD DTOs."
     },
     "scripts": {
+        "analyse": "phpstan analyse",
         "format": "bash scripts/ci/format.sh fix",
-        "format:check": "bash scripts/ci/format.sh check"
+        "format:check": "bash scripts/ci/format.sh check",
+        "test": [
+            "@test:standalone",
+            "@test:integration"
+        ],
+        "test:standalone": [
+            "Composer\\Config::disableProcessTimeout",
+            "bash scripts/ci/standalone-tests.sh"
+        ],
+        "test:integration": [
+            "Composer\\Config::disableProcessTimeout",
+            "bash scripts/integration/with-mysql.sh bash scripts/ci/mysql-persistence-integration.sh"
+        ]
     },
     "config": {
         "optimize-autoloader": true,

@@ -4,7 +4,7 @@ CI validates the library against current Composer dependencies, the declared pla
 
 ## Prerequisites
 
-Local parity requires PHP 8.2 or newer with the extensions that [composer.json](../composer.json) requires, plus `dom` and `simplexml` for the tests, Composer 2, Bash, `curl`, `tar`, `rsync`, and either `sha256sum` or `shasum`. Running real persistence Integration or Consumer Verification additionally requires `pdo_mysql` and a local MySQL service with a dedicated `_test` database and non-production user. The repository does not track `composer.lock`; dependency checks resolve a fresh compatible set.
+Local parity requires PHP 8.2 or newer with the extensions that [composer.json](../composer.json) requires, plus `dom`, `pdo_sqlite`, and `simplexml` for the tests, Composer 2, Bash, `curl`, `tar`, `rsync`, and either `sha256sum` or `shasum`. Running real persistence Integration or Consumer Verification additionally requires `pdo_mysql` and Docker with Compose. The repository does not track `composer.lock`; dependency checks resolve a fresh compatible set.
 
 ## Current dependencies
 
@@ -16,28 +16,27 @@ composer update --no-interaction --prefer-dist --no-progress
 composer check-platform-reqs
 ```
 
+The current-dependency jobs remove `config.platform.php` from their copy of `composer.json` first, so Composer resolves for the PHP version that really runs. In a clone that you keep, do not commit this change:
+
+```bash
+composer config --unset platform.php
+```
+
 Run the blocking security audit:
 
 ```bash
 composer audit --no-interaction --abandoned=fail
 ```
 
-Then check PHP syntax, analyze source and tests, and run the maintained standalone suite:
+Then check the PHP syntax, analyze the source, tests, examples, consumer harness, and scripts, and run the maintained standalone suite:
 
 ```bash
-while IFS= read -r -d '' file; do
-  php -l "$file"
-done < <(find src tests examples consumer-harness -type f -name '*.php' -print0 | sort -z)
-
-vendor/bin/phpstan analyse
-find tests \
-  -type f \
-  -name '*Test.php' \
-  ! -path 'tests/Integration/*' \
-  -print0 \
-  | sort -z \
-  | xargs -0 -n1 php
+bash scripts/ci/php-syntax.sh
+composer analyse
+composer test:standalone
 ```
+
+`composer test` runs the standalone suite and then the integration suite, which needs Docker.
 
 Check the formatting of PHP files changed since the base branch, including uncommitted and untracked files:
 
@@ -61,40 +60,29 @@ composer update \
 
 composer check-platform-reqs
 composer audit --no-interaction --abandoned=fail
-vendor/bin/phpstan analyse
-find tests \
-  -type f \
-  -name '*Test.php' \
-  ! -path 'tests/Integration/*' \
-  -print0 \
-  | sort -z \
-  | xargs -0 -n1 php
+composer analyse
+composer test:standalone
 ```
 
 ## Real MySQL persistence Integration
 
-The standalone suite excludes `tests/Integration/*`; the Integration test is a separate, fail-closed gate. It requires a real MySQL server and the PHP `pdo_mysql` extension. SQLite, mocks, and fakes are not valid substitutes. The test uses the two shipped SQL files, cleans up only the package-owned tables, verifies no residue, and must not be pointed at a production database.
-
-Create a dedicated local test database and a non-production user with rights scoped to that database. For example, connect as a local MySQL administrator and run:
-
-```sql
-CREATE DATABASE maatify_seo_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'maatify_seo'@'127.0.0.1' IDENTIFIED BY 'maatify_seo_test_password';
-GRANT ALL PRIVILEGES ON maatify_seo_test.* TO 'maatify_seo'@'127.0.0.1';
-```
-
-Set the test-only connection values and run the repeatability script:
+The standalone suite excludes `tests/Integration/*`; the Integration test is a separate, fail-closed gate. It uses a real MySQL server; SQLite, mocks, and fakes are not valid substitutes. One command does everything:
 
 ```bash
-export MAATIFY_SEO_TEST_DB_DSN='mysql:host=127.0.0.1;port=3306;dbname=maatify_seo_test;charset=utf8mb4'
-export MAATIFY_SEO_TEST_DB_USER='maatify_seo'
-export MAATIFY_SEO_TEST_DB_PASSWORD='maatify_seo_test_password'
-bash scripts/ci/mysql-persistence-integration.sh
+composer test:integration
 ```
 
-All three environment variables are required. The runner executes the Integration test twice against the same database; each run creates the shipped schemas, verifies persistence, cleans the two package tables, and checks `information_schema` for residue. Missing configuration, an invalid DSN, an unavailable service, or a failing assertion is an error, never a skip.
+It runs `scripts/integration/with-mysql.sh`, which:
 
-CI uses the official `mysql:8.4.11` image as a reproducible test fixture. This fixture version does not declare the package's minimum supported MySQL version. The required persistence matrix covers PHP 8.2 with current dependencies, PHP 8.5 with current dependencies, and PHP 8.2 with lowest supported dependencies.
+1. checks that Docker, Compose, and `pdo_mysql` are available;
+2. starts the MySQL of `scripts/integration/compose.yml` with a project name and a password for this run only, on a free port of `127.0.0.1`;
+3. waits for the health check;
+4. sets `MAATIFY_SEO_TEST_DB_DSN`, `MAATIFY_SEO_TEST_DB_USER`, and `MAATIFY_SEO_TEST_DB_PASSWORD`, and runs `scripts/ci/mysql-persistence-integration.sh`;
+5. removes the container, the network, and the data, also after a failure, and fails when something is left.
+
+The data is in memory, so each run starts empty. The runner executes the Integration test twice against the same database; each run creates the shipped schemas, verifies persistence, cleans the two package tables, and checks `information_schema` for residue. Then `scripts/ci/pdo-example.php` runs `examples/pdo-persistence-wiring.php` on the same server. Missing configuration, an unavailable service, or a failing assertion is an error, never a skip.
+
+The server is `mysql:8.4.11`, a reproducible test fixture. It does not declare the package's minimum supported MySQL version. Set `MAATIFY_SEO_TEST_MYSQL_VERSION` to run the same setup with another version. CI uses the same command and the same Compose file. The required persistence matrix covers PHP 8.2 with current dependencies, PHP 8.6 with current dependencies, and PHP 8.2 with lowest supported dependencies.
 
 ## Workflow and change-range checks
 
@@ -120,11 +108,15 @@ Both endpoints must be available commits. CI fetches full history for this check
 
 ## CI contract
 
-The maintained standalone test matrix covers PHP 8.2, 8.3, 8.4, and 8.5. The real-MySQL persistence matrix covers PHP 8.2/current dependencies, PHP 8.5/current dependencies, and PHP 8.2/lowest dependencies. The stable terminal required check is **CI Gate**; it succeeds only when the quality, complete standalone test matrix, lowest-dependency, persistence-integration, Consumer Verification, workflow-lint, and release-artifact jobs all succeed.
+The maintained standalone test matrix covers PHP 8.2, 8.3, 8.4, 8.5, and 8.6. The real-MySQL persistence matrix covers PHP 8.2/current dependencies, PHP 8.6/current dependencies, and PHP 8.2/lowest dependencies. The stable terminal required check is **CI Gate**; it succeeds only when the quality, complete standalone test matrix, lowest-dependency, persistence-integration, Consumer Verification, workflow-lint, and release-artifact jobs all succeed.
 
 Security advisories block CI. Abandoned packages block CI. Vulnerable direct dependencies block CI. Vulnerable transitive dependencies block CI. No security-audit ignore list is approved.
 
-The maintained test runner is the standalone suite invoked with the sorted `find` command above. PHPUnit is not an optional or required runner in this repository.
+Every job with PHP first runs `scripts/ci/verify-php.php`. It prints the PHP version that really runs, and fails when it is not a stable patch of the expected minor version. `tests/PhpConstraintTest.php` checks which PHP versions `composer.json` accepts and refuses, by the rules of Composer.
+
+When a new PHP minor version is stable and `composer.json` accepts it, add it to the matrices in `.github/workflows/ci.yml` before the next release.
+
+The maintained test runner is the standalone suite of `composer test:standalone`. PHPUnit is not an optional or required runner in this repository.
 
 ## Release artifact
 
@@ -150,12 +142,12 @@ The command does not judge the meaning of the text. The Lead reviews the items t
 
 The consumer harness proves installation and runtime use from two fresh consumer directories. Each run resolves the package through Composer's non-symlink path repository, installs without development dependencies, loads only the consumer's Composer autoloader, and uses the installed package's shipped override schema with real local MySQL. The harness exercises override creation, metadata generation, HTML escaping, soft deletion, fallback metadata, and table cleanup.
 
-Configure `MAATIFY_SEO_TEST_DB_DSN`, `MAATIFY_SEO_TEST_DB_USER`, and `MAATIFY_SEO_TEST_DB_PASSWORD` for a local MySQL test database whose name ends in `_test`, then run:
+It uses the same MySQL setup as the Integration test:
 
 ```bash
-bash scripts/ci/consumer-verification.sh
+bash scripts/integration/with-mysql.sh bash scripts/ci/consumer-verification.sh
 ```
 
 The harness refuses missing configuration, non-MySQL or non-local DSNs, and databases without the `_test` suffix. It drops and creates only `maa_seo_overrides`, then verifies that this package-owned table is absent after cleanup. It does not use SQLite, mocks, package-root `vendor/`, or a manual source autoloader.
 
-CI runs Consumer Verification on PHP 8.2 and 8.5 against the pinned MySQL fixture. **CI Gate** requires both Consumer Verification matrix jobs, in addition to the existing quality, standalone, lowest-dependency, persistence, workflow-lint, and release-artifact jobs. Consumer Verification provides evidence for the consumer-installation and runtime-integration contract it exercises; passing it does not prove external package publication or Stable eligibility. Release readiness, tagging, and publication remain separately governed by the applicable adopted package and repository standards.
+CI runs Consumer Verification on PHP 8.2 and 8.6 against the pinned MySQL fixture. **CI Gate** requires both Consumer Verification matrix jobs, in addition to the existing quality, standalone, lowest-dependency, persistence, workflow-lint, and release-artifact jobs. Consumer Verification provides evidence for the consumer-installation and runtime-integration contract it exercises; passing it does not prove external package publication or Stable eligibility. Release readiness, tagging, and publication remain separately governed by the applicable adopted package and repository standards.

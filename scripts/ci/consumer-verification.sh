@@ -8,7 +8,7 @@ for variable in \
   MAATIFY_SEO_TEST_DB_PASSWORD
 do
   if [[ -z "${!variable:-}" ]]; then
-    printf 'Required consumer verification environment variable [%s] is missing or empty.\n' "$variable" >&2
+    printf 'Required consumer verification environment variable [%s] is missing or empty. Run this script with scripts/integration/with-mysql.sh.\n' "$variable" >&2
     exit 1
   fi
 done

@@ -431,8 +431,12 @@ SeoMetaValidator::validate(validMeta13P([$referenced]));
 assertSameValue13P('validation keeps objects behind references', array_fill(0, 5, stdClass::class), array_map(get_debug_type(...), [$offer, $related, $holder->isRelatedTo, ...$list]));
 unset($listItem);
 $hidden = new class {
-    /** @phpstan-ignore property.onlyWritten */
     private string $name = 'x';
+
+    public function name(): string
+    {
+        return $this->name;
+    }
 };
 $cycle = new stdClass();
 $cycle->{'@type'} = 'Product';

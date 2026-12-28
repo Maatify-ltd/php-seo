@@ -22,7 +22,7 @@ composer update --no-interaction --prefer-dist --no-progress
 composer check-platform-reqs
 ```
 
-Use PHP 8.2 or newer with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`, Composer 2, Bash, `curl`, `tar`, `rsync`, and `sha256sum` or `shasum`. The runtime Composer requirements are also listed in [composer.json](composer.json). The tests also need `ext-dom` and `ext-simplexml`.
+Use PHP 8.2 or newer with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`, Composer 2, Bash, `curl`, `tar`, `rsync`, and `sha256sum` or `shasum`. The runtime Composer requirements are also listed in [composer.json](composer.json). The tests also need `ext-dom`, `ext-pdo_sqlite`, and `ext-simplexml`.
 
 ## Local Verification
 
@@ -33,36 +33,28 @@ set -euo pipefail
 
 composer audit --no-interaction --abandoned=fail
 
-while IFS= read -r -d '' file; do
-  php -l "$file"
-done < <(find src tests examples consumer-harness -type f -name '*.php' -print0 | sort -z)
+bash scripts/ci/php-syntax.sh
 
 composer format:check
-vendor/bin/phpstan analyse
-find tests \
-  -type f \
-  -name '*Test.php' \
-  ! -path 'tests/Integration/*' \
-  -print0 \
-  | sort -z \
-  | xargs -0 -n1 php
+composer analyse
+composer test:standalone
 
 bash scripts/ci/actionlint.sh
 git diff --check
 ```
 
-The maintained runner is the standalone PHP test suite above; this repository does not use PHPUnit. The standalone command intentionally excludes `tests/Integration/*`.
+The maintained runner is the standalone PHP test suite above; this repository does not use PHPUnit. The standalone command intentionally excludes `tests/Integration/*`; `composer test` runs both.
 
 ### Real MySQL Integration and Consumer Verification
 
-The persistence Integration test and Consumer Verification Harness require `pdo_mysql` and a real local MySQL service with a dedicated non-production test database whose name ends in `_test`. Configure `MAATIFY_SEO_TEST_DB_DSN`, `MAATIFY_SEO_TEST_DB_USER`, and `MAATIFY_SEO_TEST_DB_PASSWORD` for that database, then run:
+The persistence Integration test and the Consumer Verification Harness require `pdo_mysql` and Docker with Compose. Each command starts its own MySQL on a free local port, and removes it at the end:
 
 ```bash
-bash scripts/ci/mysql-persistence-integration.sh
-bash scripts/ci/consumer-verification.sh
+composer test:integration
+bash scripts/integration/with-mysql.sh bash scripts/ci/consumer-verification.sh
 ```
 
-Both scripts fail when the required local database configuration or service is unavailable. The Integration script repeats its test and checks cleanup; the Consumer Verification Harness installs the package through Composer from a separate consumer root and uses the package's production autoload. SQLite, mocks, and fakes are not substitutes for these real persistence gates. See [docs/CI.md](https://github.com/Maatify-ltd/php-seo/blob/main/docs/CI.md) for database setup, matrix details, and complete local/CI parity requirements.
+Both commands fail when Docker or the service is unavailable. The Integration script repeats its test and checks cleanup; the Consumer Verification Harness installs the package through Composer from a separate consumer root and uses the package's production autoload. SQLite, mocks, and fakes are not substitutes for these real persistence gates. See [docs/CI.md](https://github.com/Maatify-ltd/php-seo/blob/main/docs/CI.md) for the database setup, matrix details, and complete local/CI parity requirements.
 
 ## Pull Requests and Public Contracts
 

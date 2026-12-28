@@ -98,6 +98,20 @@ function consumerHarnessAssertHtml(MetaTagsHtmlRenderer $renderer, MetaTagsDTO $
     consumerHarnessAssertSame($expected, $renderer->render($metaTags), $message);
 }
 
+function consumerHarnessAssertNoTransaction(PDO $pdo, string $message): void
+{
+    if ($pdo->inTransaction()) {
+        throw new RuntimeException($message);
+    }
+}
+
+function consumerHarnessTableName(PDO $pdo): mixed
+{
+    $statement = $pdo->query("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'maa_seo_overrides'");
+
+    return $statement === false ? throw new RuntimeException('The table list is not readable.') : $statement->fetchColumn();
+}
+
 if (! extension_loaded('pdo_mysql') || ! in_array('mysql', PDO::getAvailableDrivers(), true)) {
     throw new RuntimeException('Consumer verification requires the pdo_mysql extension and PDO MySQL driver.');
 }
@@ -121,9 +135,7 @@ $pdo = new PDO($dsn, $databaseUser, $databasePassword, [
 ]);
 
 try {
-    if ($pdo->inTransaction()) {
-        throw new RuntimeException('Consumer verification must begin without an open transaction.');
-    }
+    consumerHarnessAssertNoTransaction($pdo, 'Consumer verification must begin without an open transaction.');
 
     $pdo->exec('DROP TABLE IF EXISTS `maa_seo_overrides`');
     $schemaSql = file_get_contents($realSchemaPath);
@@ -132,9 +144,7 @@ try {
     }
 
     $pdo->exec($schemaSql);
-    $createdTable = $pdo->query(
-        "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'maa_seo_overrides'",
-    )->fetchColumn();
+    $createdTable = consumerHarnessTableName($pdo);
     consumerHarnessAssertSame('maa_seo_overrides', $createdTable, 'The installed schema creates the package-owned override table.');
 
     $repository = new PdoSeoOverrideRepository($pdo);
@@ -198,22 +208,16 @@ try {
         'The consumer renderer exposes host fallback metadata after soft deletion.',
     );
 
-    if ($pdo->inTransaction()) {
-        throw new RuntimeException('Consumer verification completed with an unexpected open transaction.');
-    }
+    consumerHarnessAssertNoTransaction($pdo, 'Consumer verification completed with an unexpected open transaction.');
 } finally {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
     $pdo->exec('DROP TABLE IF EXISTS `maa_seo_overrides`');
-    if ($pdo->inTransaction()) {
-        throw new RuntimeException('Consumer verification cleanup left a transaction open.');
-    }
+    consumerHarnessAssertNoTransaction($pdo, 'Consumer verification cleanup left a transaction open.');
 
-    $remainingTable = $pdo->query(
-        "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'maa_seo_overrides'",
-    )->fetchColumn();
+    $remainingTable = consumerHarnessTableName($pdo);
     consumerHarnessAssertSame(false, $remainingTable, 'Consumer verification leaves no package-owned override table behind.');
 }
 

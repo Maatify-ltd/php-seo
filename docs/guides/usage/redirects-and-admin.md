@@ -322,7 +322,7 @@ $redirects = [[
 
 $exporter = new SeoMetadataExporter();
 $exportDto = $exporter->export($seoOverrides, $redirects);
-$exportJson = json_encode($exportDto->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+$exportJson = json_encode($exportDto->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 $importer = new SeoMetadataImporter(null, null);
 $importResult = $importer->importJson($exportJson, true);
 echo $exportJson;
