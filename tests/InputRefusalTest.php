@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\CollectionPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\DatasetJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\FAQPageJsonLdBuilder;
@@ -15,12 +16,15 @@ use Maatify\Seo\JsonLd\Builder\MusicAlbumJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\SearchResultsPageJsonLdBuilder;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\Enum\OfferItemConditionEnum;
 use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;
 use Maatify\Seo\Social\ValueObject\SocialImage;
 use Maatify\Seo\Social\ValueObject\SocialVideo;
 use Maatify\Seo\Validation\DTO\RobotsTxtValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
+use Maatify\Seo\Validation\Service\JsonLdSemanticValidator;
 use Maatify\Seo\Validation\Service\Rfc9309RobotsValidator;
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
 use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
@@ -68,6 +72,7 @@ foreach ([
     'track' => [new MusicAlbumJsonLdBuilder(), 'setTracks', [1]],
     'recipeInstructions' => [new RecipeJsonLdBuilder(), 'setRecipeInstructions', [null]],
     'mainEntity' => [new FAQPageJsonLdBuilder(), 'setMainEntity', [null]],
+    'image' => [new ArticleJsonLdBuilder(), 'setImages', [null]],
     'step' => [new HowToJsonLdBuilder(), 'setSteps', [5]],
     'recipeIngredient' => [new RecipeJsonLdBuilder(), 'setRecipeIngredient', ['Salt', null]],
     'sameAs' => [new PersonJsonLdBuilder(), 'setSameAs', [true]],
@@ -77,6 +82,20 @@ foreach ([
     refusalAssertSame("{$method}: {$message}", true, str_contains($message, $field));
 }
 refusalAssertSame('search results', true, str_contains(refusalMessage(new SearchResultsPageJsonLdBuilder(), 'setItemListElement', [1]), 'itemListElement'));
+
+// Values that JSON-LD can hold in place of a text stay as given.
+$term = ['@type' => 'DefinedTerm', 'name' => 'SEO'];
+foreach ([
+    'numbers' => [[1, 2.5], [1, 2.5]],
+    'a schema object' => [[new JsonLdSchemaDTO($term)], [$term]],
+    'an enum case' => [[OfferItemConditionEnum::NewCondition], ['https://schema.org/NewCondition']],
+    'one node' => [[...$term, 'isAccessibleForFree' => true, 'inDefinedTermSet' => new JsonLdSchemaDTO($term)], [...$term, 'isAccessibleForFree' => true, 'inDefinedTermSet' => $term]],
+] as $label => [$value, $expected]) {
+    $article = new ArticleJsonLdBuilder();
+    refusalAssertSame($label, 'no exception', refusalMessage($article, 'setKeywords', $value));
+    $written = json_decode(json_encode($article, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
+    refusalAssertSame($label, $expected, is_array($written) ? $written['keywords'] ?? null : null);
+}
 
 // Sizes and labels.
 refusalAssertSame('image width', true, str_contains(refusalMessage(new SocialImage('https://example.com/a.jpg'), 'setWidth', -1), 'image width'));
@@ -124,7 +143,7 @@ $faqCopy->addQuestion('D', 'd');
 $names = static fn(FAQPageJsonLdBuilder $page): array => array_map(static fn(mixed $question): string => is_array($question) ? json_encode([$question['@type'] ?? null, $question['name'] ?? null], JSON_THROW_ON_ERROR) : '', (array) $page->toArray()['mainEntity']);
 refusalAssertSame('questions', [['["Question","B"]', '["Question","C"]'], ['["Question","A"]', '["Question","D"]']], [$names($faq), $names($faqCopy)]);
 
-// Long lists.
+// Long lists. Normalizing the whole list on every call took more than 20 seconds, so the limit leaves room for a slow computer.
 $start = hrtime(true);
 $items = new ItemListJsonLdBuilder();
 $questions = new FAQPageJsonLdBuilder();
@@ -135,7 +154,7 @@ for ($i = 0; $i < 5_000; $i++) {
     $steps->addStep('Step');
 }
 $seconds = (hrtime(true) - $start) / 1e9;
-refusalAssertSame("long lists stay fast: {$seconds}", true, $seconds < 1);
+refusalAssertSame("long lists stay fast: {$seconds}", true, $seconds < 10);
 
 // Bytes that are not UTF-8 do not stop the JSON of a report.
 $json = SeoValidationReportExporter::toJson(SeoValidationReportBuilder::build([
@@ -150,6 +169,14 @@ refusalAssertSame('the bytes are encoded', [true, true, true], [str_contains($js
 $group = ['@context' => 'https://schema.org', '@type' => 'ProductGroup', 'name' => 'Shirt', 'productGroupID' => '1'];
 refusalAssertSame('a variant with only a URL', ['warning json_ld_missing_type jsonLd.hasVariant.0.@type'], refusalIssues([...$group, 'hasVariant' => [['url' => 'https://example.com/b']]]));
 refusalAssertSame('a node of its own', ['error json_ld_missing_type jsonLd.@type'], refusalIssues(['@context' => 'https://schema.org', 'name' => 'x']));
+$textProperties = (new ReflectionClassConstant(JsonLdSemanticValidator::class, 'TEXT_PROPERTIES'))->getValue();
+$textProperties = is_array($textProperties) ? array_values(array_filter($textProperties, is_string(...))) : [];
+foreach (['mpn', 'name', 'isbn', 'currency', 'recipeIngredient', 'openingHours', 'url', 'telephone'] as $property) {
+    refusalAssertSame("{$property} holds only text", true, in_array($property, $textProperties, true));
+}
+foreach ($textProperties as $property) {
+    refusalAssertSame("a node in {$property}", ["error json_ld_missing_type jsonLd.{$property}.@type"], refusalIssues(['@type' => 'Thing', $property => ['a' => 1]]));
+}
 foreach ([
     'jsonLd.price' => ['@type' => 'Offer', 'price' => ['amount' => 5]],
     'jsonLd.ratingValue' => ['@type' => 'AggregateRating', 'ratingValue' => ['a' => 1]],

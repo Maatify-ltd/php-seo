@@ -75,7 +75,7 @@ trait JsonLdBuilderTrait
     }
 
     /**
-     * Refuses a value that no property of text can hold. A number, a node, and a builder stay as given.
+     * Refuses a value that no property of text can hold. A number, an enum case, a node, a schema object, and a builder stay as given.
      *
      * @internal
      * @template T of string|array<array-key, mixed>
@@ -84,8 +84,10 @@ trait JsonLdBuilderTrait
      */
     protected function requireTexts(string|array $value, string $property): string|array
     {
-        foreach (is_array($value) ? $value : [] as $item) {
-            if (!is_string($item) && !is_int($item) && !is_float($item) && !is_array($item) && !$item instanceof JsonLdBuilderInterface) {
+        // An array with a string key is one node, and its properties can hold any value.
+        foreach (is_array($value) && array_is_list($this->reindexList($value)) ? $value : [] as $item) {
+            $isObject = $item instanceof JsonLdBuilderInterface || $item instanceof \JsonSerializable || $item instanceof \BackedEnum;
+            if (!is_string($item) && !is_int($item) && !is_float($item) && !is_array($item) && !$isObject) {
                 throw SeoInvalidArgumentException::invalidValue($property, 'Expected a list of strings, ' . get_debug_type($item) . ' given.');
             }
         }

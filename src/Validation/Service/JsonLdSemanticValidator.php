@@ -51,9 +51,11 @@ final class JsonLdSemanticValidator
     /** Properties that hold only text, a number, a date, or a URL, whatever node they are in. */
     private const TEXT_PROPERTIES = [
         'addressLocality', 'addressRegion', 'alternateName', 'articleBody', 'articleSection', 'availability', 'bestRating', 'color',
-        'contentUrl', 'cookTime', 'duration', 'email', 'embedUrl', 'gtin', 'gtin12', 'gtin13', 'gtin14', 'gtin8', 'headline',
-        'inProductGroupWithID', 'itemCondition', 'latitude', 'longitude', 'mpn', 'name', 'offerCount', 'performTime', 'position',
-        'postalCode', 'prepTime', 'priceCurrency', 'productGroupID', 'productID', 'ratingCount', 'ratingValue', 'reviewBody',
+        'contentUrl', 'cookTime', 'copyrightYear', 'currency', 'duration', 'email', 'embedUrl', 'gtin', 'gtin12', 'gtin13', 'gtin14', 'gtin8', 'headline',
+        'inProductGroupWithID', 'isbn', 'itemCondition', 'latitude', 'longitude', 'mpn', 'name', 'numberOfPages', 'offerCount',
+        'openingHours', 'performTime', 'position',
+        'postalCode', 'prepTime', 'priceCurrency', 'priceRange', 'productGroupID', 'productID', 'ratingCount', 'ratingValue',
+        'recipeIngredient', 'reviewBody',
         'reviewCount', 'sameAs', 'sku', 'streetAddress', 'telephone', 'totalTime', 'url', 'worstRating',
     ];
 
