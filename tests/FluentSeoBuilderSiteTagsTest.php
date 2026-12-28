@@ -46,8 +46,8 @@ foreach ([null, '', ' '] as $empty) {
 }
 siteTagsAssertSame(
     'the values of the DTO',
-    ['favicon_url' => 'https://example.com/i.png', 'site_verifications' => [['name' => 'yandex-verification', 'content' => '1']]],
-    array_slice($page()->favicon('https://example.com/i.png')->siteVerification('yandex-verification', '1')->buildMetaTags()->jsonSerialize(), -2),
+    ['favicon_url' => 'https://example.com/i.png', 'site_verifications' => [['name' => 'yandex-verification', 'content' => '1']], 'open_graph_image_width' => null, 'open_graph_image_height' => null, 'open_graph_tags' => []],
+    array_slice($page()->favicon('https://example.com/i.png')->siteVerification('yandex-verification', '1')->buildMetaTags()->jsonSerialize(), -5),
 );
 
 siteTagsAssertSame('a value is escaped', '<title>Home</title>' . "\n" . '<meta name="a&quot;" content="&lt;b&gt;">', (new MetaTagsHtmlRenderer())->render(new MetaTagsDTO('Home', null, null, '', siteVerifications: [['name' => 'a"', 'content' => '<b>']])));

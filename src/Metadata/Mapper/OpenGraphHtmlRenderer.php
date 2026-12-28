@@ -20,7 +20,12 @@ final readonly class OpenGraphHtmlRenderer
         $this->appendProperty($tags, 'og:site_name', $metaTags->openGraphSiteName);
         $this->appendProperty($tags, 'og:locale', $metaTags->openGraphLocale);
         $this->appendProperty($tags, 'og:image', $metaTags->openGraphImage);
+        $this->appendProperty($tags, 'og:image:width', $metaTags->openGraphImageWidth === null ? null : (string) $metaTags->openGraphImageWidth);
+        $this->appendProperty($tags, 'og:image:height', $metaTags->openGraphImageHeight === null ? null : (string) $metaTags->openGraphImageHeight);
         $this->appendProperty($tags, 'og:image:alt', $metaTags->openGraphImageAlt);
+        foreach ($metaTags->openGraphTags as $tag) {
+            $this->appendProperty($tags, $tag['name'], $tag['content']);
+        }
 
         return implode("\n", $tags);
     }

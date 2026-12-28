@@ -75,6 +75,8 @@ final readonly class MetaGeneratorService
             twitterSite: $social?->twitterSite,
             twitterCreator: $social?->twitterCreator,
             twitterImageAlt: $imageAlt,
+            openGraphImageWidth: $social?->imageUrl === null ? null : $social->imageWidth,
+            openGraphImageHeight: $social?->imageUrl === null ? null : $social->imageHeight,
         );
     }
 

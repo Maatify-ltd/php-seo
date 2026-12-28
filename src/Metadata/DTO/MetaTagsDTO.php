@@ -7,7 +7,10 @@ namespace Maatify\Seo\Metadata\DTO;
 /** The final metadata of one page: title, description, canonical, robots, Open Graph, Twitter, and site values. */
 final readonly class MetaTagsDTO implements \JsonSerializable
 {
-    /** @param list<array{name: string, content: string}> $siteVerifications the tags that prove who owns the site */
+    /**
+     * @param list<array{name: string, content: string}> $siteVerifications the tags that prove who owns the site
+     * @param list<array{name: string, content: string}> $openGraphTags more `property` tags, such as `product:price:amount`; they follow the other Open Graph tags
+     */
     public function __construct(
         public string $title,
         public ?string $description,
@@ -30,6 +33,9 @@ final readonly class MetaTagsDTO implements \JsonSerializable
         public ?string $twitterImageAlt = null,
         public ?string $faviconUrl = null,
         public array $siteVerifications = [],
+        public ?int $openGraphImageWidth = null,
+        public ?int $openGraphImageHeight = null,
+        public array $openGraphTags = [],
     ) {}
 
     /**
@@ -59,6 +65,9 @@ final readonly class MetaTagsDTO implements \JsonSerializable
             'twitter_image_alt' => $this->twitterImageAlt,
             'favicon_url' => $this->faviconUrl,
             'site_verifications' => $this->siteVerifications,
+            'open_graph_image_width' => $this->openGraphImageWidth,
+            'open_graph_image_height' => $this->openGraphImageHeight,
+            'open_graph_tags' => $this->openGraphTags,
         ];
     }
 }

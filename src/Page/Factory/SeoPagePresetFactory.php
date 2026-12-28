@@ -38,6 +38,8 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
  * - `robots` (string, list of strings, or MetaRobotsBuilder)
  * - `imageUrl` (string), the sharing image; without it, a product or an article uses its own first image
  * - `imageAlt` (string), the text of the sharing image for people who cannot see it
+ * - `imageWidth`, `imageHeight` (integers), the size of the sharing image in pixels
+ * - `alternateLocales` (list of strings), the other locales of the page, such as `en_US`
  * - `siteName`, `locale`, `openGraphType`, `twitterCard`, `twitterSite`, `twitterCreator` (strings)
  * - `facebookAppId` (string), for Facebook Insights
  * - `breadcrumbs` (list of arrays with `name` and the full `url`)
@@ -297,7 +299,8 @@ final class SeoPagePresetFactory
     ): SeoPagePresetOutputDTO {
         $schemas = array_merge($baseSchemas, self::breadcrumbSchemas($options), self::extraSchemas($options));
         $social = new SocialMetaCollection();
-        foreach (self::social($title, $description, $canonical, $options, $defaultOgType, $article, $product)->toCollection()->all() as $tag) {
+        [$preview, $moreOpenGraph] = self::social($title, $description, $canonical, $options, $defaultOgType, $article, $product);
+        foreach ([...$preview->openGraph()->toCollection()->all(), ...$moreOpenGraph->toCollection()->all(), ...$preview->twitter()->toCollection()->all()] as $tag) {
             // The other head tags also leave out blank values.
             if (!BlankText::isBlank($tag->getContent())) {
                 $social->add($tag);
@@ -324,8 +327,9 @@ final class SeoPagePresetFactory
             ->openGraphDescription($description)
             ->openGraphUrl($canonical)
             ->openGraphType($openGraphType)
-            ->openGraphImage($imageUrl)
+            ->openGraphImage($imageUrl, DomainSeoPresetFactoryHelper::imageSize($options, 'imageWidth'), DomainSeoPresetFactoryHelper::imageSize($options, 'imageHeight'))
             ->openGraphImageAlt($imageAlt)
+            ->openGraphTags($moreOpenGraph)
             ->twitterTitle($title)
             ->twitterDescription($description)
             ->twitterCard($twitterCard)
@@ -433,9 +437,11 @@ final class SeoPagePresetFactory
      * @param array<string, mixed> $options
      * @param array<string, mixed> $article
      * @param array<string, mixed> $product
+     * @return array{SocialPreviewBuilder, OpenGraphBuilder} the usual tags, and the Open Graph tags that MetaTagsDTO has no field for
      */
-    private static function social(string $title, ?string $description, ?string $canonical, array $options, string $type, array $article, array $product): SocialPreviewBuilder
+    private static function social(string $title, ?string $description, ?string $canonical, array $options, string $type, array $article, array $product): array
     {
+        $more = new OpenGraphBuilder();
         $social = (new SocialPreviewBuilder())
             ->setTitle($title)
             ->setTwitterCard(self::twitterCard($options));
@@ -451,7 +457,23 @@ final class SeoPagePresetFactory
         $imageUrl = self::stringOption($options, 'imageUrl');
         if ($imageUrl !== null && !BlankText::isBlank($imageUrl)) {
             $imageAlt = self::stringOption($options, 'imageAlt');
-            $social->setImage($imageAlt === null ? $imageUrl : SocialImageFactory::fromUrlWithAlt($imageUrl, $imageAlt));
+            $image = $imageAlt === null ? SocialImageFactory::fromUrl($imageUrl) : SocialImageFactory::fromUrlWithAlt($imageUrl, $imageAlt);
+            $width = DomainSeoPresetFactoryHelper::imageSize($options, 'imageWidth');
+            $height = DomainSeoPresetFactoryHelper::imageSize($options, 'imageHeight');
+            if ($width !== null) {
+                $image->setWidth($width);
+            }
+            if ($height !== null) {
+                $image->setHeight($height);
+            }
+            $social->setImage($image);
+
+            // A list of article images holds other crops of one picture, but the images of a product differ.
+            foreach (isset($product['image']) ? array_unique((array) self::normalizeImageValue($product['image'], 'product.image')) : [] as $productImage) {
+                if ($productImage !== $imageUrl) {
+                    $more->addImage($productImage);
+                }
+            }
         }
 
         $siteName = self::stringOption($options, 'siteName');
@@ -474,12 +496,17 @@ final class SeoPagePresetFactory
             $social->setTwitterCreator($twitterCreator);
         }
 
+        if (isset($options['alternateLocales'])) {
+            $locales = self::normalizeStringList($options['alternateLocales'], 'alternateLocales');
+            $more->setAlternateLocales(array_values(array_diff(array_unique($locales), [self::stringOption($options, 'locale') ?? ''])));
+        }
+
         $openGraphType = self::stringOption($options, 'openGraphType') ?? $type;
-        $openGraph = $social->openGraph()->setType($openGraphType);
+        $social->openGraph()->setType($openGraphType);
 
         if ($openGraphType === 'article') {
             // The author is left out: Open Graph expects a profile URL, and the preset takes a name.
-            foreach (['datePublished' => $openGraph->setArticlePublishedTime(...), 'dateModified' => $openGraph->setArticleModifiedTime(...), 'section' => $openGraph->setArticleSection(...)] as $key => $setter) {
+            foreach (['datePublished' => $more->setArticlePublishedTime(...), 'dateModified' => $more->setArticleModifiedTime(...), 'section' => $more->setArticleSection(...)] as $key => $setter) {
                 if (array_key_exists($key, $article)) {
                     $setter(self::expectString($article[$key], 'article.' . $key));
                 }
@@ -487,15 +514,15 @@ final class SeoPagePresetFactory
         }
 
         if ($openGraphType === 'product' || $openGraphType === 'og:product') {
-            self::addProductTags($openGraph, $product);
+            self::addProductTags($more, $product);
         }
 
         $facebookAppId = self::stringOption($options, 'facebookAppId');
         if ($facebookAppId !== null) {
-            $openGraph->setFacebookAppId($facebookAppId);
+            $more->setFacebookAppId($facebookAppId);
         }
 
-        return $social;
+        return [$social, $more];
     }
 
     /** @param array<string, mixed> $product */

@@ -65,7 +65,8 @@ the URLs of their profile pages, not their names. The article page presets fill
 the published time, modified time, and section from the article data.
 
 For a product page, `OpenGraphBuilder` also writes the product tags that a [Facebook catalog](https://developers.facebook.com/documentation/ads-commerce/catalog/reference) requires. The product
-page presets fill them from the product data. Beside `FluentSeoBuilder`, print a builder that has only these values:
+page presets fill them from the product data. With `FluentSeoBuilder`, pass a builder that has only these values to
+[`openGraphTags()`](page-head.md):
 
 ```php
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;

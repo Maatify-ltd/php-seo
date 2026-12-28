@@ -92,6 +92,8 @@ try {
 }
 
 metaGeneratorSocialAssertSame('an image text without an image', false, str_contains($social(new SocialDefaultsDTO(imageAlt: 'A mug')), ':alt"'));
+metaGeneratorSocialAssertSame('an image with its size', true, str_contains($social(new SocialDefaultsDTO(imageUrl: 'https://example.com/a.jpg', imageWidth: 1200, imageHeight: 630)), 'og:image:width" content="1200">' . "\n" . '<meta property="og:image:height" content="630">'));
+metaGeneratorSocialAssertSame('a size without an image', false, str_contains($social(new SocialDefaultsDTO(imageWidth: 1200, imageHeight: 630)), 'og:image'));
 $canonical = (new MetaGeneratorService(new SeoOverrideQueryService($repository)))->generate(new GenerateMetaTagsCommand('page', '1', 1, 'Page', null, canonicalUrl: "\u{FEFF} https://example.com/a\u{A0}\u{200B}"));
 metaGeneratorSocialAssertSame('a canonical URL without spaces at its ends', ['https://example.com/a', 'https://example.com/a'], [$canonical->canonicalUrl, $canonical->openGraphUrl]);
 
