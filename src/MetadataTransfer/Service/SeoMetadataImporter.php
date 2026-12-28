@@ -23,7 +23,8 @@ final class SeoMetadataImporter
     public function importJson(string $json, bool $dryRun = false): SeoMetadataImportResultDTO
     {
         try {
-            $decoded = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+            // Some editors write a byte order mark at the start of a file.
+            $decoded = json_decode(str_starts_with($json, "\u{FEFF}") ? substr($json, 3) : $json, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $exception) {
             return new SeoMetadataImportResultDTO(failed: 1, errors: ['Invalid JSON: ' . $exception->getMessage()], dryRun: $dryRun);
         }

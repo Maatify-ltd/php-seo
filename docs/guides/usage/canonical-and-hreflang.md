@@ -48,8 +48,10 @@ The hreflang renderer returns these links for the exact inputs above:
 <link rel="alternate" hreflang="x-default" href="https://example.com/en/page">
 ```
 
-`CanonicalUrlBuilder` joins the optional base and path, removes null query
-values, and emits a canonical link tag with the query value HTML-escaped.
+`CanonicalUrlBuilder` joins the optional base and path, and emits a canonical
+link tag with the query value HTML-escaped. A parameter that you set replaces one
+with the same name in the path or the base URL, and `null` removes it.
+`preserveQueryParams()` also filters the query of the path and the base URL.
 `HreflangLinkBuilder` exposes normalized `HreflangLinkDTO` objects, and
 `HreflangLinkRenderer` renders them. `GoogleCanonicalValidator` and
 `GoogleHreflangClusterValidator` return their results separately from `SeoMetaValidator`. The
@@ -59,7 +61,9 @@ Syntactically valid tags with a three-letter language, such as `fil`, or a numer
 region, such as `es-419`, give `hreflang_tag_unsupported_by_google`, because
 Google supports only two-letter codes. The reserved regions `EU`, `UN`, and `UK`
 give `hreflang_region_ignored_by_google`; the United Kingdom is `GB`. The builder
-still generates all of these tags. It writes `ar_EG` as `ar-EG`, and throws for text that is no language tag, such as `arabic`.
+still generates all of these tags. It writes `ar_EG` as `ar-EG`, and throws for other text, such as `arabic`.
+Sitemaps accept the same codes. Google does not read the special forms `en-x-pirate`, `de-DE-u-co-phonebk`, and `i-klingon`, so they
+throw too, and so do names of a server locale, such as `en_US.UTF-8`.
 Generation alone does not assert that a cluster passes validation. To check that the versions of a page link to each other, give the
 links that each page writes:
 

@@ -47,6 +47,7 @@ final class ContentSeoPresetFactory
      */
     public static function authorPage(string $title, ?string $description = null, array $author = [], array $options = []): SeoPagePresetOutputDTO
     {
+        DomainSeoPresetFactoryHelper::refuseOptionsAsData($author, $options, 'author');
         if (array_key_exists('name', $author)) {
             $page = (new ProfilePageJsonLdBuilder())
                 ->setName($title)

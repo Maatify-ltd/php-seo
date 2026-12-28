@@ -142,7 +142,7 @@ The example renders this ProductGroup for those exact inputs:
 ```
 
 The example is short. Google also requires a name, an image, and an offer with a price for each variant, and shows no merchant listing
-without them. Its [product variants](https://developers.google.com/search/docs/appearance/structured-data/product-variants) page lists the
+without them, as its [merchant listing](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing) page says. Its [product variants](https://developers.google.com/search/docs/appearance/structured-data/product-variants) page lists the
 properties. The package does not check them.
 
 ## Linking Child to Parent (Variant Relationship)
