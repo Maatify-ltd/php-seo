@@ -6,11 +6,9 @@ This guide lists the changes that most applications meet. The
 ## Steps
 
 1. Install PHP 8.4 or later, and then the new version. PHP needs the `ctype`,
-   `filter`, and `pdo_mysql` extensions; the first two are on by default. The new version and
-   `maatify/php-persistence`, which Composer installs with it, are proprietary. The
-   [license](../../README.md#license) is free of charge, but ask for it before you use the
-   new version. `v1.0.0-rc.2`, and every earlier commit whose `LICENSE` file
-   has the MIT License, stay under it.
+   `filter`, and `pdo_mysql` extensions; the first two are on by default. The new
+   version is proprietary. The [license](../../README.md#license) is free of charge, but
+   ask for it before you use the new version.
 2. Change the namespaces with the table in the
    [namespace migration guide](NAMESPACE_MIGRATION.md). There are no aliases for
    the old names.
