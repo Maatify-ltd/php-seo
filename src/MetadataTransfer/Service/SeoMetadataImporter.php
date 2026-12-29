@@ -188,49 +188,34 @@ final class SeoMetadataImporter
     }
 
     /**
+     * Adds null for each optional field that a row does not have. Call it only after validate() returned no error.
+     *
      * @param array<string, mixed> $payload
      * @return array{seo_overrides:list<array{entity_type:string, entity_id:string, language_id:int, meta_title:?string, meta_description:?string, deleted_at:?string}>, redirects:list<array{entity_type:string, language_id:int, requested_slug:string, target_entity_type:?string, target_entity_id:?string, http_status:int, deleted_at:?string}>}
      */
     private function normalizeValidatedPayload(array $payload): array
     {
+        /** @var array{seo_overrides:list<array{entity_type:string, entity_id:string, language_id:int, meta_title?:?string, meta_description?:?string, deleted_at?:?string}>, redirects:list<array{entity_type:string, language_id:int, requested_slug:string, target_entity_type?:?string, target_entity_id?:?string, http_status:int, deleted_at?:?string}>} $data */
         $data = $payload['data'];
-        if (!is_array($data)) {
-            throw new \LogicException('Payload data must be validated before normalization.');
-        }
-
-        $seoOverrides = [];
-        $redirects = [];
-
-        /** @var list<array<string, mixed>> $overrideRows */
-        $overrideRows = $data['seo_overrides'];
-        foreach ($overrideRows as $row) {
-            $seoOverrides[] = [
-                'entity_type' => $this->requireStringField($row, 'entity_type'),
-                'entity_id' => $this->requireStringField($row, 'entity_id'),
-                'language_id' => $this->requirePositiveIntField($row, 'language_id'),
-                'meta_title' => $this->optionalStringField($row, 'meta_title'),
-                'meta_description' => $this->optionalStringField($row, 'meta_description'),
-                'deleted_at' => $this->optionalStringField($row, 'deleted_at'),
-            ];
-        }
-
-        /** @var list<array<string, mixed>> $redirectRows */
-        $redirectRows = $data['redirects'];
-        foreach ($redirectRows as $row) {
-            $redirects[] = [
-                'entity_type' => $this->requireStringField($row, 'entity_type'),
-                'language_id' => $this->requirePositiveIntField($row, 'language_id'),
-                'requested_slug' => $this->requireStringField($row, 'requested_slug'),
-                'target_entity_type' => $this->optionalStringField($row, 'target_entity_type'),
-                'target_entity_id' => $this->optionalStringField($row, 'target_entity_id'),
-                'http_status' => $this->requirePositiveIntField($row, 'http_status'),
-                'deleted_at' => $this->optionalStringField($row, 'deleted_at'),
-            ];
-        }
 
         return [
-            'seo_overrides' => $seoOverrides,
-            'redirects' => $redirects,
+            'seo_overrides' => array_map(static fn(array $row): array => [
+                'entity_type' => $row['entity_type'],
+                'entity_id' => $row['entity_id'],
+                'language_id' => $row['language_id'],
+                'meta_title' => $row['meta_title'] ?? null,
+                'meta_description' => $row['meta_description'] ?? null,
+                'deleted_at' => $row['deleted_at'] ?? null,
+            ], $data['seo_overrides']),
+            'redirects' => array_map(static fn(array $row): array => [
+                'entity_type' => $row['entity_type'],
+                'language_id' => $row['language_id'],
+                'requested_slug' => $row['requested_slug'],
+                'target_entity_type' => $row['target_entity_type'] ?? null,
+                'target_entity_id' => $row['target_entity_id'] ?? null,
+                'http_status' => $row['http_status'],
+                'deleted_at' => $row['deleted_at'] ?? null,
+            ], $data['redirects']),
         ];
     }
 
@@ -312,41 +297,5 @@ final class SeoMetadataImporter
     private function hasPositiveIntField(array $row, string $field): bool
     {
         return isset($row[$field]) && is_int($row[$field]) && $row[$field] > 0;
-    }
-
-    /** @param array<string, mixed> $row */
-    private function requireStringField(array $row, string $field): string
-    {
-        $value = $row[$field] ?? null;
-        if (!is_string($value) || BlankText::isBlank($value)) {
-            throw new \LogicException('Required string field [' . $field . '] was not validated.');
-        }
-
-        return $value;
-    }
-
-    /** @param array<string, mixed> $row */
-    private function requirePositiveIntField(array $row, string $field): int
-    {
-        $value = $row[$field] ?? null;
-        if (!is_int($value) || $value <= 0) {
-            throw new \LogicException('Required positive integer field [' . $field . '] was not validated.');
-        }
-
-        return $value;
-    }
-
-    /** @param array<string, mixed> $row */
-    private function optionalStringField(array $row, string $field): ?string
-    {
-        $value = $row[$field] ?? null;
-        if ($value === null) {
-            return null;
-        }
-        if (!is_string($value)) {
-            throw new \LogicException('Optional string field [' . $field . '] was not validated.');
-        }
-
-        return $value;
     }
 }

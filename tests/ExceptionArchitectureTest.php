@@ -327,4 +327,87 @@ testExceptionArchitectureTestAssertSameValue('JSON-LD schema encoding failed: in
 testExceptionArchitectureTestAssertSameValue(73, $jsonLdBuild->getCode(), 'JSON-LD build exception preserves the JsonException code');
 testExceptionArchitectureTestAssertSameValue($jsonException, $jsonLdBuild->getPrevious(), 'JSON-LD build exception preserves the JsonException');
 
+/**
+ * Returns the exceptions that a source file creates without the SEO marker, each with its line. A stored exception that
+ * is thrown again, such as `throw $e`, was created somewhere else, so it is not one of them.
+ *
+ * @return list<string>
+ */
+function exceptionsWithoutMarker(string $code): array
+{
+    $tokens = array_values(array_filter(PhpToken::tokenize($code), static fn(PhpToken $token): bool => !$token->isIgnorable()));
+    $names = [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED];
+    $namespace = '';
+    $imports = [];
+    $depth = 0;
+    $found = [];
+    foreach ($tokens as $index => $token) {
+        $next = $tokens[$index + 1] ?? null;
+        $depth += match ($token->text) {
+            '{' => 1,
+            '}' => -1,
+            default => 0,
+        };
+        if ($token->is(T_NAMESPACE) && $next !== null) {
+            $namespace = $next->text;
+        }
+        if ($token->is(T_USE) && $depth === 0 && $next !== null && $next->is($names)) {
+            $alias = $tokens[$index + 2]->is(T_AS) ? $tokens[$index + 3]->text : substr((string) strrchr('\\' . $next->text, '\\'), 1);
+            $imports[strtolower($alias)] = ltrim($next->text, '\\');
+        }
+        if ($next === null || !$next->is($names) || !($token->is(T_NEW) || ($token->is(T_THROW) && $tokens[$index + 2]->is(T_DOUBLE_COLON)))) {
+            continue;
+        }
+        $parts = explode('\\', $next->text, 2);
+        $import = $imports[strtolower($parts[0])] ?? null;
+        $class = match (true) {
+            $next->is(T_NAME_FULLY_QUALIFIED) => ltrim($next->text, '\\'),
+            $import !== null => $import . (isset($parts[1]) ? '\\' . $parts[1] : ''),
+            default => $namespace . '\\' . $next->text,
+        };
+        if (is_a($class, Throwable::class, true) && !is_a($class, SeoExceptionInterface::class, true)) {
+            $found[] = $next->line . ': ' . $class;
+        }
+    }
+
+    return $found;
+}
+
+$sample = <<<'PHP'
+    <?php
+    namespace Maatify\Seo\Exception;
+    use LogicException;
+    use RuntimeException as Failure;
+    final class Sample {
+        public function run(): void {
+            $later = new \DomainException('a');
+            throw new LogicException('b');
+            throw new Failure('c');
+            throw \Maatify\Exceptions\Exception\System\DatabaseConnectionMaatifyException::create();
+            throw SeoInvalidArgumentException::emptyField('d');
+            throw $later;
+            new \DateTimeImmutable();
+        }
+    }
+    PHP;
+testExceptionArchitectureTestAssertSameValue(
+    ['7: DomainException', '8: LogicException', '9: RuntimeException', '10: Maatify\Exceptions\Exception\System\DatabaseConnectionMaatifyException'],
+    exceptionsWithoutMarker($sample),
+    'The source check finds each exception without the marker',
+);
+
+$withoutMarker = [];
+$sourceFiles = 0;
+/** @var SplFileInfo $file */
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__) . '/src', FilesystemIterator::SKIP_DOTS)) as $file) {
+    if ($file->getExtension() === 'php') {
+        $sourceFiles++;
+        foreach (exceptionsWithoutMarker((string) file_get_contents($file->getPathname())) as $exception) {
+            $withoutMarker[] = $file->getFilename() . ':' . $exception;
+        }
+    }
+}
+testExceptionArchitectureTestAssertTrueValue($sourceFiles > 100, 'The source check reads the package source');
+testExceptionArchitectureTestAssertSameValue([], $withoutMarker, 'The package creates only exceptions that implement SeoExceptionInterface');
+
 fwrite(STDOUT, "Exception architecture tests passed.\n");
