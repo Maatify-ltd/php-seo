@@ -354,17 +354,13 @@ assertSameValue13B(
         ->setOffers(['@type' => 'Offer', 'price' => '99.99'])
         ->toArray()['offers'],
 );
+assertThrowsJsonLdBuildException13B('addOffer after a legacy setter throws', static function (): void {
+    (new ProductJsonLdBuilder())->setPrice('10.00')->addOffer(['@type' => 'Offer', 'price' => '88.88']);
+});
 assertSameValue13B(
-    'addOffer replaces a legacy implicit offer',
-    [
-        '@type' => 'Offer',
-        'price' => '88.88',
-    ],
-    (new ProductJsonLdBuilder())
-        ->setCurrency('USD')
-        ->setPrice('10.00')
-        ->addOffer(['@type' => 'Offer', 'price' => '88.88'])
-        ->toArray()['offers'],
+    'addOffer works again after the legacy offer is removed',
+    ['price' => '88.88', '@type' => 'Offer'],
+    (new ProductJsonLdBuilder())->setPrice('10.00')->remove('offers')->addOffer(['price' => '88.88'])->toArray()['offers'],
 );
 
 $setOffersThenLegacy = (new ProductJsonLdBuilder())->setOffers(['@type' => 'Offer']);
@@ -414,15 +410,13 @@ assertSameValue13B(
         ->toArray()['offers'],
 );
 assertSameValue13B(
-    'addOffer replaces an offer that a legacy setter created in an empty list',
-    ['@type' => 'Offer', 'price' => '25.00'],
-    (new ProductJsonLdBuilder())
-        ->set('offers', [])
-        ->setPrice('12.00')
-        ->setCurrency('USD')
-        ->addOffer(['@type' => 'Offer', 'price' => '25.00'])
-        ->toArray()['offers'],
+    'a legacy setter gives the offer its type also in an empty list',
+    ['@type' => 'Offer', 'price' => '12.00'],
+    (new ProductJsonLdBuilder())->set('offers', [])->setPrice('12.00')->toArray()['offers'],
 );
+assertThrowsJsonLdBuildException13B('addOffer after a legacy setter filled an empty list throws', static function (): void {
+    (new ProductJsonLdBuilder())->set('offers', [])->setPrice('12.00')->addOffer(['@type' => 'Offer', 'price' => '25.00']);
+});
 foreach ([
     'a list' => [['@type' => 'Offer', 'price' => 1], ['@type' => 'Offer', 'price' => 2]],
     'a list with one offer' => [['@type' => 'Offer', 'price' => 1]],

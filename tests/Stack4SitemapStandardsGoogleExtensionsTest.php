@@ -490,6 +490,21 @@ $authorizedScope = $protocol->validate(
     stack4Evidence(['sitemaps.cross_submission_authority' => [0 => 'authorized']]),
 );
 stack4AssertNotHasCode('authorized cross-submission suppresses URL scope violation', $authorizedScope, 'sitemap_location_scope_violation');
+foreach (['https://example.com:/folder/a', 'https://example.com:443/folder/a', 'https://example.com/folder/a'] as $sameOriginUrl) {
+    stack4AssertNotHasCode(
+        "a URL with an empty or default port is on the same site: {$sameOriginUrl}",
+        $protocol->validate(stack4UrlDocument([stack4Url($sameOriginUrl)], $location)),
+        'sitemap_location_scope_unverified',
+    );
+}
+stack4AssertHasCode(
+    'an empty port is another site than a port of its own',
+    $protocol->validate(stack4UrlDocument(
+        [stack4Url('https://example.com:/folder/a')],
+        new SitemapValidationLocationDTO('https', 'example.com', 8443, '/folder/index.xml'),
+    )),
+    'sitemap_location_scope_unverified',
+);
 $unknownScope = $protocol->validate(stack4UrlDocument([stack4Url('https://other.example.com/other')], $location));
 stack4AssertSame('missing cross-submission evidence is a warning, not a scope failure', ['sitemap_location_scope_unverified'], stack4Codes($unknownScope));
 stack4AssertSame('unknown cross-submission evidence is the same as missing evidence', ['sitemap_location_scope_unverified'], stack4Codes($protocol->validate(

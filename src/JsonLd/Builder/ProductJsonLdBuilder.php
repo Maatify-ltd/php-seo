@@ -249,6 +249,8 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
      * Adds one offer, or a list of them, after the ones that are there. An empty array adds nothing.
      *
      * @param array<int|string, mixed>|JsonLdBuilderInterface $offer
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When setPrice() or another offer setter created the offer. setOffers() replaces that offer.
      */
     public function addOffer(array|JsonLdBuilderInterface $offer): static
     {
@@ -257,7 +259,11 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
             return $this;
         }
 
-        $offers = [...($this->hasImplicitOffer ? [] : $this->existingValues('offers')), ...$added];
+        if ($this->hasImplicitOffer) {
+            throw new JsonLdBuildException('Cannot add an offer after setPrice() or another setter that writes into the offer. Set those values on the OfferJsonLdBuilder that you pass to addOffer(), or replace the offer with setOffers().');
+        }
+
+        $offers = [...$this->existingValues('offers'), ...$added];
         $this->hasExplicitOffers = true;
 
         return $this->set('offers', count($offers) === 1 ? $offers[0] : $offers);
@@ -343,7 +349,9 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 
         $offer = $this->get('offers');
         $isImplicitOffer = $this->hasImplicitOffer || $offer === null || $offer === [];
-        $offer ??= ['@type' => 'Offer'];
+        if ($offer === null || $offer === []) {
+            $offer = ['@type' => 'Offer'];
+        }
         if (!is_array($offer) || is_int(array_key_first($offer))) {
             throw new JsonLdBuildException("Cannot set the offer field [{$key}], because set() stored offers that are not one offer array.");
         }

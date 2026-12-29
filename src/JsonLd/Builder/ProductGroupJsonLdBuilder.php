@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds a ProductGroup: one product with several variants, such as sizes or colors. */
@@ -52,41 +53,60 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('variesBy', $this->requireTexts($properties, 'variesBy'));
     }
 
-    /** @param array<int|string, mixed>|JsonLdBuilderInterface ...$variants */
+    /**
+     * Replaces the variants. Pass them as arguments or as one list. An empty array, or no argument, removes them.
+     * `Product` is the default type of an array.
+     *
+     * @param array<int|string, mixed>|JsonLdBuilderInterface ...$variants
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setHasVariant(array|JsonLdBuilderInterface ...$variants): static
     {
         // Unpacking an array with string keys gives those keys to the arguments.
         $variants = array_values($variants);
-        if ($variants === []) {
-            return $this;
+        $nodes = $this->variantNodes(count($variants) === 1 ? $variants[0] : $variants);
+        if ($nodes === []) {
+            return $this->remove('hasVariant');
         }
-
-        if (count($variants) === 1 && is_array($variants[0]) && $variants[0] === []) {
-            return $this;
-        }
-
-        $nodes = $variants;
-        $first = is_array($variants[0]) ? $this->reindexList($variants[0]) : null;
-        if (count($variants) === 1 && $first !== null && array_is_list($first)) {
-            $nodes = $first;
-        }
-
-        /** @var list<mixed> $nodes */
-        $nodes = (array) $this->typeNodesAndKeepText($nodes, 'Product');
 
         return $this->set('hasVariant', count($nodes) === 1 ? $nodes[0] : $nodes);
     }
 
-    /** @param array<int|string, mixed>|JsonLdBuilderInterface $variant */
+    /**
+     * Adds one variant, or a list of them, after the ones that are there. An empty array adds nothing.
+     * `Product` is the default type of an array.
+     *
+     * @param array<int|string, mixed>|JsonLdBuilderInterface $variant
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function addVariant(array|JsonLdBuilderInterface $variant): static
     {
-        $variants = $this->existingValues('hasVariant');
+        $added = $this->variantNodes($variant);
+        if ($added === []) {
+            return $this;
+        }
 
-        /** @var array<string, mixed>|JsonLdBuilderInterface $node */
-        $node = $variant;
-        $variant = $this->typeNodesAndKeepText($node, 'Product');
+        $variants = [...$this->existingValues('hasVariant'), ...$added];
 
-        return $this->set('hasVariant', $variants === [] ? $variant : [...$variants, $variant]);
+        return $this->set('hasVariant', count($variants) === 1 ? $variants[0] : $variants);
+    }
+
+    /**
+     * Reads one variant, or a list of them, without the empty ones.
+     *
+     * @param array<array-key, mixed>|JsonLdBuilderInterface $variants
+     * @return list<mixed>
+     */
+    private function variantNodes(array|JsonLdBuilderInterface $variants): array
+    {
+        if (is_array($variants)) {
+            $variants = $this->reindexList($variants);
+        }
+
+        $list = is_array($variants) && array_is_list($variants) ? $variants : [$variants];
+        $list = array_values(array_filter($list, static fn(mixed $variant): bool => $variant !== []));
+
+        return array_values((array) $this->typeNodesAndKeepText($list, 'Product'));
     }
 
     /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */

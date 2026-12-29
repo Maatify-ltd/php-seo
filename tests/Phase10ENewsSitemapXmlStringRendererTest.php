@@ -189,6 +189,17 @@ assertThrowsSeoException10E('array news with empty title throws module exception
     'news' => [['publicationName' => 'Example Daily', 'publicationLanguage' => 'en', 'publicationDate' => '2026-07-01', 'title' => ' ']],
 ]));
 
+foreach (['en-US', 'zzzz', 'english'] as $wrongLanguage) {
+    assertThrowsSeoException10E("array news refuses the language {$wrongLanguage}, as SitemapNewsDTO does", static fn() => $renderer->renderUrlSet([[
+        'loc' => 'https://example.com/news',
+        'news' => [['publicationName' => 'Example Daily', 'publicationLanguage' => $wrongLanguage, 'publicationDate' => '2026-07-01', 'title' => 'Title']],
+    ]]));
+}
+assertSameValue10E('array news writes the language in lowercase, as SitemapNewsDTO does', true, str_contains($renderer->renderUrlEntry([
+    'loc' => 'https://example.com/news',
+    'news' => [['publicationName' => 'Example Daily', 'publicationLanguage' => 'ZH-CN', 'publicationDate' => '2026-07-01', 'title' => 'Title']],
+]), '<news:language>zh-cn</news:language>'));
+
 assertSameValue10E(
     'empty optional news strings normalize away',
     $xmlHeader

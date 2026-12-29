@@ -313,16 +313,6 @@ final class DomainSeoPresetFactoryHelper
         return $options;
     }
 
-    /** @param array<string, mixed> $data */
-    public static function optionalString(array $data, string $key, string $field): ?string
-    {
-        if (!array_key_exists($key, $data)) {
-            return null;
-        }
-
-        return self::expectString($data[$key], $field);
-    }
-
     /**
      * @param string $accepted what the field accepts, for the message about a value of another type
      * @return array<string, mixed>
