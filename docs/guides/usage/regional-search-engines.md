@@ -77,6 +77,8 @@ A crawler follows only the group with its own name, so repeat in it the paths of
   changes nothing for other crawlers, because they are the default. In a page preset, use the `robots` option.
 - **The same page with many URLs:** `cleanParams` writes [`Clean-param`](https://yandex.com/support/webmaster/en/robot-workings/clean-param),
   the query parameters that do not change the page. The names are joined with `&`. The path is optional, and is the start of the URL path.
+  Capital and small letters are different. Yandex reads at most 500 characters in one rule, so a value over 487 characters throws; write several
+  rules.
   Yandex already ignores `utm_source` and the other common `utm_` names.
 - **AI answers:** [`YandexAdditional` or `YandexAdditionalBot`](https://yandex.com/support/webmaster/en/yandex-ai.md) in robots.txt, as in the example.
 - **Canonical URL:** Yandex [ignores](https://yandex.com/support/webmaster/en/robot-workings/canonical.md) one on another domain or subdomain,
@@ -109,6 +111,7 @@ A crawler follows only the group with its own name, so repeat in it the paths of
 - **Order in robots.txt:** Baidu [uses the first line that matches](https://www.baidu.com/search/robots_english.html), and Google the longest one.
   This package writes `allow` before `disallow`. To open a folder inside a closed one, use both, and it works in Baidu too. To close a folder
   inside an open one, use only `disallow`: with `allow: ['/shop/'], disallow: ['/shop/cart/']`, Baidu may open the cart.
+- **Rules for one page:** Baidu names only `nofollow` and `noarchive` for its own tag, as in `crawlerRobots('Baiduspider', 'noarchive')`.
 - **Sitemap:** a file has [at most 10 MB](https://help.baidu.com/question?prod_id=99&class=0&id=3032) for Baidu, and 50,000 URLs. This package allows
   50 MB, so split a large sitemap into smaller files.
 - **Changed pages:** Baidu has its own service in its webmaster tools. This package does not send URLs to it.

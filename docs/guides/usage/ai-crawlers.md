@@ -20,6 +20,8 @@ For Yandex and Seznam, see [their guide](regional-search-engines.md). For Copilo
 `Google-Extended` and `Applebot-Extended` are only names for robots.txt. No crawler visits you with them, and blocking them does not change your
 place in the search results of Google or Apple.
 
+OpenAI also has `OAI-AdsBot`. It visits only the pages that you submit as ads on ChatGPT, and OpenAI says that their content is not used for training.
+
 ## Stay in the answers, but not in the training
 
 ```php
@@ -63,14 +65,14 @@ Disallow: /
   user asks for.
 - **Block only a folder:** a crawler follows only the group with its own name, so repeat in it the paths of the `*` group.
   `Rfc9309RobotsValidator` [tells you](robots.md#robots-validation-profiles) when a group leaves some out.
-- **Apple:** when robots.txt names `Googlebot` but not `Applebot`, `Applebot` follows the group of `Googlebot`.
+- **Apple:** when robots.txt names `Googlebot` but not `Applebot`, `Applebot` follows the group of `Googlebot`. It does not follow `Crawl-delay`.
 - **Subdomains:** each one needs its own robots.txt.
 - **Time:** a change can take about 24 hours in the search of ChatGPT, and up to 24 hours at Perplexity.
 
 A shared name for AI training, `__usage_ai-training`, is new, and each company decides whether to follow it. Microsoft follows it from
 February 1, 2027, and Google [plans to support it](https://developers.google.com/crawling/docs/google-extended) in early 2027. Anthropic says
-that it started to follow a signal from the same IETF work on October 30, 2026, step by step, but does not write its name. A rule that names
-`ClaudeBot` wins over that signal. Keep the names above until each company follows the shared one. The [Bing guide](bing.md#the-whole-site)
+that it started to follow the draft that defines this name on October 30, 2026, step by step. A rule that names
+`ClaudeBot` wins over that name. Keep the names above until each company follows the shared one. The [Bing guide](bing.md#the-whole-site)
 shows how to write it.
 
 ## Private pages
@@ -85,7 +87,8 @@ The answers in Google Search, AI Overviews and AI Mode, do not follow `Google-Ex
 
 - **The whole site:** the generative AI setting of Search Console. It does not change your normal results.
 - **One page:** `nosnippet`, or `max-snippet` with a small number. It also removes or shortens the text of your normal result. `max-snippet`
-  does [not limit](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag) the text in your structured data.
+  [also limits](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag) the `description` of an article or another creative work in
+  your structured data, but not the rest of it.
 - **A part of a page:** [`data-nosnippet`](bing.md#hide-a-part-of-a-page).
 
 ## Apple
@@ -106,7 +109,7 @@ Apple reads this value for the whole page, not the paid parts in `setHasPart()`.
 ## What you do not need
 
 Google [says](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) that its AI answers in Search need no `llms.txt` and no special structured
-data. A page must be in Google Search and allowed to have a snippet.
+data. A page must be in Google Search and allowed to have a snippet, and the generative AI setting of Search Console must not exclude your site.
 
 ## Check who visits you
 

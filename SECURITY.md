@@ -15,6 +15,8 @@ Please do not open a public GitHub issue for a security vulnerability. Report it
 
 **support@maatify.dev**
 
+You can also use [Report a vulnerability](https://github.com/Maatify-ltd/php-seo/security/advisories/new) on GitHub.
+
 Include a description, reproduction steps, potential impact, and suggested mitigation when available. The maintainers will acknowledge the report and coordinate investigation and disclosure.
 
 ## Disclosure

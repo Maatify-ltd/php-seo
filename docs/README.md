@@ -21,10 +21,10 @@ Maintained documentation
 - README.md
 - docs/guides/**
 - docs/SEO/library/**
-- docs/CI.md
+- docs/CI.md (repository only)
 
 Future planning
-- docs/roadmap/ROADMAP.md
+- docs/roadmap/ROADMAP.md (repository only)
 - active proposals only
 
 Governance (repository only, not included in package archives)

@@ -56,6 +56,8 @@ echo $result->urlCount;
 ```
 
 All pages of one call must have the same host, and no user name or password in the URL. For more than 10,000 pages, use `array_chunk()` and call it for each part.
+Write a non-ASCII host in Punycode, or the call throws `IndexNowInvalidRequestException`. A repeated URL is sent once. An exception from your own
+transport reaches you unchanged.
 Submit a page only when it changes. Bing prefers each change at once over many together. The service sends to `api.indexnow.org`, which shares the pages with every search
 engine that supports IndexNow. To use the address of one search engine, pass it as the second argument of `IndexNowService`.
 
@@ -67,6 +69,9 @@ folder and below.
 | `IndexNowResultDTO` | The request was accepted. With `isKeyPending`, the search engine has yet to read your key file. Neither means that the pages are indexed. |
 | `IndexNowInvalidRequestException` | A value is wrong. The message names it, and nothing was sent. |
 | `IndexNowTransportException` | The search engine refused the request. The message gives the status and its meaning, and `isRetryable()` is `true` for 429 and 503 only. |
+
+The [IndexNow FAQ](https://www.indexnow.org/faq) asks you to wait at least 5 minutes before you submit the same page again. After a 429, follow the
+`Retry-After` header, and wait at least 10 minutes for the same page.
 
 On 2026-12-28, `api.indexnow.org` accepted one page from this package with status 202, so `isKeyPending` was `true`. Bing read the key file
 two seconds later. Status 200, `keyLocation`, several pages in one call, and refused requests were not tested with the live service.

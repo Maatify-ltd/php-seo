@@ -5,7 +5,7 @@
 
 ## Scope
 
-This policy applies to participation in the Maatify SEO repository and project spaces, including pull requests, issues, discussions, and project-related events or communications.
+This policy applies to participation in the Maatify SEO repository and project spaces, including pull requests, issues, and project-related events or communications.
 
 ## Expected Conduct
 

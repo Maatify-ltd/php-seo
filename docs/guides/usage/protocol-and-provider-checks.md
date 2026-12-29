@@ -79,6 +79,7 @@ from this compact view:
 | Google sitemap host evidence `unknown` | `google_sitemap_host_context` / info / evidence state `unknown` |
 | Relative canonical candidate | `canonical_relative_provider_best_practice` / warning |
 | Canonical such as `ftp://x/a`, `mailto:a@b.c`, or `https:/example.com`, or with an invalid host or a raw space | `canonical_invalid_url` / warning |
+| Canonical with a fragment, such as `https://example.com/a#top` | `canonical_fragment_provider_best_practice` / warning |
 | Open Graph with title only | warnings for missing `og:description`, `og:image`, `og:type`, and `og:url` |
 
 An `openGraph` or `og` array or object, or any of `openGraphTitle`,
@@ -108,7 +109,9 @@ not check the size and type of the images of `openGraphTags()` or the other imag
 | `invalid_og_locale` | A locale that is not a language and a country, such as `ar-EG` in place of `ar_EG` |
 | `invalid_twitter_card` | A card other than `summary`, `summary_large_image`, `app`, or `player` |
 
-An Open Graph image without alt text gives `missing_og_image_alt` / info. Give the
+An Open Graph image without alt text gives `missing_og_image_alt` / info. Only
+`OpenGraphProtocolValidator` and `SeoMetaValidator::validateWithCompanion()` return
+it, not `SeoMetaValidator::validate()`, and it does not change the score. Give the
 alt text as `['url' => …, 'alt' => …]`, `og:image:alt`, or `openGraphImageAlt`.
 The last two describe one image, so several images need the first form.
 In a `MetaTagsDTO`, set `openGraphImageAlt`. In `FluentSeoBuilder`, call
@@ -151,9 +154,9 @@ profile result is limited to that input and the defined checks for that profile.
 
 The package exposes Google image, video, and news sitemap diagnostics through
 `GoogleImageSitemapValidator`, `GoogleVideoSitemapValidator`, and
-`GoogleNewsSitemapValidator`. The runnable sample includes the image profile;
+`GoogleNewsSitemapValidator`. The runnable sample includes all three profiles;
 the complete entry-point matrix is listed above. Supply the matching candidate
-DTOs and evidence when using video/news profiles.
+DTOs and evidence for each one.
 
 To check that news articles are at most two days old, pass the current time as
 evidence, for example `'google_news.reference_time' => date(DATE_ATOM)`. The

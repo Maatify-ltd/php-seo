@@ -575,7 +575,7 @@ final class OpenGraphBuilder
 
     /**
      * Writes the reduced price of setProductSalePrice() in `og:price:amount` and `product:price:amount`, where Pinterest reads the price of today.
-     * Facebook wants the price without the discount there, so do not use it on a page that a Facebook catalog reads.
+     * Facebook does not say which price it expects there during a sale, so do not use it on a page that a Facebook catalog reads.
      * Use it only while the sale runs.
      */
     public function useSalePriceForPinterest(bool $use = true): static
