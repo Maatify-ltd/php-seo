@@ -140,6 +140,9 @@ invalidValuesAssert('blank values', [
 foreach (['', ' ', "\u{A0}", "\u{A0}\n"] as $blank) {
     invalidValuesAssert('blank name ' . json_encode($blank), ['json_ld_blank_value jsonLd.name'], ['jsonLd' => ['@type' => 'Product', 'name' => $blank]]);
 }
+foreach (['', "\u{A0}"] as $blank) {
+    invalidValuesAssert('blank rating ' . json_encode($blank), ['json_ld_blank_value jsonLd.ratingValue'], ['jsonLd' => ['@type' => 'Rating', 'ratingValue' => $blank]]);
+}
 invalidValuesAssert('a blank headline', ['json_ld_blank_value jsonLd.headline'], ['jsonLd' => ['@type' => 'Article', '@id' => '', 'headline' => '', 'datePublished' => null]]);
 invalidValuesAssert('a blank URL is reported once', ['json_ld_invalid_property jsonLd.url'], ['jsonLd' => ['@type' => 'Product', 'name' => 'Mug', 'url' => '']]);
 

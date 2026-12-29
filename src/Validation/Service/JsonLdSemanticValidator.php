@@ -177,7 +177,7 @@ final class JsonLdSemanticValidator
         $best = $node['bestRating'] ?? 5;
         $worst = $node['worstRating'] ?? 1;
         // validateLiterals() reports INF and NAN.
-        if (!is_string($value) && !is_int($value) && !(is_float($value) && is_finite($value)) || trim((string) $value) === '') {
+        if (!is_string($value) && !is_int($value) && !(is_float($value) && is_finite($value)) || BlankText::isBlank((string) $value)) {
             return;
         }
 
