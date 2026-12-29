@@ -328,73 +328,117 @@ testExceptionArchitectureTestAssertSameValue(73, $jsonLdBuild->getCode(), 'JSON-
 testExceptionArchitectureTestAssertSameValue($jsonException, $jsonLdBuild->getPrevious(), 'JSON-LD build exception preserves the JsonException');
 
 /**
- * Returns the exceptions that a source file creates without the SEO marker, each with its line. A stored exception that
- * is thrown again, such as `throw $e`, was created somewhere else, so it is not one of them.
+ * Returns the names that a file imports, with the short name in lower case as the key. It reads groups and lists too.
+ *
+ * @return array<string, string>
+ */
+function importedNames(string $code): array
+{
+    $imports = [];
+    preg_match_all('/^use\s+(?!function\s|const\s)([^;(]+);/m', $code, $statements);
+    foreach ($statements[1] as $statement) {
+        $parts = explode('{', rtrim(trim($statement), '}'), 2);
+        $prefix = isset($parts[1]) ? trim($parts[0]) : '';
+        foreach (array_filter(array_map(trim(...), explode(',', $parts[1] ?? $parts[0])), static fn(string $name): bool => $name !== '') as $entry) {
+            $names = (array) preg_split('/\s+as\s+/i', $entry);
+            $name = ltrim($prefix . $names[0], '\\');
+            $imports[strtolower((string) ($names[1] ?? substr((string) strrchr('\\' . $name, '\\'), 1)))] = $name;
+        }
+    }
+
+    return $imports;
+}
+
+/**
+ * Returns what a source file does with exceptions that have no SEO marker: it creates one with `new` or a static method,
+ * or declares such a class. A class in a variable is on the list too, because the check cannot read its name. A stored
+ * exception that is thrown again, such as `throw $e`, was created somewhere else, so it is not on the list.
  *
  * @return list<string>
  */
 function exceptionsWithoutMarker(string $code): array
 {
-    $tokens = array_values(array_filter(PhpToken::tokenize($code), static fn(PhpToken $token): bool => !$token->isIgnorable()));
-    $names = [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED];
+    // An attribute can stand between `new` and the class.
+    $tokens = [];
+    $attribute = 0;
+    foreach (PhpToken::tokenize($code) as $token) {
+        if ($token->is(T_ATTRIBUTE) || ($attribute > 0 && $token->text === '[')) {
+            $attribute++;
+        } elseif ($attribute > 0 && $token->text === ']') {
+            $attribute--;
+        } elseif ($attribute === 0 && !$token->isIgnorable()) {
+            $tokens[] = $token;
+        }
+    }
+
+    $imports = importedNames($code);
     $namespace = '';
-    $imports = [];
-    $depth = 0;
     $found = [];
     foreach ($tokens as $index => $token) {
         $next = $tokens[$index + 1] ?? null;
-        $depth += match ($token->text) {
-            '{' => 1,
-            '}' => -1,
-            default => 0,
-        };
+        $previous = $tokens[$index - 1] ?? null;
         if ($token->is(T_NAMESPACE) && $next !== null) {
             $namespace = $next->text;
         }
-        if ($token->is(T_USE) && $depth === 0 && $next !== null && $next->is($names)) {
-            $alias = $tokens[$index + 2]->is(T_AS) ? $tokens[$index + 3]->text : substr((string) strrchr('\\' . $next->text, '\\'), 1);
-            $imports[strtolower($alias)] = ltrim($next->text, '\\');
+        if ($token->is(T_NEW) && $next !== null && ($next->is(T_VARIABLE) || $next->text === '(')) {
+            $found[] = $next->line . ': a class in a variable';
         }
-        if ($next === null || !$next->is($names) || !($token->is(T_NEW) || ($token->is(T_THROW) && $tokens[$index + 2]->is(T_DOUBLE_COLON)))) {
+        if (!$token->is([T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED]) || $previous === null) {
             continue;
         }
-        $parts = explode('\\', $next->text, 2);
+
+        $parts = explode('\\', $token->text, 2);
         $import = $imports[strtolower($parts[0])] ?? null;
         $class = match (true) {
-            $next->is(T_NAME_FULLY_QUALIFIED) => ltrim($next->text, '\\'),
+            $token->is(T_NAME_FULLY_QUALIFIED) => ltrim($token->text, '\\'),
             $import !== null => $import . (isset($parts[1]) ? '\\' . $parts[1] : ''),
-            default => $namespace . '\\' . $next->text,
+            default => $namespace . '\\' . $token->text,
         };
-        if (is_a($class, Throwable::class, true) && !is_a($class, SeoExceptionInterface::class, true)) {
-            $found[] = $next->line . ': ' . $class;
+        $isAnonymousParent = false;
+        if ($previous->is(T_EXTENDS)) {
+            for ($start = $index - 1; $start > 0 && !$tokens[$start]->is(T_CLASS) && !in_array($tokens[$start]->text, ['{', '}', ';'], true); $start--);
+            $isAnonymousParent = $tokens[$start]->is(T_CLASS) && $tokens[$start - 1]->is([T_NEW, T_READONLY]) && !$tokens[$start + 1]->is(T_STRING);
+        }
+        $isStaticCall = $next !== null && $next->is(T_DOUBLE_COLON) && ($tokens[$index + 3] ?? null)?->text === '(';
+        if (($previous->is([T_NEW, T_CLASS]) || $isStaticCall || $isAnonymousParent) && is_a($class, Throwable::class, true) && !is_a($class, SeoExceptionInterface::class, true)) {
+            $found[] = $token->line . ': ' . $class;
         }
     }
 
     return $found;
 }
 
-$sample = <<<'PHP'
-    <?php
-    namespace Maatify\Seo\Exception;
-    use LogicException;
-    use RuntimeException as Failure;
-    final class Sample {
-        public function run(): void {
-            $later = new \DomainException('a');
-            throw new LogicException('b');
-            throw new Failure('c');
-            throw \Maatify\Exceptions\Exception\System\DatabaseConnectionMaatifyException::create();
-            throw SeoInvalidArgumentException::emptyField('d');
-            throw $later;
-            new \DateTimeImmutable();
-        }
-    }
-    PHP;
-testExceptionArchitectureTestAssertSameValue(
-    ['7: DomainException', '8: LogicException', '9: RuntimeException', '10: Maatify\Exceptions\Exception\System\DatabaseConnectionMaatifyException'],
-    exceptionsWithoutMarker($sample),
-    'The source check finds each exception without the marker',
-);
+$shared = 'Maatify\Exceptions\Exception\System\DatabaseConnectionMaatifyException';
+foreach ([
+    'throw new \LogicException();' => ['LogicException'],
+    '$later = new \DomainException(); throw $later;' => ['DomainException'],
+    'throw new Failure();' => ['RuntimeException'],
+    'throw new failure();' => ['RuntimeException'],
+    'throw new Second();' => ['OutOfBoundsException'],
+    'throw new LengthException();' => ['LengthException'],
+    'throw new Shared();' => [$shared],
+    'throw new System\DatabaseConnectionMaatifyException();' => [$shared],
+    'throw Shared::create();' => [$shared],
+    '$later = Shared::create();' => [$shared],
+    'return $x ?? throw (Shared::create());' => [$shared],
+    'throw new class extends \LogicException {};' => ['LogicException'],
+    'throw new class ("a", max(1, 2)) extends \LogicException {};' => ['LogicException'],
+    'throw new #[Mark([1])] \LogicException();' => ['LogicException'],
+    'throw new $class();' => ['a class in a variable'],
+    'throw new ($class)();' => ['a class in a variable'],
+    'throw SeoInvalidArgumentException::emptyField("a");' => [],
+    'throw new \Maatify\Seo\Exception\SeoNotFoundException("a");' => [],
+    'try {} catch (\PDOException $e) { throw $e; }' => [],
+    'new \DateTimeImmutable(); $name = \LogicException::class; $x = fn() => $y instanceof \LogicException;' => [],
+] as $statement => $expected) {
+    $sample = "<?php\nnamespace Maatify\\Seo\\Exception;\nuse RuntimeException as Failure, OutOfBoundsException as Second;\nuse LengthException;\nuse Maatify\\Exceptions\\Exception\\{\n    System,\n    System\\DatabaseConnectionMaatifyException as Shared,\n};\nfinal class Sample { public function run(): mixed { {$statement} } }";
+    testExceptionArchitectureTestAssertSameValue(
+        array_map(static fn(string $class): string => '9: ' . $class, $expected),
+        exceptionsWithoutMarker($sample),
+        "The source check reads: {$statement}",
+    );
+}
+testExceptionArchitectureTestAssertSameValue(['2: PDOException'], exceptionsWithoutMarker("<?php\nclass \\PDOException {}"), 'The source check reads a declared class');
 
 $withoutMarker = [];
 $sourceFiles = 0;
