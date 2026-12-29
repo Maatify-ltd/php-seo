@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Maatify\Seo\IndexNow\DTO;
 
 use Maatify\Seo\Common\Service\ListItems;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** One checked IndexNow request, ready to send. */
 final readonly class IndexNowRequestDTO implements \JsonSerializable
 {
-    /** @param list<string> $urls */
+    /**
+     * @param list<string> $urls
+     * @throws SeoInvalidArgumentException when a URL is not a text
+     */
     public function __construct(
         public string $endpoint,
         public string $host,

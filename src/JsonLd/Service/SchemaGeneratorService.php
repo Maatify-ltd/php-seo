@@ -37,7 +37,7 @@ final readonly class SchemaGeneratorService
      * A node keeps its own `@context`, for example custom prefixes, unless it is the plain Schema.org one of the graph.
      *
      * @param list<\JsonSerializable> $schemas
-     * @throws SeoInvalidArgumentException When the list is empty, or a schema has no data.
+     * @throws SeoInvalidArgumentException When the list is empty, an entry is not JsonSerializable, or a schema has no data.
      * @throws JsonLdBuildException When a builder contains itself or has more than 512 levels.
      */
     public function generateGraph(array $schemas): JsonLdSchemaDTO

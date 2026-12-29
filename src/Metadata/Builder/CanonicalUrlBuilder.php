@@ -84,6 +84,7 @@ final class CanonicalUrlBuilder
      * A parameter that you set after this call stays.
      *
      * @param list<string> $allowedKeys
+     * @throws SeoInvalidArgumentException when a parameter name is not a text
      */
     public function preserveQueryParams(array $allowedKeys): static
     {

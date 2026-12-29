@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Validation\DTO;
 
 use Maatify\Seo\Common\Service\ListItems;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /**
  * The totals and the single reports of several validated pages.
@@ -18,6 +19,7 @@ final readonly class SeoValidationBatchReportDTO implements \JsonSerializable
     /**
      * @param list<SeoValidationReportDTO> $reports
      * @param array{status: string, message: string} $summary
+     * @throws SeoInvalidArgumentException when a report has another type
      */
     public function __construct(
         public bool $isValid,

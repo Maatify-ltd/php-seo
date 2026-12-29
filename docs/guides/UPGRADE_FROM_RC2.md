@@ -65,6 +65,7 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | A key `pinterest` in the data of a product was ignored | It holds [data for Pinterest](usage/pinterest.md#more-product-data), and a wrong or unknown value in it throws | If your records have this name, remove the key |
 | A title, or a value such as `sku` or `brand`, that holds only spaces, also non-breaking ones, was written or left out | It throws | Leave the key out when the value is blank |
 | A relative URL of a breadcrumb or list item, such as `/mugs`, was written | It throws | Pass the full URL, such as `https://example.com/mugs` |
+| A wrong item in a list, such as `null` among the `sameAs` URLs or the preserved query parameters, was accepted or raised a PHP error | It throws `SeoInvalidArgumentException` and names the item | Remove empty and wrong items before you pass the list, such as with `array_values(array_filter($urls))` |
 | A list page left out an item `name` of a wrong type, and wrote a blank one | It throws | Leave the `name` out, or pass a text |
 | A `salePrice` that is equal to the `price` after rounding to six decimals was written | It throws | Leave the `salePrice` out |
 | The options in the place of the author, offer, or contact of a page were ignored | It throws when there are no options and the data holds an option such as `canonicalUrl` or `robots` | Pass the options as the last argument |

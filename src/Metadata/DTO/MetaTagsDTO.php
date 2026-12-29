@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Metadata\DTO;
 
 use Maatify\Seo\Common\Service\ListItems;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** The final metadata of one page: title, description, canonical, robots, Open Graph, Twitter, and site values. */
 final readonly class MetaTagsDTO implements \JsonSerializable
@@ -13,6 +14,7 @@ final readonly class MetaTagsDTO implements \JsonSerializable
      * @param list<array{name: string, content: string}> $siteVerifications the tags that prove who owns the site
      * @param list<array{name: string, content: string}> $openGraphTags more `property` tags, such as `product:price:amount`; they follow the other Open Graph tags
      * @param list<array{name: string, content: string}> $crawlerRobots the robots tags that only one crawler follows, such as `bingbot`
+     * @throws SeoInvalidArgumentException when a tag is not an array with the texts `name` and `content`
      */
     public function __construct(
         public string $title,

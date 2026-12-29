@@ -5,7 +5,9 @@
 
 ## Supported Versions
 
-Maatify SEO remains **Pre-Stable**. The latest published pre-release is **v1.0.0-rc.2**, a Release Candidate of the intended `v1.0.0` Stable line. The `main` branch holds later changes that are not published yet. There is no supported Stable release line.
+Maatify SEO remains **Pre-Stable**. This tree is prepared as the Release Candidate **v1.0.0-rc.3** of the intended `v1.0.0` Stable line. Publication state at qualification: unpublished.
+
+Published state at qualification: **v1.0.0-rc.2**, a Release Candidate. There is no supported Stable release line.
 
 Security reports are accepted during the pre-release lifecycle. A future Stable support line will be listed only after the required first-Stable release lifecycle has completed and the project has declared that line supported.
 

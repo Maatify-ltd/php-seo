@@ -9,7 +9,7 @@
 </picture>
 
 [![Status](https://img.shields.io/badge/Status-Release%20Candidate-orange)](CHANGELOG.md)
-[![Version](https://img.shields.io/badge/Version-1.0.0--rc.2-blue)](https://packagist.org/packages/maatify/php-seo)
+[![Version](https://img.shields.io/badge/Target-1.0.0--rc.3-blue)](https://packagist.org/packages/maatify/php-seo)
 [![PHP](https://img.shields.io/badge/PHP-%5E8.4-8892BF)](composer.json)
 [![License](https://img.shields.io/badge/License-Proprietary-green)](LICENSE)
 [![PHPStan](https://img.shields.io/badge/PHPStan-Level%20Max-4E8CAE)](https://github.com/Maatify-ltd/php-seo/blob/main/docs/CI.md)
@@ -33,19 +33,15 @@ You describe a page in PHP, and the library returns the finished HTML, JSON-LD, 
 
 This package is proprietary. Before you use it, [ask for the free license](#license).
 
-There is no stable release yet, so the command needs a version. This page describes the `main` branch:
+This page describes the Release Candidate `v1.0.0-rc.3`. There is no stable release yet, so the command needs the exact version:
 
 ```bash
-composer require maatify/php-seo:dev-main
+composer require maatify/php-seo:1.0.0-rc.3
 ```
 
-The latest published pre-release is `v1.0.0-rc.2`. It has the MIT License, so it needs no authorization. The proprietary license applies to `main` and to later versions:
+The command works only after `v1.0.0-rc.3` is published on Packagist. Publication state at qualification: unpublished.
 
-```bash
-composer require maatify/php-seo:1.0.0-rc.2
-```
-
-`v1.0.0-rc.2` is older than this page: it has other class names and lacks some features, so the example below does not run on it. With that version, use its [own documentation](https://github.com/Maatify-ltd/php-seo/tree/v1.0.0-rc.2).
+Published state at qualification: `v1.0.0-rc.2`. It has the MIT License, so it needs no authorization. The proprietary license applies to `v1.0.0-rc.3` and to later versions. `v1.0.0-rc.2` has other class names and lacks some features, so the example below does not run on it. With that version, use its [own documentation](https://github.com/Maatify-ltd/php-seo/tree/v1.0.0-rc.2).
 
 ## Quick Usage
 
