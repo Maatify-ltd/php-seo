@@ -252,6 +252,13 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - **Breaking:** `SocialImage` cannot change after it is created. Its constructor takes `secureUrl`, `type`, `width`, `height`, and `alt`, and the setters are removed.
 - **Breaking:** `SocialMetaCollection` cannot change after it is created. Its constructor takes the list of tags, and `add()` and `addTag()` are removed.
 - **Breaking:** `setPrice()`, `setLowPrice()`, `setHighPrice()`, and the page presets write every price as text, such as `"price":"19.99"`. A float keeps at most six decimals, and `INF` and `NAN` throw `SeoInvalidArgumentException`. A sale price and a price are compared digit by digit. An offer that you write as an array stays as given.
+- **Breaking:** `OpenGraphBuilder`, `TwitterCardBuilder`, and `SocialPreviewBuilder` write no tag for a blank value, and none for an image, video, or audio without a URL.
+- **Breaking:** `FluentSeoBuilder` and the `extraSchemas` option add the `@context` of Schema.org to a schema without one.
+- **Breaking:** `setOffers([])` removes the offers in every builder. `addOffer()` adds each offer of a list, and nothing for an empty array.
+- **Breaking:** The presets throw for `canonicalBaseUrl`, `canonicalPath`, `queryParams`, or `allowedQueryParams` beside `canonicalUrl`, for the last two without a base URL or path, and for a `bestRating` or `worstRating` that is not a number.
+- **Breaking:** `WebPageSchemaDTO`, `BreadcrumbItemDTO`, `WebsiteSchemaDTO`, and `OrganizationSchemaDTO` throw for a URL that is not an absolute HTTP or HTTPS URL. `TwitterCardBuilder` throws for a player width or height below 1.
+- `FluentSeoBuilder::robots()` also takes a `MetaRobotsBuilder`, and `ProductJsonLdBuilder::setAggregateRating()` an average as text.
+- The presets, `SocialDefaultsDTO`, `CanonicalUrlBuilder`, and the Pinterest methods of `OpenGraphBuilder` remove the spaces around a URL, as the other builders do. The presets and `FluentSeoBuilder::schemas()` accept a list with gaps in its keys, such as one of `array_filter()`.
 
 ### Removed
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Metadata\DTO;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\ImageSize;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
@@ -17,8 +18,10 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
  */
 final readonly class SocialDefaultsDTO implements \JsonSerializable
 {
+    public ?string $imageUrl;
+
     public function __construct(
-        public ?string $imageUrl = null,
+        ?string $imageUrl = null,
         public ?string $imageAlt = null,
         public string $type = 'website',
         public ?string $siteName = null,
@@ -29,6 +32,7 @@ final readonly class SocialDefaultsDTO implements \JsonSerializable
         public ?int $imageWidth = null,
         public ?int $imageHeight = null,
     ) {
+        $this->imageUrl = $imageUrl === null ? null : BlankText::trimUrl($imageUrl);
         if ($this->imageUrl !== null && !HttpUrlValidator::isValid($this->imageUrl)) {
             throw SeoInvalidArgumentException::invalidUrl($this->imageUrl, field: 'imageUrl');
         }

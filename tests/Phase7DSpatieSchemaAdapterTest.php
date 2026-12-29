@@ -170,7 +170,7 @@ testPhase7DSpatieSchemaAdapterTestAssertSameValue(
     'Existing Phase 7C schema behavior remains unchanged',
     '<title>Existing schema</title>' . "\n"
     . '<meta name="robots" content="index,follow">' . "\n"
-    . '<script type="application/ld+json">{"@type":"Organization"}</script>',
+    . '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization"}</script>',
     $existingBuilderOutput,
 );
 

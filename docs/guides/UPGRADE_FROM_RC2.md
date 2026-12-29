@@ -39,6 +39,9 @@ compare text exactly, so step 3 is needed also for empty tables.
 | The JSON of `MetaTagsDTO` had 13 keys, and the JSON of a page payload or preset had no language links | `MetaTagsDTO` has twelve more keys, such as `open_graph_site_name`. The payload and preset have `hreflang_links` | Change code that compares or stores the whole JSON |
 | A schema that JSON cannot represent threw `JsonException` | It throws `JsonLdBuildException` | Catch `JsonLdBuildException` or `SeoExceptionInterface` |
 | `SocialImage` had setters such as `setAlt()`, and `SocialMetaCollection` had `add()` and `addTag()` | Both take their values in the constructor and cannot change | Write `new SocialImage($url, width: 1200, height: 630, alt: 'A mug')` and `new SocialMetaCollection([$tag])` |
+| `OpenGraphBuilder`, `TwitterCardBuilder`, and `SocialPreviewBuilder` wrote a tag for a blank value | They leave it out, and an image without a URL with all its tags | Change a test that compares the output |
+| A schema without `@context` was written as it is by `FluentSeoBuilder` and `extraSchemas` | It gets the one of Schema.org | Change a test that compares the output |
+| `setPlayerWidth()` and `setPlayerHeight()` accepted 0 and negative numbers | They throw | Pass the real size |
 
 ## Page presets
 
@@ -67,6 +70,8 @@ compare text exactly, so step 3 is needed also for empty tables.
 | `allowedQueryParams` did not filter a query inside `canonicalPath` or `canonicalBaseUrl` | It filters it too | Add each name that you want to keep |
 | `authorPage()` checked the `name` of the author and did not write it | It adds a `ProfilePage` schema | Remove your own `ProfilePage` from `extraSchemas` |
 | An empty or `null` `robots` option, or one of a wrong type, gave `index, follow`. One with only spaces left out the tag | It throws | Leave the option out to get the default |
+| `canonicalBaseUrl`, `canonicalPath`, `queryParams`, or `allowedQueryParams` beside `canonicalUrl` had no effect | It throws, and so do the last two without a base URL or path | Pass `canonicalUrl` alone, or the parts without it |
+| A `bestRating` or `worstRating` that is not a number was written | It throws | Pass a number |
 
 ## JSON-LD builders
 
@@ -82,6 +87,9 @@ compare text exactly, so step 3 is needed also for empty tables.
 | `setPostalAddress()` wrote blank parts, and an address with only a type when it had no part | It leaves out blank parts, and removes the address when it has no part | Nothing, unless a test compares the output |
 | `BreadcrumbItemDTO::$url` was always a string | It can be `null` for the last item | Handle `null` |
 | `setPrice(19.99)`, `setLowPrice()`, `setHighPrice()`, and the presets wrote a number for a number | They write a text, such as `"19.99"`. A float keeps at most six decimals | Change code that reads the price as a number, and pass prices as text |
+| `setOffers([])` of a product or an `AggregateOffer` kept the old offers, and of the other types wrote `"offers":[]` | It removes the offers | Do not call it when you want to keep them |
+| `addOffer()` with a list wrote a list inside the list | It adds each offer, and nothing for an empty array | Change a test that compares the output |
+| `WebPageSchemaDTO`, `BreadcrumbItemDTO`, `WebsiteSchemaDTO`, and `OrganizationSchemaDTO` accepted any text as a URL | They throw for a URL that is not absolute | Pass the full URL |
 
 ## Redirects and SEO overrides
 

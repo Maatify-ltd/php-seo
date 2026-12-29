@@ -101,8 +101,8 @@ $expectedMetaTags = new MetaTagsDTO(
     robots: 'index,follow',
 );
 $expectedSchemas = [
-    $schemaDto,
-    new JsonLdSchemaDTO(['@type' => 'Organization', 'name' => 'Array Schema']),
+    new JsonLdSchemaDTO(['@context' => 'https://schema.org'] + $schemaDto->jsonSerialize()),
+    new JsonLdSchemaDTO(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => 'Array Schema']),
 ];
 
 testPhase7CFluentSeoBuilderTestAssertSameValue(
@@ -128,8 +128,8 @@ testPhase7CFluentSeoBuilderTestAssertSameValue(
     'multiple schemas render in order',
     '<title>Multiple schemas</title>' . "\n"
     . '<meta name="robots" content="index,follow">' . "\n"
-    . '<script type="application/ld+json">{"@type":"WebPage"}</script>' . "\n"
-    . '<script type="application/ld+json">{"@type":"Organization"}</script>',
+    . '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage"}</script>' . "\n"
+    . '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization"}</script>',
     $multipleSchemasOutput,
 );
 

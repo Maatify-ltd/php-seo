@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\Builder;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\ImageSize;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Social\ValueObject\SocialImage;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
@@ -101,15 +103,19 @@ final class TwitterCardBuilder
         return $this;
     }
 
+    /** @throws SeoInvalidArgumentException When the width is below 1. */
     public function setPlayerWidth(int $width): static
     {
+        ImageSize::requirePositive($width, 'twitter:player:width');
         $this->playerWidth = $width;
 
         return $this;
     }
 
+    /** @throws SeoInvalidArgumentException When the height is below 1. */
     public function setPlayerHeight(int $height): static
     {
+        ImageSize::requirePositive($height, 'twitter:player:height');
         $this->playerHeight = $height;
 
         return $this;
@@ -188,7 +194,8 @@ final class TwitterCardBuilder
         $this->addTagWhenPresent($tags, 'twitter:title', $this->title);
         $this->addTagWhenPresent($tags, 'twitter:description', $this->description);
 
-        if ($this->image !== null) {
+        $hasImage = $this->image !== null && !BlankText::isBlank($this->image->getUrl());
+        if ($hasImage) {
             $tags[] = new SocialMetaTag('twitter:image', $this->image->getUrl(), 'name');
         }
 
@@ -246,7 +253,7 @@ final class TwitterCardBuilder
     /** @param list<SocialMetaTag> $tags */
     private function addTagWhenPresent(array &$tags, string $name, ?string $content): void
     {
-        if ($content !== null) {
+        if ($content !== null && !BlankText::isBlank($content)) {
             $tags[] = new SocialMetaTag($name, $content, 'name');
         }
     }

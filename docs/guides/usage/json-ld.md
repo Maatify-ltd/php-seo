@@ -114,7 +114,8 @@ $recipe
     ->setReview(['author' => ['@type' => 'Person', 'name' => 'Mona'], 'reviewRating' => ['@type' => 'Rating', 'ratingValue' => 5]]);
 ```
 
-A builder inside another builder loses its `@context`. To use a prefix of your own, set its context on the outer builder.
+The builders write `@context`. `FluentSeoBuilder` and the `extraSchemas` option also add the one of Schema.org to an array without it;
+`JsonLdScriptRenderer` alone writes an array as you give it. A builder inside another builder loses its `@context`. To use a prefix of your own, set its context on the outer builder.
 
 The executed [`jsonld-builders.php`](../../../examples/jsonld-builders.php)
 example uses these Product-builder inputs and emits the following script:

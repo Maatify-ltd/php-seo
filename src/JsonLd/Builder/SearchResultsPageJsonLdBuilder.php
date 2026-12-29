@@ -89,7 +89,7 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * Adds a result to the `ItemList` in the page's `mainEntity`.
+     * Adds a result to the `ItemList` in the page's `mainEntity`: first its URL or node, then its name.
      *
      * @param string|array<string, mixed>|JsonLdBuilderInterface $item
      */

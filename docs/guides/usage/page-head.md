@@ -190,7 +190,7 @@ echo (new FluentSeoBuilder())
 <meta name="robots" content="noindex">
 ```
 
-For other rules, pass them to `robots()`, such as `robots('noindex, nofollow')`. In a page preset, use the `robots` option:
+For other rules, pass them to `robots()`, such as `robots('noindex, nofollow')`, or a `MetaRobotsBuilder`. In a page preset, use the `robots` option:
 `['robots' => 'noindex']`. [Robots](robots.md#meta-robots-directives) explains the rules.
 
 For rules that only one crawler follows, call `crawlerRobots()`, such as `crawlerRobots('bingbot', 'nosnippet')`, or use the `crawlerRobots`

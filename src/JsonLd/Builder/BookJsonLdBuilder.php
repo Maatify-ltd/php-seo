@@ -77,9 +77,13 @@ final class BookJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
     }
-    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
+    /**
+     * Replaces the offers. An empty array removes them.
+     *
+     * @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers
+     */
     public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
-        return $this->set('offers', $this->typeOffers($offers));
+        return $this->replaceOffers($offers);
     }
 }

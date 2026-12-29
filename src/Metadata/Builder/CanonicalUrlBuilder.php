@@ -139,12 +139,14 @@ final class CanonicalUrlBuilder
             return $this->path;
         }
 
+        $baseUrl = BlankText::trimUrl($this->baseUrl);
+
         if ($this->path === '') {
-            return $this->baseUrl;
+            return $baseUrl;
         }
 
         // The path goes before the query and fragment of the base URL. A fragment of the path wins.
-        [$base, $fragment] = explode('#', $this->baseUrl, 2) + [1 => ''];
+        [$base, $fragment] = explode('#', $baseUrl, 2) + [1 => ''];
         [$base, $query] = explode('?', $base, 2) + [1 => ''];
         $url = self::withQuery(rtrim($base, '/') . '/' . ltrim($this->path, '/'), $query);
 

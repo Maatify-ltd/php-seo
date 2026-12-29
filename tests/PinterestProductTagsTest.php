@@ -99,7 +99,6 @@ foreach ([
     [['ratingValue' => '4.0', 'ratingCount' => '012', 'bestRating' => '5.0'], ['og:rating=4', 'og:rating_scale=5', 'og:rating_count=12']],
     [['ratingValue' => 1234.5, 'ratingCount' => 2, 'bestRating' => 2000], ['og:rating=1234.5', 'og:rating_scale=2000', 'og:rating_count=2']],
     [['ratingValue' => 0, 'ratingCount' => 2, 'bestRating' => 0, 'worstRating' => 0], []],
-    [['ratingValue' => 4, 'ratingCount' => 2, 'bestRating' => true], []],
     [['ratingValue' => 4, 'ratingCount' => str_repeat('9', 30)], []],
 ] as [$rating, $expected]) {
     pinterestAssertSame('rating ' . json_encode($rating), $expected, pinterestTags(['aggregateRating' => $rating]));

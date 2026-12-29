@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Common\Service\BlankText;
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A simple WebPage schema. Use WebPageJsonLdBuilder for more properties. */
@@ -21,6 +22,9 @@ final readonly class WebPageSchemaDTO implements \JsonSerializable
         if (BlankText::isBlank($this->url)) {
             throw SeoInvalidArgumentException::emptyField('url');
         }
+        if (!HttpUrlValidator::isValid(BlankText::trimUrl($this->url))) {
+            throw SeoInvalidArgumentException::invalidUrl($this->url, field: 'url');
+        }
         if ($this->description !== null && BlankText::isBlank($this->description)) {
             throw SeoInvalidArgumentException::emptyField('description');
         }
@@ -33,7 +37,7 @@ final readonly class WebPageSchemaDTO implements \JsonSerializable
             '@context' => 'https://schema.org',
             '@type' => 'WebPage',
             'name' => trim($this->name),
-            'url' => trim($this->url),
+            'url' => BlankText::trimUrl($this->url),
         ];
 
         if ($this->description !== null) {

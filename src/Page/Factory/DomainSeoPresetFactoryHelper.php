@@ -7,6 +7,7 @@ namespace Maatify\Seo\Page\Factory;
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\ImageSize;
+use Maatify\Seo\Common\Service\ListKeys;
 use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
@@ -37,6 +38,21 @@ final class DomainSeoPresetFactoryHelper
     public static function requireKnownOptions(array $options): void
     {
         OptionNames::requireKnown($options, self::OPTIONS);
+
+        // Without these checks, the page would silently get another canonical URL than the caller expects.
+        $parts = array_keys(array_intersect_key($options, ['canonicalBaseUrl' => 1, 'canonicalPath' => 1, 'queryParams' => 1, 'allowedQueryParams' => 1]));
+        if ($parts !== [] && array_key_exists('canonicalUrl', $options)) {
+            throw SeoInvalidArgumentException::invalidValue($parts[0], 'It has no effect beside canonicalUrl. Pass canonicalUrl alone, or canonicalBaseUrl and canonicalPath without it.');
+        }
+        if (in_array($parts, [['queryParams'], ['allowedQueryParams'], ['queryParams', 'allowedQueryParams'], ['allowedQueryParams', 'queryParams']], true)) {
+            throw SeoInvalidArgumentException::invalidValue($parts[0], 'It has no effect without canonicalBaseUrl or canonicalPath.');
+        }
+    }
+
+    /** Removes the gaps from the keys of a list, such as one of array_filter(). Another value stays as given. */
+    public static function listValue(mixed $value): mixed
+    {
+        return is_array($value) ? ListKeys::reindex($value) : $value;
     }
 
     /**
@@ -213,7 +229,7 @@ final class DomainSeoPresetFactoryHelper
     /** Sharing sites and search engines read an image only from its full URL. */
     public static function expectImageUrl(mixed $value, string $field): string
     {
-        $url = self::expectString($value, $field);
+        $url = BlankText::trimUrl(self::expectString($value, $field));
         if (!HttpUrlValidator::isValid($url)) {
             throw SeoInvalidArgumentException::invalidValue($field, "[{$url}] is not an absolute HTTP or HTTPS URL.");
         }
@@ -224,7 +240,7 @@ final class DomainSeoPresetFactoryHelper
     /** The link of a breadcrumb or list item. Search engines read these links outside the page, so they need the full URL. */
     public static function expectPageUrl(mixed $value, string $field, string $accepted = 'a string'): string
     {
-        $url = self::expectString($value, $field, $accepted);
+        $url = BlankText::trimUrl(self::expectString($value, $field, $accepted));
         if (!HttpUrlValidator::isValid($url)) {
             throw SeoInvalidArgumentException::invalidValue($field, "[{$url}] is not an absolute HTTP or HTTPS URL.");
         }
@@ -285,7 +301,7 @@ final class DomainSeoPresetFactoryHelper
      */
     public static function appendExtraSchema(array $options, JsonLdSchemaDTO|array $schema): array
     {
-        $extraSchemas = $options['extraSchemas'] ?? [];
+        $extraSchemas = self::listValue($options['extraSchemas'] ?? []);
         if (!is_array($extraSchemas) || !array_is_list($extraSchemas)) {
             throw SeoInvalidArgumentException::invalidSchemaEntry('extraSchemas');
         }
@@ -368,6 +384,7 @@ final class DomainSeoPresetFactoryHelper
     /** @return list<string> */
     private static function stringList(mixed $value, string $field): array
     {
+        $value = self::listValue($value);
         if (!is_array($value) || !array_is_list($value)) {
             throw SeoInvalidArgumentException::invalidValue($field, 'Expected a list of strings.');
         }

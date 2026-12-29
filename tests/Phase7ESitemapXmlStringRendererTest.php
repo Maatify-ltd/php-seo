@@ -277,7 +277,7 @@ testPhase7ESitemapXmlStringRendererTestAssertSameValue(
     'existing Phase 7C fluent builder behavior remains unchanged',
     '<title>Phase 7E check</title>' . "\n"
     . '<meta name="robots" content="index,follow">' . "\n"
-    . '<script type="application/ld+json">{"@type":"WebPage"}</script>',
+    . '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage"}</script>',
     (new FluentSeoBuilder())
         ->title('Phase 7E check')->withoutSocialDefaults()
         ->schema(['@type' => 'WebPage'])

@@ -216,17 +216,17 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setOfferField('url', $url);
     }
 
-    /** @param array<int|string, mixed>|JsonLdBuilderInterface ...$offers */
+    /**
+     * Replaces the offers. An empty array removes them.
+     *
+     * @param array<int|string, mixed>|JsonLdBuilderInterface ...$offers
+     */
     public function setOffers(array|JsonLdBuilderInterface ...$offers): static
     {
         // Unpacking an array with string keys gives those keys to the arguments.
         $offers = array_values($offers);
-        if ($offers === []) {
-            return $this;
-        }
-
-        if (count($offers) === 1 && is_array($offers[0]) && $offers[0] === []) {
-            return $this;
+        if ($offers === [] || $offers === [[]]) {
+            return $this->remove('offers');
         }
 
         $nodes = $offers;
@@ -242,15 +242,22 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this;
     }
 
-    /** @param array<int|string, mixed>|JsonLdBuilderInterface $offer */
+    /**
+     * Adds one offer, or a list of them, after the ones that are there. An empty array adds nothing.
+     *
+     * @param array<int|string, mixed>|JsonLdBuilderInterface $offer
+     */
     public function addOffer(array|JsonLdBuilderInterface $offer): static
     {
-        $offers = $this->hasImplicitOffer ? [] : $this->existingValues('offers');
+        $added = $this->offersToAdd($offer);
+        if ($added === []) {
+            return $this;
+        }
+
+        $offers = [...($this->hasImplicitOffer ? [] : $this->existingValues('offers')), ...$added];
         $this->hasExplicitOffers = true;
 
-        $offer = $this->typeOffers($offer);
-
-        return $this->set('offers', $offers === [] ? $offer : [...$offers, $offer]);
+        return $this->set('offers', count($offers) === 1 ? $offers[0] : $offers);
     }
 
     /** Setting `offers` replaces the offer that setPrice() and the other offer setters made. */
@@ -279,12 +286,15 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * Takes the average and the number of reviews, or one AggregateRating as the other builders do.
      *
-     * @param float|array<string, mixed>|JsonLdBuilderInterface $ratingValue
+     * @param float|string|array<string, mixed>|JsonLdBuilderInterface $ratingValue the average as a number or its text, such as `4.5`
      * @param int|null $reviewCount required with an average, and not used with an AggregateRating
      */
-    public function setAggregateRating(float|array|JsonLdBuilderInterface $ratingValue, ?int $reviewCount = null): static
+    public function setAggregateRating(float|string|array|JsonLdBuilderInterface $ratingValue, ?int $reviewCount = null): static
     {
-        if (is_float($ratingValue)) {
+        if (is_float($ratingValue) || is_string($ratingValue)) {
+            if (is_string($ratingValue) && !SchemaLiteral::isPrice($ratingValue)) {
+                throw SeoInvalidArgumentException::invalidValue('ratingValue', 'Expected a number such as 4.5, with a dot.');
+            }
             if ($reviewCount === null) {
                 throw SeoInvalidArgumentException::emptyField('reviewCount');
             }

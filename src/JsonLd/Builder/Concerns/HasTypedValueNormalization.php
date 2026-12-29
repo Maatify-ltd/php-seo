@@ -94,6 +94,29 @@ trait HasTypedValueNormalization
         return $this->typeNodesAndKeepText($offers, 'Offer');
     }
 
+    /**
+     * Replaces the offers. An empty array removes them.
+     *
+     * @param array<array-key, mixed>|JsonLdBuilderInterface $offers
+     */
+    protected function replaceOffers(array|JsonLdBuilderInterface $offers): static
+    {
+        return $offers === [] ? $this->remove('offers') : $this->set('offers', $this->typeOffers($offers));
+    }
+
+    /**
+     * Reads what addOffer() takes: one offer, or a list of them.
+     *
+     * @param array<array-key, mixed>|JsonLdBuilderInterface $offer
+     * @return list<mixed>
+     */
+    protected function offersToAdd(array|JsonLdBuilderInterface $offer): array
+    {
+        $offers = $this->typeOffers($offer);
+
+        return is_array($offers) && array_is_list($offers) ? $offers : [$offers];
+    }
+
     private function typeAggregateOffer(mixed $offer): mixed
     {
         if (!is_array($offer)) {
