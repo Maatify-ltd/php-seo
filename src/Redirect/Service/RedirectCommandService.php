@@ -19,6 +19,7 @@ final readonly class RedirectCommandService
      * Saves a redirect and returns its ID. The identity of a soft-deleted redirect is used again, with the same ID.
      *
      * @throws SeoCodeAlreadyExistsException When an active redirect has the same entity type, language, and slug.
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException When the database returns no valid ID for the new row.
      */
     public function create(CreateRedirectCommand $command): int
     {

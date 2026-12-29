@@ -59,6 +59,7 @@ final readonly class RedirectManagerService
      * @throws SeoConfigurationException When the constructor got no RedirectCommandService.
      * @throws SeoInvalidArgumentException When a value is blank, too long, or not accepted.
      * @throws \Maatify\Seo\Exception\SeoCodeAlreadyExistsException When an active redirect has the same entity type, language, and slug.
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException When the database returns no valid ID for the new row.
      */
     public function recordPermanentRedirect(
         string $entityType,
@@ -88,6 +89,7 @@ final readonly class RedirectManagerService
      * @throws SeoConfigurationException When the constructor got no RedirectCommandService.
      * @throws SeoInvalidArgumentException When a value is blank, too long, or not accepted.
      * @throws \Maatify\Seo\Exception\SeoCodeAlreadyExistsException When an active redirect has the same entity type, language, and slug.
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException When the database returns no valid ID for the new row.
      */
     public function recordTemporaryRedirect(
         string $entityType,
@@ -120,6 +122,7 @@ final readonly class RedirectManagerService
      * @throws SeoConfigurationException When the constructor got no RedirectCommandService.
      * @throws SeoInvalidArgumentException When a value is blank, too long, or not accepted.
      * @throws \Maatify\Seo\Exception\SeoCodeAlreadyExistsException When an active redirect has the same entity type, language, and slug.
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException When the database returns no valid ID for the new row.
      */
     public function recordGoneRedirect(string $entityType, int $languageId, string $requestedSlug): int
     {

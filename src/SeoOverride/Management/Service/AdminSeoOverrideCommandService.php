@@ -20,6 +20,7 @@ final readonly class AdminSeoOverrideCommandService
      *
      * @throws \Maatify\Seo\Exception\SeoCodeAlreadyExistsException When an active override has the same entity type, entity ID, and language.
      * @throws \Maatify\Seo\Exception\SeoInvalidArgumentException When a text is too long or not valid UTF-8.
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException When the database returns no valid ID for the new row.
      */
     public function create(AdminCreateSeoOverrideCommand $command): int
     {
