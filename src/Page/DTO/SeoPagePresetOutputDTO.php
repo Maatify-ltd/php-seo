@@ -27,6 +27,7 @@ final readonly class SeoPagePresetOutputDTO implements \JsonSerializable
         public string $html = '',
         public array $hreflangLinks = [],
     ) {
+        ListItems::requireTags($socialTags, ['name', 'content', 'attribute'], 'socialTags');
         ListItems::requireInstances($schemas, JsonLdSchemaDTO::class, 'schemas');
         ListItems::requireInstances($hreflangLinks, HreflangLinkDTO::class, 'hreflangLinks');
     }

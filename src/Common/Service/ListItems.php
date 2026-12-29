@@ -39,4 +39,20 @@ final class ListItems
             }
         }
     }
+
+    /**
+     * @param array<array-key, mixed> $items
+     * @param list<string> $keys
+     * @throws SeoInvalidArgumentException when an item is not an array with a text under each key
+     */
+    public static function requireTags(array $items, array $keys, string $field): void
+    {
+        foreach ($items as $index => $item) {
+            foreach ($keys as $key) {
+                if (!is_array($item) || !is_string($item[$key] ?? null)) {
+                    throw SeoInvalidArgumentException::invalidValue($field . '.' . $index, 'Expected an array with the texts ' . implode(', ', $keys) . '.');
+                }
+            }
+        }
+    }
 }

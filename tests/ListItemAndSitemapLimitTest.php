@@ -11,6 +11,8 @@ use Maatify\Seo\IndexNow\DTO\IndexNowRequestDTO;
 use Maatify\Seo\JsonLd\DTO\OrganizationSchemaDTO;
 use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
 use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateStatusListResultDTO;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductStatusResultDTO;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
@@ -38,11 +40,13 @@ function listLimitAssert(string $label, bool $condition): void
     }
 }
 
-function listLimitRefused(string $label, callable $call): void
+function listLimitRefused(string $label, callable $call, string $field = ''): void
 {
     try {
         $call();
-    } catch (SeoInvalidArgumentException) {
+    } catch (SeoInvalidArgumentException $exception) {
+        listLimitAssert($label . ' names the field ' . $field, str_contains($exception->getMessage(), "[{$field}"));
+
         return;
     }
 
@@ -79,9 +83,18 @@ foreach ([
     'social tags' => static fn() => listLimitMake(SocialMetaCollection::class, [$wrong]),
     'validation issues' => static fn() => listLimitMake(SeoValidationResultDTO::class, [$wrong]),
     'validation reports' => static fn() => listLimitMake(SeoValidationBatchReportDTO::class, [true, true, 1, 1, 0, 1, 0, 0, 0, 0, 100.0, 100, 100, $wrong, ['status' => 'a', 'message' => 'b']]),
+    'site verifications' => static fn() => listLimitMake(MetaTagsDTO::class, ['title' => 'T', 'description' => 'D', 'canonicalUrl' => null, 'siteVerifications' => $wrong]),
+    'Open Graph tags' => static fn() => listLimitMake(MetaTagsDTO::class, ['title' => 'T', 'description' => 'D', 'canonicalUrl' => null, 'openGraphTags' => [['name' => 'a']]]),
+    'crawler robots' => static fn() => listLimitMake(MetaTagsDTO::class, ['title' => 'T', 'description' => 'D', 'canonicalUrl' => null, 'crawlerRobots' => ['a' => 5]]),
+    'preset social tags' => static fn() => listLimitMake(SeoPagePresetOutputDTO::class, ['metaTags' => $meta, 'canonicalUrl' => null, 'robots' => 'index', 'socialTags' => $wrong]),
+    'destination statuses' => static fn() => listLimitMake(MerchantCenterProductStatusResultDTO::class, ['productName' => 'a', 'destinationStatuses' => $wrong, 'itemLevelIssues' => [], 'creationDate' => null, 'lastUpdateDate' => null, 'googleExpirationDate' => null]),
+    'aggregate statuses' => static fn() => listLimitMake(MerchantCenterAggregateStatusListResultDTO::class, ['statuses' => $wrong, 'nextPageToken' => null]),
 ] as $label => $refused) {
     listLimitRefused($label, $refused);
 }
+
+// The message names the item.
+listLimitRefused('a wrong sameAs URL', static fn() => listLimitMake(OrganizationSchemaDTO::class, ['name' => 'a', 'sameAsUrls' => ['https://example.com/', null]]), 'sameAsUrls.1');
 
 // The Sitemaps protocol wants fewer than 2,048 characters for the URL of a page.
 $prefix = 'https://example.com/';
@@ -102,7 +115,8 @@ listLimitRefused('1,001 images in an array', static fn() => $sitemaps->generateU
 $robots = (new MetaRobotsBuilder())->add('NOINDEX')->add('max-snippet: 5')->add('My-Rule');
 listLimitAssert('has() finds the rule in another case', $robots->has('NOINDEX') && $robots->has(' noindex ') && $robots->has('max-snippet: 5'));
 listLimitAssert('a custom rule keeps its case', $robots->has('My-Rule') && !$robots->has('my-rule'));
-$robots->remove('NoIndex')->remove('max-snippet:5');
+listLimitAssert('a list of rules needs all of them', $robots->has('NOINDEX, max-snippet: 5') && !$robots->has('noindex, nofollow') && !$robots->has(''));
+$robots->remove('NoIndex, max-snippet:5');
 listLimitAssert('remove() removes them', $robots->toArray() === ['My-Rule']);
 
 echo "OK\n";

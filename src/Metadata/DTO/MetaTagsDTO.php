@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Metadata\DTO;
 
+use Maatify\Seo\Common\Service\ListItems;
+
 /** The final metadata of one page: title, description, canonical, robots, Open Graph, Twitter, and site values. */
 final readonly class MetaTagsDTO implements \JsonSerializable
 {
@@ -38,7 +40,11 @@ final readonly class MetaTagsDTO implements \JsonSerializable
         public ?int $openGraphImageHeight = null,
         public array $openGraphTags = [],
         public array $crawlerRobots = [],
-    ) {}
+    ) {
+        foreach (['siteVerifications' => $siteVerifications, 'openGraphTags' => $openGraphTags, 'crawlerRobots' => $crawlerRobots] as $field => $tags) {
+            ListItems::requireTags($tags, ['name', 'content'], $field);
+        }
+    }
 
     /**
      * @return array<string, mixed>

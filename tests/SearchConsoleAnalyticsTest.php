@@ -188,8 +188,10 @@ try {
 
 // The transport gets the property that was validated, without the spaces around it.
 $padded = new AnalyticsTestTransport();
-(new SearchConsoleAnalyticsService($padded))->query(analyticsRequest(['siteUrl' => ' sc-domain:example.com ', 'startRow' => 5]));
-analyticsAssertSame('a trimmed property', ['sc-domain:example.com', '2026-12-01', 5], [$padded->request?->siteUrl, $padded->request?->startDate, $padded->request?->startRow]);
+$values = ['dimensions' => ['query'], 'filters' => [new SearchConsoleAnalyticsFilterCriteria('query', 'a')], 'type' => 'web', 'rowLimit' => 10, 'startRow' => 5, 'dataState' => 'all', 'aggregationType' => 'auto'];
+(new SearchConsoleAnalyticsService($padded))->query(analyticsRequest(['siteUrl' => ' sc-domain:example.com ', ...$values]));
+$expected = analyticsRequest(['siteUrl' => 'sc-domain:example.com', ...$values]);
+analyticsAssertSame('only the property is trimmed', true, $padded->request == $expected);
 
 $clean = analyticsRequest();
 $passed = new AnalyticsTestTransport();

@@ -280,8 +280,8 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 
 ### Fixed
 
-- A wrong item in a list, such as `null` among the `sameAs` URLs, the hreflang links, or the parameters of `CanonicalUrlBuilder::preserveQueryParams()`, throws `SeoInvalidArgumentException` and names the item. It raised a PHP `TypeError` or a warning. This also holds for the DTOs and `SocialMetaCollection` that take a list of objects.
-- `MetaRobotsBuilder::has()` and `remove()` find a rule that crawlers know without regard to case and spaces, as `add()` stores it.
+- A wrong item in a list, such as `null` among the `sameAs` URLs, the hreflang links, or the parameters of `CanonicalUrlBuilder::preserveQueryParams()`, throws `SeoInvalidArgumentException` and names the item. It raised a PHP `TypeError` or a warning. This also holds for the lists of objects of `SocialMetaCollection` and of the page preset, validation, Search Console, Merchant Center, and Bing DTOs, and for the tag lists of `MetaTagsDTO` and of the page preset result.
+- `MetaRobotsBuilder::has()` and `remove()` find a rule that crawlers know without regard to case and spaces, and split a text at commas, as `add()` does.
 - `SearchConsoleAnalyticsService` removes the spaces around `siteUrl`, as the URL inspection does.
 - `setPrice()` and the other offer setters of `ProductJsonLdBuilder` add the `@type` of the offer also after `set('offers', [])`.
 - `SitemapProtocolValidator` no longer reports `sitemap_location_scope_unverified` for a URL of the same site with an empty port, such as `https://example.com:/a`.
