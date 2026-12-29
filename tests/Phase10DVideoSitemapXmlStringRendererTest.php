@@ -229,6 +229,9 @@ assertThrowsSeoException10D('empty video description throws module exception', s
 assertThrowsSeoException10D('missing contentLoc and playerLoc throws module exception', static fn() => new SitemapVideoDTO('https://cdn.example.com/thumb.jpg', 'Title', 'Description'));
 assertThrowsSeoException10D('invalid contentLoc throws module exception', static fn() => new SitemapVideoDTO('https://cdn.example.com/thumb.jpg', 'Title', 'Description', 'not-a-url'));
 assertThrowsSeoException10D('invalid playerLoc throws module exception', static fn() => new SitemapVideoDTO('https://cdn.example.com/thumb.jpg', 'Title', 'Description', null, 'not-a-url'));
+assertThrowsSeoException10D('a duration above 8 hours throws', static fn() => new SitemapVideoDTO('https://cdn.example.com/thumb.jpg', 'Title', 'Description', 'https://cdn.example.com/video.mp4', duration: 28801));
+assertThrowsSeoException10D('a description above 2,048 characters throws', static fn() => new SitemapVideoDTO('https://cdn.example.com/thumb.jpg', 'Title', str_repeat('é', 2049), 'https://cdn.example.com/video.mp4'));
+new SitemapVideoDTO('https://cdn.example.com/thumb.jpg', 'Title', str_repeat('é', 2048), 'https://cdn.example.com/video.mp4', duration: 28800);
 assertThrowsSeoException10D('invalid duration throws module exception', static fn() => new SitemapVideoDTO('https://cdn.example.com/thumb.jpg', 'Title', 'Description', 'https://cdn.example.com/video.mp4', duration: 0));
 assertThrowsSeoException10D('invalid publication date throws module exception', static fn() => new SitemapVideoDTO('https://cdn.example.com/thumb.jpg', 'Title', 'Description', 'https://cdn.example.com/video.mp4', publicationDate: '2026-02-31'));
 assertThrowsSeoException10D('invalid calendar ATOM publication date throws module exception', static fn() => new SitemapVideoDTO('https://cdn.example.com/thumb.jpg', 'Title', 'Description', 'https://cdn.example.com/video.mp4', publicationDate: '2026-02-31T10:00:00+00:00'));

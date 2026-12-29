@@ -52,6 +52,7 @@ final class HreflangTagNormalizer
         return implode('-', $parts);
     }
 
+    /** The language, extended language, script, region, and variant parts of RFC 5646, in this order. */
     public static function isValidSyntax(?string $value): bool
     {
         if ($value === null) {
@@ -59,7 +60,7 @@ final class HreflangTagNormalizer
         }
 
         return preg_match('/\Ax-default\z/i', $value) === 1
-            || preg_match('/\A[A-Za-z]{2,3}(?:-[A-Za-z]{4}(?:-[A-Za-z]{2}|-[0-9]{3})?|-([A-Za-z]{2}|[0-9]{3}))?\z/', $value) === 1;
+            || preg_match('/\A[A-Za-z]{2,3}(?:-[A-Za-z]{3}){0,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*\z/', $value) === 1;
     }
 
     public static function isStrictDomainCompatible(string $value): bool

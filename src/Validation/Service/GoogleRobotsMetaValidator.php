@@ -46,11 +46,7 @@ final class GoogleRobotsMetaValidator
                 continue;
             }
 
-            $isValidValue = match ($name) {
-                'max-snippet', 'max-video-preview' => preg_match('/\A(?:-1|\d+)\z/', $value) === 1,
-                'max-image-preview' => in_array(strtolower($value), ['none', 'standard', 'large'], true),
-                default => null,
-            };
+            $isValidValue = self::isLimitWithValidValue($trimmedDirective);
             if ($isValidValue === false) {
                 $diagnostics[] = self::diagnostic('robots_meta_invalid_value', 'warning', "The value of {$name} is missing or is not one that Google accepts.");
             }
@@ -117,6 +113,23 @@ final class GoogleRobotsMetaValidator
         }
 
         return new SeoCompanionValidationResultDTO(diagnostics: $diagnostics);
+    }
+
+    /**
+     * Returns null when the directive is not one of the three limits.
+     *
+     * @internal
+     */
+    public static function isLimitWithValidValue(string $directive): ?bool
+    {
+        $parts = explode(':', $directive, 2);
+        $value = trim($parts[1] ?? '');
+
+        return match (strtolower(trim($parts[0]))) {
+            'max-snippet', 'max-video-preview' => preg_match('/\A(?:-1|\d+)\z/', $value) === 1,
+            'max-image-preview' => in_array(strtolower($value), ['none', 'standard', 'large'], true),
+            default => null,
+        };
     }
 
     /** A date may hold a comma too, so only the name of a known rule after a comma counts. */

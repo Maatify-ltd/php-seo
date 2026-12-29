@@ -113,7 +113,7 @@ final class JsonLdSemanticValidator
     }
 
     /**
-     * A value of another PHP type belongs to the property checks, and an empty string is left to them too.
+     * A value of another PHP type belongs to the property checks.
      *
      * @param array<array-key, mixed> $node
      * @param list<SeoValidationIssueDTO> $issues
@@ -144,7 +144,10 @@ final class JsonLdSemanticValidator
                 }
 
                 $text = is_string($item) || is_int($item) || is_float($item) ? trim((string) $item) : '';
-                if ($text === '') {
+                if ($text === '' && !(is_string($item) && in_array($property, [...self::PRICE_PROPERTIES, 'priceCurrency'], true))) {
+                    if (is_string($item) && !str_starts_with((string) $name, '@') && array_filter($issues, static fn(SeoValidationIssueDTO $issue): bool => $issue->field === $itemField) === []) {
+                        $issues[] = new SeoValidationIssueDTO('json_ld_blank_value', 'warning', 'The value is blank, so the property says nothing. Leave the property out, or give it a value.', $itemField);
+                    }
                     continue;
                 }
 

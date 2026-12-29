@@ -93,6 +93,12 @@ foreach (['2026', '2026-01', '2026-01-31', '20260131', '2026-01-31T09:00', '2026
 $check('Event', 'startDate', 'tomorrow', false);
 $check('Article', 'datePublished', '2026-01-31T24:00:00Z', true);
 $check('CreativeWork', 'expires', 'tomorrow', false);
+foreach (['T24', 'T24:00', 'T240000', 'T24:00:00.000Z', 'T23:59:59+02:00'] as $time) {
+    $check('Article', 'datePublished', '2026-01-31' . $time, true);
+}
+foreach (['T24:30:00Z', 'T24:00:01Z', 'T24:00:00.5Z', 'T25:00:00Z', 'T2430'] as $time) {
+    $check('Article', 'datePublished', '2026-01-31' . $time, false);
+}
 $check('EmployerAggregateRating', 'ratingValue', 11, false);
 $check('Offer', 'priceValidUntil', '31-12-2026', false);
 foreach ([11, '11', 0, 'good', '4,5', '150%', '6/5'] as $rating) {
@@ -109,6 +115,29 @@ foreach (['one' => 'D', 'a list' => [['@type' => 'Rating', 'ratingValue' => 'A+'
 }
 invalidValuesAssert('a wider scale', [], ['jsonLd' => ['@type' => 'Rating', 'ratingValue' => 11, 'bestRating' => '20']]);
 invalidValuesAssert('a scale from zero', [], ['jsonLd' => ['@type' => 'Rating', 'ratingValue' => 0, 'worstRating' => 0]]);
+
+// A limit without a valid value has no effect, and a plain rule takes no value.
+foreach ([
+    'max-snippet:abc' => ['robots_invalid_value robots'],
+    'max-snippet' => ['robots_invalid_value robots'],
+    'noindex, max-image-preview: huge, max-video-preview:1.5' => ['robots_invalid_value robots', 'robots_invalid_value robots'],
+    'noindex:yes' => ['robots_unknown_directive robots'],
+    'index, MAX-SNIPPET : -1, max-image-preview:Large, max-video-preview:0' => [],
+    'max-snippet:50 nofollow' => [],
+] as $robots => $expected) {
+    invalidValuesAssert("robots {$robots}", $expected, ['robots' => $robots]);
+}
+invalidValuesAssert('robots of one crawler', ['robots_invalid_value crawlerRobots.bingbot'], ['crawlerRobots' => ['bingbot' => 'max-snippet:x']]);
+
+// A blank value from a database says nothing.
+invalidValuesAssert('blank values', [
+    'json_ld_blank_value jsonLd.name',
+    'json_ld_blank_value jsonLd.color.1',
+    'json_ld_invalid_property jsonLd.offers.price',
+    'json_ld_invalid_property jsonLd.offers.priceCurrency',
+], ['jsonLd' => ['@type' => 'Product', 'name' => '', 'color' => ['red', ' '], 'offers' => ['@type' => 'Offer', 'price' => '', 'priceCurrency' => '']]]);
+invalidValuesAssert('a blank headline', ['json_ld_blank_value jsonLd.headline'], ['jsonLd' => ['@type' => 'Article', '@id' => '', 'headline' => '', 'datePublished' => null]]);
+invalidValuesAssert('a blank URL is reported once', ['json_ld_invalid_property jsonLd.url'], ['jsonLd' => ['@type' => 'Product', 'name' => 'Mug', 'url' => '']]);
 
 // Nested nodes and lists are reported at their own path.
 invalidValuesAssert('nested values', ['json_ld_invalid_property jsonLd.offers.1.price', 'json_ld_invalid_property jsonLd.aggregateRating.ratingValue'], ['jsonLd' => [

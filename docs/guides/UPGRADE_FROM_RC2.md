@@ -145,6 +145,8 @@ found:
 | Image and news elements had another order, such as `image:title` before `image:caption` | They follow the order of Google's schemas | Change a test that compares the exact XML |
 | A `crawlDelay` of `INF` or `NAN` was written | It throws | Use a number |
 | A space in a robots.txt path was written as it is | It is written as `%20` | Change a test that compares the exact text |
+| A video with a `duration` above 28800 seconds or a `description` above 2,048 characters was written | It throws | Shorten the description, and leave the duration out |
+| A news language with a country, such as `en-US`, was written | It throws | Use `en`. Only `zh-cn` and `zh-tw` have a country |
 | A robots.txt path such as `admin` was written | It throws, because no crawler matches it | Write `/admin` |
 
 ## Validation
@@ -157,6 +159,7 @@ found:
 | An SVG sharing image, a very small one, or an unknown `twitter:card` had no issue | Each one is a warning, and the score is lower | Use a JPG or PNG image of 1200 x 630 pixels, and a known card |
 | `index` or `follow` in the `googlebot` tag, beside `noindex` or `nofollow` in the general tag, had no issue | It gives the warning `googlebot_rule_without_effect` | Remove the rule from the general tag, or from the `googlebot` tag |
 | A raw space in a path of robots.txt had no issue | It is the error `robots_rfc9309_path_space_unencoded` | Write `%20` |
+| `max-snippet:abc`, `og:locale` as `ar-EG`, and blank JSON-LD text, such as an empty `name`, had no issue | Each one is a warning. An empty price or currency is an error | Correct the value, or leave it out |
 | A JSON-LD schema without `@context` had no issue | It is an error, and a context that is not Schema.org is a warning | Add `'@context' => 'https://schema.org'`. The builders and presets write it |
 | A Unix timestamp as a JSON-LD date had no issue outside an offer | It is an error | Use `date(DATE_ATOM, $timestamp)` |
 | A nested JSON-LD node without `@type` was an error | It is a warning, because Google shows some without it. A page can now be valid with one | Add the type. It is still an error for a schema of its own, and for a node in a property that is known to hold only text, such as `price` |

@@ -113,7 +113,7 @@ final class GoogleRobotsTxtValidator
                 continue;
             }
 
-            if (trim($record['value']) === '' || !AbsoluteAuthorityUrlLexicalProfile::accepts($record['value'], false)) {
+            if (!SitemapValidationSupport::isFullyQualifiedUrl($record['value'], false)) {
                 $diagnostics[] = new SeoCompanionDiagnosticDTO(
                     code: 'robots_google_sitemap_url_not_fully_qualified',
                     severity: 'warning',

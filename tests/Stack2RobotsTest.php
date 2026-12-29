@@ -356,6 +356,10 @@ $googleLocalhostSitemap = $googleValidator->validate(new RobotsTxtValidationInpu
 ));
 stack2AssertDiagnostics('Google localhost Sitemap is lexical-only', $googleLocalhostSitemap, []);
 
+stack2AssertDiagnostics('Google accepts a Sitemap URL that the builder writes', $googleValidator->validate(new RobotsTxtValidationInputDTO(
+    "Sitemap: https://example.com/sitemap.php?f[]=1&g={a|b}\n" . "Sitemap: https://example.com/%\n",
+)), []);
+
 $googleSitemapMatrix = $googleValidator->validate(new RobotsTxtValidationInputDTO(
     "Sitemap: https://example.com/sitemap.xml\n"
     . "Sitemap: https://example.com/خرائط/sitemap.xml\n"
@@ -366,7 +370,7 @@ $googleSitemapMatrix = $googleValidator->validate(new RobotsTxtValidationInputDT
     . "Sitemap: example.com/sitemap.xml\n"
     . "Sitemap: https:///sitemap.xml\n"
     . "Sitemap: https://\n"
-    . "Sitemap: https://example.com/%ZZ\n"
+    . "Sitemap: https://user@/sitemap.xml\n"
     . "Sitemap: https://example.com/a b.xml\n"
     . "Sitemap: https://example.com/sitemap.xml#fragment\n"
     . "Sitemap: https://example.com:abc/sitemap.xml\n"
