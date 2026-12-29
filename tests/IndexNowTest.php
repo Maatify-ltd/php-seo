@@ -109,6 +109,33 @@ foreach ([400 => false, 403 => false, 422 => false, 429 => true, 500 => false, 5
         indexNowAssertSame("status {$status}", [true, $isRetryable, 500, false, ['provider_http_status' => $status]], [$exception instanceof IndexNowTransportException && $exception->httpStatus === $status, $exception->isRetryable(), $exception->getHttpStatus(), $exception->isSafe(), $exception->getMeta()]);
     }
 }
+
+// The key does not reach a log.
+$key = 'Secret-Key-1';
+$transport = new IndexNowTestTransport();
+(new IndexNowService($transport))->submit(["https://example.com/{$key}/a"], $key, "https://example.com/{$key}/%53ecret%2DKey-1.txt");
+$json = json_encode($transport->request, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+indexNowAssertSame('the JSON without the key', '{"endpoint":"https://api.indexnow.org/indexnow","host":"example.com","urls":["https://example.com/[key]/a"],"key_location":"https://example.com/[key]/[key].txt"}', $json);
+$previous = ini_set('zend.exception_ignore_args', '0');
+foreach ([
+    'a refused page' => [200, $url, "https://example.com/{$key}/{$key}.txt"],
+    'a refused key file' => [200, $url, "/{$key}.txt"],
+    'a refused request' => [403, $url, "https://example.com/{$key}.txt"],
+] as $label => [$status, $page, $location]) {
+    try {
+        (new IndexNowService(new IndexNowTestTransport($status)))->submit([$page], $key, $location);
+        indexNowAssertSame($label, 'an exception', 'no exception');
+    } catch (IndexNowException $exception) {
+        $arguments = [];
+        foreach ($exception->getTrace() as $frame) {
+            $arguments[] = array_filter($frame['args'] ?? [], is_string(...));
+        }
+        indexNowAssertSame("{$label} without the key", false, str_contains($exception->getMessage() . json_encode($arguments), $key));
+        indexNowAssertSame("{$label} has arguments", true, $arguments !== [[]]);
+    }
+}
+ini_set('zend.exception_ignore_args', (string) $previous);
+
 $invalid = IndexNowInvalidRequestException::forField('key', 'wrong');
 indexNowAssertSame('an invalid request', [400, true], [$invalid->getHttpStatus(), $invalid->isSafe()]);
 

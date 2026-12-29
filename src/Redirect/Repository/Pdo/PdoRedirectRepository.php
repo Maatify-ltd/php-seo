@@ -19,7 +19,7 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
 {
     private const TABLE = 'maa_seo_redirects';
 
-    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER */
+    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER or PDO::NULL_TO_STRING */
     public function __construct(private PDO $pdo)
     {
         PdoSettings::requireSupported($pdo);

@@ -16,11 +16,13 @@ use Maatify\Seo\Redirect\Command\ResolveRedirectCommand;
 use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
 use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;
 use Maatify\Seo\Redirect\Management\Command\UpdateAdminRedirectCommand;
+use Maatify\Seo\Redirect\Management\Repository\Pdo\PdoAdminRedirectListRepository;
 use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
 use Maatify\Seo\Redirect\Service\RedirectManagerService;
 use Maatify\Seo\Redirect\Service\RedirectQueryService;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Management\Command\CreateSeoOverrideCommand as CreateAdminSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Management\Repository\Pdo\PdoAdminSeoOverrideListRepository;
 use Maatify\Seo\SeoOverride\Repository\Pdo\PdoSeoOverrideRepository;
 
 function transferAssertSame(string $label, mixed $expected, mixed $actual): void
@@ -117,6 +119,13 @@ $upper = new PDO('sqlite::memory:', options: [PDO::ATTR_CASE => PDO::CASE_UPPER]
 foreach ([PdoRedirectRepository::class, PdoSeoOverrideRepository::class] as $class) {
     transferAssertThrows($class, SeoConfigurationException::class, 'PDO::CASE_UPPER', static fn() => new $class($upper));
 }
+
+// NULL as an empty text would show every record as deleted.
+$nullsAsText = new PDO('sqlite::memory:', options: [PDO::ATTR_ORACLE_NULLS => PDO::NULL_TO_STRING]);
+foreach ([PdoRedirectRepository::class, PdoSeoOverrideRepository::class, PdoAdminRedirectListRepository::class, PdoAdminSeoOverrideListRepository::class] as $class) {
+    transferAssertThrows($class, SeoConfigurationException::class, 'PDO::NULL_TO_STRING', static fn() => new $class($nullsAsText));
+}
+new PdoRedirectRepository(new PDO('sqlite::memory:', options: [PDO::ATTR_ORACLE_NULLS => PDO::NULL_EMPTY_STRING]));
 
 // An export that the import accepts.
 $exporter = new SeoMetadataExporter();
