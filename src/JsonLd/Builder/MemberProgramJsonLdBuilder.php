@@ -8,6 +8,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasNestedTypeNormalization;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasSchemaOrgEnumValues;
 use Maatify\Seo\JsonLd\Enum\TierBenefitEnum;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /** Builds a MemberProgram: the loyalty program of a store, with its tiers and their benefits. */
 final class MemberProgramJsonLdBuilder extends AbstractJsonLdBuilder
@@ -15,6 +16,7 @@ final class MemberProgramJsonLdBuilder extends AbstractJsonLdBuilder
     use HasNestedTypeNormalization;
     use HasSchemaOrgEnumValues;
 
+    /** For each type, the default type of each property that holds nodes. */
     private const PARTS = [
         'MemberProgramTier' => ['membershipPointsEarned' => 'QuantitativeValue'],
     ];
@@ -50,6 +52,7 @@ final class MemberProgramJsonLdBuilder extends AbstractJsonLdBuilder
      * spending, or `UnitPriceSpecification` for a fee.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasTiers
+     * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setHasTiers(array|JsonLdBuilderInterface $hasTiers): static
     {

@@ -11,6 +11,13 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** A simple WebSite schema with an optional site search. Use WebSiteJsonLdBuilder for more properties. */
 final readonly class WebsiteSchemaDTO implements \JsonSerializable
 {
+    /**
+     * Null leaves the site search out.
+     *
+     * @param string $url an absolute HTTP or HTTPS URL
+     * @param string|null $searchUrlTemplate the search URL with the placeholder `{search_term_string}`, such as `https://example.com/search?q={search_term_string}`. The placeholder is not checked.
+     * @throws SeoInvalidArgumentException When a text is blank or a URL is not valid.
+     */
     public function __construct(
         public string $name,
         public string $url,

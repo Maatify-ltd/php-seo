@@ -26,6 +26,7 @@ final class JsonLdBuildException extends SystemMaatifyException implements SeoEx
         );
     }
 
+    /** Also for a schema with too many levels, because a cycle through a PHP reference cannot be told apart from one. */
     public static function schemaContainsItself(): self
     {
         return new self('A JSON-LD schema cannot contain itself, or have more than ' . JsonDepth::MAX_LEVELS . ' levels. To point back to a node, use {"@id": "..."}.');

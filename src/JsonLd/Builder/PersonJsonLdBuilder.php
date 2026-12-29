@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasPostalAddress;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
@@ -31,7 +32,10 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
-    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
+    /**
+     * @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
@@ -47,13 +51,21 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('jobTitle', $jobTitle);
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $worksFor */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $worksFor
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setWorksFor(string|array|JsonLdBuilderInterface $worksFor): static
     {
         return $this->set('worksFor', $this->normalizeTypedValues($worksFor, 'Organization'));
     }
 
-    /** @param array<int, string> $sameAs */
+    /**
+     * @param array<int, string> $sameAs
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setSameAs(array $sameAs): static
     {
         return $this->set('sameAs', $this->requireTexts($sameAs, 'sameAs'));
@@ -74,31 +86,54 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('telephone', $telephone);
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $address */
+    /**
+     * `PostalAddress` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $address
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAddress(array|JsonLdBuilderInterface $address): static
     {
         return $this->set('address', $this->normalizeTypedValues($address, 'PostalAddress'));
     }
 
-    /** @param string|array<int, string> $alternateName */
+    /**
+     * @param string|array<int, string> $alternateName
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAlternateName(string|array $alternateName): static
     {
         return $this->set('alternateName', $this->requireTexts($alternateName, 'alternateName'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $identifier */
+    /**
+     * Text stays text. `PropertyValue` is the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $identifier
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setIdentifier(string|array|JsonLdBuilderInterface $identifier): static
     {
         return $this->set('identifier', $this->typeNodesAndKeepText($identifier, 'PropertyValue'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $interactionStatistic */
+    /**
+     * `InteractionCounter` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $interactionStatistic
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setInteractionStatistic(array|JsonLdBuilderInterface $interactionStatistic): static
     {
         return $this->set('interactionStatistic', $this->normalizeTypedValues($interactionStatistic, 'InteractionCounter'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $agentInteractionStatistic */
+    /**
+     * `InteractionCounter` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $agentInteractionStatistic
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAgentInteractionStatistic(array|JsonLdBuilderInterface $agentInteractionStatistic): static
     {
         return $this->set('agentInteractionStatistic', $this->normalizeTypedValues($agentInteractionStatistic, 'InteractionCounter'));

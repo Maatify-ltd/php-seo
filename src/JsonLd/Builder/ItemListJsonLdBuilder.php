@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds an ItemList: an ordered list of items or page URLs. */
@@ -31,6 +32,7 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * Adds an item: first its URL or node, then its name. The `addItem()` of BreadcrumbJsonLdBuilder takes the name first.
+     * A `ListItem` is not wrapped again. It gets the next position, and keeps its own name.
      *
      * @param string|array<string, mixed>|JsonLdBuilderInterface $item
      */
@@ -48,7 +50,12 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->addItem(['@type' => 'ListItem', 'url' => $url]);
     }
 
-    /** @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $items a list, or one node */
+    /**
+     * Replaces the items, and numbers them from 1. A `ListItem` is not wrapped again, but its position is overwritten.
+     *
+     * @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $items a list, or one node
+     * @throws SeoInvalidArgumentException When an item is not text, an array, or a builder.
+     */
     public function setItems(array $items): static
     {
         $normalized = [];

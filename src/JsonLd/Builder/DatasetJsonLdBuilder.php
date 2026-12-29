@@ -32,12 +32,22 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator */
+    /**
+     * Text becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setCreator(string|array|JsonLdBuilderInterface $creator): static
     {
         return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
@@ -50,17 +60,30 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('dateModified', $dateModified);
     }
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $license */
+    /**
+     * Text stays text. `CreativeWork` is the default type of an array.
+     *
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $license
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setLicense(string|array|JsonLdBuilderInterface $license): static
     {
         return $this->set('license', $this->typeNodesAndKeepText($license, 'CreativeWork'));
     }
-    /** @param string|array<int, string> $keywords */
+    /**
+     * @param string|array<int, string> $keywords
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setKeywords(string|array $keywords): static
     {
         return $this->set('keywords', $this->requireTexts($keywords, 'keywords'));
     }
-    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $distribution */
+    /**
+     * Replaces the downloads. `DataDownload` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $distribution
+     * @throws SeoInvalidArgumentException When an item of a list is not an array or a builder. For a URL, pass an array with `contentUrl`.
+     */
     public function setDistribution(array|JsonLdBuilderInterface $distribution): static
     {
         if ($distribution instanceof JsonLdBuilderInterface) {
@@ -86,12 +109,21 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
 
         return $this->set('distribution', $normalizedDistribution);
     }
-    /** @param array<string, mixed>|JsonLdBuilderInterface $distribution */
+    /**
+     * Adds one download. `DataDownload` is the default type of an array.
+     *
+     * @param array<string, mixed>|JsonLdBuilderInterface $distribution
+     */
     public function addDistribution(array|JsonLdBuilderInterface $distribution): static
     {
         return $this->appendValue('distribution', $this->normalizeDistribution($distribution));
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $spatialCoverage */
+    /**
+     * Text becomes a `Place` with that name. `Place` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $spatialCoverage
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setSpatialCoverage(string|array|JsonLdBuilderInterface $spatialCoverage): static
     {
         return $this->set('spatialCoverage', $this->normalizeTypedValues($spatialCoverage, 'Place'));
@@ -101,37 +133,65 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('temporalCoverage', $temporalCoverage);
     }
 
-    /** @param string|array<int, string> $alternateName */
+    /**
+     * @param string|array<int, string> $alternateName
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAlternateName(string|array $alternateName): static
     {
         return $this->set('alternateName', $this->requireTexts($alternateName, 'alternateName'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $citation */
+    /**
+     * Text stays text. `CreativeWork` is the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $citation
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setCitation(string|array|JsonLdBuilderInterface $citation): static
     {
         return $this->set('citation', $this->typeNodesAndKeepText($citation, 'CreativeWork'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $funder */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $funder
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setFunder(string|array|JsonLdBuilderInterface $funder): static
     {
         return $this->set('funder', $this->normalizeTypedValues($funder, 'Organization'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasPart */
+    /**
+     * Text stays text. `Dataset` is the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasPart
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setHasPart(string|array|JsonLdBuilderInterface $hasPart): static
     {
         return $this->set('hasPart', $this->typeNodesAndKeepText($hasPart, 'Dataset'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $isPartOf */
+    /**
+     * Text stays text. `Dataset` is the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $isPartOf
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setIsPartOf(string|array|JsonLdBuilderInterface $isPartOf): static
     {
         return $this->set('isPartOf', $this->typeNodesAndKeepText($isPartOf, 'Dataset'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $identifier */
+    /**
+     * Text stays text. `PropertyValue` is the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $identifier
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setIdentifier(string|array|JsonLdBuilderInterface $identifier): static
     {
         return $this->set('identifier', $this->typeNodesAndKeepText($identifier, 'PropertyValue'));
@@ -142,19 +202,30 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('isAccessibleForFree', $isAccessibleForFree);
     }
 
-    /** @param string|array<int, string> $measurementTechnique */
+    /**
+     * @param string|array<int, string> $measurementTechnique
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setMeasurementTechnique(string|array $measurementTechnique): static
     {
         return $this->set('measurementTechnique', $this->requireTexts($measurementTechnique, 'measurementTechnique'));
     }
 
-    /** @param string|array<int, string> $sameAs */
+    /**
+     * @param string|array<int, string> $sameAs
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setSameAs(string|array $sameAs): static
     {
         return $this->set('sameAs', $this->requireTexts($sameAs, 'sameAs'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $variableMeasured */
+    /**
+     * Text stays text. `PropertyValue` is the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $variableMeasured
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setVariableMeasured(string|array|JsonLdBuilderInterface $variableMeasured): static
     {
         return $this->set('variableMeasured', $this->typeNodesAndKeepText($variableMeasured, 'PropertyValue'));
@@ -165,7 +236,12 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('version', $version);
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $includedInDataCatalog */
+    /**
+     * `DataCatalog` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $includedInDataCatalog
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setIncludedInDataCatalog(array|JsonLdBuilderInterface $includedInDataCatalog): static
     {
         return $this->set('includedInDataCatalog', $this->normalizeTypedValues($includedInDataCatalog, 'DataCatalog'));

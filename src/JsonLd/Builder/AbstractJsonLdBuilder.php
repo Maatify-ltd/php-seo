@@ -9,7 +9,11 @@ abstract class AbstractJsonLdBuilder implements JsonLdBuilderInterface, \JsonSer
 {
     use JsonLdBuilderTrait;
 
-    /** @param array<string, mixed> $schema */
+    /**
+     * Stores the first properties as given. Pass `@context` and `@type` here, because the base adds none.
+     *
+     * @param array<string, mixed> $schema
+     */
     public function __construct(array $schema = [])
     {
         $this->schema = $schema;

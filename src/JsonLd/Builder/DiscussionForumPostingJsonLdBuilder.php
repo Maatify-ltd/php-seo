@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasPostNormalization;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /** The first post of a discussion, with its replies in `comment`. For a question with answers, use QAPageJsonLdBuilder. */
 final class DiscussionForumPostingJsonLdBuilder extends AbstractJsonLdBuilder
@@ -34,13 +36,23 @@ final class DiscussionForumPostingJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $mainEntityOfPage */
+    /**
+     * Text becomes a `WebPage` with that `@id`. `WebPage` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $mainEntityOfPage
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setMainEntityOfPage(string|array|JsonLdBuilderInterface $mainEntityOfPage): static
     {
         return $this->set('mainEntityOfPage', $this->normalizeTypedValues($mainEntityOfPage, 'WebPage', '@id'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
+    /**
+     * Text becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAuthor(string|array|JsonLdBuilderInterface $author): static
     {
         return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
@@ -56,13 +68,23 @@ final class DiscussionForumPostingJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('dateModified', $dateModified);
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $image */
+    /**
+     * Text stays text. `ImageObject` is the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $image
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $video */
+    /**
+     * `VideoObject` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $video
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setVideo(array|JsonLdBuilderInterface $video): static
     {
         return $this->set('video', $this->normalizeTypedValues($video, 'VideoObject'));
@@ -75,13 +97,20 @@ final class DiscussionForumPostingJsonLdBuilder extends AbstractJsonLdBuilder
      * It does not change a part that is a builder, so set the types inside that builder yourself.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $comment
+     * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setComment(string|array|JsonLdBuilderInterface $comment): static
     {
         return $this->set('comment', $this->normalizePosts($comment, 'Comment'));
     }
 
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $comment */
+    /**
+     * Adds one reply after the ones that are there. Text becomes a comment with that text. Adds the missing types as setComment() does.
+     *
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $comment
+     *
+     * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
+     */
     public function addComment(string|array|JsonLdBuilderInterface $comment): static
     {
         return $this->appendValue('comment', $this->normalizePosts($comment, 'Comment'));
@@ -92,19 +121,30 @@ final class DiscussionForumPostingJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('commentCount', $commentCount);
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $interactionStatistic */
+    /**
+     * `InteractionCounter` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $interactionStatistic
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setInteractionStatistic(array|JsonLdBuilderInterface $interactionStatistic): static
     {
         return $this->set('interactionStatistic', $this->normalizeTypedValues($interactionStatistic, 'InteractionCounter'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $isPartOf The forum or group, as a URL or a node. */
+    /**
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $isPartOf The forum or group, as a URL or a node.
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setIsPartOf(string|array|JsonLdBuilderInterface $isPartOf): static
     {
         return $this->set('isPartOf', $this->normalizeTypedValues($isPartOf, 'WebPage', 'url'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $sharedContent A shared link as a URL, or a node of another type. */
+    /**
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $sharedContent A shared link as a URL, or a node of another type.
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setSharedContent(string|array|JsonLdBuilderInterface $sharedContent): static
     {
         return $this->set('sharedContent', $this->normalizeTypedValues($sharedContent, 'WebPage', 'url'));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds a VideoObject: a video on the page, with its thumbnail and dates. */
@@ -27,7 +28,10 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<int, string> $thumbnailUrl */
+    /**
+     * @param string|array<int, string> $thumbnailUrl
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setThumbnailUrl(string|array $thumbnailUrl): static
     {
         return $this->set('thumbnailUrl', $this->requireTexts($thumbnailUrl, 'thumbnailUrl'));
@@ -36,6 +40,7 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('uploadDate', $uploadDate);
     }
+    /** A duration in ISO 8601 format, such as `PT3M20S`. The text is not checked. */
     public function setDuration(string $duration): static
     {
         return $this->set('duration', $duration);
@@ -48,7 +53,12 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('embedUrl', $embedUrl);
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
@@ -57,7 +67,10 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('transcript', $transcript);
     }
-    /** @param array<int, string> $regionsAllowed */
+    /**
+     * @param array<int, string> $regionsAllowed
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setRegionsAllowed(array $regionsAllowed): static
     {
         return $this->set('regionsAllowed', $this->requireTexts($regionsAllowed, 'regionsAllowed'));
@@ -68,7 +81,12 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->appendValue('regionsAllowed', $regionCode);
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator */
+    /**
+     * Text becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setCreator(string|array|JsonLdBuilderInterface $creator): static
     {
         return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
@@ -79,31 +97,54 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('expires', $expires);
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasPart */
+    /**
+     * `Clip` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasPart
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setHasPart(array|JsonLdBuilderInterface $hasPart): static
     {
         return $this->set('hasPart', $this->normalizeTypedValues($hasPart, 'Clip'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $potentialAction */
+    /**
+     * `SeekToAction` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $potentialAction
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setPotentialAction(array|JsonLdBuilderInterface $potentialAction): static
     {
         return $this->set('potentialAction', $this->normalizeTypedValues($potentialAction, 'SeekToAction'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publication */
+    /**
+     * `BroadcastEvent` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publication
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setPublication(array|JsonLdBuilderInterface $publication): static
     {
         return $this->set('publication', $this->normalizeTypedValues($publication, 'BroadcastEvent'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $interactionStatistic */
+    /**
+     * `InteractionCounter` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $interactionStatistic
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setInteractionStatistic(array|JsonLdBuilderInterface $interactionStatistic): static
     {
         return $this->set('interactionStatistic', $this->normalizeTypedValues($interactionStatistic, 'InteractionCounter'));
     }
 
-    /** @param string|array<int, string> $ineligibleRegion */
+    /**
+     * @param string|array<int, string> $ineligibleRegion
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setIneligibleRegion(string|array $ineligibleRegion): static
     {
         return $this->set('ineligibleRegion', $this->requireTexts($ineligibleRegion, 'ineligibleRegion'));

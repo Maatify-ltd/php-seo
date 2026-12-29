@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds an ImageObject, with its credit and license details. */
@@ -55,12 +56,22 @@ final class ImageObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('uploadDate', $uploadDate);
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator */
+    /**
+     * Text becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setCreator(string|array|JsonLdBuilderInterface $creator): static
     {
         return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $copyrightHolder */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $copyrightHolder
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setCopyrightHolder(string|array|JsonLdBuilderInterface $copyrightHolder): static
     {
         return $this->set('copyrightHolder', $this->normalizeTypedValues($copyrightHolder, 'Organization'));

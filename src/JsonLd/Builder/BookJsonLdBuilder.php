@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds a Book, with its author, ISBN, and offers. */
@@ -27,7 +28,10 @@ final class BookJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('url', $url);
     }
-    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
+    /**
+     * @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
@@ -36,12 +40,22 @@ final class BookJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
+    /**
+     * Text becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAuthor(string|array|JsonLdBuilderInterface $author): static
     {
         return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
@@ -50,6 +64,7 @@ final class BookJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('isbn', $isbn);
     }
+    /** The Schema.org URL of the format, such as `https://schema.org/Paperback`. A short name is not changed to a URL. */
     public function setBookFormat(string $bookFormat): static
     {
         return $this->set('bookFormat', $bookFormat);
@@ -66,21 +81,34 @@ final class BookJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('inLanguage', $inLanguage);
     }
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    /**
+     * `AggregateRating` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review */
+    /**
+     * `Review` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setReview(array|JsonLdBuilderInterface $review): static
     {
         return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
     }
     /**
      * Replaces the offers. An empty array removes them.
+     * An offer without a type becomes an `Offer`, or an `AggregateOffer` when it has `lowPrice`, `highPrice`, or `offerCount`. Empty
+     * offers in a list are left out.
      *
      * @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setOffers(array|JsonLdBuilderInterface $offers): static
     {

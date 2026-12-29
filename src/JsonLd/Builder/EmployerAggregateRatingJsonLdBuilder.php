@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds an EmployerAggregateRating: how people rate a company as a place to work. */
@@ -23,6 +24,7 @@ final class EmployerAggregateRatingJsonLdBuilder extends AbstractJsonLdBuilder
      * The company that is rated. Text is its name.
      *
      * @param string|array<string, mixed>|JsonLdBuilderInterface $itemReviewed
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setItemReviewed(string|array|JsonLdBuilderInterface $itemReviewed): static
     {

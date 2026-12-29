@@ -108,7 +108,10 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $logo the URL, or an `ImageObject` */
+    /**
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $logo the URL, or an `ImageObject`
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setLogo(string|array|JsonLdBuilderInterface $logo): static
     {
         return $this->set('logo', $this->typeNodesAndKeepText($logo, 'ImageObject'));
@@ -119,7 +122,10 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('description', $description);
     }
 
-    /** @param array<int, string> $sameAs */
+    /**
+     * @param array<int, string> $sameAs
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setSameAs(array $sameAs): static
     {
         return $this->set('sameAs', $this->requireTexts($sameAs, 'sameAs'));
@@ -130,25 +136,42 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->appendValue('sameAs', $url);
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $contactPoint */
+    /**
+     * `ContactPoint` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $contactPoint
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setContactPoint(array|JsonLdBuilderInterface $contactPoint): static
     {
         return $this->set('contactPoint', $this->normalizeTypedValues($contactPoint, 'ContactPoint'));
     }
 
-    /** @param array<string, mixed>|JsonLdBuilderInterface $contactPoint */
+    /**
+     * Adds one contact point. `ContactPoint` is the default type of an array.
+     *
+     * @param array<string, mixed>|JsonLdBuilderInterface $contactPoint
+     */
     public function addContactPoint(array|JsonLdBuilderInterface $contactPoint): static
     {
         return $this->appendValue('contactPoint', $this->defaultTypedValue($contactPoint, 'ContactPoint'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $address */
+    /**
+     * `PostalAddress` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $address
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAddress(array|JsonLdBuilderInterface $address): static
     {
         return $this->set('address', $this->normalizeTypedValues($address, 'PostalAddress'));
     }
 
-    /** @param string|array<int, string> $alternateName */
+    /**
+     * @param string|array<int, string> $alternateName
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAlternateName(string|array $alternateName): static
     {
         return $this->set('alternateName', $this->requireTexts($alternateName, 'alternateName'));
@@ -178,6 +201,7 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
      * For a range, pass `minValue` and `maxValue`.
      *
      * @param int|array<string, mixed>|JsonLdBuilderInterface $numberOfEmployees
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setNumberOfEmployees(int|array|JsonLdBuilderInterface $numberOfEmployees): static
     {
@@ -209,7 +233,10 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('naics', $naics);
     }
 
-    /** @param string|array<int, string> $iso6523Code */
+    /**
+     * @param string|array<int, string> $iso6523Code
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setIso6523Code(string|array $iso6523Code): static
     {
         return $this->set('iso6523Code', $this->requireTexts($iso6523Code, 'iso6523Code'));
@@ -220,19 +247,34 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('globalLocationNumber', $globalLocationNumber);
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasMerchantReturnPolicy */
+    /**
+     * `MerchantReturnPolicy` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasMerchantReturnPolicy
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setHasMerchantReturnPolicy(array|JsonLdBuilderInterface $hasMerchantReturnPolicy): static
     {
         return $this->set('hasMerchantReturnPolicy', $this->normalizeTypedValues($hasMerchantReturnPolicy, 'MerchantReturnPolicy'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasShippingService */
+    /**
+     * `ShippingService` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasShippingService
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setHasShippingService(array|JsonLdBuilderInterface $hasShippingService): static
     {
         return $this->set('hasShippingService', $this->normalizeTypedValues($hasShippingService, 'ShippingService'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasMemberProgram */
+    /**
+     * `MemberProgram` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasMemberProgram
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setHasMemberProgram(array|JsonLdBuilderInterface $hasMemberProgram): static
     {
         return $this->set('hasMemberProgram', $this->normalizeTypedValues($hasMemberProgram, 'MemberProgram'));

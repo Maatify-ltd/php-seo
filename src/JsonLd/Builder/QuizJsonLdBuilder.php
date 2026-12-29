@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasNestedTypeNormalization;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /** Builds a Quiz: flashcards about one subject, each with a question and its answer. */
 final class QuizJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasNestedTypeNormalization;
 
+    /** For each type, the default type of each property that holds nodes. */
     private const PARTS = [
         'Question' => ['acceptedAnswer' => 'Answer'],
     ];
@@ -37,13 +40,19 @@ final class QuizJsonLdBuilder extends AbstractJsonLdBuilder
      * The concept that the quiz is about. Text is its name.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $about
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setAbout(string|array|JsonLdBuilderInterface $about): static
     {
         return $this->set('about', $this->normalizeTypedValues($about, 'Thing'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $educationalAlignment */
+    /**
+     * `AlignmentObject` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $educationalAlignment
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setEducationalAlignment(array|JsonLdBuilderInterface $educationalAlignment): static
     {
         return $this->set('educationalAlignment', $this->normalizeTypedValues($educationalAlignment, 'AlignmentObject'));
@@ -69,6 +78,7 @@ final class QuizJsonLdBuilder extends AbstractJsonLdBuilder
      * Google needs `eduQuestionType` with the value `Flashcard` in each question. addFlashcard() writes it.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasPart
+     * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setHasPart(array|JsonLdBuilderInterface $hasPart): static
     {

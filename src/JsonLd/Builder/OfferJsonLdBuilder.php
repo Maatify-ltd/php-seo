@@ -25,7 +25,11 @@ final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    /** Stores the price as text. A float keeps at most six decimals, so pass a text such as `19.99` for an exact price. */
+    /**
+     * Stores the price as text. A float keeps at most six decimals, so pass a text such as `19.99` for an exact price. A text is not checked.
+     *
+     * @throws SeoInvalidArgumentException When the price is INF or NAN.
+     */
     public function setPrice(int|float|string $price): static
     {
         return $this->set('price', SchemaLiteral::priceText($price, 'price'));
@@ -73,25 +77,45 @@ final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('itemCondition', self::schemaOrgEnumValue($itemCondition, OfferItemConditionEnum::class, 'itemCondition'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $seller */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $seller
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setSeller(string|array|JsonLdBuilderInterface $seller): static
     {
         return $this->set('seller', $seller instanceof JsonLdBuilderInterface ? $seller : $this->normalizeTypedValues($seller, 'Organization'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $shippingDetails */
+    /**
+     * `OfferShippingDetails` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $shippingDetails
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setShippingDetails(array|JsonLdBuilderInterface $shippingDetails): static
     {
         return $this->set('shippingDetails', $this->normalizeTypedValues($shippingDetails, 'OfferShippingDetails'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasMerchantReturnPolicy */
+    /**
+     * `MerchantReturnPolicy` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasMerchantReturnPolicy
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setHasMerchantReturnPolicy(array|JsonLdBuilderInterface $hasMerchantReturnPolicy): static
     {
         return $this->set('hasMerchantReturnPolicy', $this->normalizeTypedValues($hasMerchantReturnPolicy, 'MerchantReturnPolicy'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $priceSpecification */
+    /**
+     * `UnitPriceSpecification` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $priceSpecification
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setPriceSpecification(array|JsonLdBuilderInterface $priceSpecification): static
     {
         return $this->set('priceSpecification', $this->normalizeTypedValues($priceSpecification, 'UnitPriceSpecification'));

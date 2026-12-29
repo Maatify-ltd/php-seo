@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds a Movie, with its director, actors, and rating. */
@@ -27,7 +28,10 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('url', $url);
     }
-    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
+    /**
+     * @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
@@ -36,12 +40,22 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $director */
+    /**
+     * Text becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $director
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setDirector(string|array|JsonLdBuilderInterface $director): static
     {
         return $this->set('director', $this->normalizeTypedValues($director, 'Person'));
     }
-    /** @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $actors a list, or one node */
+    /**
+     * Replaces the actors. A text in the list becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $actors a list, or one node
+     * @throws SeoInvalidArgumentException When an item is not text, an array, or a builder.
+     */
     public function setActors(array $actors): static
     {
         /** @var list<array<string, mixed>|JsonLdBuilderInterface> $normalizedActors */
@@ -52,12 +66,21 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
 
         return $this->set('actor', $normalizedActors);
     }
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $actor */
+    /**
+     * Adds one actor. Text becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $actor
+     */
     public function addActor(string|array|JsonLdBuilderInterface $actor): static
     {
         return $this->appendValue('actor', $this->normalizePerson($actor));
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $productionCompany */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $productionCompany
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setProductionCompany(string|array|JsonLdBuilderInterface $productionCompany): static
     {
         return $this->set('productionCompany', $this->normalizeTypedValues($productionCompany, 'Organization'));
@@ -66,16 +89,25 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('datePublished', $datePublished);
     }
+    /** A duration in ISO 8601 format, such as `PT1H45M`. The text is not checked. */
     public function setDuration(string $duration): static
     {
         return $this->set('duration', $duration);
     }
-    /** @param string|array<int, string> $genre */
+    /**
+     * @param string|array<int, string> $genre
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setGenre(string|array $genre): static
     {
         return $this->set('genre', $this->requireTexts($genre, 'genre'));
     }
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    /**
+     * `AggregateRating` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
@@ -86,7 +118,12 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('dateCreated', $dateCreated);
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review */
+    /**
+     * `Review` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setReview(array|JsonLdBuilderInterface $review): static
     {
         return $this->set('review', $this->normalizeTypedValues($review, 'Review'));

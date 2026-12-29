@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds a ProductGroup: one product with several variants, such as sizes or colors. */
@@ -29,7 +30,12 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('description', $description);
     }
 
-    /** @param string|array<int|string, mixed>|JsonLdBuilderInterface $brand */
+    /**
+     * Text becomes a `Brand` with that name. `Brand` is also the default type of an array.
+     *
+     * @param string|array<int|string, mixed>|JsonLdBuilderInterface $brand
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setBrand(string|array|JsonLdBuilderInterface $brand): static
     {
         /** @var string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $brand */
@@ -46,7 +52,10 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('productGroupID', $id);
     }
 
-    /** @param array<int, string> $properties */
+    /**
+     * @param array<int, string> $properties
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setVariesBy(array $properties): static
     {
         return $this->set('variesBy', $this->requireTexts($properties, 'variesBy'));
@@ -89,13 +98,23 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('hasVariant', $variants === [] ? $variant : [...$variants, $variant]);
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    /**
+     * `AggregateRating` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review */
+    /**
+     * `Review` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setReview(array|JsonLdBuilderInterface $review): static
     {
         return $this->set('review', $this->normalizeTypedValues($review, 'Review'));

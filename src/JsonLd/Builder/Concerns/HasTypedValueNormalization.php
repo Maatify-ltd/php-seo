@@ -16,12 +16,12 @@ trait HasTypedValueNormalization
     private array $normalizedLists = [];
 
     /**
-     * Applies the default type to one value, or to each item of a non-empty list.
-     *
+     * Applies the default type to one value, or to each item of a non-empty list. Text becomes a node that holds it in `$stringKey`.
      * A builder keeps its own type, and is resolved when the schema is output.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value
      * @return array<string, mixed>|list<mixed>|JsonLdBuilderInterface
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     protected function normalizeTypedValues(string|array|JsonLdBuilderInterface $value, string $type, string $stringKey = 'name'): array|JsonLdBuilderInterface
     {
@@ -52,6 +52,7 @@ trait HasTypedValueNormalization
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value
      * @return string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     protected function typeNodesAndKeepText(string|array|JsonLdBuilderInterface $value, string $type): string|array|JsonLdBuilderInterface
     {
@@ -78,10 +79,11 @@ trait HasTypedValueNormalization
     }
 
     /**
-     * Adds `Offer` to offers without a type, or `AggregateOffer` when they have a property that only that type has.
+     * Adds `Offer` to offers without a type, or `AggregateOffer` when they have a property that only that type has. Leaves out the empty offers of a list.
      *
      * @param array<array-key, mixed>|JsonLdBuilderInterface $offers
      * @return string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     protected function typeOffers(array|JsonLdBuilderInterface $offers): string|array|JsonLdBuilderInterface
     {
@@ -134,6 +136,8 @@ trait HasTypedValueNormalization
     }
 
     /**
+     * Applies the default type to one value. Text becomes a node that holds it in `$stringKey`, and a builder stays as given.
+     *
      * @param string|array<string, mixed>|JsonLdBuilderInterface $value
      * @return array<string, mixed>|JsonLdBuilderInterface
      */
@@ -155,6 +159,8 @@ trait HasTypedValueNormalization
      *
      * @param array<string, mixed>|JsonLdBuilderInterface $step
      * @return array<string, mixed>|JsonLdBuilderInterface
+     * @throws SeoInvalidArgumentException When a list in the step holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     protected function typeStep(array|JsonLdBuilderInterface $step): array|JsonLdBuilderInterface
     {
@@ -291,6 +297,7 @@ trait HasTypedValueNormalization
     }
 
     /**
+     * Adds the default type to a node that has none.
      * An empty value describes nothing, and a node with only an `@id` refers to a node that has its own type.
      * A list is not a node, so a list inside a list stays as given.
      * An object with `@value`, `@list`, or `@set` is not a node, so it cannot have an entity type. The nodes inside
@@ -328,12 +335,13 @@ trait HasTypedValueNormalization
     }
 
     /**
-     * Changes each array inside a `@list` or `@set` container, whether it holds one value or a list. A list directly
-     * inside a list is not a node, so it stays as given.
+     * Changes each array inside a `@list` or `@set` container, whether it holds one value or a list. A list directly inside a list is
+     * not a node, so it stays as given.
      *
      * @param array<string, mixed> $container
      * @param callable(array<array-key, mixed>): array<array-key, mixed> $change
      * @return array<string, mixed>
+     * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     protected function mapContainer(array $container, callable $change): array
     {

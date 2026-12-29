@@ -87,13 +87,21 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
-    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
+    /**
+     * @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
     }
 
-    /** @param array<int, string> $images */
+    /**
+     * The same as setImage() with a list.
+     *
+     * @param array<int, string> $images
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setImages(array $images): static
     {
         /** @var list<string> $list An array with a string key is one image, as in setImage(). */
@@ -102,13 +110,23 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setImage($list);
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
+    /**
+     * Text becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAuthor(string|array|JsonLdBuilderInterface $author): static
     {
         return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
@@ -124,7 +142,12 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('dateModified', $dateModified);
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $mainEntityOfPage */
+    /**
+     * Text becomes a `WebPage` with that `@id`. `WebPage` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $mainEntityOfPage
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setMainEntityOfPage(string|array|JsonLdBuilderInterface $mainEntityOfPage): static
     {
         return $this->set('mainEntityOfPage', $this->normalizeTypedValues($mainEntityOfPage, 'WebPage', '@id'));
@@ -135,7 +158,10 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('articleSection', $articleSection);
     }
 
-    /** @param string|array<int, string> $keywords */
+    /**
+     * @param string|array<int, string> $keywords
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setKeywords(string|array $keywords): static
     {
         return $this->set('keywords', $this->requireTexts($keywords, 'keywords'));
@@ -151,6 +177,7 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
      * Sets the parts of the page, such as each paid section with its `isAccessibleForFree` and `cssSelector`.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasPart
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setHasPart(array|JsonLdBuilderInterface $hasPart): static
     {
@@ -158,10 +185,12 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * Sets the parts that a voice assistant can read aloud, as CSS selectors such as `.headline`. An array with other fields is written as it is.
+     * Sets the parts that a voice assistant can read aloud, as CSS selectors such as `.headline`. Each text becomes a
+     * `SpeakableSpecification`, which is also the default type of an array.
      * Google offers this feature as a beta, for English content in the United States.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $speakable
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setSpeakable(string|array|JsonLdBuilderInterface $speakable): static
     {

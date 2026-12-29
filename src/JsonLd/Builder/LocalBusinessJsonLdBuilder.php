@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasPostalAddress;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
@@ -29,12 +30,18 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('url', $url);
     }
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $logo the URL, or an `ImageObject` */
+    /**
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $logo the URL, or an `ImageObject`
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setLogo(string|array|JsonLdBuilderInterface $logo): static
     {
         return $this->set('logo', $this->typeNodesAndKeepText($logo, 'ImageObject'));
     }
-    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
+    /**
+     * @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
@@ -52,7 +59,12 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('email', $email);
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $address */
+    /**
+     * `PostalAddress` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $address
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAddress(array|JsonLdBuilderInterface $address): static
     {
         return $this->set('address', $this->normalizeTypedValues($address, 'PostalAddress'));
@@ -67,7 +79,10 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    /** @param array<int, string> $openingHours */
+    /**
+     * @param array<int, string> $openingHours
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setOpeningHours(array $openingHours): static
     {
         return $this->set('openingHours', $this->requireTexts($openingHours, 'openingHours'));
@@ -83,7 +98,10 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('priceRange', $priceRange);
     }
 
-    /** @param array<int, string> $sameAs */
+    /**
+     * @param array<int, string> $sameAs
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setSameAs(array $sameAs): static
     {
         return $this->set('sameAs', $this->requireTexts($sameAs, 'sameAs'));
@@ -94,25 +112,45 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->appendValue('sameAs', $url);
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    /**
+     * `AggregateRating` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $openingHoursSpecification */
+    /**
+     * `OpeningHoursSpecification` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $openingHoursSpecification
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setOpeningHoursSpecification(array|JsonLdBuilderInterface $openingHoursSpecification): static
     {
         return $this->set('openingHoursSpecification', $this->normalizeTypedValues($openingHoursSpecification, 'OpeningHoursSpecification'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review */
+    /**
+     * `Review` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setReview(array|JsonLdBuilderInterface $review): static
     {
         return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $department */
+    /**
+     * `LocalBusiness` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $department
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setDepartment(array|JsonLdBuilderInterface $department): static
     {
         return $this->set('department', $this->normalizeTypedValues($department, 'LocalBusiness'));
@@ -128,6 +166,7 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
      * Schema.org defines this for food establishments, so also set a type such as `Restaurant` with `set('@type', ...)`.
      *
      * @param string|array<int, string> $servesCuisine
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setServesCuisine(string|array $servesCuisine): static
     {

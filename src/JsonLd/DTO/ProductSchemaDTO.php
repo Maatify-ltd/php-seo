@@ -12,7 +12,10 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 final readonly class ProductSchemaDTO implements \JsonSerializable
 {
     /**
+     * Null leaves a property out. An additional property replaces `name`, `@type`, or `@context`, but not a description, SKU, or brand that is given here.
+     *
      * @param array<string, mixed> $additionalProperties
+     * @throws SeoInvalidArgumentException When a text, a key, or an additional value is blank, or an additional value is null. Nested values are not checked.
      */
     public function __construct(
         public string $name,

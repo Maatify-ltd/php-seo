@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\Builder\Concerns;
 
 use Maatify\Seo\Common\Service\JsonDepth;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
@@ -21,6 +22,8 @@ trait HasNestedTypeNormalization
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value
      * @param array<string, array<string, string>> $parts for each type, the default type of each property that holds nodes
      * @return string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     private function normalizeNestedTypes(array|JsonLdBuilderInterface $value, string $type, array $parts): string|array|JsonLdBuilderInterface
     {

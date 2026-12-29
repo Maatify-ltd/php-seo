@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds an FAQPage: questions with the site's own answers. For answers from users, use QAPageJsonLdBuilder. */
@@ -32,7 +33,12 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    /** @param array<string, mixed>|JsonLdBuilderInterface $question */
+    /**
+     * Adds a question after the ones that are there. Adds the missing types of the question and its answers. An answer that is text
+     * becomes an `Answer` with that text.
+     *
+     * @param array<string, mixed>|JsonLdBuilderInterface $question
+     */
     public function addQuestionArray(array|JsonLdBuilderInterface $question): static
     {
         return $this->appendNormalized('mainEntity', $this->normalizeQuestion($question), $this->normalizeQuestion(...));
@@ -40,8 +46,10 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * Replaces the questions. addQuestion() and addQuestionArray() add one.
+     * Adds the missing types of each question and its answers. An answer that is text becomes an `Answer` with that text.
      *
      * @param array<string, mixed>|array<int, array<string, mixed>|JsonLdBuilderInterface> $questions a list, or one node
+     * @throws SeoInvalidArgumentException When an item is not text, an array, or a builder.
      */
     public function setMainEntity(array $questions): static
     {
@@ -58,6 +66,7 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('mainEntity', []);
     }
 
+    /** Adds the missing types of the question and its answers. An answer that is text becomes an `Answer` with that text. Other values stay as given. */
     private function normalizeQuestion(mixed $question): mixed
     {
         if (!is_array($question)) {

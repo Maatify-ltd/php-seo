@@ -24,13 +24,21 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    /** Stores the price as text. A float keeps at most six decimals, so pass a text such as `19.99` for an exact price. */
+    /**
+     * Stores the price as text. A float keeps at most six decimals, so pass a text such as `19.99` for an exact price. A text is not checked.
+     *
+     * @throws SeoInvalidArgumentException When the price is INF or NAN.
+     */
     public function setLowPrice(int|float|string $price): static
     {
         return $this->set('lowPrice', SchemaLiteral::priceText($price, 'lowPrice'));
     }
 
-    /** Stores the price as text. A float keeps at most six decimals, so pass a text such as `19.99` for an exact price. */
+    /**
+     * Stores the price as text. A float keeps at most six decimals, so pass a text such as `19.99` for an exact price. A text is not checked.
+     *
+     * @throws SeoInvalidArgumentException When the price is INF or NAN.
+     */
     public function setHighPrice(int|float|string $price): static
     {
         return $this->set('highPrice', SchemaLiteral::priceText($price, 'highPrice'));
@@ -47,9 +55,12 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * Replaces the offers. An empty array removes them.
+     * Replaces the offers. An empty array removes them. Pass the offers as arguments or as one list.
+     * An offer without a type becomes an `Offer`, or an `AggregateOffer` when it has `lowPrice`, `highPrice`, or `offerCount`. Empty
+     * offers in a list are left out.
      *
      * @param array<int|string, mixed>|JsonLdBuilderInterface ...$offers
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setOffers(array|JsonLdBuilderInterface ...$offers): static
     {
@@ -75,8 +86,10 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * Adds one offer, or a list of them, after the ones that are there. An empty array adds nothing.
+     * The default types are the same as in setOffers().
      *
      * @param array<int|string, mixed>|JsonLdBuilderInterface $offer
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function addOffer(array|JsonLdBuilderInterface $offer): static
     {
