@@ -15,15 +15,12 @@ $robotsBuilder = new MetaRobotsBuilder();
 $indexHtml = $robotsBuilder->index()->follow()->toHtml();
 echo "Standard Indexable: \n" . $indexHtml . "\n\n";
 
-// Example 2: Non-indexable search results page with snippet restrictions
-$noIndexBuilder = new MetaRobotsBuilder();
-$noIndexHtml = $noIndexBuilder
-    ->noIndex()
-    ->noFollow()
+// Example 2: A page in the results with a short snippet and no cached copy
+$shortSnippetHtml = (new MetaRobotsBuilder())
     ->noArchive() // Google no longer uses it. Bing does.
     ->maxSnippet(50)
     ->toHtml();
-echo "Restricted Non-Indexable: \n" . $noIndexHtml . "\n\n";
+echo "Short snippet: \n" . $shortSnippetHtml . "\n\n";
 
 // Example 3: A page that search engines drop after a date
 $unavailableAfter = (new MetaRobotsBuilder())
