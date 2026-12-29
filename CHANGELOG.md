@@ -14,7 +14,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 
 - A [Symfony example](docs/guides/usage/templates-and-frameworks.md#symfony) in the guide of templates and frameworks. Its Slim example now answers a missing product with `404`.
 - A guide that lists [every method of every builder](docs/guides/usage/builder-methods.md).
-- `Rfc9309RobotsValidator` reports a raw space in a path as `robots_rfc9309_path_space_unencoded` (error).
+- **Breaking:** `Rfc9309RobotsValidator` reports a raw space in a path as `robots_rfc9309_path_space_unencoded` (error).
 - `SeoMetaValidator` reports `index` or `follow` in the `googlebot` or `googlebot-news` tag as `googlebot_rule_without_effect` when the general tag has `noindex` or `nofollow`.
 - `BookJsonLdBuilder`, `CourseJsonLdBuilder`, `EventJsonLdBuilder`, and `RecipeJsonLdBuilder` have `setReview()`, and the event builder has `setAggregateRating()`. `ProductJsonLdBuilder::setSize()` accepts a `SizeSpecification`, `setLogo()` of an organization or local business accepts an `ImageObject`, and `RecipeJsonLdBuilder::setRecipeYield()` accepts a number.
 - `OfferJsonLdBuilder` has `setShippingDetails()`, `setHasMerchantReturnPolicy()`, `setPriceSpecification()`, and `setValidThrough()`.
@@ -286,12 +286,12 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 
 ### Fixed
 
-- A wrong item in a list, such as `null` among the `sameAs` URLs, the hreflang links, or the parameters of `CanonicalUrlBuilder::preserveQueryParams()`, throws `SeoInvalidArgumentException` and names the item. It raised a PHP `TypeError` or a warning, or was accepted. This also holds for the lists of objects of `SocialMetaCollection` and of the page preset, validation, Search Console, Merchant Center, and Bing DTOs, and for the tag lists of `MetaTagsDTO` and of the page preset result.
+- **Breaking:** A wrong item in a list, such as `null` among the `sameAs` URLs, the hreflang links, or the parameters of `CanonicalUrlBuilder::preserveQueryParams()`, throws `SeoInvalidArgumentException` and names the item. It raised a PHP `TypeError` or a warning, or was accepted. This also holds for the lists of objects of `SocialMetaCollection` and of the page preset, validation, Search Console, Merchant Center, and Bing DTOs, and for the tag lists of `MetaTagsDTO` and of the page preset result.
 - `MetaRobotsBuilder::has()` and `remove()` find a rule that crawlers know without regard to case and spaces, and split a text at commas, as `add()` does.
 - `SearchConsoleAnalyticsService` removes the spaces around `siteUrl`, as the URL inspection does.
 - `setPrice()` and the other offer setters of `ProductJsonLdBuilder` add the `@type` of the offer also after `set('offers', [])`.
 - `SitemapProtocolValidator` no longer reports `sitemap_location_scope_unverified` for a URL of the same site with an empty port, such as `https://example.com:/a`.
-- A blank URL from `HostUrlGeneratorInterface` no longer gives a redirect to an empty address. The decision then has no `targetUrl`.
+- **Breaking:** A blank URL from `HostUrlGeneratorInterface` no longer gives a redirect to an empty address. The decision then has no `targetUrl`.
 - `SeoMetadataImporter::importJson()` reads a file that starts with a byte order mark.
 - **Breaking:** `RobotsTxtRenderer` now writes a space in a path as `%20`. Crawlers compare the encoded URL, so a rule with a raw space blocked nothing.
 - `zh_Hant_TW` and other hreflang codes with an underscore and a script now become `zh-Hant-TW`, not `zh-HANT-TW`. A variant is written in lower case, such as `ca-ES-valencia`, and an HTTP `Link` header accepts it. Sitemaps accept codes with an underscore too. A page with both spellings could keep the old URL or get two links for one language.
