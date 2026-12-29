@@ -165,7 +165,9 @@ Both repositories follow the same rules:
 The command services return nothing for an update or a delete, and throw `SeoNotFoundException` where the repository returns `false`.
 The query services throw the same exception for a record that does not exist.
 
-Other database errors, such as a missing table, stay a `PDOException`. The repositories do not begin, commit, or roll back transactions,
+Other database errors, such as a missing table, stay a `PDOException`. The paged admin lists read the table with
+`maatify/php-persistence`, so they can also throw its exceptions, such as `PaginationExecutionException`. These implement
+`Maatify\PhpPersistence\Exception\PhpPersistenceExceptionInterface`, not `SeoExceptionInterface`. The repositories do not begin, commit, or roll back transactions,
 so you can wrap several calls in a transaction of your own. If you write your own repository, follow the rules of this table.
 
 The package does not read `.env` files, config files, environment variables, or framework configuration. Do not pass Laravel `Config::get()` or Symfony parameter bags into the package domain layer; resolve those in the Host and pass the configured PDO object.

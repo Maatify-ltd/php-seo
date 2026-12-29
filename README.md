@@ -143,7 +143,7 @@ These are the main entry points. The [Package Reference](SEO_PACKAGE_REFERENCE.m
 | Redirects | `Redirect\Service\RedirectManagerService` |
 | Metadata with saved SEO overrides | `Metadata\Service\MetaGeneratorService` |
 
-Every exception of the package implements `Maatify\Seo\Exception\SeoExceptionInterface`. It does not cover errors from outside the package, such as a `PDOException` or an exception of your transport.
+Every exception of the package implements `Maatify\Seo\Exception\SeoExceptionInterface`. It does not cover errors from outside the package, such as a `PDOException`, an exception of `maatify/php-persistence`, or an exception of your transport.
 
 ## What Your Application Does
 
