@@ -2,7 +2,7 @@
 
 [Back to the usage guide](../USAGE_GUIDE.md)
 
-The `SeoMetaValidator` allows you to audit generated SEO metadata to verify that essential tags and formats are correctly configured. Pass it a `FluentSeoBuilder`, the result of a page preset, the payload of `SeoPageRenderService`, a `MetaTagsDTO`, or an array with the same values. The schemas of the page are checked too. Pass the object itself, not its `toArray()` or JSON:
+The `SeoMetaValidator` allows you to audit generated SEO metadata to verify that essential tags and formats are correctly configured. Pass it a `FluentSeoBuilder`, the result of a page preset, the payload of `SeoPageRenderService`, a `MetaTagsDTO`, or an array with the same values. The schemas of the page are checked too. Pass the object itself. The array form of a preset result or a payload does not work, because its values are one level deeper; only that of a `MetaTagsDTO` does:
 
 ```php
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
@@ -33,6 +33,7 @@ The validator natively covers:
 * **OpenGraph Missing Fields:** Validates `og:title`, `og:description`, and `og:image` are provided when an OpenGraph context is requested, and that `og:url` and `og:image` are absolute HTTP or HTTPS URLs. A locale that is not a language and a country, such as `ar-EG` in place of `ar_EG`, is `invalid_og_locale` / warning.
   The `openGraph` value can be an `OpenGraphBuilder`, and `twitter` a `TwitterCardBuilder`. Both also accept a `SocialMetaCollection`,
   a `SocialMetaRenderOutput`, a `SocialPreviewBuilder`, and a list of tags with `name` or `property` and `content`, as `toArray()` of the builders returns.
+  It also reports an SVG image, a small Open Graph image, and an unknown Twitter card; see [the codes](protocol-and-provider-checks.md).
 * **Twitter Missing Fields:** Validates `card`, `title`, and `description` are provided when a Twitter context is requested, and that the image is an absolute HTTP or HTTPS URL.
 * **JSON-LD context:** Reports a schema without `@context` as `json_ld_missing_context` / error, and one whose context is not
   Schema.org as `json_ld_unknown_context` / warning. Search engines cannot read the names in such a schema.
@@ -98,12 +99,31 @@ $markdown = SeoValidationReportExporter::toMarkdown($report);
 echo $markdown;
 ```
 
-The executed [`seo-validation.php`](../../../examples/seo-validation.php) prints
-a longer Markdown report. This selected summary is taken from that output:
+The report is Markdown. [`seo-validation.php`](../../../examples/seo-validation.php) prints such a report for other data. This one starts with a summary:
 
-```text
-status=warning  valid=true  score=95  grade=A  warnings=1  errors=0
-description_too_short (warning, field: description), deduction: -5
+```markdown
+# SEO Validation Report
+
+## Summary
+- Status: warning
+- Message: SEO validation completed with warnings.
+- Score: 95
+- Grade: A
+- Valid: true
+- Healthy: true
+- Errors: 0
+- Warnings: 1
+- Info: 0
+```
+
+Below it, the report lists the issues, the points of each one, and the context:
+
+```markdown
+### Warnings
+- description_too_short (field: description): Description is shorter than the recommended length.
+
+## Deductions
+- description_too_short (warning, field: description): -5 points
 ```
 
 ## Calculating a Validation Score
@@ -124,7 +144,7 @@ The calculator assigns a letter grade based on the score:
 - **D**: 60–69
 - **F**: below 60
 
-It also computes an `isHealthy` boolean (defaulting to true if the score is $\ge$ 80), and maps the deductions directly into an array of arrays (`code`, `severity`, `field`, `points`).
+It also computes an `isHealthy` boolean (true by default when the score is 80 or more), and maps the deductions directly into an array of arrays (`code`, `severity`, `field`, `points`).
 
 ```php
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
@@ -143,7 +163,7 @@ $scoreDto = SeoValidationScoreCalculator::score($result);
 // 3. Read the score attributes
 echo "Score: {$scoreDto->score}\n";           // e.g. 95 (100 - 5 points for missing description warning)
 echo "Grade: {$scoreDto->grade}\n";           // e.g. A
-echo "Healthy: {$scoreDto->isHealthy}\n";     // true
+echo 'Healthy: ', $scoreDto->isHealthy ? 'true' : 'false', "\n"; // true
 
 echo "Errors: {$scoreDto->errorCount}\n";
 echo "Warnings: {$scoreDto->warningCount}\n";
@@ -288,11 +308,31 @@ $markdown = SeoValidationReportExporter::toMarkdown($report);
 echo $markdown;
 ```
 
-This selected summary comes from the executed report output:
+The report starts with this summary:
 
-```text
-status=fail  valid=false  score=75  grade=C  warnings=0  errors=1
-json_ld_missing_type (error, field: jsonLd.0.offers.price.@type), deduction: -25
+```markdown
+# SEO Validation Report
+
+## Summary
+- Status: fail
+- Message: SEO validation failed.
+- Score: 75
+- Grade: C
+- Valid: false
+- Healthy: false
+- Errors: 1
+- Warnings: 0
+- Info: 0
+```
+
+Below it, the report lists the issues, the points of each one, and the context:
+
+```markdown
+### Errors
+- json_ld_missing_type (field: jsonLd.0.offers.price.@type): JSON-LD nodes should include a non-empty @type.
+
+## Deductions
+- json_ld_missing_type (error, field: jsonLd.0.offers.price.@type): -25 points
 ```
 
 `isValid` answers whether errors exist; warnings can coexist with a valid

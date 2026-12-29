@@ -22,7 +22,7 @@ final class ContentSeoPresetFactory
      */
     public static function article(string $title, ?string $description, array $article, array $options = []): SeoPagePresetOutputDTO
     {
-        return SeoPagePresetFactory::article($title, $description, $article + ['type' => 'Article'], $options);
+        return SeoPagePresetFactory::article($title, $description, DomainSeoPresetFactoryHelper::withoutNull($article) + ['type' => 'Article'], $options);
     }
 
     /**
@@ -34,7 +34,7 @@ final class ContentSeoPresetFactory
      */
     public static function blogPost(string $title, ?string $description, array $post, array $options = []): SeoPagePresetOutputDTO
     {
-        return SeoPagePresetFactory::article($title, $description, $post + ['type' => 'BlogPosting'], $options);
+        return SeoPagePresetFactory::article($title, $description, DomainSeoPresetFactoryHelper::withoutNull($post) + ['type' => 'BlogPosting'], $options);
     }
 
     /**
@@ -46,7 +46,7 @@ final class ContentSeoPresetFactory
      */
     public static function newsArticle(string $title, ?string $description, array $news, array $options = []): SeoPagePresetOutputDTO
     {
-        return SeoPagePresetFactory::article($title, $description, $news + ['type' => 'NewsArticle'], $options);
+        return SeoPagePresetFactory::article($title, $description, DomainSeoPresetFactoryHelper::withoutNull($news) + ['type' => 'NewsArticle'], $options);
     }
 
     /**
@@ -59,7 +59,7 @@ final class ContentSeoPresetFactory
     public static function authorPage(string $title, ?string $description = null, array $author = [], array $options = []): SeoPagePresetOutputDTO
     {
         DomainSeoPresetFactoryHelper::refuseOptionsAsData($author, $options, 'author');
-        if (array_key_exists('name', $author)) {
+        if (isset($author['name'])) {
             $page = (new ProfilePageJsonLdBuilder())
                 ->setName($title)
                 ->setMainEntity(['name' => DomainSeoPresetFactoryHelper::expectString($author['name'], 'author.name')]);

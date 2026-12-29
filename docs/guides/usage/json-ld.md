@@ -469,11 +469,17 @@ produce schema-shaped data and can be passed to the renderer as they are; `toArr
 package's scoped structural/property-range checks do not establish Google Rich
 Results eligibility or Merchant Center status.
 
+A schema that JSON cannot hold, such as one with text that is not valid UTF-8, or a builder that contains itself, throws
+`JsonLdBuildException`. It is not a `SeoInvalidArgumentException`; `SeoExceptionInterface` catches both. To shorten a text, use
+`mb_substr()`, because `substr()` can cut a character in half.
+
 ## Optional Spatie schema adapter
 
 If your project utilizes the popular `spatie/schema-org` package, the SEO library provides an optional adapter (`SpatieSchemaAdapter`) to convert Spatie schema objects into native `JsonLdSchemaDTO` objects.
 
 **Note:** The `spatie/schema-org` dependency is strictly optional and not required by the Maatify SEO library. It is provided via `composer suggest`.
+
+With `FluentSeoBuilder`, pass the Spatie object to `spatieSchema($object)`, which uses this adapter.
 
 ```php
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;

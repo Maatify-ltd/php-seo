@@ -87,6 +87,7 @@ A generic update never changes the identity of a record.
 | Lifecycle fields | created_at, deleted_at | created_at, updated_at, deleted_at |
 | Ordering fields | none; lists are sorted by id, newest first, unless the Host asks for another order | none; lists are sorted by id, newest first, unless the Host asks for another order |
 
+- The [limits of the stored records](docs/guides/usage/redirects-and-admin.md#limits-of-the-stored-records) apply to every command that writes.
 - To change the identity, delete the record and create another one.
 - A soft-deleted record keeps its identity in the unique key. Creating a record with that identity takes the old row: it keeps the ID, gets the new values and the current time as `created_at` (and as `updated_at` of an override), and becomes active. There is no other restore operation.
 - A hard delete removes the row, active or soft-deleted.
@@ -128,7 +129,11 @@ The core taxonomy is:
 | Not found | RESOURCE_NOT_FOUND | NOT_FOUND | 404 | yes |
 | Conflict / code already exists | CONFLICT | CONFLICT | 409 | yes |
 | Configuration | MAATIFY_ERROR | SYSTEM | 500 | no |
-| Persistence: a wrong value in a row | MAATIFY_ERROR | SYSTEM | 500 | no |
+| Persistence: a wrong value in a row, or no valid ID for a new row | MAATIFY_ERROR | SYSTEM | 500 | no |
+
+The numeric codes are constants of `SeoErrorCode`: 1001 empty field, 1002 invalid ID, 1003 invalid HTTP status, 1004 invalid URL, 1005 invalid value, 2001 not found by ID, 2002 not found by its identity, 3001 already exists, 4001 conflict, 5001 configuration, 6001 stored value.
+
+The package converts only a duplicate record into SeoCodeAlreadyExistsException, with the PDOException as its previous exception. Every other database error reaches the Host as PDOException. The admin lists can also throw the exceptions of `maatify/php-persistence`, which do not implement SeoExceptionInterface. The repositories do not start or end a transaction, so the Host can call them inside its own.
 
 Search Console, Merchant Center, IndexNow, and Bing Webmaster exceptions have separate catchable family bases:
 
@@ -148,7 +153,7 @@ Search Console, Merchant Center, IndexNow, and Bing Webmaster exceptions have se
   - BingWebmasterMalformedResponseException
   - BingWebmasterTransportException
 
-Provider invalid requests map to **INVALID_ARGUMENT / VALIDATION / 400 / safe**. Malformed provider responses and transport failures map to **MAATIFY_ERROR / SYSTEM / 500 / unsafe**. Each transport exception may also expose its provider response code through the readonly httpStatus property. That property is distinct from the shared application getHttpStatus(): a provider HTTP 403 does not by itself become an application HTTP 403.
+Provider invalid requests map to **INVALID_ARGUMENT / VALIDATION / 400 / safe**. Malformed provider responses and transport failures map to **MAATIFY_ERROR / SYSTEM / 500 / unsafe**. Each transport exception may also expose its provider response code through the readonly httpStatus property. That property is distinct from the shared application getHttpStatus(): a provider HTTP 403 does not by itself become an application HTTP 403. `isRetryable()` of a transport exception is true only for the provider status 429 or 503, and for Bing also when its error code says that there were too many requests (4 or 5). An exception that the Host transport throws is not wrapped.
 
 **JsonLdBuildException** is a SYSTEM / MAATIFY_ERROR / 500 package exception.
 
@@ -316,7 +321,7 @@ Baseline CI does not call a provider. Repeat the affected checks when a provider
 
 ### Implementation-only details
 
-The runtime contains supporting types that are not presented here as consumer contracts: types marked `@internal` (such as SitemapCanonicalXmlWriter, HreflangTagNormalizer, the validation support classes, and DomainSeoPresetFactoryHelper), the JSON-LD normalization concern, and JsonLdBuilderTrait. The Json-LD interface and abstract/concrete builders are the documented builder extension and consumption surface; implementation traits and helper mechanics are not primary API.
+The runtime contains supporting types that are not presented here as consumer contracts: types marked `@internal` (such as SitemapCanonicalXmlWriter, HreflangTagNormalizer, the validation support classes, and DomainSeoPresetFactoryHelper), the traits in `JsonLd/Builder/Concerns/`, and JsonLdBuilderTrait. The JSON-LD interface and abstract/concrete builders are the documented builder extension and consumption surface; implementation traits and helper mechanics are not primary API.
 
 ## MetaGeneratorService behavior
 

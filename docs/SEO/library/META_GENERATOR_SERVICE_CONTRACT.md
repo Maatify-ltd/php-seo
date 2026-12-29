@@ -8,16 +8,18 @@ The current runtime source and maintained tests are executable evidence for this
 
 ## Defaults
 
+In this document, a text is blank when it is empty or holds only spaces, also Unicode spaces such as a no-break space.
+
 - `defaultTitle` is processed with PHP `trim()`. The trimmed value is the fallback title. `GenerateMetaTagsCommand` remains responsible for rejecting a blank default title; this contract adds no validation.
-- If `defaultDescription` is `null`, the resulting fallback description is `null`. Otherwise PHP `trim()` is applied; a blank trimmed result becomes `null`, and every other result is the trimmed value.
+- If `defaultDescription` is `null`, the resulting fallback description is `null`. Otherwise PHP `trim()` is applied; a blank text becomes `null`, and every other result is the trimmed value.
 - `robots` is processed with PHP `trim()` only inside `MetaGeneratorService`. No additional normalization is performed.
 
 ## Override Semantics
 
 Active overrides are applied independently for each field:
 
-- For `metaTitle`, `null` or a value that is blank after PHP `trim()` means no title override. The default title remains. A non-blank value is trimmed and replaces the default title.
-- For `metaDescription`, `null` or a value that is blank after PHP `trim()` means no description override. The default description remains. A non-blank value is trimmed and replaces the default description.
+- For `metaTitle`, `null` or a blank value means no title override. The default title remains. A non-blank value is trimmed and replaces the default title.
+- For `metaDescription`, `null` or a blank value means no description override. The default description remains. A non-blank value is trimmed and replaces the default description.
 - A blank override value does not clear or erase its corresponding default.
 - `SeoNotFoundException` from active override lookup means there is no applicable override; the defaults remain in use.
 - Any other exception from active override lookup is not swallowed and propagates to the caller.
@@ -30,7 +32,7 @@ The canonical value is selected in this order:
 2. The non-blank value returned by `HostUrlGeneratorInterface::generateEntityUrl(...)`, when a host URL generator is supplied.
 3. `null`, when neither gives a value.
 
-The explicit canonical loses spaces at its ends, also Unicode spaces, a zero width space, a word joiner, and a byte order mark. A blank trimmed value is absent; a non-blank value is returned trimmed. When a non-blank explicit canonical exists, the host URL generator is not called.
+The explicit canonical loses spaces at its ends, also Unicode spaces, a zero width space, a word joiner, and a byte order mark. A blank trimmed value is absent; a non-blank value is returned trimmed. When a non-blank explicit canonical exists, the host URL generator is not called. `RenderSeoPageCommand` is stricter: it throws for a blank canonical, so pass `null`.
 
 The host owns the URL returned by `generateEntityUrl(...)`. It loses the same characters at its ends, and a blank value gives `null`.
 

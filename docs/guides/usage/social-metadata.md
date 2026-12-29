@@ -11,8 +11,8 @@ card acceptance.
 
 The following inputs from [`social-builders.php`](../../../examples/social-builders.php)
 produce the selected Open Graph and Twitter-compatible tags shown below. The
-console section labels and the example's separate `SocialPreviewBuilder`
-output are omitted here:
+console section labels and the `SocialPreviewBuilder` part of the example are
+omitted here:
 
 ```php
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;
@@ -58,6 +58,39 @@ echo $tc->toHtml();
 <meta name="twitter:image" content="https://example.com/twitter-image.jpg">
 ```
 
+`SocialPreviewBuilder` writes both kinds of tags from one set of values. Pass a `SocialImage` instead of a URL to add the size and the
+text of the image:
+
+```php
+use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
+use Maatify\Seo\Social\ValueObject\SocialImage;
+
+$social = (new SocialPreviewBuilder())
+    ->setTitle('Shared Social Title')
+    ->setUrl('https://example.com/shared')
+    ->setImage(new SocialImage('https://example.com/shared-image.jpg', width: 1200, height: 630, alt: 'A blue shirt'))
+    ->setTwitterCard('summary_large_image');
+$social->openGraph()->setType('website');
+
+echo $social->toHtml();
+```
+
+```html
+<meta property="og:title" content="Shared Social Title">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://example.com/shared">
+<meta property="og:image" content="https://example.com/shared-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A blue shirt">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shared Social Title">
+<meta name="twitter:image" content="https://example.com/shared-image.jpg">
+<meta name="twitter:image:alt" content="A blue shirt">
+```
+
+`openGraph()` and `twitter()` return the two builders, for a tag that only one of them has.
+
 For the `article` type, `OpenGraphBuilder` also has `setArticlePublishedTime()`,
 `setArticleModifiedTime()`, `setArticleExpirationTime()`, `setArticleAuthors()`,
 `setArticleSection()`, and `setArticleTags()`. Dates use ISO 8601. Authors are
@@ -96,7 +129,7 @@ echo (new OpenGraphBuilder())
 ```
 
 `og:brand` and `og:availability` are for [Pinterest](pinterest.md). Facebook builds a catalog only from pages that use its Meta Pixel, which this package does not write. It also requires the
-title, description, URL, and image tags. The builder writes the values as you pass them, but refuses a wrong GTIN or ISBN. The availability is one of `in stock`, `out of stock`, `preorder`,
+title, description, URL, and image tags. The builder writes the price, brand, availability, and condition as you pass them. It refuses a wrong GTIN, ISBN, rating, color, expiration date, country, or URL, and more than five custom labels. The availability is one of `in stock`, `out of stock`, `preorder`,
 `available for order`, and `discontinued`. `setFacebookAppId()` is only for
 [Facebook Insights](https://developers.facebook.com/docs/sharing/webmasters). See [what was tested with Facebook](facebook.md#check-the-result).
 

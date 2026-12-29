@@ -19,7 +19,7 @@ mysql -u USER -p DATABASE < vendor/maatify/php-seo/schema/maa_seo_redirects.sql
 
 ## 2. Connect
 
-Use the PDO connection of your application. It must throw exceptions, which is the default of PHP:
+Use the PDO connection of your application. It must throw exceptions, which is the default of PHP, and must not use `PDO::CASE_UPPER` or `PDO::NULL_TO_STRING`:
 
 ```php
 $pdo = new PDO('mysql:host=127.0.0.1;dbname=DATABASE;charset=utf8mb4', $user, $password);

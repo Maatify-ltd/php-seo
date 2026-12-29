@@ -118,10 +118,14 @@ $business = LocalBusinessSeoPresetFactory::businessHome(
 Every preset accepts these options. All of them are optional, and any other name throws
 `SeoInvalidArgumentException`, so a typo such as `canonicalURL` cannot leave the page without a tag.
 
+A `null` option has no value, the same as one that you leave out, so you can pass a value that your application may not have, such as
+`'imageUrl' => $page->imageUrl`. Only `robots` throws for
+`null`, because its default allows search engines to index the page. An empty string throws.
+
 | Option | Value | Without it |
 |---|---|---|
 | `canonicalUrl` | the full URL of the page | built from `canonicalBaseUrl` and `canonicalPath`, or left out. Beside those two, `queryParams`, or `allowedQueryParams`, it throws |
-| `canonicalBaseUrl`, `canonicalPath` | the site URL and the path of the page | — |
+| `canonicalBaseUrl`, `canonicalPath` | the site URL and the path of the page | a path such as `/shoes` needs `canonicalBaseUrl`; `queryParams` and `allowedQueryParams` throw without these two |
 | `queryParams`, `allowedQueryParams` | the query of a canonical URL that is built from `canonicalPath`, and the names to keep in it, also in a query that `canonicalPath` already has; without `allowedQueryParams`, every parameter is kept | no query |
 | `robots` | a string, a list of directives, or a `MetaRobotsBuilder` | `index, follow`, or `noindex, follow` in `searchResults()` |
 | `crawlerRobots` | rules that only one crawler follows, by its name, such as `['bingbot' => 'ai-grounding:disallow']`; each value is like that of `robots` | left out |
@@ -159,6 +163,10 @@ description of the page come from the `$title` and `$description` parameters, no
 The `address` of a business is an array with the names of Schema.org: `streetAddress`, `addressLocality` (the city), `addressRegion`,
 `postalCode`, and `addressCountry`, such as `EG`. The `seller` of an offer and the `areaServed` of a service are a name, or an array with
 the properties of the schema, such as `['@type' => 'Person', 'name' => 'Mona']`. A name becomes an `Organization` or a `Place`.
+The `publisher` of an article is also a name, or an array with the properties of an `Organization`, but the `author` is only a name.
+
+Every other text must be a string, also an ID such as `sku`, `gtin`, or `retailerItemId`, so write `(string) $product->id`. The `image` of an
+article is a URL or a list of URLs, without `alt`.
 
 An item of a list page can also be a full URL string. The `aggregateRating` of a product is an array with `ratingValue`, and
 `reviewCount` or `ratingCount`, for example `['ratingValue' => 4.5, 'reviewCount' => 12]`. The scale
@@ -167,13 +175,17 @@ throws. A count of `0` leaves the rating out. For reviews and other
 product details, build the schema with `ProductJsonLdBuilder`.
 
 A title, or a text directly in these arrays, that is empty or holds only spaces, also non-breaking ones, throws `SeoInvalidArgumentException`.
-Pass `null` for a missing `gtin`, `mpn`, `retailerItemId`, `itemGroupId`, `googleProductCategory`, `gender`, `isbn`, `customLabels`, `facebookCondition`, `salePrice`, `salePriceStart`, `salePriceEnd`, `aggregateRating`, `pinterest`, or item `name`, and leave any other key out.
+Pass `null` for a missing optional value, or leave its key out. The same is true inside `address`, `seller`, `areaServed`, `publisher`, and
+`aggregateRating`, so an address of which every part is `null` counts as missing.
 
 A value in a wrong format also throws: a `price` is a plain number such as `19.99` (the
 [merchant listings](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing) of Google need one above `0`), a
 `currency` is a three-letter code such as `USD`, `datePublished` and `dateModified` are ISO 8601 dates such as
 `2026-01-31` or `2026-01-31T09:00:00+02:00`, and an `image`, a `logo`, and the URL of a
 breadcrumb or list item are full HTTP or HTTPS URLs. In PHP, `$date->format(DATE_ATOM)` gives the right date format.
+
+A `salePrice` needs `price` and `currency`, and must be lower than `price`. `salePriceStart` and `salePriceEnd` need a time and an offset, such
+as `2026-01-31T09:00+02:00`, and the end must be later than the start.
 
 The `type` of an article preset is `Article`, `BlogPosting`, or `NewsArticle`, and any other
 type throws `SeoInvalidArgumentException`. For another type, such as `TechArticle`, use
@@ -304,4 +316,10 @@ this serialized payload for the exact command above:
 The example also prints the HTML of `$headHtml`. The service reads the Organization builder when it renders the page. It composes the package payload; the Host
 renders/places it and sends the HTTP response.
 
-The renderer is a presentation step over the service payload. Use the lower-level builders and renderers directly when the Host needs a custom composition. Optional redirect resolution returns a domain redirect decision for the Host to apply; the Host still delivers the HTTP response.
+The sharing image, `og:type`, and `twitter:card` are `null` here, because the command has no `social`. Pass a
+[`SocialDefaultsDTO`](service-setup.md#5-render-a-page) to fill them.
+
+The renderer is a presentation step over the service payload. Use the lower-level builders and renderers directly when the Host needs a custom composition.
+
+To look for a redirect in the same call, use `renderWithRedirectDecision($command, $requestedSlug, $requestedPath)`. It needs a
+`RedirectManagerService` in the constructor, or it throws `SeoConfigurationException`. The Host applies the decision and sends the response.

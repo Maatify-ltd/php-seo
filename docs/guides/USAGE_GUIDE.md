@@ -11,7 +11,7 @@ In these guides, the Host is your application: the code that installs the packag
 | builds head tags, JSON-LD, sitemaps, and `robots.txt` | puts the output in its templates and sends the responses |
 | stores SEO titles and redirects, with its own tables and PDO repositories | gives the PDO connection and creates the tables |
 | says which redirect fits a request | sends the redirect |
-| checks metadata, and maps the responses of Google | sends the requests to Google and keeps the credentials |
+| checks metadata, maps the responses of Google and Bing, and prepares IndexNow requests | sends the requests and keeps the credentials |
 
 Your application also owns its URLs and slugs: how they are made, kept unique, and changed. To let the package build canonical and redirect URLs,
 implement [`HostUrlGeneratorInterface`](usage/service-setup.md#3-say-how-your-urls-look).
@@ -33,7 +33,7 @@ This guide shows how to do each task. The [canonical Package Reference](../../SE
 
 ## Which class do I start with?
 
-For the head of a page, choose one of these. All of them give the same kind of HTML:
+For the head of a page, choose one of these. All of them give the same kind of HTML. `SeoPageRenderService` returns data, which `SeoHeadHtmlRenderer` turns into this HTML:
 
 | Your page | Start with |
 | --- | --- |

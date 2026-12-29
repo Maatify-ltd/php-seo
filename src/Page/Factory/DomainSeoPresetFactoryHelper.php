@@ -7,6 +7,7 @@ namespace Maatify\Seo\Page\Factory;
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\ImageSize;
+use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\Common\Service\ListKeys;
 use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Common\Service\SchemaLiteral;
@@ -36,7 +37,7 @@ final class DomainSeoPresetFactoryHelper
 
     /**
      * Throws for an unknown option, and for one that would have no effect: a part of the canonical URL beside `canonicalUrl`, or `queryParams` and
-     * `allowedQueryParams` without `canonicalBaseUrl` or `canonicalPath`. A part that is null or an empty array counts as missing.
+     * `allowedQueryParams` without `canonicalBaseUrl` or `canonicalPath`. Null counts as missing, and so does an empty array for a part.
      *
      * @param array<string, mixed> $options
      */
@@ -46,12 +47,74 @@ final class DomainSeoPresetFactoryHelper
 
         // Without these checks, the page would silently get another canonical URL than the caller expects.
         $parts = array_keys(array_intersect_key(array_filter($options, static fn(mixed $value): bool => $value !== null && $value !== []), ['canonicalBaseUrl' => 1, 'canonicalPath' => 1, 'queryParams' => 1, 'allowedQueryParams' => 1]));
-        if ($parts !== [] && array_key_exists('canonicalUrl', $options)) {
+        if ($parts !== [] && isset($options['canonicalUrl'])) {
             throw SeoInvalidArgumentException::invalidValue($parts[0], 'It has no effect beside canonicalUrl. Pass canonicalUrl alone, or canonicalBaseUrl and canonicalPath without it.');
         }
         if (in_array($parts, [['queryParams'], ['allowedQueryParams'], ['queryParams', 'allowedQueryParams'], ['allowedQueryParams', 'queryParams']], true)) {
             throw SeoInvalidArgumentException::invalidValue($parts[0], 'It has no effect without canonicalBaseUrl or canonicalPath.');
         }
+    }
+
+    /**
+     * Checks the names of the options, and returns those that have a value. Null throws only for `robots`.
+     *
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    public static function options(array $options): array
+    {
+        self::requireKnownOptions($options);
+        // The default allows indexing, so a lost rule must not become it.
+        if (array_key_exists('robots', $options) && $options['robots'] === null) {
+            throw SeoInvalidArgumentException::emptyField('robots');
+        }
+
+        return self::withoutNull($options);
+    }
+
+    /**
+     * An application often passes a record that has null in the place of a missing value, so null means the same as no key.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    public static function withoutNull(array $data): array
+    {
+        return array_filter($data, static fn(mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * Does the same as withoutNull(), also inside the nested records of $keys, such as an address. A record of which null leaves nothing, or only
+     * its `@type`, has no value.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    public static function withoutNullRecords(array $data, string ...$keys): array
+    {
+        foreach ($keys as $key) {
+            $record = $data[$key] ?? null;
+            // The schema builder refuses a record that is too deep or contains itself.
+            if (is_array($record) && !array_is_list($record) && !JsonDepth::isTooDeep($record)) {
+                $data[$key] = self::recordWithoutNull($record);
+            }
+        }
+
+        return self::withoutNull($data);
+    }
+
+    private static function recordWithoutNull(mixed $value): mixed
+    {
+        if (!is_array($value)) {
+            return $value;
+        }
+
+        $record = array_filter(array_map(self::recordWithoutNull(...), $value), static fn(mixed $item): bool => $item !== null);
+        if (count($record) < count($value) && array_diff_key($record, ['@type' => true]) === []) {
+            return null;
+        }
+
+        return array_is_list($value) ? array_values($record) : $record;
     }
 
     /** Removes the gaps from the keys of a list, such as one of array_filter(). Another value stays as given. */
@@ -84,7 +147,7 @@ final class DomainSeoPresetFactoryHelper
     public static function refuseOptionsAsData(array $data, array $options, string $field): void
     {
         $names = array_diff(array_intersect(self::OPTIONS, array_keys($data)), self::RECORD_NAMES);
-        if ($options === [] && $names !== []) {
+        if (self::withoutNull($options) === [] && $names !== []) {
             throw SeoInvalidArgumentException::invalidValue($field, 'It holds the option [' . reset($names) . "]. The options are the argument after [{$field}].");
         }
     }
@@ -272,7 +335,7 @@ final class DomainSeoPresetFactoryHelper
     /** @param array<string, mixed> $options */
     private static function canonicalOption(array $options): ?string
     {
-        self::requireKnownOptions($options);
+        $options = self::options($options);
 
         if (array_key_exists('canonicalUrl', $options)) {
             return BlankText::trimUrl(self::expectOption($options['canonicalUrl'], 'canonicalUrl'));

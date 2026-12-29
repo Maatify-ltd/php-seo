@@ -164,6 +164,10 @@ the builder does not validate or normalize a date format. A separate Google
 robots-meta diagnostic can report whether the caller supplied evidence that the
 directive is recognized.
 
+The other methods are `noSnippet()`, `noImageIndex()`, `noTranslate()`, `indexifembedded()`, `maxImagePreview()` (`none`, `standard`, or
+`large`), `maxVideoPreview()`, `aiTraining()`, and `aiGrounding()`. A limit below `-1` or another word throws `SeoInvalidArgumentException`;
+`add()` does not check values.
+
 ```php
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 
