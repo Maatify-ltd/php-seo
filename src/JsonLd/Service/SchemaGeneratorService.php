@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Service;
 
+use Maatify\Seo\Common\Service\ListItems;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
@@ -44,6 +45,8 @@ final readonly class SchemaGeneratorService
         if ($schemas === []) {
             throw SeoInvalidArgumentException::emptyField('schemas');
         }
+
+        ListItems::requireInstances($schemas, \JsonSerializable::class, 'schemas');
 
         $graph = [];
         foreach ($schemas as $schema) {

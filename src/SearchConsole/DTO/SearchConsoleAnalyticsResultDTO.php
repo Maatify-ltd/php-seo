@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SearchConsole\DTO;
 
+use Maatify\Seo\Common\Service\ListItems;
+
 /** The rows of one performance report. Google returns the top rows, not always all of them. */
 final readonly class SearchConsoleAnalyticsResultDTO implements \JsonSerializable
 {
@@ -19,7 +21,9 @@ final readonly class SearchConsoleAnalyticsResultDTO implements \JsonSerializabl
         public ?string $responseAggregationType,
         public ?string $firstIncompleteDate,
         public ?string $firstIncompleteHour,
-    ) {}
+    ) {
+        ListItems::requireInstances($rows, SearchConsoleAnalyticsRowDTO::class, 'rows');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

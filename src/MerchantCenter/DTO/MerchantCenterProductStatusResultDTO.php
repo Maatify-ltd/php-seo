@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\MerchantCenter\DTO;
 
+use Maatify\Seo\Common\Service\ListItems;
+
 /** The status and issues of one product, as Google reports them. It gives no overall verdict. */
 final readonly class MerchantCenterProductStatusResultDTO implements \JsonSerializable
 {
@@ -23,7 +25,10 @@ final readonly class MerchantCenterProductStatusResultDTO implements \JsonSerial
         public ?string $lastUpdateDate,
         public ?string $googleExpirationDate,
         public ?string $base64EncodedName = null,
-    ) {}
+    ) {
+        ListItems::requireInstances($destinationStatuses, MerchantCenterDestinationStatusDTO::class, 'destinationStatuses');
+        ListItems::requireInstances($itemLevelIssues, MerchantCenterItemIssueDTO::class, 'itemLevelIssues');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

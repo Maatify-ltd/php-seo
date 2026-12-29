@@ -531,6 +531,8 @@ function mysqlPersistenceVerifyLists(PDO $pdo): void
     $c = $redirects->create(new CreateRedirectCommand('product', 1, '/a!b', 'article', '1'));
     $d = $redirects->create(new CreateRedirectCommand('product', 1, '/deleted', null, null, 410));
     $redirects->softDelete($d);
+    // The times are set here, so two records do not get different seconds from the database.
+    $pdo->exec("UPDATE maa_seo_redirects SET created_at = '2026-02-02' WHERE id IN ({$a}, {$c})");
     $pdo->exec("UPDATE maa_seo_redirects SET created_at = '2026-01-01' WHERE id = {$b}");
 
     mysqlPersistenceAssertSame([$c, $b, $a], mysqlPersistencePageIds($redirectList->list()), 'The newest redirect comes first, without the deleted one');

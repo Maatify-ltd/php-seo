@@ -44,7 +44,10 @@ final readonly class HreflangLinkRenderer
         }
 
         if (isset($links['hreflang'], $links['url'])) {
-            /** @var array{hreflang: string, url: string} $links */
+            if (!is_string($links['hreflang']) || !is_string($links['url'])) {
+                throw SeoInvalidArgumentException::invalidValue('links', 'The hreflang and the url must be texts.');
+            }
+
             return [new HreflangLinkDTO($links['hreflang'], $links['url'])];
         }
 

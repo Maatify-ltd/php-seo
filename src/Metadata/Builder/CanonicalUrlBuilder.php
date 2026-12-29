@@ -6,6 +6,7 @@ namespace Maatify\Seo\Metadata\Builder;
 
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlEncoder;
+use Maatify\Seo\Common\Service\ListItems;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** Builds a canonical URL from a base URL, a path, and the query parameters that you keep. */
@@ -86,6 +87,7 @@ final class CanonicalUrlBuilder
      */
     public function preserveQueryParams(array $allowedKeys): static
     {
+        ListItems::requireStrings($allowedKeys, 'allowedKeys');
         $this->allowedKeys = $allowedKeys;
         $this->queryParams = array_filter(
             $this->queryParams,

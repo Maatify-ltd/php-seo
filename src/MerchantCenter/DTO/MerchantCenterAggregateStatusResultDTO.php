@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\MerchantCenter\DTO;
 
+use Maatify\Seo\Common\Service\ListItems;
+
 /** The product counts and issues for one reporting context and country. */
 final readonly class MerchantCenterAggregateStatusResultDTO implements \JsonSerializable
 {
@@ -18,7 +20,9 @@ final readonly class MerchantCenterAggregateStatusResultDTO implements \JsonSeri
         public string $country,
         public ?MerchantCenterAggregateStatisticsDTO $stats,
         public array $itemLevelIssues,
-    ) {}
+    ) {
+        ListItems::requireInstances($itemLevelIssues, MerchantCenterAggregateIssueDTO::class, 'itemLevelIssues');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

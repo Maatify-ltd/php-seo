@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SearchConsole\DTO;
 
+use Maatify\Seo\Common\Service\ListItems;
+
 /** The items of one rich result type that Google found on the page. */
 final readonly class SearchConsoleDetectedItemDTO implements \JsonSerializable
 {
@@ -13,7 +15,9 @@ final readonly class SearchConsoleDetectedItemDTO implements \JsonSerializable
     public function __construct(
         public string $richResultType,
         public array $items,
-    ) {}
+    ) {
+        ListItems::requireInstances($items, SearchConsoleRichResultItemDTO::class, 'items');
+    }
 
     /** @return array{rich_result_type: string, items: list<array<string, mixed>>} */
     public function jsonSerialize(): array

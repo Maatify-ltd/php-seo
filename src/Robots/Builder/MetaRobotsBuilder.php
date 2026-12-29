@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Robots\Builder;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /**
@@ -207,16 +208,31 @@ final class MetaRobotsBuilder
      */
     public function add(string $directive): static
     {
-        $date = [];
-        if (preg_match('/(?:^|,)\s*unavailable_after\s*:/i', $directive, $match, PREG_OFFSET_CAPTURE) === 1) {
-            $date = [ltrim(substr($directive, $match[0][1]), ',')];
-            $directive = substr($directive, 0, $match[0][1]);
-        }
-        foreach ([...explode(',', $directive), ...$date] as $single) {
-            $this->addSingle(trim($single));
+        foreach ($this->splitAtCommas($directive) as $single) {
+            $this->addSingle($single);
         }
 
         return $this;
+    }
+
+    /** @return list<string> one rule in each entry. A comma inside an `unavailable_after` date stays. */
+    private function splitAtCommas(string $directives): array
+    {
+        $date = [];
+        if (preg_match('/(?:^|,)\s*unavailable_after\s*:/i', $directives, $match, PREG_OFFSET_CAPTURE) === 1) {
+            $date = [ltrim(substr($directives, $match[0][1]), ',')];
+            $directives = substr($directives, 0, $match[0][1]);
+        }
+
+        return array_map(trim(...), [...explode(',', $directives), ...$date]);
+    }
+
+    /** @return list<string> the rules of the text as add() stores them */
+    private function storedRules(string $directives): array
+    {
+        $rules = array_filter($this->splitAtCommas($directives), static fn(string $rule): bool => !BlankText::isBlank($rule));
+
+        return array_values(array_map($this->withKnownNameInLowerCase(...), $rules));
     }
 
     private function addSingle(string $directive): static
@@ -274,14 +290,12 @@ final class MetaRobotsBuilder
     }
 
     /**
-     * Remove an exact directive string when present.
+     * Removes a rule when present, or each rule of a text with commas. A rule that crawlers know is found as add() stores it,
+     * without regard to case and spaces. A custom directive must be given as it was added.
      */
     public function remove(string $directive): static
     {
-        $this->directives = array_values(array_filter(
-            $this->directives,
-            static fn(string $existing): bool => $existing !== $directive,
-        ));
+        $this->directives = array_values(array_diff($this->directives, $this->storedRules($directive)));
 
         return $this;
     }
@@ -294,11 +308,13 @@ final class MetaRobotsBuilder
     }
 
     /**
-     * Determine whether an exact directive string exists.
+     * Determines whether a rule is present, or all rules of a text with commas, found in the same way as remove() finds them.
      */
     public function has(string $directive): bool
     {
-        return in_array($directive, $this->directives, true);
+        $rules = $this->storedRules($directive);
+
+        return $rules !== [] && array_diff($rules, $this->directives) === [];
     }
 
     /**

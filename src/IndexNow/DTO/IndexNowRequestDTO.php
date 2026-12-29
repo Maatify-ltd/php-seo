@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\IndexNow\DTO;
 
+use Maatify\Seo\Common\Service\ListItems;
+
 /** One checked IndexNow request, ready to send. */
 final readonly class IndexNowRequestDTO implements \JsonSerializable
 {
@@ -16,7 +18,9 @@ final readonly class IndexNowRequestDTO implements \JsonSerializable
         public array $urls,
         #[\SensitiveParameter]
         public ?string $keyLocation = null,
-    ) {}
+    ) {
+        ListItems::requireStrings($urls, 'urls');
+    }
 
     /** @return array{host: string, key: string, keyLocation?: string, urlList: list<string>} */
     public function toRequestBody(): array
