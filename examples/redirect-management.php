@@ -86,17 +86,6 @@ final class InMemoryRedirectRepository implements RedirectRepositoryInterface
         return null;
     }
 
-    /** @return list<RedirectDTO> */
-    public function findByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array
-    {
-        return array_values(array_filter(
-            $this->records,
-            static fn(RedirectDTO $record): bool => $record->entityType === $entityType
-                && ($languageId === null || $record->languageId === $languageId)
-                && ($includeDeleted || $record->deletedAt === null),
-        ));
-    }
-
     public function softDelete(int $id): bool
     {
         $record = $this->records[$id] ?? null;

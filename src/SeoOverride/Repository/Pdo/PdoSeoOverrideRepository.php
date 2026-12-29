@@ -98,7 +98,7 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
         $stmt->execute();
         /** @var array<string, mixed>|false $row */
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row === false ? null : self::hydrate($row);
+        return $row === false ? null : self::fromRow($row);
     }
 
     public function findActiveForEntity(string $entityType, string $entityId, int $languageId): ?SeoOverrideDTO
@@ -110,7 +110,7 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
         $stmt->execute();
         /** @var array<string, mixed>|false $row */
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row === false ? null : self::hydrate($row);
+        return $row === false ? null : self::fromRow($row);
     }
 
 
@@ -136,7 +136,7 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
 
         /** @var list<array<string, mixed>> $rows */
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        return array_map(static fn(array $row): SeoOverrideDTO => self::hydrate($row), $rows);
+        return array_map(static fn(array $row): SeoOverrideDTO => self::fromRow($row), $rows);
     }
 
     public function softDelete(int $id): bool
@@ -155,8 +155,14 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
         return $stmt->rowCount() > 0;
     }
 
-    /** @param array<string, mixed> $row */
-    private static function hydrate(array $row): SeoOverrideDTO
+    /**
+     * The admin list uses it too.
+     *
+     * @internal
+     *
+     * @param array<string, mixed> $row
+     */
+    public static function fromRow(array $row): SeoOverrideDTO
     {
         return new SeoOverrideDTO(StoredValue::id($row, 'id', self::TABLE), StoredValue::text($row, 'entity_type', self::TABLE), StoredValue::text($row, 'entity_id', self::TABLE), StoredValue::id($row, 'language_id', self::TABLE), StoredValue::nullableText($row, 'meta_title', self::TABLE), StoredValue::nullableText($row, 'meta_description', self::TABLE), StoredValue::text($row, 'created_at', self::TABLE), StoredValue::text($row, 'updated_at', self::TABLE), StoredValue::nullableText($row, 'deleted_at', self::TABLE));
     }

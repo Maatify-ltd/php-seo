@@ -4,7 +4,7 @@ CI validates the library against current Composer dependencies, the declared pla
 
 ## Prerequisites
 
-Local parity requires PHP 8.2 or newer with the extensions that [composer.json](../composer.json) requires, plus `dom`, `pdo_sqlite`, and `simplexml` for the tests, Composer 2, Bash, `curl`, `tar`, `rsync`, and either `sha256sum` or `shasum`. Running real persistence Integration or Consumer Verification additionally requires `pdo_mysql` and Docker with Compose. The repository does not track `composer.lock`; dependency checks resolve a fresh compatible set.
+Local parity requires PHP 8.4 or newer with the extensions that [composer.json](../composer.json) requires, plus `dom`, `pdo_mysql`, `pdo_sqlite`, and `simplexml` for `maatify/php-persistence` and the tests, Composer 2, Bash, `curl`, `tar`, `rsync`, and either `sha256sum` or `shasum`. Running real persistence Integration or Consumer Verification additionally requires Docker with Compose. The repository does not track `composer.lock`; dependency checks resolve a fresh compatible set.
 
 ## Current dependencies
 
@@ -82,7 +82,7 @@ It runs `scripts/integration/with-mysql.sh`, which:
 
 The data is in memory, so each run starts empty. The runner executes the Integration test twice against the same database; each run creates the shipped schemas, verifies persistence, cleans the two package tables, and checks `information_schema` for residue. Then `scripts/ci/pdo-example.php` runs `examples/pdo-persistence-wiring.php` on the same server. Missing configuration, an unavailable service, or a failing assertion is an error, never a skip.
 
-The server is `mysql:8.4.11`, a reproducible test fixture. It does not declare the package's minimum supported MySQL version. Set `MAATIFY_SEO_TEST_MYSQL_VERSION` to run the same setup with another version. CI uses the same command and the same Compose file. The required persistence matrix covers PHP 8.2 with current dependencies, PHP 8.6 with current dependencies, and PHP 8.2 with lowest supported dependencies.
+The server is `mysql:8.4.11`, a reproducible test fixture. It does not declare the package's minimum supported MySQL version. Set `MAATIFY_SEO_TEST_MYSQL_VERSION` to run the same setup with another version. CI uses the same command and the same Compose file. The required persistence matrix covers PHP 8.4 with current dependencies, PHP 8.6 with current dependencies, and PHP 8.4 with lowest supported dependencies.
 
 ## Workflow and change-range checks
 
@@ -108,7 +108,7 @@ Both endpoints must be available commits. CI fetches full history for this check
 
 ## CI contract
 
-The maintained standalone test matrix covers PHP 8.2, 8.3, 8.4, 8.5, and 8.6. The real-MySQL persistence matrix covers PHP 8.2/current dependencies, PHP 8.6/current dependencies, and PHP 8.2/lowest dependencies. The stable terminal required check is **CI Gate**; it succeeds only when the quality, complete standalone test matrix, lowest-dependency, persistence-integration, Consumer Verification, workflow-lint, and release-artifact jobs all succeed.
+The maintained standalone test matrix covers PHP 8.4, 8.5, and 8.6. The real-MySQL persistence matrix covers PHP 8.4/current dependencies, PHP 8.6/current dependencies, and PHP 8.4/lowest dependencies. The stable terminal required check is **CI Gate**; it succeeds only when the quality, complete standalone test matrix, lowest-dependency, persistence-integration, Consumer Verification, workflow-lint, and release-artifact jobs all succeed.
 
 Security advisories block CI. Abandoned packages block CI. Vulnerable direct dependencies block CI. Vulnerable transitive dependencies block CI. No security-audit ignore list is approved.
 
@@ -140,7 +140,7 @@ The command does not judge the meaning of the text. The Lead reviews the items t
 
 ## External consumer verification
 
-The consumer harness proves installation and runtime use from two fresh consumer directories. Each run resolves the package through Composer's non-symlink path repository, installs without development dependencies, loads only the consumer's Composer autoloader, and uses the installed package's shipped override schema with real local MySQL. The harness exercises override creation, metadata generation, HTML escaping, soft deletion, fallback metadata, and table cleanup.
+The consumer harness proves installation and runtime use from two fresh consumer directories. Each run resolves the package through Composer's non-symlink path repository, installs without development dependencies, loads only the consumer's Composer autoloader, and uses the installed package's shipped override schema with real local MySQL. It also reads an admin list through the installed `maatify/php-persistence`. The harness exercises override creation, metadata generation, HTML escaping, soft deletion, fallback metadata, and table cleanup.
 
 It uses the same MySQL setup as the Integration test:
 
@@ -150,4 +150,4 @@ bash scripts/integration/with-mysql.sh bash scripts/ci/consumer-verification.sh
 
 The harness refuses missing configuration, non-MySQL or non-local DSNs, and databases without the `_test` suffix. It drops and creates only `maa_seo_overrides`, then verifies that this package-owned table is absent after cleanup. It does not use SQLite, mocks, package-root `vendor/`, or a manual source autoloader.
 
-CI runs Consumer Verification on PHP 8.2 and 8.6 against the pinned MySQL fixture. **CI Gate** requires both Consumer Verification matrix jobs, in addition to the existing quality, standalone, lowest-dependency, persistence, workflow-lint, and release-artifact jobs. Consumer Verification provides evidence for the consumer-installation and runtime-integration contract it exercises; passing it does not prove external package publication or Stable eligibility. Release readiness, tagging, and publication remain separately governed by the applicable adopted package and repository standards.
+CI runs Consumer Verification on PHP 8.4 and 8.6 against the pinned MySQL fixture. **CI Gate** requires both Consumer Verification matrix jobs, in addition to the existing quality, standalone, lowest-dependency, persistence, workflow-lint, and release-artifact jobs. Consumer Verification provides evidence for the consumer-installation and runtime-integration contract it exercises; passing it does not prove external package publication or Stable eligibility. Release readiness, tagging, and publication remain separately governed by the applicable adopted package and repository standards.

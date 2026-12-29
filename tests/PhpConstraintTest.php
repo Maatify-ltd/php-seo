@@ -15,7 +15,7 @@ if (!is_string($constraint)) {
     exit(1);
 }
 
-$versions = ['7.4.33' => false, '8.1.0' => false, '8.1.99' => false, '8.2.0' => true, '8.3.0' => true, '8.4.0' => true, '8.5.0' => true, '8.6.0' => true, '8.6.1' => true, '8.99.0' => true, '9.0.0' => false];
+$versions = ['7.4.33' => false, '8.1.0' => false, '8.1.99' => false, '8.2.0' => false, '8.3.99' => false, '8.4.0' => true, '8.5.0' => true, '8.6.0' => true, '8.6.1' => true, '8.99.0' => true, '9.0.0' => false];
 foreach ($versions as $version => $accepted) {
     if (Semver::satisfies($version, $constraint) !== $accepted) {
         fwrite(STDERR, "Assertion failed: [{$constraint}] must " . ($accepted ? 'accept' : 'refuse') . " PHP {$version}.\n");

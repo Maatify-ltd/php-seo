@@ -22,22 +22,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup PHP 8.2
+      - name: Setup PHP 8.4
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
-          php-version: '8.2'
-          extensions: dom, pdo_sqlite, simplexml, xmlwriter
+          php-version: '8.4'
+          extensions: dom, pdo_mysql, pdo_sqlite, simplexml, xmlwriter
           tools: composer:v2
           coverage: none
 
       - name: Verify the PHP interpreter
-        run: php scripts/ci/verify-php.php '8.2'
+        run: php scripts/ci/verify-php.php '8.4'
 
       - name: Validate and resolve current dependencies
         run: |
@@ -96,10 +96,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.2', '8.3', '8.4', '8.5', '8.6']
+        php-version: ['8.4', '8.5', '8.6']
     steps:
       - name: Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -107,7 +107,7 @@ jobs:
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
           php-version: ${{ matrix.php-version }}
-          extensions: dom, pdo_sqlite, simplexml, xmlwriter
+          extensions: dom, pdo_mysql, pdo_sqlite, simplexml, xmlwriter
           tools: composer:v2
           coverage: none
 
@@ -124,25 +124,25 @@ jobs:
           composer test:standalone
 
   lowest-dependencies:
-    name: Lowest dependencies (PHP 8.2)
+    name: Lowest dependencies (PHP 8.4)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Setup PHP 8.2
+      - name: Setup PHP 8.4
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
-          php-version: '8.2'
-          extensions: dom, pdo_sqlite, simplexml, xmlwriter
+          php-version: '8.4'
+          extensions: dom, pdo_mysql, pdo_sqlite, simplexml, xmlwriter
           tools: composer:v2
           coverage: none
 
       - name: Verify the PHP interpreter
-        run: php scripts/ci/verify-php.php '8.2'
+        run: php scripts/ci/verify-php.php '8.4'
 
       - name: Resolve lowest supported dependencies
         run: |
@@ -166,15 +166,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - php-version: '8.2'
+          - php-version: '8.4'
             dependencies: current
           - php-version: '8.6'
             dependencies: current
-          - php-version: '8.2'
+          - php-version: '8.4'
             dependencies: lowest
     steps:
       - name: Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -221,10 +221,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.2', '8.6']
+        php-version: ['8.4', '8.6']
     steps:
       - name: Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -248,7 +248,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -261,19 +261,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Setup PHP 8.2
+      - name: Setup PHP 8.4
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
-          php-version: '8.2'
+          php-version: '8.4'
           tools: composer:v2
           coverage: none
 
       - name: Verify the PHP interpreter
-        run: php scripts/ci/verify-php.php '8.2'
+        run: php scripts/ci/verify-php.php '8.4'
 
       - name: Check the package archives and the prepared version
         run: php scripts/ci/release-artifact.php

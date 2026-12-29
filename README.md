@@ -10,8 +10,8 @@
 
 [![Status](https://img.shields.io/badge/Status-Release%20Candidate-orange)](CHANGELOG.md)
 [![Version](https://img.shields.io/badge/Version-1.0.0--rc.2-blue)](https://packagist.org/packages/maatify/php-seo)
-[![PHP](https://img.shields.io/badge/PHP-%5E8.2-8892BF)](composer.json)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-8892BF)](composer.json)
+[![License](https://img.shields.io/badge/License-Proprietary-green)](LICENSE)
 [![PHPStan](https://img.shields.io/badge/PHPStan-Level%20Max-4E8CAE)](https://github.com/Maatify-ltd/php-seo/blob/main/docs/CI.md)
 
 [![Packagist](https://img.shields.io/badge/Packagist-maatify%2Fphp--seo-F28D1A)](https://packagist.org/packages/maatify/php-seo)
@@ -30,6 +30,8 @@ SEO tools for any PHP application: page metadata, social tags, JSON-LD, sitemaps
 You describe a page in PHP, and the library returns the finished HTML, JSON-LD, or XML as a string. It works with any framework, or without one.
 
 ## Installation
+
+This package is proprietary. Before you use it, [ask for the free license](#license).
 
 There is no stable release yet, so the command needs a version. This page describes the `main` branch:
 
@@ -122,8 +124,8 @@ php vendor/maatify/php-seo/examples/basic-head-render.php
 
 ## Requirements
 
-- PHP `^8.2` with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`
-- `maatify/exceptions ^1.0`, which Composer installs for you
+- PHP `^8.4` with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`
+- `maatify/exceptions ^1.0` and `maatify/php-persistence ^1.0`, which Composer installs for you. The second one needs `ext-pdo_mysql`.
 - A MySQL-compatible database, only for redirects and SEO overrides. CI tests MySQL `8.4.11`; this is not a declared minimum version.
 
 ## Public Runtime API
@@ -170,11 +172,11 @@ Every exception of the package implements `Maatify\Seo\Exception\SeoExceptionInt
 
 The repository configures these verification gates:
 
-- Standalone test matrix on PHP 8.2, 8.3, 8.4, 8.5, and 8.6.
+- Standalone test matrix on PHP 8.4, 8.5, and 8.6.
 - PHPStan level max over `src`, `tests`, `examples`, `consumer-harness`, and `scripts`.
-- Strict Composer validation, platform requirement checks, compatible dependency resolution, Composer security and abandoned-package audit, and lowest dependencies on PHP 8.2.
-- Real MySQL persistence Integration, including PHP 8.2/current dependencies, PHP 8.6/current dependencies, and PHP 8.2/lowest dependencies.
-- Consumer Verification Harness on PHP 8.2 and PHP 8.6.
+- Strict Composer validation, platform requirement checks, compatible dependency resolution, Composer security and abandoned-package audit, and lowest dependencies on PHP 8.4.
+- Real MySQL persistence Integration, including PHP 8.4/current dependencies, PHP 8.6/current dependencies, and PHP 8.4/lowest dependencies.
+- Consumer Verification Harness on PHP 8.4 and PHP 8.6.
 - Package archive check, with the documents of a prepared version.
 - GitHub Actions workflow lint and the terminal required check, `CI Gate`.
 
@@ -182,7 +184,16 @@ These are configured checks. Their presence does not establish that a particular
 
 ## License
 
-This package is licensed under the [MIT License](LICENSE).
+This package is proprietary. Obtain written authorization before use by
+requesting a free license from [support@maatify.dev](mailto:support@maatify.dev).
+Include your organization name, if applicable, and an email address for the person who should
+receive security advisories and critical update notices. Maatify Ltd. uses those
+details to administer licenses and send those notices. See [LICENSE](LICENSE)
+for the terms.
+
+This package requires `maatify/php-persistence`, which has the same terms, so name both packages in your request.
+Code that was published under the MIT License stays under it: `v1.0.0-rc.1`, `v1.0.0-rc.2`, and every commit whose
+`LICENSE` file has the MIT License.
 
 ## 👤 Author
 

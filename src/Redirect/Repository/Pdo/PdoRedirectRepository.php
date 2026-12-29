@@ -101,7 +101,7 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
         $stmt->execute();
         /** @var array<string, mixed>|false $row */
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row === false ? null : self::hydrate($row);
+        return $row === false ? null : self::fromRow($row);
     }
 
     public function findActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): ?RedirectDTO
@@ -113,32 +113,7 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
         $stmt->execute();
         /** @var array<string, mixed>|false $row */
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row === false ? null : self::hydrate($row);
-    }
-
-
-    /** @return list<RedirectDTO> */
-    public function findByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array
-    {
-        $sql = 'SELECT * FROM maa_seo_redirects WHERE entity_type = :entity_type';
-        if ($languageId !== null) {
-            $sql .= ' AND language_id = :language_id';
-        }
-        if (! $includeDeleted) {
-            $sql .= ' AND deleted_at IS NULL';
-        }
-        $sql .= ' ORDER BY id DESC';
-
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->bindValue('entity_type', $entityType);
-        if ($languageId !== null) {
-            $stmt->bindValue('language_id', $languageId, PDO::PARAM_INT);
-        }
-        $stmt->execute();
-
-        /** @var list<array<string, mixed>> $rows */
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        return array_map(static fn(array $row): RedirectDTO => self::hydrate($row), $rows);
+        return $row === false ? null : self::fromRow($row);
     }
 
     public function softDelete(int $id): bool
@@ -157,8 +132,14 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
         return $stmt->rowCount() > 0;
     }
 
-    /** @param array<string, mixed> $row */
-    private static function hydrate(array $row): RedirectDTO
+    /**
+     * The admin list uses it too.
+     *
+     * @internal
+     *
+     * @param array<string, mixed> $row
+     */
+    public static function fromRow(array $row): RedirectDTO
     {
         return new RedirectDTO(StoredValue::id($row, 'id', self::TABLE), StoredValue::text($row, 'entity_type', self::TABLE), StoredValue::id($row, 'language_id', self::TABLE), StoredValue::text($row, 'requested_slug', self::TABLE), StoredValue::nullableText($row, 'target_entity_type', self::TABLE), StoredValue::nullableText($row, 'target_entity_id', self::TABLE), self::httpStatus($row), StoredValue::text($row, 'created_at', self::TABLE), StoredValue::nullableText($row, 'deleted_at', self::TABLE));
     }

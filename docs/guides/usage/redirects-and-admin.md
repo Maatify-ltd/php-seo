@@ -36,7 +36,6 @@ $adminRedirectCommands->update(new UpdateAdminRedirectCommand(
 )); // void
 
 $redirect = $adminRedirectQueries->getActiveByRequestedSlug('admin-example', 1, '/admin-old-path'); // AdminRedirectDTO
-$redirects = $adminRedirectQueries->listByEntity('admin-example', 1); // list<AdminRedirectDTO>
 $adminRedirectCommands->softDelete($redirectId); // void
 $deleted = $adminRedirectQueries->getById($redirectId); // DTO remains queryable; isDeleted is true
 $adminRedirectCommands->hardDelete($redirectId); // void; physical deletion
@@ -72,7 +71,6 @@ The serialized `AdminRedirectDTO` after the update has this shape; the runnable 
 
 What the other calls do:
 
-- `listByEntity()` returns the active redirects. Pass `includeDeleted: true` for all of them.
 - `getById()` also returns a soft-deleted redirect, with `isDeleted: true`.
 - `update()` and `softDelete()` throw `SeoNotFoundException` for a missing or soft-deleted redirect.
 - `hardDelete()` removes an active or soft-deleted redirect, and throws `SeoNotFoundException` only when the row is missing.
@@ -140,8 +138,47 @@ The commands reject a value that does not fit its column, with `SeoInvalidArgume
 
 A redirect points to one of your entities, not to a free URL: your `HostUrlGeneratorInterface` turns the entity into the
 URL. For a target outside your entities, use an entity type of your own, such as `external`, and let your generator look
-up its ID. `listByEntity()` returns the redirects of one entity type, without paging. To list all redirects in an admin
-page, query the `maa_seo_redirects` table with your own SQL.
+up its ID.
+
+## List the records
+
+`AdminRedirectListService` and `AdminSeoOverrideListService` give the list of an admin page: with filters, a search, an
+order, and pages.
+
+```php
+use Maatify\Seo\Redirect\Management\Criteria\AdminRedirectListCriteria;
+use Maatify\Seo\Redirect\Management\Repository\Pdo\PdoAdminRedirectListRepository;
+use Maatify\Seo\Redirect\Management\Service\AdminRedirectListService;
+
+$redirectList = new AdminRedirectListService(new PdoAdminRedirectListRepository($pdo));
+
+$page = $redirectList->list(new AdminRedirectListCriteria(
+    entityType: 'product',
+    search: 'widget',
+    page: 1,
+    perPage: 25,
+)); // PageDTO<AdminRedirectDTO>
+
+foreach ($page->items as $redirect) {
+    echo $redirect->requestedSlug, "\n";
+}
+echo $page->page, ' of ', $page->totalPages;
+```
+
+| Value | Redirects | SEO overrides |
+|---|---|---|
+| Filters | `entityType`, `languageId`, `targetEntityType`, `targetEntityId`, `httpStatus` | `entityType`, `entityId`, `languageId` |
+| `search` finds a part of | the requested slug | the title or the description |
+| `sortBy` | `id`, `created_at`, `requested_slug` | `id`, `created_at`, `updated_at`, `entity_id` |
+
+- Every filter is optional, and a record must match all of them. The search and the entity types ignore upper and lower case, and the IDs do not.
+- The newest record comes first. Pass `sortBy` and `sortDirection` (`ASC` or `DESC`) for another order. An unknown value gives the default order.
+- A page has 50 records, or `perPage`, up to 200. A page number after the last page gives the first page.
+- Soft-deleted records are left out. Pass `includeDeleted: true` for all of them.
+- `filtered` counts the records that match, and `total` counts the records without the filters. `hasNext` and `hasPrevious` tell you which links to show.
+- A list throws `SeoPersistenceException` when a row on the page has a missing or wrong value. The message names the row.
+- To read several pages as one state, for example for a file, use a transaction as in the [backup](#metadata-importexport).
+- `SeoBindings` has the services for your container. To read the records from another place, write your own `AdminRedirectListRepositoryInterface` or `AdminSeoOverrideListRepositoryInterface`.
 
 ## Redirect resolution
 
@@ -381,14 +418,50 @@ package repositories; the Host still decides when to invoke the import and how
 to expose its result.
 
 `export()` throws `SeoInvalidArgumentException` for a row that the import would refuse, so a backup cannot fail only when you
-restore it. To back up all records, read the two tables with your own SQL and pass the rows. The values may be integers or
-their text, as PDO returns them, and a key that is no column of the table throws. The error names the wrong rows with their `id`, 20
-at most. Repair or delete those rows, for example a `301` without a target, and export again
-until no error is left:
+restore it. To back up all records, read them with the [lists](#list-the-records) and pass the rows. The values may be integers or
+their text, and a key that is no column of the table throws. The error names the wrong rows with their `id`, 20
+at most, for example a `301` without a target. A row that the list cannot read, for example with status `200`, stops earlier, with a
+`SeoPersistenceException` that names this one row. Repair or delete these rows, and export again until no error is left.
+
+Read all pages in one transaction, on the connection of the lists and without another open transaction. Otherwise, a record that somebody deletes in the meantime moves the others to another page, and
+the backup misses one:
 
 ```php
-$rows = static fn(string $table): array => $pdo->query("SELECT * FROM {$table}")->fetchAll(PDO::FETCH_ASSOC);
-$json = $exporter->toJson($exporter->export($rows('maa_seo_overrides'), $rows('maa_seo_redirects')));
+use Maatify\Seo\Redirect\Management\Criteria\AdminRedirectListCriteria;
+use Maatify\Seo\SeoOverride\Management\Criteria\AdminSeoOverrideListCriteria;
+
+$readAll = static function (callable $list): array {
+    $rows = [];
+    $number = 1;
+    do {
+        $page = $list($number);
+        // A page after the last one gives the first page.
+        if ($page->page !== $number) {
+            throw new RuntimeException('The records changed during the backup. Start it again.');
+        }
+        foreach ($page->items as $item) {
+            $rows[] = array_diff_key($item->jsonSerialize(), ['is_deleted' => true]);
+        }
+        $number++;
+    } while ($page->hasNext);
+
+    return $rows;
+};
+
+$pdo->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+$pdo->beginTransaction();
+try {
+    $redirects = $readAll(static fn(int $number) => $redirectList->list(
+        new AdminRedirectListCriteria(includeDeleted: true, page: $number, perPage: 200, sortDirection: 'ASC'),
+    ));
+    $overrides = $readAll(static fn(int $number) => $overrideList->list(
+        new AdminSeoOverrideListCriteria(includeDeleted: true, page: $number, perPage: 200, sortDirection: 'ASC'),
+    ));
+} finally {
+    $pdo->rollBack();
+}
+
+$json = $exporter->toJson($exporter->export($overrides, $redirects));
 ```
 
 The import reports a wrong or duplicate row in its result and continues. A database error, such as a lost connection, stops it and reaches

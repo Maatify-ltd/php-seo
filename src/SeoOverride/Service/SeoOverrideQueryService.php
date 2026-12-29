@@ -34,7 +34,7 @@ final readonly class SeoOverrideQueryService
     }
 
     /**
-     * Returns the overrides of one entity, the newest ID first, without paging.
+     * Returns the overrides of one entity, the newest ID first. There is at most one for each language.
      * Null for the language gives every language. Soft-deleted overrides come only with $includeDeleted.
      *
      * @return list<SeoOverrideDTO>

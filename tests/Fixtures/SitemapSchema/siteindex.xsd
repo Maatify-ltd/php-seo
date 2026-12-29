@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The order and value rules of https://www.sitemaps.org/schemas/sitemap/0.9/siteindex.xsd, for the elements that this package writes. -->
+<!-- The order and value rules of https://www.sitemaps.org/schemas/sitemap/0.9/siteindex.xsd, for the elements that this package writes. The sitemaps protocol specification is under the Creative Commons Attribution-ShareAlike License 2.5 (https://www.sitemaps.org/terms.html), and so is this shortened file. -->
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" elementFormDefault="qualified">
   <xsd:element name="sitemapindex">
     <xsd:complexType>

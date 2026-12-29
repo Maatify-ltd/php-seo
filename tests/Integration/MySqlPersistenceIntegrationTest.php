@@ -2,11 +2,24 @@
 
 declare(strict_types=1);
 
+use Maatify\Seo\Common\DTO\PageDTO;
 use Maatify\Seo\Common\Service\StoredValue;
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
+use Maatify\Seo\Exception\SeoConfigurationException;
 use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\Exception\SeoPersistenceException;
+use Maatify\Seo\Factory\SeoBindings;
+use Maatify\Seo\MetadataTransfer\Service\SeoMetadataExporter;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
+use Maatify\Seo\Redirect\Management\Criteria\AdminRedirectListCriteria;
+use Maatify\Seo\Redirect\Management\DTO\AdminRedirectDTO;
+use Maatify\Seo\Redirect\Management\Repository\AdminRedirectListRepositoryInterface;
+use Maatify\Seo\Redirect\Management\Repository\Pdo\PdoAdminRedirectListRepository;
+use Maatify\Seo\Redirect\Management\Service\AdminRedirectListService;
+use Maatify\Seo\SeoOverride\Management\Criteria\AdminSeoOverrideListCriteria;
+use Maatify\Seo\SeoOverride\Management\DTO\AdminSeoOverrideDTO;
+use Maatify\Seo\SeoOverride\Management\Repository\Pdo\PdoAdminSeoOverrideListRepository;
+use Maatify\Seo\SeoOverride\Management\Service\AdminSeoOverrideListService;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
 use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
@@ -244,11 +257,6 @@ function mysqlPersistenceVerifyRedirects(PDO $pdo): void
     ));
     mysqlPersistenceAssertTrue($secondLanguageId > 0, 'Second-language redirect creation returns a positive inserted ID.');
 
-    mysqlPersistenceAssertSame(2, count($queries->listByEntity('article')), 'Redirect list-by-entity returns both active records.');
-    $languageOneRedirects = $queries->listByEntity('article', 1);
-    mysqlPersistenceAssertSame(1, count($languageOneRedirects), 'Redirect list-by-entity filters by language.');
-    mysqlPersistenceAssertSame($redirectId, $languageOneRedirects[0]->id, 'Redirect language filter returns the matching record.');
-
     mysqlPersistenceAssertThrows(
         SeoCodeAlreadyExistsException::class,
         static function () use ($commands): void {
@@ -292,11 +300,7 @@ function mysqlPersistenceVerifyRedirects(PDO $pdo): void
         },
         'Soft-deleted redirect disappears from active lookup',
     );
-    mysqlPersistenceAssertSame([], $queries->listByEntity('article', 1), 'Soft-deleted redirect disappears from the default active list.');
-    $redirectsIncludingDeleted = $queries->listByEntity('article', 1, true);
-    mysqlPersistenceAssertSame(1, count($redirectsIncludingDeleted), 'Redirect list can include deleted records.');
-    mysqlPersistenceAssertSame($redirectId, $redirectsIncludingDeleted[0]->id, 'Include-deleted redirect list exposes the soft-deleted record.');
-    mysqlPersistenceAssertTrue(is_string($redirectsIncludingDeleted[0]->deletedAt), 'Soft-deleted redirect has a deletion timestamp.');
+    mysqlPersistenceAssertTrue(is_string($queries->getById($redirectId)->deletedAt), 'Soft-deleted redirect has a deletion timestamp.');
 
     mysqlPersistenceAssertThrows(
         SeoNotFoundException::class,
@@ -492,6 +496,166 @@ function mysqlPersistenceVerifyUpdatesInsideOlderSnapshot(PDO $pdo, PDO $otherCo
     }
 }
 
+/**
+ * @param PageDTO<AdminRedirectDTO>|PageDTO<AdminSeoOverrideDTO> $page
+ *
+ * @return list<int>
+ */
+function mysqlPersistencePageIds(PageDTO $page): array
+{
+    return array_map(static fn(AdminRedirectDTO|AdminSeoOverrideDTO $item): int => $item->id, $page->items);
+}
+
+/** The lists of an admin page: filters, search, order, pages, and deleted records. */
+function mysqlPersistenceVerifyLists(PDO $pdo): void
+{
+    $pdo->exec('DELETE FROM maa_seo_redirects');
+    $pdo->exec('DELETE FROM maa_seo_overrides');
+
+    $services = [PDO::class => $pdo];
+    foreach (SeoBindings::all() as $id => $factory) {
+        $services[$id] = $factory($services);
+    }
+    $redirectList = $services[AdminRedirectListService::class] ?? null;
+    $overrideList = $services[AdminSeoOverrideListService::class] ?? null;
+    if (!$redirectList instanceof AdminRedirectListService || !$overrideList instanceof AdminSeoOverrideListService) {
+        throw new RuntimeException('SeoBindings::all() has both list services.');
+    }
+
+    $empty = $redirectList->list(new AdminRedirectListCriteria(page: 3));
+    mysqlPersistenceAssertSame([[], 1, 50, 0, 0, 0, false, false], [$empty->items, $empty->page, $empty->perPage, $empty->total, $empty->filtered, $empty->totalPages, $empty->hasNext, $empty->hasPrevious], 'An empty table has one empty page');
+
+    $redirects = new PdoRedirectRepository($pdo);
+    $a = $redirects->create(new CreateRedirectCommand('article', 1, '/Sale_100%', 'article', '1'));
+    $b = $redirects->create(new CreateRedirectCommand('article', 2, '/sale-100', 'article', '2', 302));
+    $c = $redirects->create(new CreateRedirectCommand('product', 1, '/a!b', 'article', '1'));
+    $d = $redirects->create(new CreateRedirectCommand('product', 1, '/deleted', null, null, 410));
+    $redirects->softDelete($d);
+    $pdo->exec("UPDATE maa_seo_redirects SET created_at = '2026-01-01' WHERE id = {$b}");
+
+    mysqlPersistenceAssertSame([$c, $b, $a], mysqlPersistencePageIds($redirectList->list()), 'The newest redirect comes first, without the deleted one');
+    foreach ([
+        'the entity type' => [[$b, $a], new AdminRedirectListCriteria(entityType: 'article')],
+        'the language' => [[$c, $a], new AdminRedirectListCriteria(languageId: 1)],
+        'an unknown language' => [[], new AdminRedirectListCriteria(languageId: 0)],
+        'an empty entity type' => [[], new AdminRedirectListCriteria(entityType: '')],
+        'the target type' => [[], new AdminRedirectListCriteria(targetEntityType: 'product', targetEntityId: '1')],
+        'the target' => [[$c, $a], new AdminRedirectListCriteria(targetEntityType: 'article', targetEntityId: '1')],
+        'the status' => [[$b], new AdminRedirectListCriteria(httpStatus: 302)],
+        'two filters' => [[$c], new AdminRedirectListCriteria(entityType: 'product', languageId: 1)],
+        'deleted records' => [[$d, $c, $b, $a], new AdminRedirectListCriteria(includeDeleted: true)],
+        'a search in another case' => [[$b, $a], new AdminRedirectListCriteria(search: 'SALE')],
+        'an underscore as text' => [[$a], new AdminRedirectListCriteria(search: 'sale_')],
+        'a percent sign as text' => [[$a], new AdminRedirectListCriteria(search: '0%')],
+        'the escape character as text' => [[$c], new AdminRedirectListCriteria(search: 'a!b')],
+        'an empty search' => [[$c, $b, $a], new AdminRedirectListCriteria(search: '')],
+        'SQL as text' => [[], new AdminRedirectListCriteria(search: "' OR 1=1 -- ")],
+        // Byte order: "/s" is after "/a", and "/S" is before it.
+        'the slug order' => [[$b, $c, $a], new AdminRedirectListCriteria(sortBy: 'requested_slug', sortDirection: 'DESC')],
+        'the creation order' => [[$b, $c, $a], new AdminRedirectListCriteria(sortBy: 'created_at', sortDirection: 'ASC')],
+        'the oldest first' => [[$a, $b, $c], new AdminRedirectListCriteria(sortBy: 'id', sortDirection: 'asc')],
+        'an unknown order' => [[$c, $b, $a], new AdminRedirectListCriteria(sortBy: 'id; DROP TABLE maa_seo_redirects', sortDirection: 'sideways')],
+    ] as $label => [$expected, $criteria]) {
+        mysqlPersistenceAssertSame($expected, mysqlPersistencePageIds($redirectList->list($criteria)), 'The redirect list handles ' . $label);
+    }
+
+    $second = $redirectList->list(new AdminRedirectListCriteria(entityType: 'article', page: 2, perPage: 1));
+    mysqlPersistenceAssertSame([[$a], 2, 1, 3, 2, 2, false, true], [mysqlPersistencePageIds($second), $second->page, $second->perPage, $second->total, $second->filtered, $second->totalPages, $second->hasNext, $second->hasPrevious], 'The second page has the numbers of the list');
+    $past = $redirectList->list(new AdminRedirectListCriteria(page: 9, perPage: 100000));
+    mysqlPersistenceAssertSame([1, 200], [$past->page, $past->perPage], 'A page after the end is the first one, and a page has at most 200 records');
+    $first = $redirectList->list(new AdminRedirectListCriteria(perPage: 1))->items[0] ?? null;
+    mysqlPersistenceAssertSame(['/a!b', 'article', '1', 301, false], [$first?->requestedSlug, $first?->targetEntityType, $first?->targetEntityId, $first?->httpStatus, $first?->isDeleted], 'The list has the values of the record');
+
+    $overrides = new PdoSeoOverrideRepository($pdo);
+    $e = $overrides->create(new CreateSeoOverrideCommand('article', '10', 1, 'Red Mug', null));
+    $f = $overrides->create(new CreateSeoOverrideCommand('article', '10', 2, null, 'A blue mug'));
+    $g = $overrides->create(new CreateSeoOverrideCommand('product', '11', 1, 'Plate', 'White'));
+    $overrides->softDelete($g);
+    foreach ([$e => ['2026-01-01', '2026-03-03'], $f => ['2026-03-03', '2026-01-01'], $g => ['2026-02-02', '2026-02-02']] as $id => [$created, $updated]) {
+        $pdo->exec("UPDATE maa_seo_overrides SET created_at = '{$created}', updated_at = '{$updated}' WHERE id = {$id}");
+    }
+    foreach ([
+        'no filter' => [[$f, $e], new AdminSeoOverrideListCriteria()],
+        'the entity' => [[$f, $e], new AdminSeoOverrideListCriteria(entityType: 'article', entityId: '10')],
+        'the entity type alone' => [[$f, $e], new AdminSeoOverrideListCriteria(entityType: 'article', includeDeleted: true)],
+        'the entity ID alone' => [[$g], new AdminSeoOverrideListCriteria(entityId: '11', includeDeleted: true)],
+        'the creation order' => [[$f, $g, $e], new AdminSeoOverrideListCriteria(sortBy: 'created_at', includeDeleted: true)],
+        'the update order' => [[$e, $g, $f], new AdminSeoOverrideListCriteria(sortBy: 'updated_at', includeDeleted: true)],
+        'the language' => [[$f], new AdminSeoOverrideListCriteria(languageId: 2)],
+        'a search in the title and the description' => [[$f, $e], new AdminSeoOverrideListCriteria(search: 'MUG')],
+        'a search across the title and the description' => [[], new AdminSeoOverrideListCriteria(search: 'platewhite', includeDeleted: true)],
+        'deleted records' => [[$g, $f, $e], new AdminSeoOverrideListCriteria(includeDeleted: true)],
+        // The two records of entity 10 are equal, so the newest ID comes first.
+        'the entity order' => [[$f, $e, $g], new AdminSeoOverrideListCriteria(sortBy: 'entity_id', sortDirection: 'ASC', includeDeleted: true)],
+    ] as $label => [$expected, $criteria]) {
+        mysqlPersistenceAssertSame($expected, mysqlPersistencePageIds($overrideList->list($criteria)), 'The override list handles ' . $label);
+    }
+
+    $pdo->exec('UPDATE maa_seo_redirects SET http_status = 200 WHERE id = ' . $a);
+    mysqlPersistenceAssertThrows(SeoPersistenceException::class, static fn(): mixed => $redirectList->list(), 'The list refuses a damaged row');
+
+    $pdo->exec('DELETE FROM maa_seo_redirects');
+    $pdo->exec('DELETE FROM maa_seo_overrides');
+}
+
+/** Runs the backup of the guide with pages of two records, while another connection deletes a record after the first page. */
+function mysqlPersistenceVerifyGuideBackup(PDO $pdo, PDO $otherConnection): void
+{
+    $guide = (string) file_get_contents(dirname(__DIR__, 2) . '/docs/guides/usage/redirects-and-admin.md');
+    if (preg_match('/^```php\n((?:(?!```).)*\$readAll = .*?)^```$/ms', $guide, $match) !== 1) {
+        throw new RuntimeException('The guide has no backup example.');
+    }
+
+    $redirects = new PdoRedirectRepository($pdo);
+    $ids = [];
+    foreach (['/1', '/2', '/3', '/4', '/5'] as $slug) {
+        $ids[] = $redirects->create(new CreateRedirectCommand('backup', 1, $slug, 'article', '1'));
+    }
+    $redirects->softDelete($ids[4]);
+    $overrideId = (new PdoSeoOverrideRepository($pdo))->create(new CreateSeoOverrideCommand('backup', '1', 1, 'Title', null));
+
+    $redirectList = static fn(int $deleteAfterPage): AdminRedirectListService => new AdminRedirectListService(new class (new PdoAdminRedirectListRepository($pdo), $otherConnection, $ids[$deleteAfterPage - 1], $deleteAfterPage) implements AdminRedirectListRepositoryInterface {
+        public function __construct(private readonly AdminRedirectListRepositoryInterface $inner, private readonly PDO $otherConnection, private readonly int $deletedId, private readonly int $deleteAfterPage) {}
+
+        public function list(AdminRedirectListCriteria $criteria): PageDTO
+        {
+            $page = $this->inner->list(new AdminRedirectListCriteria(includeDeleted: $criteria->includeDeleted, page: $criteria->page, perPage: 2, sortDirection: $criteria->sortDirection));
+            if ($criteria->page === $this->deleteAfterPage) {
+                (new PdoRedirectRepository($this->otherConnection))->hardDelete($this->deletedId);
+            }
+
+            return $page;
+        }
+    });
+    $overrideList = new AdminSeoOverrideListService(new PdoAdminSeoOverrideListRepository($pdo));
+    $exporter = new SeoMetadataExporter();
+    $run = static function (string $code, array $variables): mixed {
+        extract($variables);
+
+        return eval($code . 'return $json;');
+    };
+    $json = $run($match[1], ['pdo' => $pdo, 'redirectList' => $redirectList(1), 'overrideList' => $overrideList, 'exporter' => $exporter]);
+    $export = is_string($json) ? json_decode($json, true) : null;
+    $data = is_array($export) && is_array($export['data'] ?? null) ? $export['data'] : [];
+    mysqlPersistenceAssertSame($ids, array_column(is_array($data['redirects'] ?? null) ? $data['redirects'] : [], 'id'), 'The backup has every redirect once');
+    mysqlPersistenceAssertSame([$overrideId], array_column(is_array($data['seo_overrides'] ?? null) ? $data['seo_overrides'] : [], 'id'), 'The backup has every override once');
+    mysqlPersistenceAssertTrue(!$pdo->inTransaction(), 'The backup closes its transaction');
+
+    // Without the transaction, a delete after page 2 of 3 leaves two pages, and page 3 would be the first one again.
+    $redirects->create(new CreateRedirectCommand('backup', 1, '/6', 'article', '1'));
+    $withoutTransaction = str_replace(['$pdo->beginTransaction();', '$pdo->rollBack();'], '', $match[1]);
+    $message = '';
+    try {
+        $run($withoutTransaction, ['pdo' => $pdo, 'redirectList' => $redirectList(2), 'overrideList' => $overrideList, 'exporter' => $exporter]);
+    } catch (RuntimeException $exception) {
+        $message = $exception->getMessage();
+    }
+    mysqlPersistenceAssertSame('The records changed during the backup. Start it again.', $message, 'The backup stops when the records change');
+
+    $pdo->exec('DELETE FROM maa_seo_redirects');
+    $pdo->exec('DELETE FROM maa_seo_overrides');
+}
+
 $dsn = mysqlPersistenceRequiredEnvironmentValue('MAATIFY_SEO_TEST_DB_DSN');
 $user = mysqlPersistenceRequiredEnvironmentValue('MAATIFY_SEO_TEST_DB_USER');
 $password = mysqlPersistenceRequiredEnvironmentValue('MAATIFY_SEO_TEST_DB_PASSWORD');
@@ -543,6 +707,13 @@ try {
     mysqlPersistenceVerifyRedirects($pdo);
     mysqlPersistenceVerifyOverrides($pdo);
     mysqlPersistenceVerifyExactIdentifiers($pdo);
+    mysqlPersistenceVerifyLists($pdo);
+    $emulated = new PDO($dsn, $user, $password, [PDO::ATTR_EMULATE_PREPARES => true]);
+    mysqlPersistenceVerifyLists($emulated);
+    mysqlPersistenceVerifyGuideBackup($pdo, $emulated);
+    $silent = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT]);
+    mysqlPersistenceAssertThrows(SeoConfigurationException::class, static fn(): object => new PdoAdminRedirectListRepository($silent), 'The redirect list refuses a connection without exceptions');
+    mysqlPersistenceAssertThrows(SeoConfigurationException::class, static fn(): object => new PdoAdminSeoOverrideListRepository($silent), 'The override list refuses a connection without exceptions');
     mysqlPersistenceVerifyErrorsAndWrongRows($pdo);
     mysqlPersistenceVerifyUpdatesInsideOlderSnapshot($pdo, new PDO($dsn, $user, $password, $pdoOptions));
 } finally {

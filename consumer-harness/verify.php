@@ -7,6 +7,8 @@ use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\SeoOverride\Management\Criteria\AdminSeoOverrideListCriteria;
+use Maatify\Seo\SeoOverride\Management\Repository\Pdo\PdoAdminSeoOverrideListRepository;
 use Maatify\Seo\SeoOverride\Repository\Pdo\PdoSeoOverrideRepository;
 use Maatify\Seo\Metadata\Service\MetaGeneratorService;
 use Maatify\Seo\SeoOverride\Service\SeoOverrideCommandService;
@@ -207,6 +209,9 @@ try {
             . '<meta name="robots" content="index,follow">',
         'The consumer renderer exposes host fallback metadata after soft deletion.',
     );
+
+    $page = (new PdoAdminSeoOverrideListRepository($pdo))->list(new AdminSeoOverrideListCriteria(search: 'override <title>', includeDeleted: true));
+    consumerHarnessAssertSame(1, $page->filtered, 'The admin list finds the deleted override.');
 
     consumerHarnessAssertNoTransaction($pdo, 'Consumer verification completed with an unexpected open transaction.');
 } finally {

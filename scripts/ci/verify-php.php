@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 /*
  * Prints the PHP version that really runs, and fails when it is not a stable patch of the expected minor version.
- * Usage: php verify-php.php 8.2
+ * Usage: php verify-php.php 8.4
  */
 
 $expected = $argv[1] ?? '';
 if (preg_match('~^\d+\.\d+$~D', $expected) !== 1) {
-    fwrite(STDERR, "Usage: php verify-php.php MINOR, for example 8.2\n");
+    fwrite(STDERR, "Usage: php verify-php.php MINOR, for example 8.4\n");
     exit(1);
 }
 

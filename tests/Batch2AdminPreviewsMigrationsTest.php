@@ -98,10 +98,6 @@ $redirectRepository = new class implements RedirectRepositoryInterface {
     {
         return null;
     }
-    public function findByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array
-    {
-        return [];
-    }
     public function softDelete(int $id): bool
     {
         return false;
