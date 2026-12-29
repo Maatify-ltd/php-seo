@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-## [1.0.0-rc.3]
+## [1.0.0-rc.3] - 2026-12-29
 
 - **Summary:** Release Candidate with a proprietary license, PHP 8.4, capability-based namespaces, stricter input validation, and much more support for search engines, social networks, and structured data.
 
@@ -445,6 +445,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - **Added:** Phase 2A (Schema) including `maa_seo_slug_history`, `maa_seo_redirects`, and `maa_seo_overrides` tables.
 - Initial foundational release (Phase 1).
 
-[Unreleased]: https://github.com/Maatify-ltd/php-seo/compare/v1.0.0-rc.2...HEAD
+[Unreleased]: https://github.com/Maatify-ltd/php-seo/compare/v1.0.0-rc.3...HEAD
+[1.0.0-rc.3]: https://github.com/Maatify-ltd/php-seo/releases/tag/v1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/Maatify-ltd/php-seo/releases/tag/v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/Maatify-ltd/php-seo/releases/tag/v1.0.0-rc.1

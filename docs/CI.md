@@ -133,7 +133,7 @@ It also fails when a level 2 heading of `CHANGELOG.md`, or a heading of another 
 A prepared version is the first version section of `CHANGELOG.md` when it has no date. For such a version, the command also checks the changelog section and the version in `README.md` and `SECURITY.md`. Before a release, name the version, so that a missing section fails:
 
 ```bash
-php scripts/ci/release-artifact.php 1.0.0-rc.3
+php scripts/ci/release-artifact.php 1.0.0-rc.4
 ```
 
 The command does not judge the meaning of the text. The Lead reviews the items that it prints at the end, and records the acceptance for the exact version and commit. A `PASS` does not authorize a tag or a release.
