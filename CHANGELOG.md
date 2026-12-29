@@ -2,7 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.0.0-rc.3]
+
+- **Summary:** Release Candidate with a proprietary license, PHP 8.4, capability-based namespaces, stricter input validation, and much more support for search engines, social networks, and structured data.
 
 An entry with **Breaking** can need a change in your code. The [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md) lists the common ones.
 
