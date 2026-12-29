@@ -154,6 +154,8 @@ found:
 | `mailto:`, `ftp:`, and other URLs were accepted | Only absolute HTTP and HTTPS URLs are accepted | Remove the other URLs |
 | The `loc` of a page or sitemap file with a fragment, such as `/shoes#size`, was written | It throws | List the page once, without the fragment |
 | A `Sitemap` URL of robots.txt with a fragment was written | It throws | Remove the part from `#` on |
+| The URL of a page with 2,048 characters or more, once encoded, was written | It throws | Shorten the URL, or leave the page out |
+| More than 1,000 images of one page were written | It throws | Keep the 1,000 that matter most |
 | `priority` was rounded to one decimal | It is written as given | Round it yourself if you need to |
 | Image and news elements had another order, such as `image:title` before `image:caption` | They follow the order of Google's schemas | Change a test that compares the exact XML |
 | A `crawlDelay` of `INF` or `NAN` was written | It throws | Use a number |

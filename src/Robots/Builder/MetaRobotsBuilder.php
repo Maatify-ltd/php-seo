@@ -274,10 +274,12 @@ final class MetaRobotsBuilder
     }
 
     /**
-     * Remove an exact directive string when present.
+     * Removes a rule when present. A rule that crawlers know is found as add() stores it, without regard to case and
+     * spaces. A custom directive must be given as it was added.
      */
     public function remove(string $directive): static
     {
+        $directive = $this->withKnownNameInLowerCase(trim($directive));
         $this->directives = array_values(array_filter(
             $this->directives,
             static fn(string $existing): bool => $existing !== $directive,
@@ -294,11 +296,11 @@ final class MetaRobotsBuilder
     }
 
     /**
-     * Determine whether an exact directive string exists.
+     * Determines whether a rule is present, found in the same way as remove() finds it.
      */
     public function has(string $directive): bool
     {
-        return in_array($directive, $this->directives, true);
+        return in_array($this->withKnownNameInLowerCase(trim($directive)), $this->directives, true);
     }
 
     /**

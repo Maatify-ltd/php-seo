@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\DTO;
 
+use Maatify\Seo\Common\Service\ListItems;
+
 /**
  * The issues that SeoMetaValidator found, all together and by severity. isValid is true when there is no error, also when there
  * are warnings.
@@ -28,6 +30,8 @@ final readonly class SeoValidationResultDTO implements \JsonSerializable
     public function __construct(
         public array $issues = [],
     ) {
+        ListItems::requireInstances($this->issues, SeoValidationIssueDTO::class, 'issues');
+
         $errors = [];
         $warnings = [];
         $info = [];

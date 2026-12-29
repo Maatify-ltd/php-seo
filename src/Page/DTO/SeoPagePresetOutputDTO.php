@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\DTO;
 
+use Maatify\Seo\Common\Service\ListItems;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
@@ -25,7 +26,10 @@ final readonly class SeoPagePresetOutputDTO implements \JsonSerializable
         public array $schemas = [],
         public string $html = '',
         public array $hreflangLinks = [],
-    ) {}
+    ) {
+        ListItems::requireInstances($schemas, JsonLdSchemaDTO::class, 'schemas');
+        ListItems::requireInstances($hreflangLinks, HreflangLinkDTO::class, 'hreflangLinks');
+    }
 
     /** @return array<string, mixed> */
     public function toArray(): array

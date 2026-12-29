@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\BingWebmaster\DTO;
 
 use Maatify\Seo\BingWebmaster\Enum\BingWebmasterCrawlIssueEnum;
+use Maatify\Seo\Common\Service\ListItems;
 
 /** One page that Bing had a problem with. */
 final readonly class BingWebmasterCrawlIssueDTO implements \JsonSerializable
@@ -20,7 +21,9 @@ final readonly class BingWebmasterCrawlIssueDTO implements \JsonSerializable
         public array $issues,
         public int $issueFlags,
         public int $inboundLinks,
-    ) {}
+    ) {
+        ListItems::requireInstances($issues, BingWebmasterCrawlIssueEnum::class, 'issues');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

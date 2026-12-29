@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\ListItems;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A simple Organization schema. Use OrganizationJsonLdBuilder for more properties. */
@@ -26,6 +27,7 @@ final readonly class OrganizationSchemaDTO implements \JsonSerializable
         public ?string $logoUrl = null,
         array $sameAsUrls = [],
     ) {
+        ListItems::requireStrings($sameAsUrls, 'sameAsUrls');
         $this->sameAsUrls = array_values($sameAsUrls);
 
         if (BlankText::isBlank($this->name)) {
