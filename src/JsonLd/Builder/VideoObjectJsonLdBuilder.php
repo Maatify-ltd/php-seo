@@ -93,6 +93,7 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
     }
 
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setExpires(string $expires): static
     {
         return $this->set('expires', $expires);

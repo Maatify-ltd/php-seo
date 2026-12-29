@@ -8,7 +8,7 @@ use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /**
  * The base of the JSON-LD builders. Extend it to build a type that the package does not have.
- * A setter throws JsonLdBuildException when a `@list` or `@set` value contains itself or has more than 512 levels.
+ * A setter that adds a default type throws JsonLdBuildException when a `@list` or `@set` value contains itself or has more than 512 levels.
  */
 abstract class AbstractJsonLdBuilder implements JsonLdBuilderInterface, \JsonSerializable
 {
