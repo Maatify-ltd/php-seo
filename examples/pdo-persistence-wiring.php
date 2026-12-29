@@ -53,7 +53,8 @@ $services = [
     HostUrlGeneratorInterface::class => new class implements HostUrlGeneratorInterface {
         public function generateEntityUrl(string $entityType, string $entityId, int $languageId, ?string $slug): string
         {
-            return 'https://example.com/' . rawurlencode($entityType) . '/' . rawurlencode($slug ?? $entityId);
+            // The URL holds the ID, so a redirect, which has no slug, leads to the same URL as the page.
+            return 'https://example.com/' . rawurlencode($entityType) . '/' . rawurlencode($entityId);
         }
     },
 ];
@@ -92,7 +93,6 @@ try {
         languageId: 1,
         defaultTitle: 'The Default Title',
         defaultDescription: 'The default description.',
-        slug: 'new-article',
     ));
     echo (new SeoHeadHtmlRenderer())->renderPayload($page) . "\n\n";
 
@@ -113,10 +113,13 @@ try {
     }
 } finally {
     // An example leaves nothing behind.
-    if ($overrideId !== null) {
-        $overrides->hardDelete($overrideId);
-    }
-    if ($redirectId !== null) {
-        $redirects->hardDelete($redirectId);
+    try {
+        if ($overrideId !== null) {
+            $overrides->hardDelete($overrideId);
+        }
+    } finally {
+        if ($redirectId !== null) {
+            $redirects->hardDelete($redirectId);
+        }
     }
 }

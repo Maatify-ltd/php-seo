@@ -24,6 +24,10 @@ try {
             throw new RuntimeException("The PDO example failed with exit code {$status}, or did not print [{$expected}]:\n{$text}");
         }
     }
+    // The redirect leads to the canonical URL of the page.
+    if (preg_match('~<link rel="canonical" href="([^"]+)">~', $text, $canonical) !== 1 || !str_contains($text, "301 to {$canonical[1]}\n")) {
+        throw new RuntimeException("The PDO example redirects to another URL than the canonical one:\n{$text}");
+    }
     foreach ($tables as $table) {
         $rows = $pdo->query("SELECT COUNT(*) FROM {$table}");
         if ($rows === false || (int) $rows->fetchColumn() !== 0) {

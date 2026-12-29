@@ -10,7 +10,8 @@ use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
 use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
 use Maatify\Seo\Robots\Mapper\RobotsTxtRenderer;
 
-// One page: Copilot must not train with it, and must not use it or link to it in its answers.
+// One page: no AI training. Copilot may still use the page in its answers, but the services of other companies may not. To keep it out of
+// both, use 'disallow'.
 echo (new FluentSeoBuilder())
     ->title('Market Report')
     ->crawlerRobots('bingbot', (new MetaRobotsBuilder())->aiTraining('disallow')->aiGrounding('disallowextended'))

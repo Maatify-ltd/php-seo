@@ -56,7 +56,12 @@ examplesInGuidesAssert(
 $map = (string) file_get_contents($root . '/docs/guides/USAGE_GUIDE.md');
 $names = array_map(basename(...), glob($root . '/examples/*.php') ?: []);
 examplesInGuidesAssert('there are examples', $names !== []);
-examplesInGuidesAssert('every capability has an example', !str_contains($map, 'the code in that'));
+preg_match('/^\| If you need to….*?(?=\n\n)/ms', $map, $table);
+$rows = array_slice(explode("\n", $table[0] ?? ''), 2);
+examplesInGuidesAssert('the map has rows', $rows !== []);
+foreach ($rows as $row) {
+    examplesInGuidesAssert("this row has an example: {$row}", preg_match('~\]\(\.\./\.\./examples/[\w-]+\.php\) \|$~', $row) === 1);
+}
 // These two files only help the other examples.
 foreach (array_diff($names, ['bootstrap.php', 'in-memory-repositories.php']) as $name) {
     examplesInGuidesAssert("the capability map names {$name}", str_contains($map, "../../examples/{$name})"));

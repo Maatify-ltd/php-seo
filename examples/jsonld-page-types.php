@@ -45,7 +45,7 @@ $schemas = [
         ->setTitle('Shop Assistant')
         ->setDescription('<p>Help our visitors find the right shoes.</p>')
         ->setDatePosted('2026-12-01')
-        ->setValidThrough('2027-01-31T23:59:59+02:00')
+        ->setValidThrough('2027-12-31T23:59:59+02:00')
         ->setEmploymentType('FULL_TIME')
         ->setHiringOrganization((new OrganizationJsonLdBuilder())->setName('Example Store')->setUrl('https://example.com/'))
         ->setJobLocation(['@type' => 'Place', 'address' => $address]),

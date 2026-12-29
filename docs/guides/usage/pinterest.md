@@ -93,7 +93,8 @@ $page = SeoPagePresetFactory::product('Blue Shirt', 'A cotton shirt.', [
         'shippingCountries' => ['EG', 'SA'],
         'relatedUrls' => ['https://example.com/trousers'],
         'referencedUrls' => ['https://example.org/cotton'],
-        'expirationTime' => '2027-01-31',
+        'expirationTime' => '2027-12-31',
+        // Only while the sale runs, and only if you do not use a Facebook catalog.
         'useSalePrice' => true,
     ],
 ], ['canonicalUrl' => 'https://example.com/shirt']);
