@@ -87,7 +87,7 @@ trait HasTypedValueNormalization
     {
         if (is_array($offers)) {
             $offers = $this->reindexList($offers);
-            $offers = array_is_list($offers) ? array_map($this->typeAggregateOffer(...), $offers) : $this->typeAggregateOffer($offers);
+            $offers = array_is_list($offers) ? array_map($this->typeAggregateOffer(...), array_values(array_filter($offers, static fn(mixed $offer): bool => $offer !== []))) : $this->typeAggregateOffer($offers);
         }
 
         /** @var array<string, mixed>|list<mixed>|JsonLdBuilderInterface $offers */
@@ -101,7 +101,9 @@ trait HasTypedValueNormalization
      */
     protected function replaceOffers(array|JsonLdBuilderInterface $offers): static
     {
-        return $offers === [] ? $this->remove('offers') : $this->set('offers', $this->typeOffers($offers));
+        $offers = $this->typeOffers($offers);
+
+        return $offers === [] ? $this->remove('offers') : $this->set('offers', $offers);
     }
 
     /**

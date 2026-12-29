@@ -99,7 +99,7 @@ foreach ([$space, ' ', "\u{2003}\n"] as $blank) {
     blankTextAssertSame('no canonical URL in the builder', '', (new FluentSeoBuilder())->title('Page')->canonical($blank)->buildPayload()->metaTags->canonicalUrl);
     blankTextAssertSame('a blank canonicalUrl option', $plain, SeoPagePresetFactory::generic('Page', null, ['canonicalUrl' => $blank])->html);
     $category = EcommerceSeoPresetFactory::categoryListing('Page', null, [], ['canonicalBaseUrl' => 'https://example.com', 'canonicalPath' => $blank]);
-    blankTextAssertSame('a blank canonicalPath option', [$home, false], [$category->canonicalUrl, str_contains($category->html, 'example.com/' . $blank)]);
+    blankTextAssertSame('a blank canonicalPath option', ['https://example.com', false], [$category->canonicalUrl, str_contains($category->html, 'example.com/' . $blank)]);
 }
 blankTextAssertSame('a URL that is not UTF-8 stays', false, mb_check_encoding(BlankText::trimUrl(" https://example.com/\xff "), 'UTF-8'));
 $tags = new MetaTagsDTO(title: 'Page', description: $space, canonicalUrl: null, robots: 'noindex', openGraphTitle: 'Page', openGraphDescription: $space, openGraphUrl: null, twitterTitle: 'Page', twitterDescription: $space);

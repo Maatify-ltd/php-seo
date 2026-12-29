@@ -71,7 +71,6 @@ compare text exactly, so step 3 is needed also for empty tables.
 | `authorPage()` checked the `name` of the author and did not write it | It adds a `ProfilePage` schema | Remove your own `ProfilePage` from `extraSchemas` |
 | An empty or `null` `robots` option, or one of a wrong type, gave `index, follow`. One with only spaces left out the tag | It throws | Leave the option out to get the default |
 | `canonicalBaseUrl`, `canonicalPath`, `queryParams`, or `allowedQueryParams` beside `canonicalUrl` had no effect | It throws, and so do the last two without a base URL or path | Pass `canonicalUrl` alone, or the parts without it |
-| A `bestRating` or `worstRating` that is not a number was written | It throws | Pass a number |
 
 ## JSON-LD builders
 
@@ -88,7 +87,7 @@ compare text exactly, so step 3 is needed also for empty tables.
 | `BreadcrumbItemDTO::$url` was always a string | It can be `null` for the last item | Handle `null` |
 | `setPrice(19.99)`, `setLowPrice()`, `setHighPrice()`, and the presets wrote a number for a number | They write a text, such as `"19.99"`. A float keeps at most six decimals | Change code that reads the price as a number, and pass prices as text |
 | `setOffers([])` of a product or an `AggregateOffer` kept the old offers, and of the other types wrote `"offers":[]` | It removes the offers | Do not call it when you want to keep them |
-| `addOffer()` with a list wrote a list inside the list | It adds each offer, and nothing for an empty array | Change a test that compares the output |
+| `addOffer()` with a list after another offer wrote a list inside the list | It adds each offer, and nothing for an empty array | Change a test that compares the output |
 | `WebPageSchemaDTO`, `BreadcrumbItemDTO`, `WebsiteSchemaDTO`, and `OrganizationSchemaDTO` accepted any text as a URL | They throw for a URL that is not absolute | Pass the full URL |
 
 ## Redirects and SEO overrides

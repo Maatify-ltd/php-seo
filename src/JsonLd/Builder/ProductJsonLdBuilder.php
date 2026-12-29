@@ -225,7 +225,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     {
         // Unpacking an array with string keys gives those keys to the arguments.
         $offers = array_values($offers);
-        if ($offers === [] || $offers === [[]]) {
+        if ($offers === []) {
             return $this->remove('offers');
         }
 
@@ -236,6 +236,9 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         $nodes = (array) $this->typeOffers($nodes);
+        if ($nodes === []) {
+            return $this->remove('offers');
+        }
         $this->set('offers', count($nodes) === 1 ? $nodes[0] : $nodes);
         $this->hasExplicitOffers = true;
 

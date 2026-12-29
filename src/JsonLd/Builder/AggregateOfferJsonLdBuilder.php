@@ -55,7 +55,7 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
     {
         // Unpacking an array with string keys gives those keys to the arguments.
         $offers = array_values($offers);
-        if ($offers === [] || $offers === [[]]) {
+        if ($offers === []) {
             return $this->remove('offers');
         }
 
@@ -66,6 +66,9 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         $nodes = (array) $this->typeOffers($nodes);
+        if ($nodes === []) {
+            return $this->remove('offers');
+        }
 
         return $this->set('offers', count($nodes) === 1 ? $nodes[0] : $nodes);
     }

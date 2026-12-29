@@ -79,7 +79,9 @@ pageOutputAssertRefused('robots builder without a rule', '[robots]', static fn()
 // Blank social values.
 $blankImage = new SocialImage(' ', width: 5, alt: 'A mug');
 pageOutputAssertSame('blank Open Graph values', '', (new OpenGraphBuilder())->setTitle('')->setUrl(' ')->setLocale("\u{A0}")->setImage($blankImage)->toHtml());
-pageOutputAssertSame('blank Twitter values', '', (new TwitterCardBuilder())->setCard('')->setTitle(' ')->setImage($blankImage)->setImageAlt('')->toHtml());
+pageOutputAssertSame('blank Twitter values', '', (new TwitterCardBuilder())->setCard('')->setTitle(' ')->setImage($blankImage)->setPlayer(' ')->setPlayerWidth(480)->setPlayerHeight(300)->toHtml());
+pageOutputAssertSame('blank image of both networks', '', (new SocialPreviewBuilder())->setImage($blankImage)->toHtml());
+pageOutputAssertSame('text for the Open Graph image', ['twitter:image:alt'], array_column((new TwitterCardBuilder())->setImageAlt('A mug')->toArray(), 'name'));
 pageOutputAssertSame('blank image text', ['og:image', 'twitter:image'], array_column((new SocialPreviewBuilder())->setTitle('')->setDescription('')->setImage(new SocialImage('https://example.com/a.jpg', alt: ''))->toArray(), 'name'));
 pageOutputAssertSame('a zero is not blank', ['0'], array_column((new OpenGraphBuilder())->setTitle('0')->toArray(), 'content'));
 foreach ([0, -5] as $pixels) {
@@ -112,9 +114,13 @@ foreach ([ProductJsonLdBuilder::class, AggregateOfferJsonLdBuilder::class] as $c
     pageOutputAssertSame("{$class}: one offer in a list", ['@type' => 'Offer', 'price' => '5.00'], array_reverse((array) ((new $class())->addOffer([$offers[0]])->toArray()['offers'] ?? [])));
     pageOutputAssertSame("{$class}: nothing", (new $class())->toArray(), (new $class())->addOffer([])->toArray());
 }
-pageOutputAssertSame('adding nothing keeps the price', [['Offer', '9.00']], $prices((new ProductJsonLdBuilder())->setPrice('9.00')->addOffer([])));
+foreach ([[], [[]]] as $nothing) {
+    pageOutputAssertSame('adding nothing keeps the price', [['Offer', '9.00']], $prices((new ProductJsonLdBuilder())->setPrice('9.00')->addOffer($nothing)));
+}
+pageOutputAssertSame('an empty offer in a list is left out', [['Offer', '5.00']], $prices((new ProductJsonLdBuilder())->setOffers([], $offers[0])));
 foreach ([ProductJsonLdBuilder::class, AggregateOfferJsonLdBuilder::class, BookJsonLdBuilder::class, CourseJsonLdBuilder::class, EventJsonLdBuilder::class, ServiceJsonLdBuilder::class, SoftwareApplicationJsonLdBuilder::class] as $class) {
     pageOutputAssertSame("{$class}: setOffers([]) removes the offers", (new $class())->toArray(), (new $class())->setOffers($offers)->setOffers([])->toArray());
+    pageOutputAssertSame("{$class}: setOffers([[]]) removes the offers", (new $class())->toArray(), (new $class())->setOffers($offers)->setOffers([[]])->toArray());
 }
 pageOutputAssertSame('setPrice() after setOffers([])', [['Offer', '9.00']], $prices((new ProductJsonLdBuilder())->setOffers($offers)->setOffers([])->setPrice('9.00')));
 
@@ -137,12 +143,14 @@ pageOutputAssertSame('spaces and gaps give the same page', json_encode($clean), 
 pageOutputAssertSame('social defaults', 'https://example.com/a.jpg', (new SocialDefaultsDTO(imageUrl: ' https://example.com/a.jpg '))->imageUrl);
 pageOutputAssertSame('Pinterest URLs', 'https://example.com/a', (new OpenGraphBuilder())->setProductRelatedUrls([' https://example.com/a '])->toArray()[0]['content']);
 pageOutputAssertSame('color image', 'https://example.com/a.jpg', (new OpenGraphBuilder())->addProductColor('Hazel', 'brown', ' https://example.com/a.jpg')->toArray()[2]['content']);
-pageOutputAssertSame('canonical base URL', 'https://example.com/a', (new CanonicalUrlBuilder(' https://example.com '))->setPath('/a')->build());
+pageOutputAssertSame('canonical base URL', 'https://example.com/a', (new CanonicalUrlBuilder(' https://example.com '))->setPath(' /a ')->build());
+pageOutputAssertSame('canonical path alone', 'https://example.com/a', (new CanonicalUrlBuilder())->setPath(" https://example.com/a\n")->build());
 
 // Canonical options without an effect.
 foreach (['canonicalBaseUrl' => 'https://example.com', 'canonicalPath' => '/b', 'queryParams' => ['a' => '1'], 'allowedQueryParams' => ['a']] as $name => $value) {
     pageOutputAssertRefused("{$name} beside canonicalUrl", "[{$name}]", static fn() => pageOutputCanonical(['canonicalUrl' => 'https://example.com/a', $name => $value]));
 }
+pageOutputAssertSame('empty parts beside canonicalUrl', 'https://example.com/a', pageOutputCanonical(['canonicalUrl' => 'https://example.com/a', 'queryParams' => [], 'canonicalPath' => null]));
 pageOutputAssertRefused('queryParams alone', '[queryParams]', static fn() => pageOutputCanonical(['queryParams' => ['a' => '1']]));
 pageOutputAssertRefused('allowedQueryParams alone', '[allowedQueryParams]', static fn() => pageOutputCanonical(['allowedQueryParams' => ['a']]));
 

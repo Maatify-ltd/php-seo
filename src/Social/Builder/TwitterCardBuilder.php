@@ -199,14 +199,18 @@ final class TwitterCardBuilder
             $tags[] = new SocialMetaTag('twitter:image', $this->image->getUrl(), 'name');
         }
 
-        $this->addTagWhenPresent($tags, 'twitter:image:alt', $this->imageAlt);
+        // Without an image of its own, X shows the Open Graph image, so a text that you set alone stays.
+        if ($hasImage || $this->image === null) {
+            $this->addTagWhenPresent($tags, 'twitter:image:alt', $this->imageAlt);
+        }
         $this->addTagWhenPresent($tags, 'twitter:player', $this->player);
 
-        if ($this->playerWidth !== null) {
+        $hasPlayer = $this->player !== null && !BlankText::isBlank($this->player);
+        if ($hasPlayer && $this->playerWidth !== null) {
             $tags[] = new SocialMetaTag('twitter:player:width', (string) $this->playerWidth, 'name');
         }
 
-        if ($this->playerHeight !== null) {
+        if ($hasPlayer && $this->playerHeight !== null) {
             $tags[] = new SocialMetaTag('twitter:player:height', (string) $this->playerHeight, 'name');
         }
 

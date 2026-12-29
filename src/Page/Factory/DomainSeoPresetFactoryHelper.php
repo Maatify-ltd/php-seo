@@ -40,7 +40,8 @@ final class DomainSeoPresetFactoryHelper
         OptionNames::requireKnown($options, self::OPTIONS);
 
         // Without these checks, the page would silently get another canonical URL than the caller expects.
-        $parts = array_keys(array_intersect_key($options, ['canonicalBaseUrl' => 1, 'canonicalPath' => 1, 'queryParams' => 1, 'allowedQueryParams' => 1]));
+        // An empty value asks for nothing, so code can always pass the key.
+        $parts = array_keys(array_intersect_key(array_filter($options, static fn(mixed $value): bool => $value !== null && $value !== []), ['canonicalBaseUrl' => 1, 'canonicalPath' => 1, 'queryParams' => 1, 'allowedQueryParams' => 1]));
         if ($parts !== [] && array_key_exists('canonicalUrl', $options)) {
             throw SeoInvalidArgumentException::invalidValue($parts[0], 'It has no effect beside canonicalUrl. Pass canonicalUrl alone, or canonicalBaseUrl and canonicalPath without it.');
         }

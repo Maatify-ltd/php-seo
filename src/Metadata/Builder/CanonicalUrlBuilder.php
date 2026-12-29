@@ -135,20 +135,21 @@ final class CanonicalUrlBuilder
 
     private function buildUrlWithoutQueryString(): string
     {
+        $path = BlankText::trimUrl($this->path);
         if ($this->baseUrl === null) {
-            return $this->path;
+            return $path;
         }
 
         $baseUrl = BlankText::trimUrl($this->baseUrl);
 
-        if ($this->path === '') {
+        if ($path === '') {
             return $baseUrl;
         }
 
         // The path goes before the query and fragment of the base URL. A fragment of the path wins.
         [$base, $fragment] = explode('#', $baseUrl, 2) + [1 => ''];
         [$base, $query] = explode('?', $base, 2) + [1 => ''];
-        $url = self::withQuery(rtrim($base, '/') . '/' . ltrim($this->path, '/'), $query);
+        $url = self::withQuery(rtrim($base, '/') . '/' . ltrim($path, '/'), $query);
 
         return $fragment === '' || str_contains($url, '#') ? $url : $url . '#' . $fragment;
     }
