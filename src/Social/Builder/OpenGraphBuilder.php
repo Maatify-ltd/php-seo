@@ -448,6 +448,7 @@ final class OpenGraphBuilder
             throw SeoInvalidArgumentException::invalidValue('product color map', '[' . ReadableText::from($map, 100) . '] is not one of ' . implode(', ', self::PRODUCT_COLORS) . '.');
         }
 
+        $imageUrl = $imageUrl === null ? null : BlankText::trimUrl($imageUrl);
         if ($imageUrl !== null && !HttpUrlValidator::isValid($imageUrl)) {
             throw SeoInvalidArgumentException::invalidValue('product color image', '[' . ReadableText::from($imageUrl, 200) . '] is not an absolute HTTP or HTTPS URL.');
         }
@@ -592,13 +593,13 @@ final class OpenGraphBuilder
         }
         $this->addTagWhenPresent($tags, 'og:determiner', $this->determiner);
 
-        foreach ($this->audio as $audio) {
+        foreach (array_filter($this->audio, static fn(SocialAudio $audio): bool => !BlankText::isBlank($audio->url)) as $audio) {
             $this->addTagWhenPresent($tags, 'og:audio', $audio->url);
             $this->addTagWhenPresent($tags, 'og:audio:secure_url', $audio->secureUrl);
             $this->addTagWhenPresent($tags, 'og:audio:type', $audio->type);
         }
 
-        foreach ($this->videos as $video) {
+        foreach (array_filter($this->videos, static fn(SocialVideo $video): bool => !BlankText::isBlank($video->url)) as $video) {
             $this->addTagWhenPresent($tags, 'og:video', $video->url);
             $this->addTagWhenPresent($tags, 'og:video:secure_url', $video->secureUrl);
             $this->addTagWhenPresent($tags, 'og:video:type', $video->type);
@@ -628,6 +629,7 @@ final class OpenGraphBuilder
         }
 
         return array_map(static function (string $url) use ($field): string {
+            $url = BlankText::trimUrl($url);
             if (!HttpUrlValidator::isValid($url)) {
                 throw SeoInvalidArgumentException::invalidValue($field, '[' . ReadableText::from($url, 200) . '] is not an absolute HTTP or HTTPS URL.');
             }
@@ -749,7 +751,7 @@ final class OpenGraphBuilder
     /** @param list<SocialMetaTag> $tags */
     private function addTagWhenPresent(array &$tags, string $name, ?string $content): void
     {
-        if ($content !== null) {
+        if ($content !== null && !BlankText::isBlank($content)) {
             $tags[] = new SocialMetaTag($name, $content, 'property');
         }
     }
@@ -758,6 +760,11 @@ final class OpenGraphBuilder
     private function addImageTags(array &$tags): void
     {
         foreach ($this->images as $image) {
+            // The other values describe the image, so they mean nothing without it.
+            if (BlankText::isBlank($image->getUrl())) {
+                continue;
+            }
+
             $tags[] = new SocialMetaTag('og:image', $image->getUrl(), 'property');
             $this->addTagWhenPresent($tags, 'og:image:secure_url', $image->getSecureUrl());
             $this->addTagWhenPresent($tags, 'og:image:type', $image->getType());

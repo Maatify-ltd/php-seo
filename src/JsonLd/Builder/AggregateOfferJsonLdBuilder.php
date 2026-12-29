@@ -46,17 +46,17 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('offerCount', $count);
     }
 
-    /** @param array<int|string, mixed>|JsonLdBuilderInterface ...$offers */
+    /**
+     * Replaces the offers. An empty array removes them.
+     *
+     * @param array<int|string, mixed>|JsonLdBuilderInterface ...$offers
+     */
     public function setOffers(array|JsonLdBuilderInterface ...$offers): static
     {
         // Unpacking an array with string keys gives those keys to the arguments.
         $offers = array_values($offers);
         if ($offers === []) {
-            return $this;
-        }
-
-        if (count($offers) === 1 && is_array($offers[0]) && $offers[0] === []) {
-            return $this;
+            return $this->remove('offers');
         }
 
         $nodes = $offers;
@@ -66,18 +66,28 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         $nodes = (array) $this->typeOffers($nodes);
+        if ($nodes === []) {
+            return $this->remove('offers');
+        }
 
         return $this->set('offers', count($nodes) === 1 ? $nodes[0] : $nodes);
     }
 
-    /** @param array<int|string, mixed>|JsonLdBuilderInterface $offer */
+    /**
+     * Adds one offer, or a list of them, after the ones that are there. An empty array adds nothing.
+     *
+     * @param array<int|string, mixed>|JsonLdBuilderInterface $offer
+     */
     public function addOffer(array|JsonLdBuilderInterface $offer): static
     {
-        $offers = $this->existingValues('offers');
+        $added = $this->offersToAdd($offer);
+        if ($added === []) {
+            return $this;
+        }
 
-        $offer = $this->typeOffers($offer);
+        $offers = [...$this->existingValues('offers'), ...$added];
 
-        return $this->set('offers', $offers === [] ? $offer : [...$offers, $offer]);
+        return $this->set('offers', count($offers) === 1 ? $offers[0] : $offers);
     }
 
     /**

@@ -23,6 +23,8 @@ final class BreadcrumbJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
+     * Adds a breadcrumb: first its name, then its URL. The `addItem()` of ItemListJsonLdBuilder takes the item first.
+     *
      * @param string|null $url null omits `item`, which Google allows for the last breadcrumb only
      */
     public function addItem(string $name, ?string $url = null): static

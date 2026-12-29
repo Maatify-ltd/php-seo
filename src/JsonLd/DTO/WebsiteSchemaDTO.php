@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Common\Service\BlankText;
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A simple WebSite schema with an optional site search. Use WebSiteJsonLdBuilder for more properties. */
@@ -21,8 +22,14 @@ final readonly class WebsiteSchemaDTO implements \JsonSerializable
         if (BlankText::isBlank($this->url)) {
             throw SeoInvalidArgumentException::emptyField('url');
         }
+        if (!HttpUrlValidator::isValid(BlankText::trimUrl($this->url))) {
+            throw SeoInvalidArgumentException::invalidUrl($this->url, field: 'url');
+        }
         if ($this->searchUrlTemplate !== null && BlankText::isBlank($this->searchUrlTemplate)) {
             throw SeoInvalidArgumentException::emptyField('searchUrlTemplate');
+        }
+        if ($this->searchUrlTemplate !== null && !HttpUrlValidator::isValid(BlankText::trimUrl($this->searchUrlTemplate))) {
+            throw SeoInvalidArgumentException::invalidUrl($this->searchUrlTemplate, field: 'searchUrlTemplate');
         }
     }
 
@@ -35,13 +42,13 @@ final readonly class WebsiteSchemaDTO implements \JsonSerializable
             '@context' => 'https://schema.org',
             '@type' => 'WebSite',
             'name' => trim($this->name),
-            'url' => trim($this->url),
+            'url' => BlankText::trimUrl($this->url),
         ];
 
         if ($this->searchUrlTemplate !== null) {
             $schema['potentialAction'] = [
                 '@type' => 'SearchAction',
-                'target' => trim($this->searchUrlTemplate),
+                'target' => BlankText::trimUrl($this->searchUrlTemplate),
                 'query-input' => 'required name=search_term_string',
             ];
         }

@@ -120,7 +120,7 @@ Every preset accepts these options. All of them are optional, and any other name
 
 | Option | Value | Without it |
 |---|---|---|
-| `canonicalUrl` | the full URL of the page | built from `canonicalBaseUrl` and `canonicalPath`, or left out |
+| `canonicalUrl` | the full URL of the page | built from `canonicalBaseUrl` and `canonicalPath`, or left out. Beside those two, `queryParams`, or `allowedQueryParams`, it throws |
 | `canonicalBaseUrl`, `canonicalPath` | the site URL and the path of the page | — |
 | `queryParams`, `allowedQueryParams` | the query of a canonical URL that is built from `canonicalPath`, and the names to keep in it, also in a query that `canonicalPath` already has; without `allowedQueryParams`, every parameter is kept | no query |
 | `robots` | a string, a list of directives, or a `MetaRobotsBuilder` | `index, follow`, or `noindex, follow` in `searchResults()` |

@@ -7,6 +7,8 @@ namespace Maatify\Seo\Page\Builder;
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\ImageSize;
+use Maatify\Seo\Common\Service\ListKeys;
+use Maatify\Seo\Common\Service\SchemaContext;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
@@ -105,9 +107,10 @@ final class FluentSeoBuilder
         return $this;
     }
 
-    /** Sets the rules for every crawler, such as `noindex, follow`. Throws SeoInvalidArgumentException when the text is blank. */
-    public function robots(string $robots): self
+    /** Sets the rules for every crawler, such as `noindex, follow`. Throws SeoInvalidArgumentException when there is no rule. */
+    public function robots(string|MetaRobotsBuilder $robots): self
     {
+        $robots = (string) $robots;
         if (BlankText::isBlank($robots)) {
             throw SeoInvalidArgumentException::emptyField('robots');
         }
@@ -280,7 +283,7 @@ final class FluentSeoBuilder
      * The first image belongs in openGraphImage(), because the Twitter tags and the validators read only that one.
      * An image with the same URL is left out here. The tags are read here, and a second call replaces them.
      *
-     * @throws SeoInvalidArgumentException for a text tag that has a method here, because the page would have it twice, or for a blank URL
+     * @throws SeoInvalidArgumentException for a text tag that has a method here, because the page would have it twice
      */
     public function openGraphTags(OpenGraphBuilder $tags): self
     {
@@ -288,13 +291,6 @@ final class FluentSeoBuilder
         foreach ($tags->toArray() as $tag) {
             if (in_array($tag['name'], ['og:title', 'og:description', 'og:type', 'og:url', 'og:site_name', 'og:locale'], true)) {
                 throw SeoInvalidArgumentException::invalidValue('openGraphTags', "Set [{$tag['name']}] with the method of FluentSeoBuilder, not here.");
-            }
-            if (BlankText::isBlank($tag['content'])) {
-                // Its size and text would describe the image before it.
-                if (in_array($tag['name'], ['og:image', 'og:video', 'og:audio'], true)) {
-                    throw SeoInvalidArgumentException::invalidValue('openGraphTags', "The URL of [{$tag['name']}] is empty.");
-                }
-                continue;
             }
             $list[] = ['name' => $tag['name'], 'content' => $tag['content']];
         }
@@ -371,6 +367,7 @@ final class FluentSeoBuilder
 
     /**
      * Adds one schema. A builder is read here, so a later change to it has no effect on the page.
+     * A schema without `@context` gets the one of Schema.org.
      *
      * @param array<string, mixed>|JsonLdSchemaDTO|JsonLdBuilderInterface $schema
      */
@@ -396,6 +393,7 @@ final class FluentSeoBuilder
      */
     public function schemas(array $schemas): self
     {
+        $schemas = ListKeys::reindex($schemas);
         if (!array_is_list($schemas)) {
             throw SeoInvalidArgumentException::invalidSchemaEntry('schemas', 'a list of schemas. For one schema, use schema()');
         }
@@ -533,10 +531,8 @@ final class FluentSeoBuilder
     private function normalizeSchema(mixed $schema, string $field): JsonLdSchemaDTO
     {
         if ($schema instanceof JsonLdSchemaDTO) {
-            return $schema;
-        }
-
-        if ($schema instanceof JsonLdBuilderInterface) {
+            $schema = $schema->jsonSerialize();
+        } elseif ($schema instanceof JsonLdBuilderInterface) {
             $schema = $schema->toArray();
         }
 
@@ -545,6 +541,6 @@ final class FluentSeoBuilder
         }
 
         /** @var array<string, mixed> $schema */
-        return new JsonLdSchemaDTO($schema);
+        return new JsonLdSchemaDTO(SchemaContext::add($schema));
     }
 }

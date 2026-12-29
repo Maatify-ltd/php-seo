@@ -7,6 +7,7 @@ namespace Maatify\Seo\Page\Factory;
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\ProductCode;
+use Maatify\Seo\Common\Service\SchemaContext;
 use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
@@ -155,7 +156,7 @@ final class SeoPagePresetFactory
             [$image, $imageAlts] = self::productImages($product['image']);
             $builder->setImage($image);
             $options += ['imageUrl' => is_array($image) ? $image[0] : $image];
-            $sharingImageAlt = $imageAlts[self::stringOption($options, 'imageUrl') ?? ''] ?? null;
+            $sharingImageAlt = $imageAlts[self::imageUrlOption($options) ?? ''] ?? null;
             if ($sharingImageAlt !== null) {
                 $options += ['imageAlt' => $sharingImageAlt];
             }
@@ -344,9 +345,9 @@ final class SeoPagePresetFactory
             }
         }
         $social = new SocialMetaCollection($socialTags);
-        $imageUrl = self::stringOption($options, 'imageUrl');
+        $imageUrl = self::imageUrlOption($options);
         $imageAlt = self::stringOption($options, 'imageAlt');
-        if ($imageUrl === null || BlankText::isBlank($imageUrl)) {
+        if ($imageUrl === null) {
             $imageAlt = null;
         }
         $twitterCard = self::twitterCard($options);
@@ -520,9 +521,8 @@ final class SeoPagePresetFactory
             $social->setUrl($canonical);
         }
 
-        $imageUrl = self::stringOption($options, 'imageUrl');
-        if ($imageUrl !== null && !BlankText::isBlank($imageUrl)) {
-            DomainSeoPresetFactoryHelper::expectImageUrl($imageUrl, 'imageUrl');
+        $imageUrl = self::imageUrlOption($options);
+        if ($imageUrl !== null) {
             $imageAlt = self::stringOption($options, 'imageAlt');
             $social->setImage(new SocialImage(
                 $imageUrl,
@@ -702,7 +702,7 @@ final class SeoPagePresetFactory
             throw SeoInvalidArgumentException::invalidValue('product.pinterest', 'Unknown key [' . implode(', ', $unknown) . ']. The keys are ' . implode(', ', $keys) . '.');
         }
 
-        $colors = $data['colors'] ?? [];
+        $colors = DomainSeoPresetFactoryHelper::listValue($data['colors'] ?? []);
         if (!is_array($colors) || !array_is_list($colors)) {
             throw SeoInvalidArgumentException::invalidValue('product.pinterest.colors', 'Expected a list of arrays with name, map, and an optional image.');
         }
@@ -778,6 +778,7 @@ final class SeoPagePresetFactory
 
             return $url;
         };
+        $value = DomainSeoPresetFactoryHelper::listValue($value);
         $urls = is_array($value) && array_is_list($value) ? array_map($url, $value) : ($value === null ? null : $url($value));
 
         return [self::normalizeImageValue($urls, 'product.image'), $alts];
@@ -791,7 +792,7 @@ final class SeoPagePresetFactory
     private static function twitterCard(array $options): string
     {
         return self::stringOption($options, 'twitterCard')
-            ?? (BlankText::isBlank(self::stringOption($options, 'imageUrl') ?? '') ? 'summary' : 'summary_large_image');
+            ?? (self::imageUrlOption($options) === null ? 'summary' : 'summary_large_image');
     }
 
     /** @param array<string, mixed> $options */
@@ -807,8 +808,8 @@ final class SeoPagePresetFactory
             $builder->setUrl($canonical);
         }
 
-        $imageUrl = self::stringOption($options, 'imageUrl');
-        if ($imageUrl !== null && !BlankText::isBlank($imageUrl)) {
+        $imageUrl = self::imageUrlOption($options);
+        if ($imageUrl !== null) {
             $builder->setPrimaryImageOfPage($imageUrl);
         }
 
@@ -825,13 +826,14 @@ final class SeoPagePresetFactory
             return [];
         }
 
-        if (!is_array($options['breadcrumbs']) || !array_is_list($options['breadcrumbs'])) {
+        $breadcrumbs = DomainSeoPresetFactoryHelper::listValue($options['breadcrumbs']);
+        if (!is_array($breadcrumbs) || !array_is_list($breadcrumbs)) {
             throw SeoInvalidArgumentException::invalidValue('breadcrumbs', 'Expected list of arrays with name and url.');
         }
 
         $builder = new BreadcrumbJsonLdBuilder();
-        $lastIndex = count($options['breadcrumbs']) - 1;
-        foreach ($options['breadcrumbs'] as $index => $item) {
+        $lastIndex = count($breadcrumbs) - 1;
+        foreach ($breadcrumbs as $index => $item) {
             if (!is_array($item)) {
                 throw SeoInvalidArgumentException::invalidValue('breadcrumbs', 'Each breadcrumb must contain non-empty string name and url.');
             }
@@ -863,18 +865,16 @@ final class SeoPagePresetFactory
             return [];
         }
 
-        if (!is_array($options['extraSchemas']) || !array_is_list($options['extraSchemas'])) {
+        $extraSchemas = DomainSeoPresetFactoryHelper::listValue($options['extraSchemas']);
+        if (!is_array($extraSchemas) || !array_is_list($extraSchemas)) {
             throw SeoInvalidArgumentException::invalidSchemaEntry('extraSchemas');
         }
 
         $schemas = [];
-        foreach ($options['extraSchemas'] as $index => $schema) {
+        foreach ($extraSchemas as $index => $schema) {
             if ($schema instanceof JsonLdSchemaDTO) {
-                $schemas[] = $schema;
-                continue;
-            }
-
-            if ($schema instanceof JsonLdBuilderInterface) {
+                $schema = $schema->jsonSerialize();
+            } elseif ($schema instanceof JsonLdBuilderInterface) {
                 $schema = $schema->toArray();
             }
 
@@ -882,7 +882,7 @@ final class SeoPagePresetFactory
                 throw SeoInvalidArgumentException::invalidSchemaEntry('extraSchemas[' . $index . ']');
             }
 
-            $schemas[] = new JsonLdSchemaDTO(self::normalizeAssociativeArray($schema, 'extraSchemas[' . $index . ']'));
+            $schemas[] = new JsonLdSchemaDTO(SchemaContext::add(self::normalizeAssociativeArray($schema, 'extraSchemas[' . $index . ']')));
         }
 
         return $schemas;
@@ -921,6 +921,18 @@ final class SeoPagePresetFactory
     }
 
     /**
+     * Returns the sharing image without the spaces around its URL, or null when there is none.
+     *
+     * @param array<string, mixed> $options
+     */
+    private static function imageUrlOption(array $options): ?string
+    {
+        $imageUrl = self::stringOption($options, 'imageUrl');
+
+        return $imageUrl === null || BlankText::isBlank($imageUrl) ? null : DomainSeoPresetFactoryHelper::expectImageUrl($imageUrl, 'imageUrl');
+    }
+
+    /**
      * Returns null for a product without ratings.
      *
      * @return array<string, mixed>|null
@@ -952,9 +964,14 @@ final class SeoPagePresetFactory
         }
 
         // The scale that Google and JsonLdSemanticValidator use without these two keys.
+        foreach (['bestRating', 'worstRating'] as $key) {
+            if (isset($rating[$key]) && !is_numeric($rating[$key])) {
+                throw SeoInvalidArgumentException::invalidValue('product.aggregateRating.' . $key, 'Expected a number such as 5.');
+            }
+        }
         $best = $rating['bestRating'] ?? 5;
         $worst = $rating['worstRating'] ?? 1;
-        if ((is_numeric($best) && $ratingValue > $best) || (is_numeric($worst) && $ratingValue < $worst)) {
+        if ($ratingValue > $best || $ratingValue < $worst) {
             throw SeoInvalidArgumentException::invalidValue('product.aggregateRating.ratingValue', "[{$ratingValue}] is outside the rating scale. Without bestRating and worstRating, the scale is 1 to 5. Pass the scale of your rating, such as bestRating 100 and worstRating 0.");
         }
 
@@ -982,11 +999,7 @@ final class SeoPagePresetFactory
             throw SeoInvalidArgumentException::invalidValue($field, 'Expected at least one image URL.');
         }
 
-        foreach ($images as $image) {
-            DomainSeoPresetFactoryHelper::expectImageUrl($image, $field);
-        }
-
-        return $images;
+        return array_map(static fn(string $image): string => DomainSeoPresetFactoryHelper::expectImageUrl($image, $field), $images);
     }
 
     /** @return string|array<string, mixed> */
@@ -1029,6 +1042,7 @@ final class SeoPagePresetFactory
     /** @return list<string> */
     private static function normalizeStringList(mixed $value, string $field): array
     {
+        $value = DomainSeoPresetFactoryHelper::listValue($value);
         if (!is_array($value) || !array_is_list($value)) {
             throw SeoInvalidArgumentException::invalidValue($field, 'Expected a list of strings.');
         }

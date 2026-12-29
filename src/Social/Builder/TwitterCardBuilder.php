@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\Builder;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\ImageSize;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Social\ValueObject\SocialImage;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
@@ -101,15 +103,19 @@ final class TwitterCardBuilder
         return $this;
     }
 
+    /** @throws SeoInvalidArgumentException When the width is below 1. */
     public function setPlayerWidth(int $width): static
     {
+        ImageSize::requirePositive($width, 'twitter:player:width');
         $this->playerWidth = $width;
 
         return $this;
     }
 
+    /** @throws SeoInvalidArgumentException When the height is below 1. */
     public function setPlayerHeight(int $height): static
     {
+        ImageSize::requirePositive($height, 'twitter:player:height');
         $this->playerHeight = $height;
 
         return $this;
@@ -188,18 +194,23 @@ final class TwitterCardBuilder
         $this->addTagWhenPresent($tags, 'twitter:title', $this->title);
         $this->addTagWhenPresent($tags, 'twitter:description', $this->description);
 
-        if ($this->image !== null) {
+        $hasImage = $this->image !== null && !BlankText::isBlank($this->image->getUrl());
+        if ($hasImage) {
             $tags[] = new SocialMetaTag('twitter:image', $this->image->getUrl(), 'name');
         }
 
-        $this->addTagWhenPresent($tags, 'twitter:image:alt', $this->imageAlt);
+        // Without an image of its own, X shows the Open Graph image, so a text that you set alone stays.
+        if ($hasImage || $this->image === null) {
+            $this->addTagWhenPresent($tags, 'twitter:image:alt', $this->imageAlt);
+        }
         $this->addTagWhenPresent($tags, 'twitter:player', $this->player);
 
-        if ($this->playerWidth !== null) {
+        $hasPlayer = $this->player !== null && !BlankText::isBlank($this->player);
+        if ($hasPlayer && $this->playerWidth !== null) {
             $tags[] = new SocialMetaTag('twitter:player:width', (string) $this->playerWidth, 'name');
         }
 
-        if ($this->playerHeight !== null) {
+        if ($hasPlayer && $this->playerHeight !== null) {
             $tags[] = new SocialMetaTag('twitter:player:height', (string) $this->playerHeight, 'name');
         }
 
@@ -246,7 +257,7 @@ final class TwitterCardBuilder
     /** @param list<SocialMetaTag> $tags */
     private function addTagWhenPresent(array &$tags, string $name, ?string $content): void
     {
-        if ($content !== null) {
+        if ($content !== null && !BlankText::isBlank($content)) {
             $tags[] = new SocialMetaTag($name, $content, 'name');
         }
     }

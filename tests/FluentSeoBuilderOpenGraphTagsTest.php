@@ -9,6 +9,7 @@ use Maatify\Seo\Metadata\DTO\SocialDefaultsDTO;
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;
 use Maatify\Seo\Social\ValueObject\SocialImage;
+use Maatify\Seo\Social\ValueObject\SocialVideo;
 
 /* FluentSeoBuilder writes the image size, and the Open Graph tags that have no method of their own. */
 
@@ -64,9 +65,8 @@ $expected = '<meta property="og:image" content="https://example.com/a.jpg">
 openGraphTagsAssertSame('the main image is written once', $expected, $page()->openGraphImage($image)->openGraphTags($sameImage)->renderDto()->openGraphHtml);
 openGraphTagsAssertSame('the main image is written once, in the other order', $expected, $page()->openGraphTags($sameImage)->openGraphImage($image)->renderDto()->openGraphHtml);
 openGraphTagsAssertSame('a blank tag is left out', [], $page()->openGraphTags((new OpenGraphBuilder())->setFacebookAppId(' '))->buildMetaTags()->openGraphTags);
-openGraphTagsAssertRefused('blank video', '[og:video] is empty', static fn() => $page()->openGraphTags((new OpenGraphBuilder())->addVideo(' ')));
-openGraphTagsAssertRefused('blank audio', '[og:audio] is empty', static fn() => $page()->openGraphTags((new OpenGraphBuilder())->addAudio(' ')));
-openGraphTagsAssertRefused('blank image', '[og:image] is empty', static fn() => $page()->openGraphImage($image)->openGraphTags((new OpenGraphBuilder())->addImage(new SocialImage(' ', width: 5))));
+openGraphTagsAssertSame('blank media are left out with their other values', [], $page()->openGraphTags((new OpenGraphBuilder())
+    ->addVideo(new SocialVideo(' ', width: 5))->addAudio(' ')->addImage(new SocialImage(' ', width: 5, alt: 'A mug')))->buildMetaTags()->openGraphTags);
 
 $tagsWithMethod = [
     'og:title' => (new OpenGraphBuilder())->setTitle('A'),

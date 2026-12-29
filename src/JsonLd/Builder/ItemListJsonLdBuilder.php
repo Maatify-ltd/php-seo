@@ -29,7 +29,11 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('description', $description);
     }
 
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $item */
+    /**
+     * Adds an item: first its URL or node, then its name. The `addItem()` of BreadcrumbJsonLdBuilder takes the name first.
+     *
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $item
+     */
     public function addItem(string|array|JsonLdBuilderInterface $item, ?string $name = null): static
     {
         return $this->appendValue('itemListElement', $this->normalizeItem($item, count($this->existingValues('itemListElement')) + 1, $name));

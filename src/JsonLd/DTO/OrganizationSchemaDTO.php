@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\DTO;
 
 use Maatify\Seo\Common\Service\BlankText;
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** A simple Organization schema. Use OrganizationJsonLdBuilder for more properties. */
@@ -34,6 +35,9 @@ final readonly class OrganizationSchemaDTO implements \JsonSerializable
             if (BlankText::isBlank($sameAsUrl)) {
                 throw SeoInvalidArgumentException::emptyField('sameAsUrls');
             }
+            if (!HttpUrlValidator::isValid(BlankText::trimUrl($sameAsUrl))) {
+                throw SeoInvalidArgumentException::invalidUrl($sameAsUrl, field: 'sameAsUrls');
+            }
         }
     }
 
@@ -49,13 +53,13 @@ final readonly class OrganizationSchemaDTO implements \JsonSerializable
         ];
 
         if ($this->url !== null) {
-            $schema['url'] = trim($this->url);
+            $schema['url'] = BlankText::trimUrl($this->url);
         }
         if ($this->logoUrl !== null) {
-            $schema['logo'] = trim($this->logoUrl);
+            $schema['logo'] = BlankText::trimUrl($this->logoUrl);
         }
         if ($this->sameAsUrls !== []) {
-            $schema['sameAs'] = array_map('trim', $this->sameAsUrls);
+            $schema['sameAs'] = array_map(BlankText::trimUrl(...), $this->sameAsUrls);
         }
 
         return $schema;
@@ -65,6 +69,9 @@ final readonly class OrganizationSchemaDTO implements \JsonSerializable
     {
         if ($url !== null && BlankText::isBlank($url)) {
             throw SeoInvalidArgumentException::emptyField($field);
+        }
+        if ($url !== null && !HttpUrlValidator::isValid(BlankText::trimUrl($url))) {
+            throw SeoInvalidArgumentException::invalidUrl($url, field: $field);
         }
     }
 }
