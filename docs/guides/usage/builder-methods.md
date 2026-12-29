@@ -2,13 +2,13 @@
 
 [Back to the usage guide](../USAGE_GUIDE.md)
 
-Every public method of each builder. A name that starts with `::` is a static method that makes the builder. The DocBlock of a
-method, which your editor shows, says what it accepts and when it throws.
+Every public method of each builder. A name that starts with `::` is a static method. On a JSON-LD builder, it makes the
+builder. Your editor shows the parameter types of a method, and its DocBlock when it has one.
 
 ## JSON-LD
 
 Most `set` and `add` methods write the property with the same name, so `setRecipeCuisine()` writes `recipeCuisine`. Every builder also
-has `jsonSerialize()`, `set()`, `remove()`, `has()`, `get()`, `toArray()`, `toJson()` for any property. See [JSON-LD](json-ld.md).
+has these: `jsonSerialize()`, `set()`, `remove()`, `has()`, `get()`, `toArray()`, `toJson()`. See [JSON-LD](json-ld.md).
 
 | Builder | Methods |
 | --- | --- |
@@ -58,8 +58,8 @@ has `jsonSerialize()`, `set()`, `remove()`, `has()`, `get()`, `toArray()`, `toJs
 
 ## Other builders
 
-See [social metadata](social-metadata.md), [the page head](page-head.md), [robots](robots.md), and [canonical URLs and
-hreflang](canonical-and-hreflang.md) for examples.
+See [social metadata](social-metadata.md), [the page head](page-head.md), [robots](robots.md), [canonical URLs and
+hreflang](canonical-and-hreflang.md), and [validation](validation.md) for examples.
 
 | Builder | Methods |
 | --- | --- |
