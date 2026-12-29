@@ -9,10 +9,11 @@ products and articles, so those pages need no extra code.
 |---|---|---|
 | [Product](https://developers.pinterest.com/docs/web-features/product-rich-pins/) | `og:title`, `og:type`, `product:price:amount`, `product:price:currency` | A [product preset](page-presets.md) with `price` and `currency` |
 | [Article](https://developers.pinterest.com/docs/web-features/article-rich-pins/) | `og:title`, `og:description`, `og:type` | An [article preset](page-presets.md) with a description |
-| [Recipe](https://developers.pinterest.com/docs/web-features/recipe-rich-pins/) | A recipe in the attributes of your HTML, with a name and `ingredients` | In your template. See below |
+| [Recipe](https://developers.pinterest.com/docs/web-features/recipe-rich-pins/) | A recipe with a name and `ingredients`, documented as attributes of your HTML | The recipe builder, or your template. See below |
 
 **Recipes:** Pinterest documents only attributes in the HTML, microdata or h-recipe, which this package does not write. The
-[recipe builder](json-ld.md) writes JSON-LD, with the name `recipeIngredient` that Google wants. Pinterest does not say whether it reads that.
+[recipe builder](json-ld.md) writes JSON-LD, with the name `recipeIngredient` that Google wants. Pinterest does not say that it reads that, but
+it did in [our check](#check-the-result). If you need what Pinterest documents, write the attributes in your template.
 
 **Products:** Pinterest [shows the product data](https://help.pinterest.com/en/business/article/rich-pins) only when the product is in stock and
 you follow its merchant guidelines.
@@ -139,4 +140,10 @@ from the main domain, not from a subdomain.
 
 ## Check the result
 
-This page follows the documentation of Pinterest on December 28, 2026. It was not tested with Pinterest. New data in a Pin can take up to 24 hours.
+This page follows the documentation of Pinterest on December 28, 2026. New data in a Pin can take up to 24 hours.
+
+We saved Pins of four temporary pages, and looked at them a day later, on December 29, 2026:
+
+- A page with the JSON-LD of the recipe builder, and no recipe attributes in its HTML, showed the total time, the servings, and the ingredients.
+- Three product pages, with a sale price, with `useSalePriceForPinterest()`, and with the product data only in JSON-LD, showed the title and the
+  description, and no price. The pages sold nothing. So the check does not show which price Pinterest reads during a sale.
