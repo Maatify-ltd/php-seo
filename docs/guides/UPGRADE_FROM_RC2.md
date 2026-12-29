@@ -19,7 +19,7 @@ This guide lists the changes that most applications meet. The
 6. Compare the head of these pages before and after the upgrade.
 
 The database tables have the same columns and indexes, but three columns now
-compare text exactly, so step 3 is needed also for empty tables.
+compare case and accents too, so step 3 is needed also for empty tables.
 
 ## Page head
 

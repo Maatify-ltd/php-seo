@@ -200,7 +200,7 @@ echo json_encode($decision, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 `requestedPath` is optional. When you give both, the manager first looks for a redirect that is stored under the path, and
 then for one that is stored under the slug, so your records may use either form.
 
-The lookup compares the exact text, so save and look up a value in the same form:
+The lookup compares case and accents too, so save and look up a value in the same form:
 
 - Decode it once, as most routers do: `/كوب`, not `/%D9%83%D9%88%D8%A8`. An encoded slash is then a normal one, so `/a%2Fb` is `/a/b`.
 - Leave out the query and the fragment.
@@ -465,7 +465,7 @@ $json = $exporter->toJson($exporter->export($overrides, $redirects));
 ```
 
 The import reports a wrong or duplicate row in its result and continues. A database error, such as a lost connection, stops it and reaches
-you. The rows before the error stay written, so run the import in a transaction when you need all rows or none.
+you. The rows before the error stay written, so when you need all rows or none, run the import in a transaction, and roll back also when the result has failures.
 
 An export keeps the `deleted_at` of its rows. The import counts a row that has
 one as `skipped`, so a deleted record does not come back.

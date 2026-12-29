@@ -359,7 +359,7 @@ importable rows without writing them, and applies the same row rules as the
 import, such as the accepted redirect status codes; a non-dry-run import requires the
 relevant repositories. Rows without a repository and rows with a `deleted_at` value are counted as skipped, while
 wrong and duplicate rows are in the result's failure count and errors. A database
-error stops the import and reaches you, so run it in a transaction when you need all rows or none.
+error stops the import and reaches you, so when you need all rows or none, run it in a transaction, and roll back also when the result has failures.
 Executed output is available in the [Redirect example](../../examples/redirect-management.php) and
 [override example](../../examples/seo-override-meta-generation.php),
 [preview example](../../examples/admin-previews.php), and
@@ -455,7 +455,7 @@ try {
 }
 ```
 
-`SeoConfigurationException` reports a PDO connection without `PDO::ERRMODE_EXCEPTION`, or a missing optional service: `RedirectManagerService` throws it when it records a redirect without a `RedirectCommandService`, and `SeoPageRenderService` throws it when a method needs a service that it did not receive. The PDO duplicate path throws `SeoCodeAlreadyExistsException`. `SeoPersistenceException` reports a row with a missing or wrong value, such as a redirect with status 200, or a new row without a valid ID. No current operation throws `SeoConflictException`; the package keeps it for conflicts that are not duplicates. Catch the concrete type the operation documents instead of assuming all conflicts share one concrete class.
+`SeoConfigurationException` reports a PDO connection without `PDO::ERRMODE_EXCEPTION`, or with `PDO::CASE_UPPER` or `PDO::NULL_TO_STRING`, or a missing optional service: `RedirectManagerService` throws it when it records a redirect without a `RedirectCommandService`, and `SeoPageRenderService` throws it when a method needs a service that it did not receive. The PDO duplicate path throws `SeoCodeAlreadyExistsException`. `SeoPersistenceException` reports a row with a missing or wrong value, such as a redirect with status 200, or a new row without a valid ID. No current operation throws `SeoConflictException`; the package keeps it for conflicts that are not duplicates. Catch the concrete type the operation documents instead of assuming all conflicts share one concrete class.
 
 The exception classes of the package also have `getErrorCode()`, `getCategory()`, `getHttpStatus()`, `isSafe()`, `isRetryable()`, and `getMeta()`.
 The interface `SeoExceptionInterface` only extends `Throwable`, so catch a class when you need these methods.
