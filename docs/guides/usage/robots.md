@@ -167,24 +167,21 @@ directive is recognized.
 ```php
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 
-$noIndexHtml = (new MetaRobotsBuilder())
-    ->noIndex()
-    ->noFollow()
+$shortSnippetHtml = (new MetaRobotsBuilder())
     ->noArchive()
     ->maxSnippet(50)
     ->toHtml();
-echo $noIndexHtml;
+echo $shortSnippetHtml;
 ```
 
-This input is the restricted-page case in
+This input is the short-snippet case in
 [`meta-robots-canonical.php`](../../../examples/meta-robots-canonical.php). Its
 executed HTML output is:
 
 ```html
-<meta name="robots" content="noindex, nofollow, noarchive, max-snippet:50">
+<meta name="robots" content="noarchive, max-snippet:50">
 ```
 
-The `content` attribute is `noindex, nofollow, noarchive, max-snippet:50`.
 Google no longer uses `noarchive`. Bing does, and also keeps such a page out of the answers of Copilot until March 1, 2027.
 See [the AI rules of Microsoft](bing.md#choose-how-ai-uses-your-pages).
 
