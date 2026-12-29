@@ -107,6 +107,9 @@ The library provides fluent builders for common schema types (e.g., `Article`, `
 
 `ArticleJsonLdBuilder` and `OrganizationJsonLdBuilder` cover several types, such as `NewsArticle` and `OnlineStore`. The constructor and `setType()` throw `SeoInvalidArgumentException` for any other type. To write another subtype, such as `NGO`, use `set('@type', 'NGO')`.
 
+To choose the type after the builder is made, call `asArticle()`, `asBlogPosting()`, or `asNewsArticle()` of an article, and
+`asOrganization()`, `asLocalBusiness()`, `asCorporation()`, `asStore()`, or `asOnlineStore()` of an organization.
+
 A setter for another entity or an image accepts a builder, an array, or a list of them, and most accept text too. An array without an `@type` gets the usual one, such as `ImageObject` for an image. An array with a string key is one node, so use `array_values()` for a list with your own keys:
 
 ```php

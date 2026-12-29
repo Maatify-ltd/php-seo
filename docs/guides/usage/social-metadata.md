@@ -146,5 +146,40 @@ use Maatify\Seo\Social\ValueObject\SocialVideo;
 $og->addVideo(new SocialVideo('https://example.com/a.mp4', type: 'video/mp4', width: 1280, height: 720, alt: 'A tailor cuts a blue shirt'));
 ```
 
+For a card that plays a video or audio, set the card to `player`, with the address of the player page and its size. For a card
+that offers your app, set the card to `app`, with the name, the ID, and the link of the app in each store that has it:
+
+```php
+use Maatify\Seo\Social\Builder\TwitterCardBuilder;
+
+echo (new TwitterCardBuilder())
+    ->setCard('player')
+    ->setPlayer('https://example.com/player')
+    ->setPlayerWidth(1280)
+    ->setPlayerHeight(720)
+    ->toHtml(), "\n";
+
+echo (new TwitterCardBuilder())
+    ->setCard('app')
+    ->setAppNameIphone('Example')
+    ->setAppIdIphone('123456789')
+    ->setAppUrlIphone('example://product/5')
+    ->toHtml();
+```
+
+```html
+<meta name="twitter:card" content="player">
+<meta name="twitter:player" content="https://example.com/player">
+<meta name="twitter:player:width" content="1280">
+<meta name="twitter:player:height" content="720">
+<meta name="twitter:card" content="app">
+<meta name="twitter:app:name:iphone" content="Example">
+<meta name="twitter:app:id:iphone" content="123456789">
+<meta name="twitter:app:url:iphone" content="example://product/5">
+```
+
+`setAppNameIpad()`, `setAppIdIpad()`, `setAppUrlIpad()`, `setAppNameGoogleplay()`, `setAppIdGoogleplay()`, and
+`setAppUrlGoogleplay()` write the same tags for the iPad and Google Play. The player address is checked, the app links are not.
+
 These are generated compatibility tags. In particular, the package does not
 claim verified Twitter/X provider conformance.
