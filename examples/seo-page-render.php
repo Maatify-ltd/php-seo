@@ -2,97 +2,35 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/in-memory-repositories.php';
 
-use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
-use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
 use Maatify\Seo\Contract\HostUrlGeneratorInterface;
-use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
-use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 use Maatify\Seo\JsonLd\DTO\WebPageSchemaDTO;
-use Maatify\Seo\Metadata\Service\MetaGeneratorService;
 use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
-use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
+use Maatify\Seo\Metadata\Service\MetaGeneratorService;
 use Maatify\Seo\Page\Command\RenderSeoPageCommand;
-use Maatify\Seo\Page\Service\SeoPageRenderService;
-use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
+use Maatify\Seo\Page\Service\SeoPageRenderService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
 
-final class EmptySeoOverrideRepository implements SeoOverrideRepositoryInterface
-{
-    public function create(CreateSeoOverrideCommand $command): int
-    {
-        return 1;
-    }
-
-    public function update(UpdateSeoOverrideCommand $command): bool
-    {
-        return false;
-    }
-
-    public function findById(int $id): ?SeoOverrideDTO
-    {
-        return null;
-    }
-
-    public function findActiveForEntity(string $entityType, string $entityId, int $languageId): ?SeoOverrideDTO
-    {
-        return null;
-    }
-
-    /** @return list<SeoOverrideDTO> */
-    public function findByEntity(
-        string $entityType,
-        string $entityId,
-        ?int $languageId = null,
-        bool $includeDeleted = false,
-    ): array {
-        return [];
-    }
-
-    public function softDelete(int $id): bool
-    {
-        return false;
-    }
-
-    public function hardDelete(int $id): bool
-    {
-        return false;
-    }
-}
-
+// Your application knows its URLs, so it writes this class.
 final class ExampleHostUrlGenerator implements HostUrlGeneratorInterface
 {
     public function generateEntityUrl(string $entityType, string $entityId, int $languageId, ?string $slug): string
     {
         $language = $languageId === 1 ? 'en' : 'lang-' . $languageId;
-        $resolvedSlug = $slug ?? $entityId;
 
-        return 'https://example.com/' . $language . '/' . rawurlencode($entityType) . '/' . rawurlencode($resolvedSlug);
+        return 'https://example.com/' . $language . '/' . rawurlencode($entityType) . '/' . rawurlencode($slug ?? $entityId);
     }
 }
 
-function printSection(string $title, mixed $value): void
-{
-    echo "\n==============================\n";
-    echo $title . "\n";
-    echo "==============================\n";
+$pageRenderer = new SeoPageRenderService(
+    new MetaGeneratorService(new SeoOverrideQueryService(new InMemorySeoOverrideRepository()), new ExampleHostUrlGenerator()),
+    new SchemaGeneratorService(),
+);
 
-    $encoded = json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-    if ($encoded === false) {
-        throw new RuntimeException('Unable to encode example output.');
-    }
-
-    echo $encoded . "\n";
-}
-
-$overrideQueryService = new SeoOverrideQueryService(new EmptySeoOverrideRepository());
-$metaGeneratorService = new MetaGeneratorService($overrideQueryService, new ExampleHostUrlGenerator());
-$schemaGeneratorService = new SchemaGeneratorService();
-$seoPageRenderService = new SeoPageRenderService($metaGeneratorService, $schemaGeneratorService);
-$productSchema = (new ProductJsonLdBuilder())->setName('Example Product');
-
-$command = new RenderSeoPageCommand(
+$payload = $pageRenderer->render(new RenderSeoPageCommand(
     entityType: 'page',
     entityId: '42',
     languageId: 1,
@@ -101,21 +39,17 @@ $command = new RenderSeoPageCommand(
     slug: 'about',
     robots: 'index,follow',
     schemas: [
-        $productSchema,
+        (new OrganizationJsonLdBuilder())->setName('Example.com')->setUrl('https://example.com/'),
         new WebPageSchemaDTO(
             name: 'About Example.com',
             url: 'https://example.com/en/page/about',
             description: 'Learn how Example.com helps teams publish discoverable content.',
         ),
     ],
-);
+));
 
-$payload = $seoPageRenderService->render($command);
-$headHtml = (new SeoHeadHtmlRenderer())->renderPayload($payload);
+echo "--- The HTML for <head> ---\n";
+echo (new SeoHeadHtmlRenderer())->renderPayload($payload) . "\n\n";
 
-echo "SEO page render orchestration\n";
-echo "RenderSeoPageCommand -> SeoPageRenderService -> SeoPagePayloadDTO\n";
-printSection('Meta tags / result', $payload->metaTags);
-printSection('Schemas / JSON-LD graph', $payload->schemas);
-printSection('SeoPagePayloadDTO sections', $payload);
-printSection('Rendered head HTML', $headHtml);
+echo "--- The same page as data ---\n";
+echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";

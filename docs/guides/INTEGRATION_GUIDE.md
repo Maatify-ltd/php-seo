@@ -457,6 +457,8 @@ try {
 }
 ```
 
+[`exception-handling.php`](../../examples/exception-handling.php) shows this for a wrong value, a missing record, and a duplicate, without a database.
+
 `SeoConfigurationException` reports a PDO connection without `PDO::ERRMODE_EXCEPTION`, or with `PDO::CASE_UPPER` or `PDO::NULL_TO_STRING`, or a missing optional service: `RedirectManagerService` throws it when it records a redirect without a `RedirectCommandService`, and `SeoPageRenderService` throws it when a method needs a service that it did not receive. The PDO duplicate path throws `SeoCodeAlreadyExistsException`. `SeoPersistenceException` reports a row with a missing or wrong value, such as a redirect with status 200, or a new row without a valid ID. No current operation throws `SeoConflictException`; the package keeps it for conflicts that are not duplicates. Catch the concrete type the operation documents instead of assuming all conflicts share one concrete class.
 
 The exception classes of the package also have `getErrorCode()`, `getCategory()`, `getHttpStatus()`, `isSafe()`, `isRetryable()`, and `getMeta()`.

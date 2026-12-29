@@ -7,18 +7,6 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
-function printSection(string $title, mixed $output): void
-{
-    echo "\n==============================\n";
-    echo $title . "\n";
-    echo "==============================\n";
-    if (is_string($output)) {
-        echo $output . "\n";
-    } elseif (is_array($output) || $output instanceof JsonSerializable) {
-        echo json_encode($output, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
-    }
-}
-
 $metaTags = new MetaTagsDTO(
     title: 'My Basic Webpage - Example.com',
     description: 'This is a basic example of rendering SEO head tags.',
@@ -43,9 +31,9 @@ $schemaArray = [
 ];
 
 $renderer = new SeoHeadHtmlRenderer();
-$fullHtml = $renderer->render($metaTags, [$schemaArray]);
 
-printSection('MetaTagsDTO Instance', 'Configured basic meta tags.');
-printSection('Basic JSON-LD Schema Array', $schemaArray);
-printSection('Full Rendered SEO Head HTML', $fullHtml);
-printSection('Rendered SEO Head Sections', $renderer->renderDto($metaTags, [$schemaArray]));
+echo "--- The HTML for <head> ---\n";
+echo $renderer->render($metaTags, [$schemaArray]) . "\n\n";
+
+echo "--- The same HTML in separate sections ---\n";
+echo json_encode($renderer->renderDto($metaTags, [$schemaArray]), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";

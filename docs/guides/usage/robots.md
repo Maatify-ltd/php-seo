@@ -167,24 +167,21 @@ directive is recognized.
 ```php
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 
-$noIndexHtml = (new MetaRobotsBuilder())
-    ->noIndex()
-    ->noFollow()
+$shortSnippetHtml = (new MetaRobotsBuilder())
     ->noArchive()
     ->maxSnippet(50)
     ->toHtml();
-echo $noIndexHtml;
+echo $shortSnippetHtml;
 ```
 
-This input is the restricted-page case in
+This input is the short-snippet case in
 [`meta-robots-canonical.php`](../../../examples/meta-robots-canonical.php). Its
 executed HTML output is:
 
 ```html
-<meta name="robots" content="noindex, nofollow, noarchive, max-snippet:50">
+<meta name="robots" content="noarchive, max-snippet:50">
 ```
 
-The `content` attribute is `noindex, nofollow, noarchive, max-snippet:50`.
 Google no longer uses `noarchive`. Bing does, and also keeps such a page out of the answers of Copilot until March 1, 2027.
 See [the AI rules of Microsoft](bing.md#choose-how-ai-uses-your-pages).
 
@@ -203,20 +200,17 @@ use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 header('X-Robots-Tag: ' . (new MetaRobotsBuilder())->noIndex()->build()); // X-Robots-Tag: noindex
 ```
 
-The same example also makes this second call:
+To take a page out of the results after a date, such as an offer that ends, the same example makes this call:
 
 ```php
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 
 $unavailableAfter = (new MetaRobotsBuilder())
-    ->noIndex()
-    ->noFollow()
     ->maxSnippet(50)
-    ->unavailableAfter('31-Dec-2026 23:59:59 GMT');
-echo $unavailableAfter->build();
+    ->unavailableAfter('31-Dec-2030 23:59:59 GMT');
+echo $unavailableAfter->toHtml();
 ```
 
-It returns `noindex, nofollow, max-snippet:50, unavailable_after:31-Dec-2026
-23:59:59 GMT`. The caller chooses a value understood by the target crawler;
+It returns `<meta name="robots" content="max-snippet:50, unavailable_after:31-Dec-2030 23:59:59 GMT">`. With `noindex`, the date has no use. The caller chooses a value understood by the target crawler;
 the builder prefixes the supplied string without validating or normalizing its
 date format.

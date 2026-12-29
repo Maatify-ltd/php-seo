@@ -41,7 +41,7 @@ $repository = new PdoRedirectRepository($pdo);
 $commands = new RedirectCommandService($repository);
 $queries = new RedirectQueryService($repository);
 
-$requestedSlug = '/wu-11-pdo-example-' . bin2hex(random_bytes(6));
+$requestedSlug = '/pdo-example-' . bin2hex(random_bytes(6));
 $redirectId = null;
 try {
     $redirectId = $commands->create(new CreateRedirectCommand(

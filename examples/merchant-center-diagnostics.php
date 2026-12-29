@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterAggregateCriteria;
 use Maatify\Seo\MerchantCenter\Criteria\MerchantCenterProductCriteria;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
 use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
@@ -22,9 +23,8 @@ final class SampleMerchantCenterTransport implements MerchantCenterTransportInte
         return new MerchantCenterTransportResponseDTO(200, $this->samplePayload);
     }
 
-    public function listAggregateProductStatuses(
-        \Maatify\Seo\MerchantCenter\Criteria\MerchantCenterAggregateCriteria $request,
-    ): MerchantCenterTransportResponseDTO {
+    public function listAggregateProductStatuses(MerchantCenterAggregateCriteria $request): MerchantCenterTransportResponseDTO
+    {
         return new MerchantCenterTransportResponseDTO(200, ['aggregateProductStatuses' => []]);
     }
 }

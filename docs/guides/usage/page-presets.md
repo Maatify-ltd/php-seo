@@ -212,8 +212,8 @@ Facebook builds a catalog from pages that use its Meta Pixel, which this package
 up to `product:retailer_item_id`, and a description, a canonical URL, and an image. See the [Facebook guide](facebook.md) for an example. Without a key, its tag is left out. Sharing a link does not need the tags in the table.
 
 `social_html` and `html` are newline-separated rendered strings. The runnable
-[`seo-page-presets.php`](../../../examples/seo-page-presets.php) prints their full
-values along with the complete `social_tags` list. The preset composes from
+[`seo-page-presets.php`](../../../examples/seo-page-presets.php) prints the HTML of four
+presets, and the full DTO of the product. The preset composes from
 Host-supplied page data; the Host chooses the route and delivers the result.
 
 ## Page rendering
@@ -222,17 +222,15 @@ Use `SeoPageRenderService` when a Host wants a single service call to combine `M
 
 `RenderSeoPageCommand::$schemas` accepts values that implement `JsonSerializable`. The JSON-LD builders of the package implement it, so you can pass them directly, next to schema DTOs.
 
-The executed example constructs `$seoPageRenderService` with an empty in-memory
-override repository, `SchemaGeneratorService`, and a Host URL generator that
+The executed example constructs `$seoPageRenderService` with an in-memory
+override repository that has no records, `SchemaGeneratorService`, and a Host URL generator that
 maps this page to `https://example.com/en/page/about`.
 
 ```php
 use Maatify\Seo\JsonLd\DTO\WebPageSchemaDTO;
-use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 use Maatify\Seo\Page\Command\RenderSeoPageCommand;
-
-$productSchema = (new ProductJsonLdBuilder())->setName('Example Product');
 
 $payload = $seoPageRenderService->render(new RenderSeoPageCommand(
     entityType: 'page',
@@ -243,7 +241,7 @@ $payload = $seoPageRenderService->render(new RenderSeoPageCommand(
     slug: 'about',
     robots: 'index,follow',
     schemas: [
-        $productSchema,
+        (new OrganizationJsonLdBuilder())->setName('Example.com')->setUrl('https://example.com/'),
         new WebPageSchemaDTO(
             name: 'About Example.com',
             url: 'https://example.com/en/page/about',
@@ -292,7 +290,7 @@ this serialized payload for the exact command above:
     {
       "@context": "https://schema.org",
       "@graph": [
-        {"@type":"Product","name":"Example Product"},
+        {"@type":"Organization","name":"Example.com","url":"https://example.com/"},
         {"@type":"WebPage","name":"About Example.com","url":"https://example.com/en/page/about","description":"Learn how Example.com helps teams publish discoverable content."}
       ]
     }
@@ -303,7 +301,7 @@ this serialized payload for the exact command above:
 }
 ```
 
-The service reads the Product builder when it renders the page. It composes the package payload; the Host
+The example also prints the HTML of `$headHtml`. The service reads the Organization builder when it renders the page. It composes the package payload; the Host
 renders/places it and sends the HTTP response.
 
 The renderer is a presentation step over the service payload. Use the lower-level builders and renderers directly when the Host needs a custom composition. Optional redirect resolution returns a domain redirect decision for the Host to apply; the Host still delivers the HTTP response.

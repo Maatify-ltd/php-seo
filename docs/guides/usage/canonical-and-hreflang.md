@@ -16,7 +16,7 @@ use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
 $canonical = (new CanonicalUrlBuilder('https://example.com'))
     ->setPath('/blog')
     ->setQueryParams(['page' => 3, 'sort' => 'recent', 'session_id' => '123456'])
-    ->preserveQueryParams(['page', 'sort'])
+    ->preserveQueryParams(['page'])
     ->toHtml();
 
 $builder = new HreflangLinkBuilder();
@@ -32,10 +32,11 @@ echo $canonical;
 echo $hreflangHtml;
 ```
 
-The filtered canonical call returns this escaped link:
+Page 3 of a list has its own content, so its canonical URL keeps `page`. A `sort` shows the same content in another order, so it is left out,
+and so is the session. The canonical call returns this link:
 
 ```html
-<link rel="canonical" href="https://example.com/blog?page=3&amp;sort=recent">
+<link rel="canonical" href="https://example.com/blog?page=3">
 ```
 
 The hreflang renderer returns these links for the exact inputs above:

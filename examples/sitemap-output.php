@@ -14,23 +14,11 @@ use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
 use Maatify\Seo\Sitemap\Mapper\SitemapIndexXmlStringRenderer;
 use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
 
-function printSection(string $title, mixed $output): void
-{
-    echo "\n==============================\n";
-    echo $title . "\n";
-    echo "==============================\n";
-    if (is_string($output)) {
-        echo $output . "\n";
-    } elseif (is_array($output)) {
-        echo json_encode($output, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
-    }
-}
-
-$urlDto = new SitemapUrlDTO('https://example.com/page-1', '2023-11-01', 'daily', 1.0);
+$urlDto = new SitemapUrlDTO('https://example.com/page-1', '2026-11-01', 'daily', 1.0);
 
 $arrayEntry = [
     'loc' => 'https://example.com/page-2',
-    'lastmod' => '2023-11-02',
+    'lastmod' => '2026-11-02',
     'changefreq' => 'weekly',
     'priority' => '0.8',
 ];
@@ -71,10 +59,10 @@ $extendedDto = new SitemapUrlDTO(
 
 $renderer = new SitemapXmlStringRenderer();
 
-printSection('Render Single URL Entry (DTO)', $renderer->renderUrlEntry($urlDto));
-printSection('Render Single URL Entry (Array)', $renderer->renderUrlEntry($arrayEntry));
-printSection('Render Extended URL Entry (DTO)', $renderer->renderUrlEntry($extendedDto));
-printSection('Render Full URL Set', $renderer->renderUrlSet([$urlDto, $arrayEntry]));
+echo "--- One URL from a DTO ---\n" . $renderer->renderUrlEntry($urlDto) . "\n\n";
+echo "--- One URL from an array ---\n" . $renderer->renderUrlEntry($arrayEntry) . "\n\n";
+echo "--- One URL with languages, an image, a video, and news ---\n" . $renderer->renderUrlEntry($extendedDto) . "\n\n";
+echo "--- The whole sitemap file ---\n" . $renderer->renderUrlSet([$urlDto, $arrayEntry]) . "\n\n";
 
 $indexRenderer = new SitemapIndexXmlStringRenderer();
 $indexEntries = [
@@ -82,8 +70,7 @@ $indexEntries = [
     ['loc' => 'https://example.com/sitemap-news.xml', 'lastmod' => '2026-07-02'],
 ];
 
-printSection('Render Sitemap Index', $indexRenderer->renderIndex($indexEntries));
-
+echo "--- The index of several sitemaps ---\n" . $indexRenderer->renderIndex($indexEntries) . "\n\n";
 
 $generator = new SitemapGeneratorService();
 $urls = [
@@ -92,4 +79,4 @@ $urls = [
 ];
 $result = $generator->generateUrlSitemap($urls);
 
-printSection('SitemapGeneratorService Output Result->xml', $result->xml);
+echo "--- The same with SitemapGeneratorService ---\n" . $result->xml . "\n";

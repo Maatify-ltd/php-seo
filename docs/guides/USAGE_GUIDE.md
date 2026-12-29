@@ -52,7 +52,7 @@ Each task has a page that explains it, and a file that you can run.
 | --- | --- | --- |
 | render a complete HTML `<head>` | [Basic head rendering](usage/page-head.md#render-a-metatagsdto) | [`basic-head-render.php`](../../examples/basic-head-render.php) |
 | keep metadata as reusable DTO data or render separate head sections | [Rendered output DTO](usage/page-head.md#render-separate-sections) | [`basic-head-render.php`](../../examples/basic-head-render.php) |
-| build metadata fluently | [Fluent builder](usage/page-head.md#fluentseobuilder) | [`observable-output-showcase.php`](../../examples/observable-output-showcase.php) |
+| build metadata fluently | [Fluent builder](usage/page-head.md#fluentseobuilder) | [`fluent-builder.php`](../../examples/fluent-builder.php), [`product-page-seo.php`](../../examples/product-page-seo.php), [`category-page-seo.php`](../../examples/category-page-seo.php) |
 | resolve defaults, SEO overrides, and a Host-generated canonical | [Meta generation](usage/metadata-overrides.md) | [`seo-override-meta-generation.php`](../../examples/seo-override-meta-generation.php) |
 | generate JSON-LD or Product/Offer/variant structures | [JSON-LD](usage/json-ld.md), [advanced product data](usage/product-data.md) | [`jsonld-builders.php`](../../examples/jsonld-builders.php), [`advanced-product-structured-data.php`](../../examples/advanced-product-structured-data.php) |
 | adapt optional Spatie schema objects | [Spatie adapter](usage/json-ld.md#optional-spatie-schema-adapter) | [`schema-output.php`](../../examples/schema-output.php) |
@@ -72,6 +72,7 @@ Each task has a page that explains it, and a file that you can run.
 | manage or resolve redirects and SEO overrides | [Admin-domain utilities](usage/redirects-and-admin.md) | [`redirect-management.php`](../../examples/redirect-management.php), [`seo-override-meta-generation.php`](../../examples/seo-override-meta-generation.php) |
 | build search-result or social preview data | [Admin previews](usage/redirects-and-admin.md#admin-previews) | [`admin-previews.php`](../../examples/admin-previews.php) |
 | import or export package metadata | [Metadata import/export](usage/redirects-and-admin.md#metadata-importexport) | [`import-export.php`](../../examples/import-export.php) |
+| answer the errors of the package in your application | [Error handling](INTEGRATION_GUIDE.md#8-error-handling) | [`exception-handling.php`](../../examples/exception-handling.php), [`provider-failure-handling.php`](../../examples/provider-failure-handling.php) |
 | validate, score, or report on metadata | [Validation](usage/validation.md) | [`seo-validation.php`](../../examples/seo-validation.php), [`product-seo-audit.php`](../../examples/product-seo-audit.php) |
 | check a page against the rules of Google, robots.txt, sitemaps, or Open Graph | [Protocol and provider checks](usage/protocol-and-provider-checks.md) | [`protocol-provider-diagnostics.php`](../../examples/protocol-provider-diagnostics.php) |
 | map Search Console inspection evidence | [Search Console](usage/search-console.md) | [`search-console-response-mapping.php`](../../examples/search-console-response-mapping.php) |

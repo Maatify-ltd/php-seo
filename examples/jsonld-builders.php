@@ -11,14 +11,6 @@ use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\BreadcrumbJsonLdBuilder;
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
-function printSection(string $title, string $output): void
-{
-    echo "\n==============================\n";
-    echo $title . "\n";
-    echo "==============================\n";
-    echo $output . "\n";
-}
-
 $renderer = new JsonLdScriptRenderer();
 
 // --- Product JSON-LD Builder ---
@@ -37,7 +29,7 @@ $productBuilder
     ->setCondition(OfferItemConditionEnum::NewCondition)
     ->setAggregateRating(4.9, 150);
 
-printSection('Product Schema Output (rendered via JsonLdScriptRenderer)', $renderer->render($productBuilder));
+echo "--- Product ---\n" . $renderer->render($productBuilder) . "\n\n";
 
 // --- Article JSON-LD Builder ---
 $articleBuilder = ArticleJsonLdBuilder::blogPosting();
@@ -51,12 +43,12 @@ $articleBuilder
     ])
     ->setAuthor('Jane Doe')
     ->setPublisher('Maatify Media')
-    ->setDatePublished('2023-10-01T10:00:00+00:00')
-    ->setDateModified('2023-10-05T12:30:00+00:00')
+    ->setDatePublished('2026-10-01T10:00:00+00:00')
+    ->setDateModified('2026-10-05T12:30:00+00:00')
     ->setMainEntityOfPage('https://example.com/blog/how-to-use-json-ld-builders')
     ->setKeywords(['SEO', 'JSON-LD', 'PHP']);
 
-printSection('Article/BlogPosting Schema Output (rendered via JsonLdScriptRenderer)', $renderer->render($articleBuilder));
+echo "--- Blog post ---\n" . $renderer->render($articleBuilder) . "\n\n";
 
 // --- Breadcrumb JSON-LD Builder ---
 $breadcrumbBuilder = new BreadcrumbJsonLdBuilder();
@@ -65,4 +57,4 @@ $breadcrumbBuilder
     ->addBreadcrumb('Blog', 'https://example.com/blog')
     ->addBreadcrumb('How to Use JSON-LD Builders', 'https://example.com/blog/how-to-use-json-ld-builders');
 
-printSection('Breadcrumb Schema Output (rendered via JsonLdScriptRenderer)', $renderer->render($breadcrumbBuilder));
+echo "--- Breadcrumb ---\n" . $renderer->render($breadcrumbBuilder) . "\n";

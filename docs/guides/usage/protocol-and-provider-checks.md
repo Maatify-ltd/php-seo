@@ -43,7 +43,7 @@ $unrecognizedContext = new SeoValidationContextDTO([
     'robots_meta.unavailable_after_recognizability' => 'unrecognized',
 ]);
 $robotsInput = new RobotsTxtValidationInputDTO("User-agent: *\nDisallow: *\nCrawl-delay: 2\n");
-$robotsMetaInput = new RobotsMetaValidationInputDTO(['unavailable_after:31-Dec-2026 23:59:59 GMT']);
+$robotsMetaInput = new RobotsMetaValidationInputDTO(['unavailable_after:31-Dec-2030 23:59:59 GMT']);
 $sitemapDocument = new SitemapValidationDocumentDTO('urlset', [
     new SitemapUrlValidationInputDTO(
         loc: 'https://example.com/guides/seo',

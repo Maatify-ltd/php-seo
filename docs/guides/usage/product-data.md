@@ -118,17 +118,27 @@ use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $redVariant = (new ProductJsonLdBuilder())
+    ->setName('Classic T-Shirt, Red, L')
     ->setSku('TS-RED-L')
+    ->setImage('https://example.com/images/t-shirt-red.jpg')
     ->setColor('Red')
-    ->setSize('L');
+    ->setSize('L')
+    ->setPrice('19.99')
+    ->setCurrency('USD')
+    ->setAvailability('InStock');
 
 $blueVariant = (new ProductJsonLdBuilder())
+    ->setName('Classic T-Shirt, Blue, M')
     ->setSku('TS-BLU-M')
+    ->setImage('https://example.com/images/t-shirt-blue.jpg')
     ->setColor('Blue')
-    ->setSize('M');
+    ->setSize('M')
+    ->setPrice('19.99')
+    ->setCurrency('USD')
+    ->setAvailability('InStock');
 
 $productGroup = (new ProductGroupJsonLdBuilder())
-    ->setName('Classic T-Shirt Line')
+    ->setName('Classic T-Shirt')
     ->setProductGroupID('TSHIRT-BASE')
     ->setBrand('Maatify Apparel')
     ->setVariesBy(['https://schema.org/color', 'https://schema.org/size'])
@@ -140,10 +150,10 @@ echo (new JsonLdScriptRenderer())->render($productGroup);
 The example renders this ProductGroup for those exact inputs:
 
 ```html
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProductGroup","name":"Classic T-Shirt Line","productGroupID":"TSHIRT-BASE","brand":{"@type":"Brand","name":"Maatify Apparel"},"variesBy":["https://schema.org/color","https://schema.org/size"],"hasVariant":[{"@type":"Product","sku":"TS-RED-L","color":"Red","size":"L"},{"@type":"Product","sku":"TS-BLU-M","color":"Blue","size":"M"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProductGroup","name":"Classic T-Shirt","productGroupID":"TSHIRT-BASE","brand":{"@type":"Brand","name":"Maatify Apparel"},"variesBy":["https://schema.org/color","https://schema.org/size"],"hasVariant":[{"@type":"Product","name":"Classic T-Shirt, Red, L","sku":"TS-RED-L","image":"https://example.com/images/t-shirt-red.jpg","color":"Red","size":"L","offers":{"@type":"Offer","price":"19.99","priceCurrency":"USD","availability":"https://schema.org/InStock"}},{"@type":"Product","name":"Classic T-Shirt, Blue, M","sku":"TS-BLU-M","image":"https://example.com/images/t-shirt-blue.jpg","color":"Blue","size":"M","offers":{"@type":"Offer","price":"19.99","priceCurrency":"USD","availability":"https://schema.org/InStock"}}]}</script>
 ```
 
-The example is short. Google also requires a name, an image, and an offer with a price for each variant, and shows no merchant listing
+Google requires a name, an image, and an offer with a price for each variant, and shows no merchant listing
 without them, as its [merchant listing](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing) page says. Its [product variants](https://developers.google.com/search/docs/appearance/structured-data/product-variants) page lists the
 properties. The package does not check them.
 
@@ -156,9 +166,14 @@ use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $childProduct = (new ProductJsonLdBuilder())
+    ->setName('Classic T-Shirt, Red, L')
     ->setSku('TS-RED-L')
+    ->setImage('https://example.com/images/t-shirt-red.jpg')
     ->setColor('Red')
     ->setSize('L')
+    ->setPrice('19.99')
+    ->setCurrency('USD')
+    ->setAvailability('InStock')
     ->setIsVariantOf('TSHIRT-BASE');
 
 echo (new JsonLdScriptRenderer())->render($childProduct);
@@ -167,7 +182,7 @@ echo (new JsonLdScriptRenderer())->render($childProduct);
 That exact child-variant input returns this JSON-LD script:
 
 ```html
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","sku":"TS-RED-L","color":"Red","size":"L","isVariantOf":{"@type":"ProductGroup","productGroupID":"TSHIRT-BASE"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Classic T-Shirt, Red, L","sku":"TS-RED-L","image":"https://example.com/images/t-shirt-red.jpg","color":"Red","size":"L","offers":{"@type":"Offer","price":"19.99","priceCurrency":"USD","availability":"https://schema.org/InStock"},"isVariantOf":{"@type":"ProductGroup","productGroupID":"TSHIRT-BASE"}}</script>
 ```
 
 *Note: The builders ensure that nested `@context` tags are automatically stripped from typed builders during output, while the root builder retains its context. Raw array contexts are not touched. Builders and `SchemaGeneratorService` provide generic Schema.org generation; they are independent of Google Rich Results and Merchant eligibility. The current validation boundary is scoped structural and property-range semantic validation for selected types, not complete provider eligibility proof.*
