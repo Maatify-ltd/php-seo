@@ -3,50 +3,45 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/in-memory-repositories.php';
 
+use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
-use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
-use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
-use Maatify\Seo\Redirect\DTO\RedirectDTO;
+use Maatify\Seo\Redirect\Service\RedirectCommandService;
 use Maatify\Seo\Redirect\Service\RedirectQueryService;
 
-$missingRowRepository = new class implements RedirectRepositoryInterface {
-    public function create(CreateRedirectCommand $command): int
-    {
-        return 1;
+/**
+ * Turns the errors of the package into the answer of an admin page. Your application chooses the status and the text.
+ *
+ * @param callable(): mixed $action
+ */
+function answer(string $label, callable $action): void
+{
+    try {
+        $action();
+        [$status, $message] = [200, 'Done.'];
+    } catch (SeoInvalidArgumentException $exception) {
+        // The value is wrong. The message names it, so write it to your log.
+        [$status, $message] = [400, 'Check the values.'];
+    } catch (SeoNotFoundException) {
+        [$status, $message] = [404, 'This redirect does not exist.'];
+    } catch (SeoCodeAlreadyExistsException) {
+        [$status, $message] = [409, 'This old URL already has a redirect.'];
     }
-    public function update(UpdateRedirectCommand $command): bool
-    {
-        return false;
-    }
-    public function findById(int $id): ?RedirectDTO
-    {
-        return null;
-    }
-    public function findActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): ?RedirectDTO
-    {
-        return null;
-    }
-    public function softDelete(int $id): bool
-    {
-        return false;
-    }
-    public function hardDelete(int $id): bool
-    {
-        return false;
-    }
-};
 
-try {
-    (new RedirectQueryService($missingRowRepository))->getById(17);
-} catch (SeoNotFoundException $exception) {
-    printf("%s package_http_status=%d safe=%s\n", $exception::class, $exception->getHttpStatus(), $exception->isSafe() ? 'true' : 'false');
+    echo "{$label}: {$status} {$message}\n";
+    if (isset($exception)) {
+        echo '  Log: ' . $exception->getMessage() . "\n";
+    }
 }
 
-try {
-    new CreateRedirectCommand('article', 1, '/old', null, null, 308);
-} catch (SeoInvalidArgumentException $exception) {
-    printf("%s package_http_status=%d safe=%s\n", $exception::class, $exception->getHttpStatus(), $exception->isSafe() ? 'true' : 'false');
-}
+$repository = new InMemoryRedirectRepository();
+$commands = new RedirectCommandService($repository);
+$queries = new RedirectQueryService($repository);
+
+answer('Create', static fn(): int => $commands->create(new CreateRedirectCommand('article', 1, '/old', 'article', '42')));
+answer('Create it again', static fn(): int => $commands->create(new CreateRedirectCommand('article', 1, '/old', 'article', '42')));
+answer('Create with status 308', static fn(): int => $commands->create(new CreateRedirectCommand('article', 1, '/older', 'article', '42', 308)));
+answer('Read a missing one', static fn(): object => $queries->getById(17));

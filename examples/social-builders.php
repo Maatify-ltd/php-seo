@@ -43,5 +43,3 @@ $social->setTitle('Shared Social Title')
 $social->openGraph()->setType('website');
 
 echo $social->toHtml() . "\n\n";
-
-echo "Done.\n";

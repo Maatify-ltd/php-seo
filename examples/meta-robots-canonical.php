@@ -20,18 +20,16 @@ $noIndexBuilder = new MetaRobotsBuilder();
 $noIndexHtml = $noIndexBuilder
     ->noIndex()
     ->noFollow()
-    ->noArchive() // Generic compatibility directive; Google cached-link results are no longer current.
+    ->noArchive() // Google no longer uses it. Bing does.
     ->maxSnippet(50)
     ->toHtml();
 echo "Restricted Non-Indexable: \n" . $noIndexHtml . "\n\n";
 
+// Example 3: A page that search engines drop after a date
 $unavailableAfter = (new MetaRobotsBuilder())
-    ->noIndex()
-    ->noFollow()
     ->maxSnippet(50)
-    ->unavailableAfter('31-Dec-2026 23:59:59 GMT');
-echo "Raw unavailable_after compatibility value: \n" . $unavailableAfter->build() . "\n\n";
-
+    ->unavailableAfter('31-Dec-2030 23:59:59 GMT');
+echo "Leaves the results after a date: \n" . $unavailableAfter->toHtml() . "\n\n";
 
 echo "--- Canonical URL Builder ---\n";
 
@@ -44,14 +42,12 @@ $basicCanonical = $canonicalBuilder
 
 echo "Basic Canonical: \n" . $basicCanonical . "\n\n";
 
-// Example 2: Preserving specific pagination query parameters
+// Example 2: Page 3 of a list keeps its number, but the order and the session do not make a new page
 $paginatedCanonicalBuilder = new CanonicalUrlBuilder('https://example.com');
 $paginatedCanonical = $paginatedCanonicalBuilder
     ->setPath('/blog')
     ->setQueryParams(['page' => 3, 'sort' => 'recent', 'session_id' => '123456'])
-    ->preserveQueryParams(['page', 'sort']) // Drops session_id
+    ->preserveQueryParams(['page']) // Drops sort and session_id
     ->toHtml();
 
 echo "Paginated Canonical (filtered queries): \n" . $paginatedCanonical . "\n\n";
-
-echo "Done.\n";

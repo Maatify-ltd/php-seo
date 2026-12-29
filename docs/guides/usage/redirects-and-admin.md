@@ -334,8 +334,8 @@ external service displays the page.
 `SeoMetadataExporter` emits a versioned JSON-compatible DTO with `schema_version`,
 `exported_at`, and a `data` object containing `seo_overrides`, `redirects`, and
 only those SEO-owned sections. The executable [`import-export.php`](../../../examples/import-export.php)
-uses these exact inputs and passes the emitted JSON to the importer. No CSV
-format is exposed by this example.
+uses these exact inputs, and gives the JSON to the importer three times: as a dry run, as an import, and once more to show the errors of
+duplicates. The package has no CSV format.
 
 ```php
 use Maatify\Seo\MetadataTransfer\Service\SeoMetadataExporter;
@@ -392,15 +392,7 @@ The stable data portion of the executed example's export is:
 ```
 
 `exported_at` is generated at runtime, so its timestamp varies. The same
-execution returns this dry-run summary and serialized result:
-
-```text
-Dry Run Status: Enabled
-Created Items: 2
-Updated Items: 0
-Failed Items: 0
-Errors Count: 0
-```
+dry run returns this result:
 
 ```json
 {
@@ -413,8 +405,8 @@ Errors Count: 0
 }
 ```
 
-A dry run validates and counts but does not persist. For writes, supply the
-package repositories; the Host still decides when to invoke the import and how
+A dry run validates and counts but does not persist, so it needs no repository. For writes, supply the
+package repositories, as the example does with two repositories in memory; the Host still decides when to invoke the import and how
 to expose its result.
 
 `export()` throws `SeoInvalidArgumentException` for a row that the import would refuse, so a backup cannot fail only when you

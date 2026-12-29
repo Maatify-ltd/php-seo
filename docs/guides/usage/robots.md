@@ -203,20 +203,17 @@ use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 header('X-Robots-Tag: ' . (new MetaRobotsBuilder())->noIndex()->build()); // X-Robots-Tag: noindex
 ```
 
-The same example also makes this second call:
+To take a page out of the results after a date, such as an offer that ends, the same example makes this call:
 
 ```php
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 
 $unavailableAfter = (new MetaRobotsBuilder())
-    ->noIndex()
-    ->noFollow()
     ->maxSnippet(50)
-    ->unavailableAfter('31-Dec-2026 23:59:59 GMT');
-echo $unavailableAfter->build();
+    ->unavailableAfter('31-Dec-2030 23:59:59 GMT');
+echo $unavailableAfter->toHtml();
 ```
 
-It returns `noindex, nofollow, max-snippet:50, unavailable_after:31-Dec-2026
-23:59:59 GMT`. The caller chooses a value understood by the target crawler;
+It returns `<meta name="robots" content="max-snippet:50, unavailable_after:31-Dec-2030 23:59:59 GMT">`. With `noindex`, the date has no use. The caller chooses a value understood by the target crawler;
 the builder prefixes the supplied string without validating or normalizing its
 date format.

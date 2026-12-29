@@ -11,14 +11,6 @@ use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
-function printSection(string $title, string $output): void
-{
-    echo "\n==============================\n";
-    echo $title . "\n";
-    echo "==============================\n";
-    echo $output . "\n";
-}
-
 $renderer = new JsonLdScriptRenderer();
 
 // --- Scenario 1: Product with typed explicit Offer ---
@@ -36,7 +28,7 @@ $product1 = (new ProductJsonLdBuilder())
     ->setMpn('PW-01')
     ->setOffers($offer);
 
-printSection('1. Product with Typed Offer', $renderer->render($product1));
+echo "--- 1. Product with Typed Offer ---\n" . $renderer->render($product1) . "\n\n";
 
 // --- Scenario 2: Product with multiple Offers ---
 $offer1 = (new OfferJsonLdBuilder())->setPrice('29.99')->setPriceCurrency('USD');
@@ -50,7 +42,7 @@ $product2 = (new ProductJsonLdBuilder())
     // raw arrays are safely supported too
     ->addOffer(['@type' => 'Offer', 'price' => '24.99', 'priceCurrency' => 'EUR']);
 
-printSection('2. Product with Multiple Offers', $renderer->render($product2));
+echo "--- 2. Product with Multiple Offers ---\n" . $renderer->render($product2) . "\n\n";
 
 // --- Scenario 3: Product with AggregateOffer ---
 $aggOffer = (new AggregateOfferJsonLdBuilder())
@@ -64,33 +56,48 @@ $product3 = (new ProductJsonLdBuilder())
     ->setName('Widget Collection')
     ->setOffers($aggOffer);
 
-printSection('3. Product with AggregateOffer', $renderer->render($product3));
+echo "--- 3. Product with AggregateOffer ---\n" . $renderer->render($product3) . "\n\n";
 
 // --- Scenario 4: ProductGroup with multiple Product Variants ---
 $redVariant = (new ProductJsonLdBuilder())
+    ->setName('Classic T-Shirt, Red, L')
     ->setSku('TS-RED-L')
+    ->setImage('https://example.com/images/t-shirt-red.jpg')
     ->setColor('Red')
-    ->setSize('L');
+    ->setSize('L')
+    ->setPrice('19.99')
+    ->setCurrency('USD')
+    ->setAvailability('InStock');
 
 $blueVariant = (new ProductJsonLdBuilder())
+    ->setName('Classic T-Shirt, Blue, M')
     ->setSku('TS-BLU-M')
+    ->setImage('https://example.com/images/t-shirt-blue.jpg')
     ->setColor('Blue')
-    ->setSize('M');
+    ->setSize('M')
+    ->setPrice('19.99')
+    ->setCurrency('USD')
+    ->setAvailability('InStock');
 
 $productGroup = (new ProductGroupJsonLdBuilder())
-    ->setName('Classic T-Shirt Line')
+    ->setName('Classic T-Shirt')
     ->setProductGroupID('TSHIRT-BASE')
     ->setBrand('Maatify Apparel')
     ->setVariesBy(['https://schema.org/color', 'https://schema.org/size'])
     ->setHasVariant($redVariant, $blueVariant);
 
-printSection('4. ProductGroup with Variants', $renderer->render($productGroup));
+echo "--- 4. ProductGroup with Variants ---\n" . $renderer->render($productGroup) . "\n\n";
 
 // --- Scenario 5: Product Variant linked to ProductGroup ---
 $childProduct = (new ProductJsonLdBuilder())
+    ->setName('Classic T-Shirt, Red, L')
     ->setSku('TS-RED-L')
+    ->setImage('https://example.com/images/t-shirt-red.jpg')
     ->setColor('Red')
     ->setSize('L')
-    ->setIsVariantOf('TSHIRT-BASE'); // Auto casts string to ProductGroup array
+    ->setPrice('19.99')
+    ->setCurrency('USD')
+    ->setAvailability('InStock')
+    ->setIsVariantOf('TSHIRT-BASE'); // The productGroupID of the group
 
-printSection('5. Product Variant linked to ProductGroup', $renderer->render($childProduct));
+echo "--- 5. Product Variant linked to ProductGroup ---\n" . $renderer->render($childProduct) . "\n";

@@ -42,8 +42,8 @@ echo (new FluentSeoBuilder())
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://example.com/"},{"@type":"ListItem","position":2,"name":"Shoes","item":"https://example.com/shoes"}]}</script>
 ```
 
-More setters, with their output, are in
-[`observable-output-showcase.php`](../../../examples/observable-output-showcase.php).
+[`fluent-builder.php`](../../../examples/fluent-builder.php) runs this code. [`product-page-seo.php`](../../../examples/product-page-seo.php) and
+[`category-page-seo.php`](../../../examples/category-page-seo.php) build a product page and a category page in the same way.
 
 Use `FluentSeoBuilder` when one call site owns a compact per-page chain. Use a
 `MetaTagsDTO` and individual renderers when the Host already has DTO data or

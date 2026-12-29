@@ -36,5 +36,3 @@ $socialPreview = SocialPreviewFactory::fromArray([
 $socialData = $socialPreview->toArray();
 
 echo json_encode($socialData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n\n";
-
-echo "Done.\n";

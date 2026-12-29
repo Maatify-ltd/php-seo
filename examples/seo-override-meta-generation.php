@@ -3,12 +3,10 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/in-memory-repositories.php';
 
 use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
-use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
-use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
 use Maatify\Seo\Contract\HostUrlGeneratorInterface;
-use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 use Maatify\Seo\Metadata\Service\MetaGeneratorService;
@@ -19,125 +17,6 @@ use Maatify\Seo\SeoOverride\Management\Command\UpdateSeoOverrideCommand as Admin
 use Maatify\Seo\SeoOverride\Management\DTO\AdminSeoOverrideDTO;
 use Maatify\Seo\SeoOverride\Management\Service\AdminSeoOverrideCommandService;
 use Maatify\Seo\SeoOverride\Management\Service\AdminSeoOverrideQueryService;
-
-final class InMemorySeoOverrideRepository implements SeoOverrideRepositoryInterface
-{
-    /** @var array<int, SeoOverrideDTO> */
-    private array $records = [];
-
-    private int $nextId = 1;
-
-    public function create(CreateSeoOverrideCommand $command): int
-    {
-        $id = $this->nextId++;
-        $this->records[$id] = new SeoOverrideDTO(
-            id: $id,
-            entityType: $command->entityType,
-            entityId: $command->entityId,
-            languageId: $command->languageId,
-            metaTitle: $command->metaTitle,
-            metaDescription: $command->metaDescription,
-            createdAt: '2026-09-08T12:00:00+00:00',
-            updatedAt: '2026-09-08T12:00:00+00:00',
-            deletedAt: null,
-        );
-
-        return $id;
-    }
-
-    public function update(UpdateSeoOverrideCommand $command): bool
-    {
-        $record = $this->records[$command->id] ?? null;
-        if ($record === null || $record->deletedAt !== null) {
-            return false;
-        }
-
-        $this->records[$command->id] = new SeoOverrideDTO(
-            id: $record->id,
-            entityType: $record->entityType,
-            entityId: $record->entityId,
-            languageId: $record->languageId,
-            metaTitle: $command->metaTitle,
-            metaDescription: $command->metaDescription,
-            createdAt: $record->createdAt,
-            updatedAt: '2026-09-08T12:05:00+00:00',
-            deletedAt: $record->deletedAt,
-        );
-
-        return true;
-    }
-
-    public function findById(int $id): ?SeoOverrideDTO
-    {
-        return $this->records[$id] ?? null;
-    }
-
-    public function findActiveForEntity(string $entityType, string $entityId, int $languageId): ?SeoOverrideDTO
-    {
-        foreach (array_reverse($this->records, true) as $record) {
-            if ($record->deletedAt === null
-                && $record->entityType === $entityType
-                && $record->entityId === $entityId
-                && $record->languageId === $languageId
-            ) {
-                return $record;
-            }
-        }
-
-        return null;
-    }
-
-    /** @return list<SeoOverrideDTO> */
-    public function findByEntity(string $entityType, string $entityId, ?int $languageId = null, bool $includeDeleted = false): array
-    {
-        $matches = [];
-        foreach (array_reverse($this->records, true) as $record) {
-            if ($record->entityType !== $entityType
-                || $record->entityId !== $entityId
-                || ($languageId !== null && $record->languageId !== $languageId)
-                || (!$includeDeleted && $record->deletedAt !== null)
-            ) {
-                continue;
-            }
-
-            $matches[] = $record;
-        }
-
-        return $matches;
-    }
-
-    public function softDelete(int $id): bool
-    {
-        $record = $this->records[$id] ?? null;
-        if ($record === null || $record->deletedAt !== null) {
-            return false;
-        }
-
-        $this->records[$id] = new SeoOverrideDTO(
-            id: $record->id,
-            entityType: $record->entityType,
-            entityId: $record->entityId,
-            languageId: $record->languageId,
-            metaTitle: $record->metaTitle,
-            metaDescription: $record->metaDescription,
-            createdAt: $record->createdAt,
-            updatedAt: $record->updatedAt,
-            deletedAt: '2026-09-08T12:10:00+00:00',
-        );
-
-        return true;
-    }
-
-    public function hardDelete(int $id): bool
-    {
-        if (!isset($this->records[$id])) {
-            return false;
-        }
-
-        unset($this->records[$id]);
-        return true;
-    }
-}
 
 final class ExampleMetaUrlGenerator implements HostUrlGeneratorInterface
 {

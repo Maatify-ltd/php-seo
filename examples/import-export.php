@@ -3,14 +3,12 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/in-memory-repositories.php';
 
 use Maatify\Seo\MetadataTransfer\Service\SeoMetadataExporter;
 use Maatify\Seo\MetadataTransfer\Service\SeoMetadataImporter;
 
-echo "--- SEO Metadata Export ---\n";
-
-$exporter = new SeoMetadataExporter();
-
+// Rows of your two tables. The guide shows how to read them with the list services.
 $seoOverrides = [
     [
         'entity_type' => 'product',
@@ -32,33 +30,23 @@ $redirects = [
     ],
 ];
 
-// Export generates a standardized DTO
-$exportDto = $exporter->export($seoOverrides, $redirects);
+$exportJson = json_encode(
+    (new SeoMetadataExporter())->export($seoOverrides, $redirects),
+    JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
+);
+echo "--- Export ---\n" . $exportJson . "\n\n";
 
-// Representing the export as JSON for file storage or transmission
-$exportJson = json_encode($exportDto->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-echo $exportJson . "\n\n";
+$redirectRepository = new InMemoryRedirectRepository();
+$importer = new SeoMetadataImporter(new InMemorySeoOverrideRepository(), $redirectRepository);
 
-echo "--- SEO Metadata Import (Dry Run) ---\n";
+// A dry run checks the rows and writes nothing.
+$dryRun = $importer->importJson($exportJson, true);
+echo "--- Dry run ---\n" . json_encode($dryRun, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n\n";
 
-// The importer doesn't require actual repositories if we only want to validate or do a dry run
-// We omit repositories here as we have no DB dependency in this example.
-$importer = new SeoMetadataImporter(null, null);
+$import = $importer->importJson($exportJson);
+echo "--- Import ---\n" . json_encode($import, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
+echo 'The redirect now goes to product ' . $redirectRepository->findActiveByRequestedSlug('product', 1, 'old-product-page')?->targetEntityId . "\n\n";
 
-// Import the JSON string, setting dryRun to true
-$importResult = $importer->importJson($exportJson, true);
-
-echo "Dry Run Status: " . ($importResult->dryRun ? 'Enabled' : 'Disabled') . "\n";
-echo "Created Items: " . $importResult->created . "\n";
-echo "Updated Items: " . $importResult->updated . "\n";
-echo "Failed Items: " . $importResult->failed . "\n";
-echo "Errors Count: " . count($importResult->errors) . "\n";
-echo "Import result DTO:\n";
-echo json_encode($importResult, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
-
-if (!empty($importResult->errors)) {
-    echo "Errors:\n";
-    print_r($importResult->errors);
-}
-
-echo "Done.\n";
+// The records exist now, so the same file fails for each row, and tells you why.
+$again = $importer->importJson($exportJson);
+echo "--- Import again ---\n" . json_encode($again, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
