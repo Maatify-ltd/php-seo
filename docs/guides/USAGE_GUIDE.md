@@ -87,7 +87,7 @@ Each task has a page that explains it, and a file that you can run. To find the 
 | tell Bing and other search engines about changed pages | [IndexNow](usage/index-now.md) | [`index-now.php`](../../examples/index-now.php) |
 | map Merchant Center product diagnostics | [Merchant Center](usage/merchant-center.md) | [`merchant-center-diagnostics.php`](../../examples/merchant-center-diagnostics.php) |
 
-To place the output in plain PHP, Slim, or Laravel, see
+To place the output in plain PHP, Slim, Laravel, or Symfony, see
 [Templates and frameworks](usage/templates-and-frameworks.md).
 
 The examples run without a network, and the Google responses in them are samples, not data of a real site.
