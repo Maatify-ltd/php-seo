@@ -41,7 +41,6 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | `OpenGraphBuilder`, `TwitterCardBuilder`, and `SocialPreviewBuilder` wrote a tag for a blank value | They leave it out, and an image without a URL with all its tags | Change a test that compares the output |
 | A schema without `@context` was written as it is by `FluentSeoBuilder` and `extraSchemas` | It gets the one of Schema.org | Change a test that compares the output |
 | `setPlayerWidth()` and `setPlayerHeight()` accepted 0 and negative numbers | They throw | Pass the real size |
-| A page without an image could still have `og:image:alt` and `twitter:image:alt` | They are left out | Change a test that compares the output |
 | `SocialPreviewFactory::fromArray()` did not read the sharing title, description, image, and URL of serialized metadata | It reads them, as `fromMetaTags()` does | Check the preview of stored metadata |
 | `MetaRobotsBuilder` wrote `none` or `all` beside an index or follow rule, such as `none, noindex`, and a text such as `noindex, nofollow` or `NONE` given to `add()` as one new rule | `add()` splits the text at commas, ignores the case of known rules and empty text, and writes no conflicting rules. `add('none')->noIndex()` gives `noindex, nofollow`. The `robots` list of the presets follows the same rules | Change a test that compares the exact text |
 
@@ -180,7 +179,7 @@ found:
 | Title and description lengths were counted in bytes | They are counted in characters, so Arabic text no longer looks too long, and a short text can now be too short | Check the limits that you set |
 | `none` or `all` beside a rule that conflicts with it, such as `none, index`, had no issue | It gives a warning, and the score is lower | Keep one of the two rules |
 | A sitemap image without a `loc`, or with a relative or `data:` one, had no issue from the Google check | It is reported | Pass an absolute image URL |
-| A sitemap URL outside the location of its sitemap had no issue | It is reported when nothing shows that you may submit it from there | Move the sitemap, or pass the `sitemaps.cross_submission_authority` evidence |
+| A sitemap URL outside the location of its sitemap had no issue without that evidence | It is reported when nothing shows that you may submit it from there | Move the sitemap, or pass the `sitemaps.cross_submission_authority` evidence |
 | A video URL that was the page URL in another form had no issue | It is reported | Give the video its own URL |
 | A page with a wrong price, date, robots rule, or relative image could get a score of 100 | The problem is reported, and the score is lower | Fix the page. Check the limits that you set in CI |
 | A page of `FluentSeoBuilder` without social values had no social issues | A missing image or description is reported | Add an image and a description |

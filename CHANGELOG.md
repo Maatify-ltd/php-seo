@@ -230,7 +230,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - **Breaking:** `RobotsTxtDTO` throws `SeoInvalidArgumentException` for a sitemap URL with a fragment, such as `https://example.com/sitemap.xml#x`, as the sitemap index does.
 - **Breaking:** A page or sitemap value that holds only Unicode spaces, such as a non-breaking space, is blank, as one with only normal spaces is: a required one throws, an optional one, also a URL or a date, is left out, and `SeoMetaValidator` treats it as missing. A canonical URL loses such spaces at its ends.
 - **Breaking:** Sitemap URLs now percent-encode the characters that a URL may not hold, such as those of `?f[]=1`, so `SitemapProtocolValidator` accepts them. Hreflang links, sitemap URLs, robots.txt `Sitemap` lines, the canonical URL of `MetaGeneratorService`, and Search Console requests lose Unicode spaces at the ends of a URL, as the canonical URL of `FluentSeoBuilder` already does, and all of them lose a zero width space, a word joiner, and a byte order mark there.
-- **Breaking:** `FluentSeoBuilder` and `MetaGeneratorService` leave out `og:image:alt` and `twitter:image:alt` when the page has no image.
+- `FluentSeoBuilder` and `MetaGeneratorService` leave out `og:image:alt` and `twitter:image:alt` when the page has no image.
 - **Breaking:** For classes that use the trait `HasTypedValueNormalization`, such as your own builders: its protected methods `normalizeTypedValue()` and `defaultTypedValue()` also take and return a `JsonLdBuilderInterface`. A class that overrides one needs the new signature.
 - **Breaking:** The product page presets now also write `product:brand`, `product:availability`, `product:condition`, `og:price:amount`, `og:price:currency`, `product:price:amount`, `product:price:currency`, and `product:retailer_item_id` from the product data, for Facebook catalogs. The ID comes from the new optional key `retailerItemId`.
 - **Breaking:** Product page presets now write every image of the product as `og:image`, not only `imageUrl`. The JSON of `MetaTagsDTO` also has `open_graph_image_width`, `open_graph_image_height`, and `open_graph_tags`.
@@ -269,7 +269,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - `GoogleHreflangClusterValidator` and `GoogleRobotsTxtValidator` accept every URL that the builders write, such as one with `?f[]=1`. They reported it as not fully qualified. The sitemap checks still ask for the encoded form, and all three accept an empty port and empty user information, which RFC 3986 allows.
 - `GoogleHreflangClusterValidator` reports a tag with a variant or an extended language, such as `ca-ES-valencia`, as `hreflang_tag_unsupported_by_google`, not `hreflang_tag_invalid_syntax`.
 - **Breaking:** `GoogleVideoSitemapValidator` finds a video URL that equals the page URL in another form, such as `HTTPS://EXAMPLE.com:443/page`.
-- JSON-LD validation refuses a time after `24:00:00`, such as `T24:30:00Z`.
+- **Breaking:** JSON-LD validation refuses a time after `24:00:00`, such as `T24:30:00Z`.
 
 ### Removed
 
@@ -308,7 +308,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - **Breaking:** An import dry run now rejects the rows that the import itself rejects, such as a 308 redirect or a 301 redirect without a target. It previously counted them as created.
 - **Breaking:** `GoogleImageSitemapValidator` now reports an image without a `loc` as `google_image_loc_missing`, and a relative or `data:` image `loc` as `google_image_loc_invalid_url`.
 - **Breaking:** `SitemapProtocolValidator` now reports a URL outside the Sitemap's location as `sitemap_location_scope_unverified` when there is no `sitemaps.cross_submission_authority` evidence for it. It previously reported nothing.
-- `SitemapProtocolValidator` now also reports `sitemap_loc_length_exceeds_measure_boundary` for a Sitemap Index entry.
+- **Breaking:** `SitemapProtocolValidator` now also reports `sitemap_loc_length_exceeds_measure_boundary` for a Sitemap Index entry.
 - `SearchConsoleInspectionService` now passes `inspectionUrl`, `siteUrl`, and `languageCode` to the transport without leading and trailing whitespace. It validated the trimmed values but sent the original ones.
 - The message of `hreflang_alternate_set_inconsistent` no longer says that all pages must have the same alternates, because Google allows a page to omit some languages.
 - `MerchantCenterDiagnosticsService` now passes `name`, `parent`, `pageToken`, and `filter` to the transport without leading and trailing whitespace. It validated the trimmed values but sent the original ones.
@@ -351,7 +351,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - `SitemapUrlDTO` and `SitemapIndexEntryDTO` leave out a blank `lastmod`, as a raw array does, instead of throwing.
 - `CreateRedirectCommand` removes spaces at the ends of `requestedSlug`. `RedirectManagerService` never found a redirect that was stored with them. `RedirectQueryService::getActiveByRequestedSlug()` removes them too. Rows that already have such spaces stay unreachable, so correct them in the table.
 - Creating a redirect or an SEO override again after a soft delete now stores the new spelling of its entity type and entity ID, when the database collation matches another spelling.
-- A date with an impossible offset, such as `+25:00`, is no longer accepted.
+- **Breaking:** A date with an impossible offset, such as `+25:00`, is no longer accepted.
 - The sitemap and robots.txt validators no longer report a valid URL of several thousand characters as invalid.
 - `SeoMetadataImporter` reads a large file with many errors in linear time, and `SeoMetadataExporter` throws `SeoInvalidArgumentException`, not a PHP `TypeError`, for a row that is not an array or a DTO.
 - A `NAN` value in the page data no longer causes a PHP warning in the validators.
