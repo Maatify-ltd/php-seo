@@ -106,6 +106,37 @@ foreach ($presets as $name => $dataNull) {
     presetNullAssert("{$name} refuses null for robots", $code === SeoErrorCode::INVALID_EMPTY_FIELD);
 }
 
+// The same inside a nested record: a value that is null is left out, and a record without any value does not count.
+$records = [
+    ['businessHome', 'address', ['streetAddress' => '1 Nile St'], ['addressRegion' => null, 'geo' => ['latitude' => null]]],
+    ['servicePage', 'areaServed', ['name' => 'Giza'], ['url' => null]],
+    ['offerLanding', 'seller', ['@type' => 'Person', 'name' => 'Mona'], ['email' => null]],
+    ['article', 'publisher', ['name' => 'Example'], ['url' => null]],
+    ['product', 'aggregateRating', ['ratingValue' => 4.5, 'reviewCount' => 12], ['bestRating' => null, 'worstRating' => null, 'ratingCount' => null]],
+];
+foreach ($records as [$name, $key, $values, $nulls]) {
+    presetNullAssert("{$name} without a part of {$key}", json_encode(presetNullPage($name, [$key => $values + $nulls], []), JSON_THROW_ON_ERROR) === json_encode(presetNullPage($name, [$key => $values], []), JSON_THROW_ON_ERROR));
+    foreach ([$nulls, ['@type' => 'Thing'] + $nulls] as $empty) {
+        presetNullAssert("{$name} without any part of {$key}", json_encode(presetNullPage($name, [$key => $empty], []), JSON_THROW_ON_ERROR) === json_encode(presetNullPage($name, [], []), JSON_THROW_ON_ERROR));
+    }
+}
+
+// An empty address does not replace the address, telephone, or email that a business needs.
+try {
+    LocalBusinessSeoPresetFactory::businessHome('T', null, ['name' => 'Shop', 'address' => ['streetAddress' => null]]);
+    presetNullAssert('a business without any contact throws', false);
+} catch (SeoInvalidArgumentException) {
+}
+
+// An option that is null does not hide that the options are in the place of the data.
+foreach (['offerLanding', 'authorPage', 'contactPage'] as $name) {
+    try {
+        presetNullPage($name, $canonical, ['imageUrl' => null]);
+        presetNullAssert("{$name} refuses an option in the data", false);
+    } catch (SeoInvalidArgumentException) {
+    }
+}
+
 // A parent URL works when the full URL is null, and the image of the product replaces a sharing image that is null.
 $page = SeoPagePresetFactory::product('T', null, ['name' => 'Mug', 'image' => 'https://example.com/mug.jpg'], ['canonicalUrl' => null, 'canonicalBaseUrl' => 'https://example.com', 'canonicalPath' => '/mug', 'imageUrl' => null]);
 presetNullAssert('the canonical URL is joined', $page->canonicalUrl === 'https://example.com/mug');

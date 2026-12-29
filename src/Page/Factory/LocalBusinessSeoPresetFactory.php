@@ -56,7 +56,7 @@ final class LocalBusinessSeoPresetFactory
     public static function servicePage(string $title, ?string $description, array $service, array $business, array $options = []): SeoPagePresetOutputDTO
     {
         $businessName = DomainSeoPresetFactoryHelper::requireString($business, 'name', 'business.name');
-        $service = DomainSeoPresetFactoryHelper::withoutNull($service);
+        $service = DomainSeoPresetFactoryHelper::withoutNullRecords($service, 'areaServed');
         $serviceName = DomainSeoPresetFactoryHelper::requireString($service, 'name', 'service.name');
         $builder = (new ServiceJsonLdBuilder())->setName($serviceName)->setProvider($businessName);
 
@@ -127,7 +127,7 @@ final class LocalBusinessSeoPresetFactory
      */
     private static function withBusinessSchema(array $business, array $options, ?string $description): array
     {
-        $business = DomainSeoPresetFactoryHelper::withoutNull($business);
+        $business = DomainSeoPresetFactoryHelper::withoutNullRecords($business, 'address');
         $name = DomainSeoPresetFactoryHelper::requireString($business, 'name', 'business.name');
         $canonical = DomainSeoPresetFactoryHelper::canonicalFromOptions($options);
         $builder = (new LocalBusinessJsonLdBuilder())->setName($name);

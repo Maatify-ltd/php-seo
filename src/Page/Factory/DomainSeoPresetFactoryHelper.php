@@ -82,6 +82,35 @@ final class DomainSeoPresetFactoryHelper
         return array_filter($data, static fn(mixed $value): bool => $value !== null);
     }
 
+    /**
+     * Does the same as withoutNull(), also inside the nested records of $keys, such as an address. A record of which null leaves nothing, or only
+     * its `@type`, has no value.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    public static function withoutNullRecords(array $data, string ...$keys): array
+    {
+        foreach ($keys as $key) {
+            if (array_key_exists($key, $data)) {
+                $data[$key] = self::recordWithoutNull($data[$key]);
+            }
+        }
+
+        return self::withoutNull($data);
+    }
+
+    private static function recordWithoutNull(mixed $value): mixed
+    {
+        if (!is_array($value) || array_is_list($value)) {
+            return $value;
+        }
+
+        $record = array_filter(array_map(self::recordWithoutNull(...), $value), static fn(mixed $item): bool => $item !== null);
+
+        return count($record) < count($value) && array_diff_key($record, ['@type' => true]) === [] ? null : $record;
+    }
+
     /** Removes the gaps from the keys of a list, such as one of array_filter(). Another value stays as given. */
     public static function listValue(mixed $value): mixed
     {
@@ -112,7 +141,7 @@ final class DomainSeoPresetFactoryHelper
     public static function refuseOptionsAsData(array $data, array $options, string $field): void
     {
         $names = array_diff(array_intersect(self::OPTIONS, array_keys($data)), self::RECORD_NAMES);
-        if ($options === [] && $names !== []) {
+        if (self::withoutNull($options) === [] && $names !== []) {
             throw SeoInvalidArgumentException::invalidValue($field, 'It holds the option [' . reset($names) . "]. The options are the argument after [{$field}].");
         }
     }

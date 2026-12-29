@@ -153,7 +153,7 @@ Search Console, Merchant Center, IndexNow, and Bing Webmaster exceptions have se
   - BingWebmasterMalformedResponseException
   - BingWebmasterTransportException
 
-Provider invalid requests map to **INVALID_ARGUMENT / VALIDATION / 400 / safe**. Malformed provider responses and transport failures map to **MAATIFY_ERROR / SYSTEM / 500 / unsafe**. Each transport exception may also expose its provider response code through the readonly httpStatus property. That property is distinct from the shared application getHttpStatus(): a provider HTTP 403 does not by itself become an application HTTP 403. `isRetryable()` of a transport exception is true only for the provider status 429 or 503. An exception that the Host transport throws is not wrapped.
+Provider invalid requests map to **INVALID_ARGUMENT / VALIDATION / 400 / safe**. Malformed provider responses and transport failures map to **MAATIFY_ERROR / SYSTEM / 500 / unsafe**. Each transport exception may also expose its provider response code through the readonly httpStatus property. That property is distinct from the shared application getHttpStatus(): a provider HTTP 403 does not by itself become an application HTTP 403. `isRetryable()` of a transport exception is true only for the provider status 429 or 503, and for Bing also when its error code says that there were too many requests (4 or 5). An exception that the Host transport throws is not wrapped.
 
 **JsonLdBuildException** is a SYSTEM / MAATIFY_ERROR / 500 package exception.
 

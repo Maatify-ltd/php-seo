@@ -93,7 +93,7 @@ final class SeoPagePresetFactory
     {
         self::assertTitle($title);
         $options = DomainSeoPresetFactoryHelper::options($options);
-        $product = DomainSeoPresetFactoryHelper::withoutNull($product);
+        $product = DomainSeoPresetFactoryHelper::withoutNullRecords($product, 'aggregateRating');
 
         $canonical = self::canonical($options);
         $builder = (new ProductJsonLdBuilder())->setName(self::requireString($product, 'name', 'product.name'));
@@ -259,7 +259,7 @@ final class SeoPagePresetFactory
     {
         self::assertTitle($title);
         $options = DomainSeoPresetFactoryHelper::options($options);
-        $article = DomainSeoPresetFactoryHelper::withoutNull($article);
+        $article = DomainSeoPresetFactoryHelper::withoutNullRecords($article, 'publisher');
 
         $author = self::requireString($article, 'author', 'article.author');
         $datePublished = DomainSeoPresetFactoryHelper::expectDate($article['datePublished'] ?? null, 'article.datePublished');

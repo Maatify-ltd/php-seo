@@ -99,7 +99,7 @@ $markdown = SeoValidationReportExporter::toMarkdown($report);
 echo $markdown;
 ```
 
-The report is Markdown. [`seo-validation.php`](../../../examples/seo-validation.php) prints it too. It starts with a summary:
+The report is Markdown. [`seo-validation.php`](../../../examples/seo-validation.php) prints such a report for other data. This one starts with a summary:
 
 ```markdown
 # SEO Validation Report

@@ -118,7 +118,8 @@ $business = LocalBusinessSeoPresetFactory::businessHome(
 Every preset accepts these options. All of them are optional, and any other name throws
 `SeoInvalidArgumentException`, so a typo such as `canonicalURL` cannot leave the page without a tag.
 
-A `null` option has no value, the same as one that you leave out, so you can pass a record of your application as it is. Only `robots` throws for
+A `null` option has no value, the same as one that you leave out, so you can pass a value that your application may not have, such as
+`'imageUrl' => $page->imageUrl`. Only `robots` throws for
 `null`, because its default allows search engines to index the page. An empty string throws.
 
 | Option | Value | Without it |
@@ -174,7 +175,8 @@ throws. A count of `0` leaves the rating out. For reviews and other
 product details, build the schema with `ProductJsonLdBuilder`.
 
 A title, or a text directly in these arrays, that is empty or holds only spaces, also non-breaking ones, throws `SeoInvalidArgumentException`.
-Pass `null` for a missing optional value, or leave its key out.
+Pass `null` for a missing optional value, or leave its key out. The same is true inside `address`, `seller`, `areaServed`, `publisher`, and
+`aggregateRating`, so an address of which every part is `null` counts as missing.
 
 A value in a wrong format also throws: a `price` is a plain number such as `19.99` (the
 [merchant listings](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing) of Google need one above `0`), a
