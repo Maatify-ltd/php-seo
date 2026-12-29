@@ -19,7 +19,7 @@ final readonly class SearchConsoleAnalyticsCriteria
      * @param list<SearchConsoleAnalyticsFilterCriteria> $filters a row must match all of them
      * @param ?string $type `web` (the default of Google), `image`, `video`, `news`, `discover`, `googleNews`, or `webMultimodal`
      * @param ?int $rowLimit from 1 to 25000; the default of Google is 1000
-     * @param ?int $startRow the number of rows to skip, to read the next page of a long report
+     * @param ?int $startRow the number of rows to skip, from 0 to 2147483647, to read the next page of a long report
      * @param ?string $dataState `final` (the default of Google), `all` to include fresh data, or `hourly_all` to group by hour
      * @param ?string $aggregationType `auto` (the default of Google), `byPage`, `byProperty`, or `byNewsShowcasePanel`
      * @param ?string $scope `overall` (the default of Google) or `generativeAi`

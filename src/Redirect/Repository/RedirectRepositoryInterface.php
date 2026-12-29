@@ -26,7 +26,10 @@ interface RedirectRepositoryInterface
     /** Finds a soft-deleted redirect too. */
     public function findById(int $id): ?RedirectDTO;
 
-    /** Finds the slug, in the same upper and lower case. Returns null when no active redirect has it. */
+    /**
+     * Finds exactly this slug: the letters, their accents, and upper and lower case must be the same. Returns null when no active
+     * redirect has it.
+     */
     public function findActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): ?RedirectDTO;
 
     /** Hides the redirect but keeps its row. Returns false when no active row has this ID. */

@@ -389,6 +389,7 @@ final class FluentSeoBuilder
      *
      * @param array<string, mixed>|JsonLdSchemaDTO|JsonLdBuilderInterface $schema
      * @throws SeoInvalidArgumentException when the schema is an empty array or a list
+     * @throws JsonLdBuildException when a builder contains itself or has more than 512 levels
      */
     public function schema(JsonLdSchemaDTO|JsonLdBuilderInterface|array $schema): self
     {
@@ -414,6 +415,7 @@ final class FluentSeoBuilder
      *
      * @param array<mixed> $schemas a list of the values that schema() accepts
      * @throws SeoInvalidArgumentException when the array has string keys, or an entry is not a schema
+     * @throws JsonLdBuildException when a builder contains itself or has more than 512 levels
      */
     public function schemas(array $schemas): self
     {

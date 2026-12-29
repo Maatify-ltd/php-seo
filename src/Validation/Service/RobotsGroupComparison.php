@@ -46,7 +46,6 @@ final class RobotsGroupComparison
     /** Call this and addRule() in the order of the lines. User-agent lines that follow each other share one group. */
     public function addCrawler(string $name, int $line): void
     {
-        // Lines of User-agent that follow each other share one group.
         if ($this->groupHasRules) {
             $this->group++;
             $this->groupHasRules = false;

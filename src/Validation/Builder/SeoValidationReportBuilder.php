@@ -19,6 +19,7 @@ final class SeoValidationReportBuilder
      * @param array<string, mixed> $validationOptions the options of SeoMetaValidator::validate()
      * @param array<string, mixed> $scoreOptions the options of SeoValidationScoreCalculator::score()
      * @param array<string, mixed> $context your own data, such as the URL of the page. The report returns it unchanged.
+     * @throws \Maatify\Seo\Exception\SeoInvalidArgumentException In the same cases as SeoMetaValidator::validate() and SeoValidationScoreCalculator::score().
      */
     public static function build(
         array|object $meta,

@@ -31,8 +31,8 @@ final readonly class SeoValidationContextDTO implements \JsonSerializable
     ];
 
     /**
-     * Takes the evidence by name. Null, or a state that you leave out, means `unknown`. A name that is not listed here is
-     * ignored, so check its spelling. The indexes start at 0. Every state can also be `unknown`.
+     * Takes the evidence by name. A state that you leave out means `unknown`, and so does null for all the evidence. A state that
+     * is null throws. A name that is not listed here is ignored, so check its spelling. The indexes start at 0. Every state can also be `unknown`.
      *
      * One state:
      * - `google_sitemap.host_verification`: verified_host, unverified_host

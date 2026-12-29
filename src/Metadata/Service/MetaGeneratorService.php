@@ -33,6 +33,7 @@ final readonly class MetaGeneratorService
      * Without `social` in the command, the result has no Open Graph type, no Twitter card type, and no image.
      *
      * @throws SeoInvalidArgumentException When the canonical URL of the command or of the URL generator is not a valid absolute HTTP or HTTPS URL.
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException When the stored override has a missing or wrong value.
      */
     public function generate(GenerateMetaTagsCommand $command): MetaTagsDTO
     {

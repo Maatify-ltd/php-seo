@@ -37,7 +37,9 @@ final readonly class SeoPageRenderService
      * Builds the meta tags and schemas of a page. An active SEO override replaces the default title and description.
      * The schemas and the breadcrumbs become one JSON-LD graph.
      *
-     * @throws SeoInvalidArgumentException when the canonical URL of the command or of the URL generator is not valid
+     * @throws SeoInvalidArgumentException when the canonical URL of the command or of the URL generator is not valid, or a schema object gives no data
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException when the stored override has a missing or wrong value
+     * @throws \Maatify\Seo\JsonLd\Exception\JsonLdBuildException when a schema builder contains itself or has more than 512 levels
      */
     public function render(RenderSeoPageCommand $command): SeoPagePayloadDTO
     {
@@ -53,8 +55,10 @@ final readonly class SeoPageRenderService
      * Needs a RedirectManagerService in the constructor.
      *
      * @throws SeoConfigurationException when the constructor got no RedirectManagerService
-     * @throws SeoInvalidArgumentException when the canonical URL of the command or of the URL generator is not valid, or the URL generator gives a
-     *   wrong redirect target
+     * @throws SeoInvalidArgumentException when the canonical URL of the command or of the URL generator is not valid, the URL generator gives a
+     *   wrong redirect target, or a schema object gives no data
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException when the stored override or redirect has a missing or wrong value
+     * @throws \Maatify\Seo\JsonLd\Exception\JsonLdBuildException when a schema builder contains itself or has more than 512 levels
      */
     public function renderWithRedirectDecision(
         RenderSeoPageCommand $command,
@@ -98,7 +102,10 @@ final readonly class SeoPageRenderService
     /**
      * Does the same as render(), and carries a sitemap that you built before in the same payload.
      *
-     * @throws SeoInvalidArgumentException when $sitemapXml is blank, or the canonical URL of the command or of the URL generator is not valid
+     * @throws SeoInvalidArgumentException when $sitemapXml is blank, the canonical URL of the command or of the URL generator is not valid, or a
+     *   schema object gives no data
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException when the stored override has a missing or wrong value
+     * @throws \Maatify\Seo\JsonLd\Exception\JsonLdBuildException when a schema builder contains itself or has more than 512 levels
      */
     public function withSitemapXml(RenderSeoPageCommand $command, string $sitemapXml): SeoPagePayloadDTO
     {

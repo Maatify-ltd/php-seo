@@ -54,6 +54,7 @@ final class ContentSeoPresetFactory
      *
      * @param array<string, mixed> $author
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is wrong, or $author holds an option such as `canonicalUrl` and $options is empty
      */
     public static function authorPage(string $title, ?string $description = null, array $author = [], array $options = []): SeoPagePresetOutputDTO
     {

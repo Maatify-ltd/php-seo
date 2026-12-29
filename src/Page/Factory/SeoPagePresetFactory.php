@@ -49,12 +49,12 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
  * - `facebookAppId` (string), for Facebook Insights
  * - `hreflang` (array of URLs by language code, such as `['ar' => 'https://example.com/ar']`), the page itself included
  * - `breadcrumbs` (list of arrays with `name` and the full `url`)
- * - `extraSchemas` (list of arrays, JsonLdSchemaDTO objects, or JSON-LD builders)
+ * - `extraSchemas` (list of arrays, JsonLdSchemaDTO objects, or JSON-LD builders). A builder that contains itself throws JsonLdBuildException.
  *
- * Leave out an option that has no value. Null throws, except for `crawlerRobots`, `hreflang`, `alternateLocales`, `imageWidth`, `imageHeight`,
- * and a part of the canonical URL that the page does not use, such as `canonicalPath` beside `canonicalUrl`. An empty string always throws.
+ * Leave out an option that has no value. Null throws, except for `crawlerRobots`, `hreflang`, `alternateLocales`, `imageWidth`, and `imageHeight`.
+ * An empty string always throws.
  * `canonicalUrl` cannot be used with `canonicalBaseUrl`, `canonicalPath`, `queryParams`, or `allowedQueryParams`, unless these are null or an
- * empty array.
+ * empty array. Without `canonicalBaseUrl` and `canonicalPath`, null is accepted for `queryParams` and `allowedQueryParams` too.
  */
 final class SeoPagePresetFactory
 {
@@ -83,6 +83,7 @@ final class SeoPagePresetFactory
      * An `image` is a URL, an array with `url` and an optional `alt`, or a list of them.
      * Leave out `sku`, `brand`, `category`, `price`, `currency`, `availability`, `condition`, and `image` when they have no value, because null
      * throws. For the other optional keys, null means no value.
+     * A `salePrice` needs `price` and `currency`, and must be lower than `price`.
      *
      * @param array<string, mixed> $product
      * @param array<string, mixed> $options
@@ -244,6 +245,8 @@ final class SeoPagePresetFactory
      *
      * $article needs `author`, a name, and `datePublished`, an ISO 8601 date. It can have `type` (`Article`, which is the default, `BlogPosting`, or
      * `NewsArticle`), `publisher`, `dateModified`, `image`, and `section`. Any other key is ignored.
+     * A `publisher` is a name, or an array of Schema.org properties. An `image` is a URL, or a list of URLs. Leave out an optional key that has
+     * no value, because null throws.
      *
      * @param array<string, mixed> $article
      * @param array<string, mixed> $options

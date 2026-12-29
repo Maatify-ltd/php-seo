@@ -19,13 +19,19 @@ final readonly class AdminSeoOverrideCommandService
      * Saves an override and returns its ID. The identity of a soft-deleted override is used again, with the same ID.
      *
      * @throws \Maatify\Seo\Exception\SeoCodeAlreadyExistsException When an active override has the same entity type, entity ID, and language.
+     * @throws \Maatify\Seo\Exception\SeoInvalidArgumentException When a text is too long or not valid UTF-8.
      */
     public function create(AdminCreateSeoOverrideCommand $command): int
     {
         return $this->commandService->create(new CreateSeoOverrideCommand($command->entityType, $command->entityId, $command->languageId, $command->metaTitle, $command->metaDescription));
     }
 
-    /** Replaces the title and the description. The entity and language stay. Throws SeoNotFoundException when no active row has this ID. */
+    /**
+     * Replaces the title and the description. The entity and language stay.
+     *
+     * @throws \Maatify\Seo\Exception\SeoNotFoundException When no active row has this ID.
+     * @throws \Maatify\Seo\Exception\SeoInvalidArgumentException When a text is too long or not valid UTF-8.
+     */
     public function update(AdminUpdateSeoOverrideCommand $command): void
     {
         $this->commandService->update(new UpdateSeoOverrideCommand($command->id, $command->metaTitle, $command->metaDescription));

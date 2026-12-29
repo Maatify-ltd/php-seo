@@ -35,8 +35,8 @@ use PDO;
  * Framework-neutral SEO dependency definitions.
  *
  * Each factory receives an array of services with the class or interface name as key, array<class-string, object>. It must hold
- * the dependencies of the service. A factory throws SeoConfigurationException when a required one is missing or has another
- * type. Hosts may adapt these definitions to any container.
+ * the dependencies of the service. A factory throws SeoConfigurationException when a required one is missing, or when any
+ * of them, also an optional one, has another type. Hosts may adapt these definitions to any container.
  *
  * Required host-provided entry:
  * - PDO::class => PDO
