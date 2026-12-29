@@ -4,10 +4,19 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
-use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
-use Maatify\Seo\Redirect\Service\RedirectCommandService;
-use Maatify\Seo\Redirect\Service\RedirectQueryService;
+use Maatify\Seo\Contract\HostUrlGeneratorInterface;
+use Maatify\Seo\Factory\SeoBindings;
+use Maatify\Seo\Page\Command\RenderSeoPageCommand;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
+use Maatify\Seo\Page\Service\SeoPageRenderService;
+use Maatify\Seo\Redirect\Command\ResolveRedirectCommand;
+use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;
+use Maatify\Seo\Redirect\Management\Criteria\AdminRedirectListCriteria;
+use Maatify\Seo\Redirect\Management\Service\AdminRedirectCommandService;
+use Maatify\Seo\Redirect\Management\Service\AdminRedirectListService;
+use Maatify\Seo\Redirect\Service\RedirectManagerService;
+use Maatify\Seo\SeoOverride\Management\Command\CreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Management\Service\AdminSeoOverrideCommandService;
 
 $dsn = getenv('MAATIFY_SEO_TEST_DB_DSN');
 $user = getenv('MAATIFY_SEO_TEST_DB_USER');
@@ -20,7 +29,7 @@ if (
     || !is_string($password)
     || trim($password) === ''
 ) {
-    fwrite(STDOUT, "Skipped: provide the dedicated MySQL test database settings and install maa_seo_redirects first.\n");
+    fwrite(STDOUT, "Skipped: provide the dedicated MySQL test database settings, and install the two tables of schema/ first.\n");
     return;
 }
 
@@ -37,35 +46,77 @@ $pdo = new PDO($dsn, $user, $password, [
     PDO::ATTR_EMULATE_PREPARES => false,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]);
-$repository = new PdoRedirectRepository($pdo);
-$commands = new RedirectCommandService($repository);
-$queries = new RedirectQueryService($repository);
 
-$requestedSlug = '/pdo-example-' . bin2hex(random_bytes(6));
+// The package has one factory for each service, in the order in which they need each other. Give the same factories to your container.
+$services = [
+    PDO::class => $pdo,
+    HostUrlGeneratorInterface::class => new class implements HostUrlGeneratorInterface {
+        public function generateEntityUrl(string $entityType, string $entityId, int $languageId, ?string $slug): string
+        {
+            return 'https://example.com/' . rawurlencode($entityType) . '/' . rawurlencode($slug ?? $entityId);
+        }
+    },
+];
+foreach (SeoBindings::all() as $id => $factory) {
+    $services[$id] = $factory($services);
+}
+
+$overrides = $services[AdminSeoOverrideCommandService::class];
+$redirects = $services[AdminRedirectCommandService::class];
+$redirectList = $services[AdminRedirectListService::class];
+$redirectManager = $services[RedirectManagerService::class];
+$pages = $services[SeoPageRenderService::class];
+assert($overrides instanceof AdminSeoOverrideCommandService);
+assert($redirects instanceof AdminRedirectCommandService);
+assert($redirectList instanceof AdminRedirectListService);
+assert($redirectManager instanceof RedirectManagerService);
+assert($pages instanceof SeoPageRenderService);
+
+// A name of its own for each run, so that it meets no record of yours.
+$articleId = 'demo-' . bin2hex(random_bytes(6));
+$oldPath = '/old-' . $articleId;
+$overrideId = null;
 $redirectId = null;
 try {
-    $redirectId = $commands->create(new CreateRedirectCommand(
+    // Your team writes a title for search results. It replaces the default title of the page.
+    $overrideId = $overrides->create(new CreateSeoOverrideCommand(
+        entityType: 'article',
+        entityId: $articleId,
+        languageId: 1,
+        metaTitle: 'The Title of Your Team',
+        metaDescription: null,
+    ));
+    $page = $pages->render(new RenderSeoPageCommand(
+        entityType: 'article',
+        entityId: $articleId,
+        languageId: 1,
+        defaultTitle: 'The Default Title',
+        defaultDescription: 'The default description.',
+        slug: 'new-article',
+    ));
+    echo (new SeoHeadHtmlRenderer())->renderPayload($page) . "\n\n";
+
+    // The URL of the article changes, so the old one redirects to it.
+    $redirectId = $redirects->create(new CreateAdminRedirectCommand(
         entityType: 'article',
         languageId: 1,
-        requestedSlug: $requestedSlug,
+        requestedSlug: $oldPath,
         targetEntityType: 'article',
-        targetEntityId: 'demo-42',
+        targetEntityId: $articleId,
     ));
-    $redirect = $queries->getById($redirectId);
+    $decision = $redirectManager->resolve(new ResolveRedirectCommand('article', 1, $oldPath));
+    echo "{$decision->httpStatus} to {$decision->targetUrl}\n\n";
 
-    echo json_encode([
-        'id' => $redirect->id,
-        'entity_type' => $redirect->entityType,
-        'language_id' => $redirect->languageId,
-        'requested_slug' => $redirect->requestedSlug,
-        'target_entity_type' => $redirect->targetEntityType,
-        'target_entity_id' => $redirect->targetEntityId,
-        'http_status' => $redirect->httpStatus,
-        'created_at' => $redirect->createdAt,
-        'deleted_at' => $redirect->deletedAt,
-    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+    // The list of an admin page.
+    foreach ($redirectList->list(new AdminRedirectListCriteria(search: $oldPath))->items as $redirect) {
+        echo "{$redirect->requestedSlug} goes to {$redirect->targetEntityType} {$redirect->targetEntityId}\n";
+    }
 } finally {
+    // An example leaves nothing behind.
+    if ($overrideId !== null) {
+        $overrides->hardDelete($overrideId);
+    }
     if ($redirectId !== null) {
-        $commands->hardDelete($redirectId);
+        $redirects->hardDelete($redirectId);
     }
 }

@@ -46,6 +46,8 @@ It no longer shows the rich results of FAQ pages (since [May 2026](https://devel
 [sitelinks search box](https://developers.google.com/search/blog/2024/10/sitelinks-search-box). `FAQPageJsonLdBuilder`, `HowToJsonLdBuilder`, and
 `setSearchAction()` still write valid Schema.org data for other readers.
 
+[`jsonld-page-types.php`](../../../examples/jsonld-page-types.php) writes the JSON-LD of a home page, a shop, an event, a job, a recipe, a video, an author, and an FAQ.
+
 ## Article, breadcrumbs, event, and FAQ
 
 ```php

@@ -366,6 +366,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - **Breaking:** `SeoMetadataImporter` lets a database error through. Before, it reported a lost connection as a wrong row and continued.
 - The examples no longer show values that mislead: a `headline` that the article preset ignores, a canonical URL with `sort`, product variants without a name, an image, or an offer, and HTML printed as a JSON string.
 - `examples/fluent-builder.php` replaces `examples/observable-output-showcase.php`. The product, category, import, and error handling examples are shorter and complete, and `examples/in-memory-repositories.php` holds the storage that they share. The capability map names every example.
+- Every capability in the usage guide has an example. New ones are for pages outside search results, Facebook, Bing, Pinterest, and the JSON-LD of common pages. The database example also saves a title, lists redirects, and builds the services with `SeoBindings`, and the protocol checks include news and video sitemaps.
 
 ## [1.0.0-rc.2] - 2026-09-14
 - **Summary:** Corrected Release Candidate for the `maatify/php-seo` package identity, with the current SEO ownership boundary, expanded validation capabilities, hardened CI, real MySQL persistence verification, consumer verification, and synchronized release-facing documentation.

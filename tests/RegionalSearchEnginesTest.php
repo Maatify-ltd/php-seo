@@ -136,16 +136,16 @@ $tags = (new OpenGraphBuilder())
     ->setProductBrand('Example')
     ->setProductAvailability('in stock')
     ->setProductPrice('15.00', 'USD')
-    ->setProductSalePrice('10.00', 'USD', '2026-11-20T08:00+00:00', '2026-11-30T23:59+00:00')
+    ->setProductSalePrice('10.00', 'USD', '2027-11-20T08:00+00:00', '2027-11-30T23:59+00:00')
     ->toHtml();
 regionalAssertSame('the guide shows the tags', true, str_contains($pinterest, "```html\n{$tags}\n```"));
 
-$sale = ['brand' => 'Acme', 'price' => '15.00', 'currency' => 'USD', 'salePrice' => '10', 'salePriceStart' => '2026-11-20T08:00Z', 'salePriceEnd' => '2026-11-30T23:59Z'];
+$sale = ['brand' => 'Acme', 'price' => '15.00', 'currency' => 'USD', 'salePrice' => '10', 'salePriceStart' => '2027-11-20T08:00Z', 'salePriceEnd' => '2027-11-30T23:59Z'];
 regionalAssertSame('a sale', [
     'og:brand' => 'Acme',
     'og:price:standard_amount' => '15.00',
-    'og:price:start_date' => '2026-11-20T08:00+00:00',
-    'og:price:end_date' => '2026-11-30T23:59+00:00',
+    'og:price:start_date' => '2027-11-20T08:00+00:00',
+    'og:price:end_date' => '2027-11-30T23:59+00:00',
 ], regionalPinterestTags($sale));
 regionalAssertSame('no sale', ['og:brand' => 'Acme'], regionalPinterestTags([...$sale, 'salePrice' => 0]));
 foreach (['InStock' => 'instock', 'OutOfStock' => 'out of stock', 'PreOrder' => 'preorder', 'BackOrder' => 'backorder', 'Discontinued' => 'discontinued', 'InStoreOnly' => null] as $schema => $word) {

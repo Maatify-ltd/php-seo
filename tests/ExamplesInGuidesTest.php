@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+
 /*
  * The guides show the output of the examples, and the capability map names every example.
  */
@@ -20,9 +24,12 @@ $root = dirname(__DIR__);
 $shown = [
     ['advanced-product-structured-data', 'product-data', 5],
     ['basic-head-render', 'page-head', 1],
+    ['bing', 'bing', 1],
+    ['facebook', 'facebook', 2],
     ['fluent-builder', 'page-head', 1],
     ['hreflang-generation', 'canonical-and-hreflang', 1],
     ['jsonld-builders', 'json-ld', 1],
+    ['keep-out-of-search', 'page-head', 1],
     ['meta-robots-canonical', 'canonical-and-hreflang', 1],
     ['meta-robots-canonical', 'robots', 1],
     ['schema-output', 'json-ld', 1],
@@ -49,9 +56,23 @@ examplesInGuidesAssert(
 $map = (string) file_get_contents($root . '/docs/guides/USAGE_GUIDE.md');
 $names = array_map(basename(...), glob($root . '/examples/*.php') ?: []);
 examplesInGuidesAssert('there are examples', $names !== []);
+examplesInGuidesAssert('every capability has an example', !str_contains($map, 'the code in that'));
 // These two files only help the other examples.
 foreach (array_diff($names, ['bootstrap.php', 'in-memory-repositories.php']) as $name) {
     examplesInGuidesAssert("the capability map names {$name}", str_contains($map, "../../examples/{$name})"));
+}
+
+// The JSON-LD of the examples passes the checks of the package.
+foreach (['advanced-product-structured-data', 'category-page-seo', 'facebook', 'jsonld-builders', 'jsonld-page-types', 'pinterest', 'product-page-seo', 'seo-page-presets', 'seo-page-render'] as $name) {
+    $lines = [];
+    exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg("{$root}/examples/{$name}.php") . ' 2>&1', $lines);
+    $count = preg_match_all('~^<script type="application/ld\+json">(.*)</script>$~m', implode("\n", $lines), $scripts);
+    examplesInGuidesAssert("{$name} prints JSON-LD", $count > 0);
+    foreach ($scripts[1] as $script) {
+        foreach ((new SeoMetaValidator())->validate(['jsonLd' => [json_decode($script, true, 512, JSON_THROW_ON_ERROR)]])->issues as $issue) {
+            examplesInGuidesAssert("{$name}: {$issue->field} {$issue->message}", !str_starts_with((string) $issue->field, 'jsonLd'));
+        }
+    }
 }
 
 echo "Examples in guides tests passed\n";

@@ -190,6 +190,8 @@ echo (new FluentSeoBuilder())
 <meta name="robots" content="noindex">
 ```
 
+[`keep-out-of-search.php`](../../../examples/keep-out-of-search.php) runs this code, and shows the header for a file such as a PDF.
+
 For other rules, pass them to `robots()`, such as `robots('noindex, nofollow')`, or a `MetaRobotsBuilder`. In a page preset, use the `robots` option:
 `['robots' => 'noindex']`. [Robots](robots.md#meta-robots-directives) explains the rules.
 

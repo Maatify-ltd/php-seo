@@ -66,7 +66,7 @@ $results = [
 ```
 
 The table is a selection of those results; the same example
-also executes sitemap-protocol, image-sitemap, and hreflang checks, omitted
+also executes sitemap-protocol, image, news, and video sitemap, and hreflang checks, omitted
 from this compact view:
 
 | Input/profile | Returned diagnostic |

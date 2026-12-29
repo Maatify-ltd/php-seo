@@ -126,4 +126,6 @@ if ($decision->shouldRedirect && $decision->targetUrl !== null) {
 http_response_code($decision->httpStatus === 410 ? 410 : 404); // also 404 when the target has no URL
 ```
 
+[`pdo-persistence-wiring.php`](../../../examples/pdo-persistence-wiring.php) does these steps on a local MySQL test database, with the factories of `SeoBindings`, and removes its records.
+
 The package returns the decision and never sends it. In a framework, return its own redirect response with the same two values.
