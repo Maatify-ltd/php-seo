@@ -46,7 +46,8 @@ Start with `FluentSeoBuilder` when you are not sure. You can add any JSON-LD bui
 
 ## Capability decision map
 
-Each task has a page that explains it, and a file that you can run.
+Each task has a page that explains it, and a file that you can run. To find the name of a builder method, see
+[Builder methods](usage/builder-methods.md).
 
 | If you need to… | Start here | Runnable example |
 | --- | --- | --- |
