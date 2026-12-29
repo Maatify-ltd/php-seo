@@ -145,5 +145,6 @@ This page follows the documentation of Pinterest on December 28, 2026. New data 
 We saved Pins of four temporary pages, and looked at them a day later, on December 29, 2026:
 
 - A page with the JSON-LD of the recipe builder, and no recipe attributes in its HTML, showed the total time, the servings, and the ingredients.
+  It also showed diet labels, such as Vegan, that the page did not hold.
 - Three product pages, with a sale price, with `useSalePriceForPinterest()`, and with the product data only in JSON-LD, showed the title and the
   description, and no price. The pages sold nothing. So the check does not show which price Pinterest reads during a sale.
