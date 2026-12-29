@@ -47,6 +47,8 @@ $seoHtml = $seoBuilder->render();
 
 ## Slim
 
+`view` is the Twig view of `slim/twig-view`, and `ProductService` is your own service. Put both in the container:
+
 ```php
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -56,6 +58,9 @@ $app->get('/products/{id}', function (Request $request, Response $response, arra
 
     // 1. Fetch product from your host application
     $product = $this->get('ProductService')->find($args['id']);
+    if ($product === null) {
+        return $response->withStatus(404);
+    }
 
     // 2. Build SEO output
     $seoBuilder = (new FluentSeoBuilder())
@@ -135,6 +140,58 @@ In Blade, print the string with `{!! !!}`:
 </head>
 <body>
     <h1>{{ $product->name }}</h1>
+</body>
+</html>
+```
+
+## Symfony
+
+A canonical URL must be absolute, so ask the router for `ABSOLUTE_URL`. `ProductRepository` is your own class:
+
+```php
+namespace App\Controller;
+
+use App\Repository\ProductRepository;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+
+final class ProductController extends AbstractController
+{
+    #[Route('/products/{id}', name: 'products_show')]
+    public function show(int $id, ProductRepository $products): Response
+    {
+        // 1. Fetch the product
+        $product = $products->find($id) ?? throw $this->createNotFoundException();
+
+        // 2. Build SEO output
+        $builder = (new FluentSeoBuilder())
+            ->title($product->name)
+            ->description($product->description)
+            ->canonical($this->generateUrl('products_show', ['id' => $product->id], UrlGeneratorInterface::ABSOLUTE_URL));
+
+        // 3. Pass to the Twig template
+        return $this->render('product/show.html.twig', [
+            'product' => $product,
+            'seoHtml' => $builder->render(),
+        ]);
+    }
+}
+```
+
+In Twig, print the string with the `raw` filter:
+
+```twig
+{# templates/product/show.html.twig #}
+<!DOCTYPE html>
+<html>
+<head>
+    {{ seoHtml|raw }}
+</head>
+<body>
+    <h1>{{ product.name }}</h1>
 </body>
 </html>
 ```

@@ -8,6 +8,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 
 ### Added
 
+- A [Symfony example](docs/guides/usage/templates-and-frameworks.md#symfony) in the guide of templates and frameworks. Its Slim example now answers a missing product with `404`.
 - A guide that lists [every method of every builder](docs/guides/usage/builder-methods.md).
 - `Rfc9309RobotsValidator` reports a raw space in a path as `robots_rfc9309_path_space_unencoded` (error).
 - `SeoMetaValidator` reports `index` or `follow` in the `googlebot` or `googlebot-news` tag as `googlebot_rule_without_effect` when the general tag has `noindex` or `nofollow`.

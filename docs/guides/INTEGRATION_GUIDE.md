@@ -37,7 +37,7 @@ To keep your application decoupled and testable, follow this data flow:
 
 ## 3. Templates, Sitemaps, and robots.txt
 
-[Templates and frameworks](usage/templates-and-frameworks.md) has the code for plain PHP, Slim, Laravel, Twig, and Blade, and the
+[Templates and frameworks](usage/templates-and-frameworks.md) has the code for plain PHP, Slim, Laravel, Symfony, Twig, and Blade, and the
 routes of `sitemap.xml` and `robots.txt`. The [sitemap](usage/sitemaps.md) and [robots](usage/robots.md) pages explain their input.
 
 ---
