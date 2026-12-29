@@ -41,6 +41,8 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | `OpenGraphBuilder`, `TwitterCardBuilder`, and `SocialPreviewBuilder` wrote a tag for a blank value | They leave it out, and an image without a URL with all its tags | Change a test that compares the output |
 | A schema without `@context` was written as it is by `FluentSeoBuilder` and `extraSchemas` | It gets the one of Schema.org | Change a test that compares the output |
 | `setPlayerWidth()` and `setPlayerHeight()` accepted 0 and negative numbers | They throw | Pass the real size |
+| A page without an image could still have `og:image:alt` and `twitter:image:alt` | They are left out | Change a test that compares the output |
+| `SocialPreviewFactory::fromArray()` did not read the sharing title, description, image, and URL of serialized metadata | It reads them, as `fromMetaTags()` does | Check the preview of stored metadata |
 | `MetaRobotsBuilder` wrote `none` or `all` beside an index or follow rule, such as `none, noindex`, and a text such as `noindex, nofollow` or `NONE` given to `add()` as one new rule | `add()` splits the text at commas, ignores the case of known rules and empty text, and writes no conflicting rules. `add('none')->noIndex()` gives `noindex, nofollow`. The `robots` list of the presets follows the same rules | Change a test that compares the exact text |
 
 ## Page presets
@@ -84,8 +86,8 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | `setItemReviewed('Mug')` of a review wrote a text | It writes a `Thing` with this name | Change code that reads the text |
 | A list with string keys, such as `['first' => 'Mix']` for `setRecipeInstructions()`, was read as a list | It is read as one node | Use `array_values()` |
 | `null`, a boolean, or an object such as `stdClass` in a list of nodes or images was written, or gave a PHP `TypeError` | It throws. Text, arrays, builders, `JsonSerializable` objects, and backed enums still work | Filter the list first |
-| `SpatieSchemaAdapter::toScript()` decoded HTML character references, so `&amp;` became `&` | The text stays as written | Pass plain text, such as `&`, not `&amp;` |
-| An array without an `@type` for an image, screenshot, how-to cost, dataset license, author, publisher, offer, variant, or brand was written without one | It gets the usual `@type`, and a text answer of an FAQ question becomes an `Answer` | Change a test that compares the output |
+| `SpatieSchemaAdapter` decoded HTML character references in the output of the `toScript()` of your object, so `&amp;` became `&` | The text stays as written | Pass plain text, such as `&`, not `&amp;` |
+| An array without an `@type` for an image, screenshot, how-to cost, dataset license, author, publisher, main entity of a page, offer, variant, parent of a variant, or brand was written without one | It gets the usual `@type`, and a text answer of an FAQ question becomes an `Answer` | Change a test that compares the output |
 | `JsonLdScriptRenderer` wrote nothing for a value that is no schema, such as an `stdClass` object, text, or `false` | It throws | Pass a builder, a schema DTO, or an array, and `null` for a schema that a page does not have |
 | `setPostalAddress()` wrote blank parts, and an address with only a type when it had no part | It leaves out blank parts, and removes the address when it has no part | Nothing, unless a test compares the output |
 | A breadcrumb with a blank name or URL, or two items of `BreadcrumbListDTO` with the same position, was written | It throws | Pass a name and a full URL, and give each item its own position. The last URL may be `null` |
@@ -157,12 +159,13 @@ found:
 | `mailto:`, `ftp:`, and other URLs were accepted | Only absolute HTTP and HTTPS URLs are accepted | Remove the other URLs |
 | The `loc` of a page or sitemap file with a fragment, such as `/shoes#size`, was written | It throws | List the page once, without the fragment |
 | A `Sitemap` URL of robots.txt with a fragment was written | It throws | Remove the part from `#` on |
-| A character that a URL may not hold, such as `[` in `?f[]=1`, was written as it is | It is percent-encoded. Unicode spaces and invisible characters at the ends of a URL are removed | Change a test that compares the exact XML or text |
+| A sitemap URL was written with a character that a URL may not hold, such as `[` in `?f[]=1` | It is percent-encoded. Unicode spaces and invisible characters at the ends of a sitemap URL, and of other URLs, are removed | Change a test that compares the exact XML or text |
 | Video keys such as `rating`, `platforms`, `tags`, or `uploader` in a raw array were ignored | They are written, and a wrong value throws | Check their values, or remove the keys |
 | `priority` was rounded to one decimal | It is written as given | Round it yourself if you need to |
 | Image and news elements had another order, such as `image:title` before `image:caption` | They follow the order of Google's schemas | Change a test that compares the exact XML |
 | A `crawlDelay` of `INF` or `NAN` was written | It throws | Use a number |
 | A space in a robots.txt path was written as it is | It is written as `%20` | Change a test that compares the exact text |
+| A `#` in a robots.txt path was written as it is, and crawlers read the rest of the path as a comment | It is written as `%23`, so the rule is narrower | Check what the rule should block |
 | A video with a `duration` above 28800 seconds or a `description` above 2,048 characters was written | It throws | Shorten the description, and leave the duration out |
 | A news language with a country, such as `en-US`, was written | It throws | Use `en`. Only `zh-cn` and `zh-tw` have a country |
 | A robots.txt rule without paths also got the rules of the next group | It has an empty `Disallow:`, so its crawler may read everything | Give the rule its own paths, or name several crawlers with `additionalUserAgents` |
@@ -174,6 +177,11 @@ found:
 | Before | Now | What to do |
 | --- | --- | --- |
 | An unknown option was ignored | It throws and lists the options | Use the correct name |
+| Title and description lengths were counted in bytes | They are counted in characters, so Arabic text no longer looks too long, and a short text can now be too short | Check the limits that you set |
+| `none` or `all` beside a rule that conflicts with it, such as `none, index`, had no issue | It gives a warning, and the score is lower | Keep one of the two rules |
+| A sitemap image without a `loc`, or with a relative or `data:` one, had no issue from the Google check | It is reported | Pass an absolute image URL |
+| A sitemap URL outside the location of its sitemap had no issue | It is reported when nothing shows that you may submit it from there | Move the sitemap, or pass the `sitemaps.cross_submission_authority` evidence |
+| A video URL that was the page URL in another form had no issue | It is reported | Give the video its own URL |
 | A page with a wrong price, date, robots rule, or relative image could get a score of 100 | The problem is reported, and the score is lower | Fix the page. Check the limits that you set in CI |
 | A page of `FluentSeoBuilder` without social values had no social issues | A missing image or description is reported | Add an image and a description |
 | An SVG sharing image, a very small one, or an unknown `twitter:card` had no issue | Each one is a warning, and the score is lower | Use a JPG or PNG image of 1200 x 630 pixels, and a known card |
