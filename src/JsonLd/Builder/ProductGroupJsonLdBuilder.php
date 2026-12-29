@@ -64,18 +64,10 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
     {
         // Unpacking an array with string keys gives those keys to the arguments.
         $variants = array_values($variants);
-        if ($variants === [] || $variants === [[]]) {
+        $nodes = $this->variantNodes(count($variants) === 1 ? $variants[0] : $variants);
+        if ($nodes === []) {
             return $this->remove('hasVariant');
         }
-
-        $nodes = $variants;
-        $first = is_array($variants[0]) ? $this->reindexList($variants[0]) : null;
-        if (count($variants) === 1 && $first !== null && array_is_list($first)) {
-            $nodes = $first;
-        }
-
-        /** @var list<mixed> $nodes */
-        $nodes = (array) $this->typeNodesAndKeepText($nodes, 'Product');
 
         return $this->set('hasVariant', count($nodes) === 1 ? $nodes[0] : $nodes);
     }
@@ -89,16 +81,32 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function addVariant(array|JsonLdBuilderInterface $variant): static
     {
-        if ($variant === []) {
+        $added = $this->variantNodes($variant);
+        if ($added === []) {
             return $this;
         }
 
-        /** @var non-empty-array<string, mixed>|non-empty-list<mixed>|JsonLdBuilderInterface $nodes */
-        $nodes = $variant;
-        $added = $this->typeNodesAndKeepText($nodes, 'Product');
-        $variants = [...$this->existingValues('hasVariant'), ...(is_array($added) && array_is_list($added) ? $added : [$added])];
+        $variants = [...$this->existingValues('hasVariant'), ...$added];
 
         return $this->set('hasVariant', count($variants) === 1 ? $variants[0] : $variants);
+    }
+
+    /**
+     * Reads one variant, or a list of them, without the empty ones.
+     *
+     * @param array<array-key, mixed>|JsonLdBuilderInterface $variants
+     * @return list<mixed>
+     */
+    private function variantNodes(array|JsonLdBuilderInterface $variants): array
+    {
+        if (is_array($variants)) {
+            $variants = $this->reindexList($variants);
+        }
+
+        $list = is_array($variants) && array_is_list($variants) ? $variants : [$variants];
+        $list = array_values(array_filter($list, static fn(mixed $variant): bool => $variant !== []));
+
+        return array_values((array) $this->typeNodesAndKeepText($list, 'Product'));
     }
 
     /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */

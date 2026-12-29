@@ -108,6 +108,15 @@ $emptyVariants->setHasVariant();
 assertSameValue13OProductGroup('setHasVariant with no arguments removes the variants', false, $emptyVariants->has('hasVariant'));
 $emptyVariants->addVariant([['sku' => 'TS-LIST-1']]);
 assertSameValue13OProductGroup('addVariant writes a list of one as one node', ['sku' => 'TS-LIST-1', '@type' => 'Product'], $emptyVariants->toArray()['hasVariant']);
+$emptyVariants->addVariant([[]]);
+assertSameValue13OProductGroup('addVariant leaves out an empty variant of a list', ['sku' => 'TS-LIST-1', '@type' => 'Product'], $emptyVariants->toArray()['hasVariant']);
+$emptyVariants->setHasVariant([], ['sku' => 'TS-LIST-2']);
+assertSameValue13OProductGroup('setHasVariant leaves out an empty variant', ['sku' => 'TS-LIST-2', '@type' => 'Product'], $emptyVariants->toArray()['hasVariant']);
+$emptyVariants->setHasVariant([[]]);
+assertSameValue13OProductGroup('setHasVariant with only an empty variant removes the variants', false, $emptyVariants->has('hasVariant'));
+$emptyVariants->addVariant([[]]);
+assertSameValue13OProductGroup('addVariant with only an empty variant adds nothing', false, $emptyVariants->has('hasVariant'));
+$emptyVariants->addVariant(['sku' => 'TS-LIST-1']);
 $emptyVariants->setHasVariant([]);
 assertSameValue13OProductGroup('setHasVariant with an empty list removes the variants', false, $emptyVariants->has('hasVariant'));
 

@@ -88,8 +88,7 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | `setOffers([])` of a product or an `AggregateOffer` kept the old offers, and of the other types wrote `"offers":[]` | It removes the offers | Do not call it when you want to keep them |
 | `addOffer()` with a list after another offer wrote a list inside the list | It adds each offer, and nothing for an empty array | Change a test that compares the output |
 | `addOffer()` after `setPrice()` or another setter that writes into the offer replaced that offer | It throws `JsonLdBuildException` | Set the price on the `OfferJsonLdBuilder` that you pass to `addOffer()` |
-| `setHasVariant([])` changed nothing, and `addVariant()` with a list wrote a list inside the list | `setHasVariant([])` removes the variants, and `addVariant()` adds each variant | Do not call `setHasVariant()` when you want to keep the variants |
-| A raw news array of a sitemap accepted a `publicationLanguage` such as `en-US` | It throws, as `SitemapNewsDTO` does | Pass `en`, `zh-cn`, or another code without a country |
+| `setHasVariant([])` changed nothing, and `addVariant()` with a list after another variant wrote a list inside the list | `setHasVariant([])` removes the variants, and `addVariant()` adds each variant | Do not call `setHasVariant()` when you want to keep the variants |
 | `WebPageSchemaDTO`, `BreadcrumbItemDTO`, `WebsiteSchemaDTO`, and `OrganizationSchemaDTO` accepted any text as a URL | They throw for a URL that is not absolute | Pass the full URL |
 
 ## Redirects and SEO overrides
