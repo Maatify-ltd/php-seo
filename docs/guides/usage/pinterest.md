@@ -17,6 +17,8 @@ products and articles, so those pages need no extra code.
 **Products:** Pinterest [shows the product data](https://help.pinterest.com/en/business/article/rich-pins) only when the product is in stock and
 you follow its merchant guidelines.
 
+[`pinterest.php`](../../../examples/pinterest.php) prints a page with all the product data, and a page that nobody can save.
+
 ## A product
 
 ```php
@@ -28,7 +30,7 @@ echo (new OpenGraphBuilder())
     ->setProductBrand('Example')
     ->setProductAvailability('in stock')
     ->setProductPrice('15.00', 'USD')
-    ->setProductSalePrice('10.00', 'USD', '2026-11-20T08:00+00:00', '2026-11-30T23:59+00:00')
+    ->setProductSalePrice('10.00', 'USD', '2027-11-20T08:00+00:00', '2027-11-30T23:59+00:00')
     ->toHtml();
 ```
 
@@ -43,13 +45,13 @@ echo (new OpenGraphBuilder())
 <meta property="product:price:currency" content="USD">
 <meta property="product:sale_price:amount" content="10.00">
 <meta property="product:sale_price:currency" content="USD">
-<meta property="product:sale_price_dates:start" content="2026-11-20T08:00+00:00">
-<meta property="product:sale_price_dates:end" content="2026-11-30T23:59+00:00">
+<meta property="product:sale_price_dates:start" content="2027-11-20T08:00+00:00">
+<meta property="product:sale_price_dates:end" content="2027-11-30T23:59+00:00">
 <meta property="og:brand" content="Example">
 <meta property="og:availability" content="instock">
 <meta property="og:price:standard_amount" content="15.00">
-<meta property="og:price:start_date" content="2026-11-20T08:00+00:00">
-<meta property="og:price:end_date" content="2026-11-30T23:59+00:00">
+<meta property="og:price:start_date" content="2027-11-20T08:00+00:00">
+<meta property="og:price:end_date" content="2027-11-30T23:59+00:00">
 ```
 
 A product preset writes the same tags from `brand`, `availability`, `price`, `salePrice`, `salePriceStart`, and `salePriceEnd`.
@@ -80,6 +82,8 @@ $page = SeoPagePresetFactory::product('Blue Shirt', 'A cotton shirt.', [
     'price' => '15.00',
     'currency' => 'USD',
     'salePrice' => '10.00',
+    'availability' => 'InStock',
+    'image' => 'https://example.com/shirt.jpg',
     'aggregateRating' => ['ratingValue' => 4.5, 'ratingCount' => 113],
     'pinterest' => [
         'colors' => [
@@ -89,7 +93,8 @@ $page = SeoPagePresetFactory::product('Blue Shirt', 'A cotton shirt.', [
         'shippingCountries' => ['EG', 'SA'],
         'relatedUrls' => ['https://example.com/trousers'],
         'referencedUrls' => ['https://example.org/cotton'],
-        'expirationTime' => '2027-01-31',
+        'expirationTime' => '2027-12-31',
+        // Only while the sale runs, and only if you do not use a Facebook catalog.
         'useSalePrice' => true,
     ],
 ], ['canonicalUrl' => 'https://example.com/shirt']);

@@ -4,6 +4,8 @@
 
 Facebook and the other apps of Meta read tags in the head of your page. This page shows which tags to write for [sharing a link](#share-a-link) and for [a product catalog](#fill-a-product-catalog).
 
+[`facebook.php`](../../../examples/facebook.php) runs the code of this page.
+
 ## Share a link
 
 A link shows the title, description, and image of the page. `FluentSeoBuilder` takes them from the page:
@@ -71,8 +73,8 @@ $page = EcommerceSeoPresetFactory::productDetail(
         'price' => '15.00',
         'currency' => 'USD',
         'salePrice' => '10.00',
-        'salePriceStart' => '2026-11-20T08:00+00:00',
-        'salePriceEnd' => '2026-11-30T23:59+00:00',
+        'salePriceStart' => '2027-11-20T08:00+00:00',
+        'salePriceEnd' => '2027-11-30T23:59+00:00',
         'availability' => 'InStock',
         'condition' => 'NewCondition',
         'image' => ['https://example.com/shirts/blue.jpg', 'https://example.com/shirts/blue-back.jpg'],
@@ -103,8 +105,8 @@ echo $page->html;
 <meta property="product:price:currency" content="USD">
 <meta property="product:sale_price:amount" content="10.00">
 <meta property="product:sale_price:currency" content="USD">
-<meta property="product:sale_price_dates:start" content="2026-11-20T08:00+00:00">
-<meta property="product:sale_price_dates:end" content="2026-11-30T23:59+00:00">
+<meta property="product:sale_price_dates:start" content="2027-11-20T08:00+00:00">
+<meta property="product:sale_price_dates:end" content="2027-11-30T23:59+00:00">
 <meta property="product:retailer_item_id" content="shirt-blue-m">
 <meta property="product:item_group_id" content="shirt">
 <meta property="product:gtin" content="4011200296908">
@@ -112,14 +114,14 @@ echo $page->html;
 <meta property="og:brand" content="Example">
 <meta property="og:availability" content="instock">
 <meta property="og:price:standard_amount" content="15.00">
-<meta property="og:price:start_date" content="2026-11-20T08:00+00:00">
-<meta property="og:price:end_date" content="2026-11-30T23:59+00:00">
+<meta property="og:price:start_date" content="2027-11-20T08:00+00:00">
+<meta property="og:price:end_date" content="2027-11-30T23:59+00:00">
 <meta property="og:ean" content="4011200296908">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Blue Shirt">
 <meta name="twitter:description" content="A cotton shirt in four sizes.">
 <meta name="twitter:image" content="https://example.com/shirts/blue.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Blue Shirt","description":"A cotton shirt in four sizes.","url":"https://example.com/shirts/blue","productID":"shirt-blue-m","inProductGroupWithID":"shirt","gtin":"4011200296908","brand":{"@type":"Brand","name":"Example"},"offers":{"@type":"Offer","priceCurrency":"USD","price":"10.00","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","validFrom":"2026-11-20T08:00+00:00","priceValidUntil":"2026-11-30T23:59+00:00","priceSpecification":{"@type":"UnitPriceSpecification","priceType":"https://schema.org/StrikethroughPrice","price":"15.00","priceCurrency":"USD"}},"image":["https://example.com/shirts/blue.jpg","https://example.com/shirts/blue-back.jpg"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Blue Shirt","description":"A cotton shirt in four sizes.","url":"https://example.com/shirts/blue","productID":"shirt-blue-m","inProductGroupWithID":"shirt","gtin":"4011200296908","brand":{"@type":"Brand","name":"Example"},"offers":{"@type":"Offer","priceCurrency":"USD","price":"10.00","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","validFrom":"2027-11-20T08:00+00:00","priceValidUntil":"2027-11-30T23:59+00:00","priceSpecification":{"@type":"UnitPriceSpecification","priceType":"https://schema.org/StrikethroughPrice","price":"15.00","priceCurrency":"USD"}},"image":["https://example.com/shirts/blue.jpg","https://example.com/shirts/blue-back.jpg"]}</script>
 ```
 
 The [catalog reference](https://developers.facebook.com/documentation/ads-commerce/catalog/reference) requires the description, URL, image,

@@ -55,16 +55,17 @@ Each task has a page that explains it, and a file that you can run.
 | build metadata fluently | [Fluent builder](usage/page-head.md#fluentseobuilder) | [`fluent-builder.php`](../../examples/fluent-builder.php), [`product-page-seo.php`](../../examples/product-page-seo.php), [`category-page-seo.php`](../../examples/category-page-seo.php) |
 | resolve defaults, SEO overrides, and a Host-generated canonical | [Meta generation](usage/metadata-overrides.md) | [`seo-override-meta-generation.php`](../../examples/seo-override-meta-generation.php) |
 | generate JSON-LD or Product/Offer/variant structures | [JSON-LD](usage/json-ld.md), [advanced product data](usage/product-data.md) | [`jsonld-builders.php`](../../examples/jsonld-builders.php), [`advanced-product-structured-data.php`](../../examples/advanced-product-structured-data.php) |
+| write JSON-LD for a shop, an event, a job, a recipe, a video, or an author | [Choose a builder](usage/json-ld.md#choose-a-builder) | [`jsonld-page-types.php`](../../examples/jsonld-page-types.php) |
 | adapt optional Spatie schema objects | [Spatie adapter](usage/json-ld.md#optional-spatie-schema-adapter) | [`schema-output.php`](../../examples/schema-output.php) |
 | render sitemap URL-set XML with extensions | [Sitemap URL-set](usage/sitemaps.md#sitemap-xml) | [`sitemap-output.php`](../../examples/sitemap-output.php) |
 | render sitemap index XML | [Sitemap index](usage/sitemaps.md#sitemap-index-xml) | [`sitemap-output.php`](../../examples/sitemap-output.php) |
 | generate sitemaps as DTO results | [Sitemap generator](usage/sitemaps.md#sitemapgeneratorservice) | [`sitemap-output.php`](../../examples/sitemap-output.php) |
 | produce `robots.txt` or a robots meta directive | [Robots output](usage/robots.md#robotstxt), [robots meta](usage/robots.md#meta-robots-directives) | [`robots-output.php`](../../examples/robots-output.php), [`meta-robots-canonical.php`](../../examples/meta-robots-canonical.php) |
-| keep a page out of search results | [Keep a page out of search results](usage/page-head.md#keep-a-page-out-of-search-results) | the code in that section |
+| keep a page out of search results | [Keep a page out of search results](usage/page-head.md#keep-a-page-out-of-search-results) | [`keep-out-of-search.php`](../../examples/keep-out-of-search.php) |
 | build canonical URLs | [Canonical and hreflang](usage/canonical-and-hreflang.md) | [`meta-robots-canonical.php`](../../examples/meta-robots-canonical.php) |
 | compose hreflang links | [Hreflang generation](usage/canonical-and-hreflang.md) | [`hreflang-generation.php`](../../examples/hreflang-generation.php) |
 | render Open Graph and Twitter-compatible tags | [Social metadata](usage/social-metadata.md) | [`social-builders.php`](../../examples/social-builders.php) |
-| share pages on Facebook, or fill a Facebook product catalog | [Facebook](usage/facebook.md) | the code in that page |
+| share pages on Facebook, or fill a Facebook product catalog | [Facebook](usage/facebook.md) | [`facebook.php`](../../examples/facebook.php) |
 | show a title and image when someone shares a link in WhatsApp, X, LinkedIn, or Telegram | [Link previews](usage/link-previews.md) | [`link-previews.php`](../../examples/link-previews.php) |
 | compose common page metadata and schemas | [Page presets](usage/page-presets.md#page-presets) | [`seo-page-presets.php`](../../examples/seo-page-presets.php) |
 | compose one page payload and then render it | [Page rendering](usage/page-presets.md#page-rendering) | [`seo-page-render.php`](../../examples/seo-page-render.php) |
@@ -77,9 +78,9 @@ Each task has a page that explains it, and a file that you can run.
 | check a page against the rules of Google, robots.txt, sitemaps, or Open Graph | [Protocol and provider checks](usage/protocol-and-provider-checks.md) | [`protocol-provider-diagnostics.php`](../../examples/protocol-provider-diagnostics.php) |
 | map Search Console inspection evidence | [Search Console](usage/search-console.md) | [`search-console-response-mapping.php`](../../examples/search-console-response-mapping.php) |
 | read clicks, impressions, and positions from Search Console | [Performance reports](usage/search-console.md#performance-reports) | [`search-console-analytics.php`](../../examples/search-console-analytics.php) |
-| appear in Bing, or choose how Copilot uses your pages | [Bing](usage/bing.md) | the code in that page |
+| appear in Bing, or choose how Copilot uses your pages | [Bing](usage/bing.md) | [`bing.php`](../../examples/bing.php) |
 | appear in Yandex, Seznam, or Baidu | [Yandex, Seznam, and Baidu](usage/regional-search-engines.md) | [`regional-search-engines.php`](../../examples/regional-search-engines.php) |
-| show your products and articles on Pinterest | [Pinterest](usage/pinterest.md) | the code in that page |
+| show your products and articles on Pinterest | [Pinterest](usage/pinterest.md) | [`pinterest.php`](../../examples/pinterest.php) |
 | choose how ChatGPT, Perplexity, Claude, Gemini, and Apple use your pages | [AI crawlers](usage/ai-crawlers.md) | [`ai-crawlers.php`](../../examples/ai-crawlers.php) |
 | read search queries, traffic, and crawl problems from Bing | [Bing Webmaster reports](usage/bing-webmaster.md) | [`bing-webmaster-reports.php`](../../examples/bing-webmaster-reports.php) |
 | tell Bing and other search engines about changed pages | [IndexNow](usage/index-now.md) | [`index-now.php`](../../examples/index-now.php) |

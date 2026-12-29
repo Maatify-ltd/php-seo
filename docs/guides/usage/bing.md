@@ -31,6 +31,8 @@ Microsoft has [two rules](https://www.bing.com/webmasters/help/new-ai-preference
 `disallowextended` allows the answers of Microsoft itself, but not those of other companies that use its services. A page that you keep out
 of the answers also loses their links to it.
 
+[`bing.php`](../../../examples/bing.php) runs the code for one page and for the whole site.
+
 ### One page
 
 ```php

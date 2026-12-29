@@ -11,14 +11,18 @@ use Maatify\Seo\Validation\DTO\HreflangValidationPageDTO;
 use Maatify\Seo\Validation\DTO\RobotsMetaValidationInputDTO;
 use Maatify\Seo\Validation\DTO\RobotsTxtValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SitemapImageValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapNewsValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
+use Maatify\Seo\Validation\DTO\SitemapVideoValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SitemapUrlValidationInputDTO;
 use Maatify\Seo\Validation\Service\GoogleCanonicalValidator;
 use Maatify\Seo\Validation\Service\GoogleHreflangClusterValidator;
 use Maatify\Seo\Validation\Service\GoogleImageSitemapValidator;
+use Maatify\Seo\Validation\Service\GoogleNewsSitemapValidator;
 use Maatify\Seo\Validation\Service\GoogleRobotsMetaValidator;
 use Maatify\Seo\Validation\Service\GoogleRobotsTxtValidator;
 use Maatify\Seo\Validation\Service\GoogleSitemapValidator;
+use Maatify\Seo\Validation\Service\GoogleVideoSitemapValidator;
 use Maatify\Seo\Validation\Service\OpenGraphProtocolValidator;
 use Maatify\Seo\Validation\Service\Rfc9309RobotsValidator;
 use Maatify\Seo\Validation\Service\SitemapProtocolValidator;
@@ -44,6 +48,30 @@ $sitemapDocument = new SitemapValidationDocumentDTO('urlset', [
     ),
 ]);
 
+// The article is older than two days, and the video has no file and no player.
+$newsDocument = new SitemapValidationDocumentDTO('urlset', [
+    new SitemapUrlValidationInputDTO(
+        loc: 'https://example.com/news/marathon',
+        news: [new SitemapNewsValidationInputDTO(
+            publicationName: 'Example Daily',
+            publicationLanguage: 'en',
+            publicationDate: '2026-12-01T08:00:00+00:00',
+            title: 'The marathon starts at seven',
+        )],
+    ),
+]);
+$newsContext = new SeoValidationContextDTO(['google_news.reference_time' => '2026-12-10T08:00:00+00:00']);
+$videoDocument = new SitemapValidationDocumentDTO('urlset', [
+    new SitemapUrlValidationInputDTO(
+        loc: 'https://example.com/videos/tie-shoes',
+        videos: [new SitemapVideoValidationInputDTO(
+            thumbnailLoc: 'https://example.com/images/tie-shoes.jpg',
+            title: 'How to tie your running shoes',
+            description: 'Three ways to tie your shoes.',
+        )],
+    ),
+]);
+
 $hreflangCluster = new HreflangValidationClusterDTO([
     new HreflangValidationPageDTO('https://example.com/en/seo', [
         new HreflangValidationLinkDTO('en', 'https://example.com/en/seo'),
@@ -64,6 +92,8 @@ $results = [
     'sitemap_protocol' => (new SitemapProtocolValidator())->validate($sitemapDocument, $context),
     'google_sitemap' => (new GoogleSitemapValidator())->validate($sitemapDocument, $context),
     'google_image_sitemap' => (new GoogleImageSitemapValidator())->validate($sitemapDocument, $context),
+    'google_news_sitemap' => (new GoogleNewsSitemapValidator())->validate($newsDocument, $newsContext),
+    'google_video_sitemap' => (new GoogleVideoSitemapValidator())->validate($videoDocument, $context),
     'google_canonical' => (new GoogleCanonicalValidator())->validate('/guides/seo', $context),
     'google_hreflang' => (new GoogleHreflangClusterValidator())->validate($hreflangCluster, $context),
     'open_graph' => (new OpenGraphProtocolValidator())->validate([

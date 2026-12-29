@@ -87,7 +87,7 @@ Host frameworks (like Laravel or Slim middleware) can hook the payload to valida
 
 While the SEO library provides a `SeoBindings.php` file mapping interfaces to factories, it **does not require** a specific DI container like PHP-DI or Laravel's container.
 
-- **Host App Registration:** Your host application can take the definitions in `SeoBindings.php` and register them into its own DI container.
+- **Host App Registration:** Your host application can take the definitions in `SeoBindings.php` and register them into its own DI container. [`pdo-persistence-wiring.php`](../../examples/pdo-persistence-wiring.php) builds all services from them.
 - **Missing Entries:** A definition throws `SeoConfigurationException` (classification `500`, not safe to show to users) when a dependency is missing or has the wrong type, or when the PDO connection does not use `PDO::ERRMODE_EXCEPTION`.
 - **Plain PHP Constructors:** Every class in the library can be instantiated via plain PHP `new` using standard constructor injection.
 
@@ -135,7 +135,7 @@ $redirect = $queries->getById($id);
 ```
 
 `create()` returns the ID of the record, and `getById()` returns a `RedirectDTO` with the stored values. **Result shape verified by the maintained MySQL integration test.**
-To run these steps yourself, give [`examples/pdo-persistence-wiring.php`](../../examples/pdo-persistence-wiring.php) a local MySQL test database that has the redirects table.
+[`examples/pdo-persistence-wiring.php`](../../examples/pdo-persistence-wiring.php) saves a title and a redirect. To run it, give it a local MySQL test database that has both tables.
 
 The same wiring pattern applies to the other stored domains:
 
