@@ -13,6 +13,7 @@ use Maatify\Seo\JsonLd\Enum\RefundTypeEnum;
 use Maatify\Seo\JsonLd\Enum\ReturnFeesEnum;
 use Maatify\Seo\JsonLd\Enum\ReturnLabelSourceEnum;
 use Maatify\Seo\JsonLd\Enum\ReturnMethodEnum;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /** Builds a MerchantReturnPolicy: how customers return a product, for a whole store or for one offer. */
 final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
@@ -22,6 +23,7 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
 
     private const SEASONAL_OVERRIDE = 'MerchantReturnPolicySeasonalOverride';
 
+    /** For each type, the default type of each property that holds nodes. */
     private const PARTS = [
         self::SEASONAL_OVERRIDE => ['restockingFee' => 'MonetaryAmount', 'returnShippingFeesAmount' => 'MonetaryAmount'],
     ];
@@ -38,6 +40,7 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
      * The countries where the product is sold and returned from, as two-letter ISO 3166-1 codes.
      *
      * @param string|array<int, string> $applicableCountry
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setApplicableCountry(string|array $applicableCountry): static
     {
@@ -48,6 +51,7 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
      * The countries that the product is sent back to, as two-letter ISO 3166-1 codes.
      *
      * @param string|array<int, string> $returnPolicyCountry
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setReturnPolicyCountry(string|array $returnPolicyCountry): static
     {
@@ -112,8 +116,10 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * A number is a percentage of the price. A node is a fixed amount.
+     * `MonetaryAmount` is the default type of an array.
      *
      * @param int|float|array<string, mixed>|JsonLdBuilderInterface $restockingFee
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setRestockingFee(int|float|array|JsonLdBuilderInterface $restockingFee): static
     {
@@ -131,7 +137,12 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('returnFees', self::schemaOrgEnumValue($returnFees, ReturnFeesEnum::class, 'returnFees'));
     }
 
-    /** @param array<string, mixed>|JsonLdBuilderInterface $returnShippingFeesAmount */
+    /**
+     * `MonetaryAmount` is the default type of an array.
+     *
+     * @param array<string, mixed>|JsonLdBuilderInterface $returnShippingFeesAmount
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setReturnShippingFeesAmount(array|JsonLdBuilderInterface $returnShippingFeesAmount): static
     {
         return $this->set('returnShippingFeesAmount', $this->normalizeTypedValues($returnShippingFeesAmount, 'MonetaryAmount'));
@@ -159,7 +170,12 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('customerRemorseReturnFees', self::schemaOrgEnumValue($customerRemorseReturnFees, ReturnFeesEnum::class, 'customerRemorseReturnFees'));
     }
 
-    /** @param array<string, mixed>|JsonLdBuilderInterface $customerRemorseReturnShippingFeesAmount */
+    /**
+     * `MonetaryAmount` is the default type of an array.
+     *
+     * @param array<string, mixed>|JsonLdBuilderInterface $customerRemorseReturnShippingFeesAmount
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setCustomerRemorseReturnShippingFeesAmount(array|JsonLdBuilderInterface $customerRemorseReturnShippingFeesAmount): static
     {
         return $this->set('customerRemorseReturnShippingFeesAmount', $this->normalizeTypedValues($customerRemorseReturnShippingFeesAmount, 'MonetaryAmount'));
@@ -187,7 +203,12 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('itemDefectReturnFees', self::schemaOrgEnumValue($itemDefectReturnFees, ReturnFeesEnum::class, 'itemDefectReturnFees'));
     }
 
-    /** @param array<string, mixed>|JsonLdBuilderInterface $itemDefectReturnShippingFeesAmount */
+    /**
+     * `MonetaryAmount` is the default type of an array.
+     *
+     * @param array<string, mixed>|JsonLdBuilderInterface $itemDefectReturnShippingFeesAmount
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setItemDefectReturnShippingFeesAmount(array|JsonLdBuilderInterface $itemDefectReturnShippingFeesAmount): static
     {
         return $this->set('itemDefectReturnShippingFeesAmount', $this->normalizeTypedValues($itemDefectReturnShippingFeesAmount, 'MonetaryAmount'));
@@ -208,6 +229,8 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
      * Sets the different policies of special periods, such as a holiday sale. Adds the missing types of each policy and its amounts.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $returnPolicySeasonalOverride
+     * @throws SeoInvalidArgumentException When a list, also one inside a node, holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setReturnPolicySeasonalOverride(array|JsonLdBuilderInterface $returnPolicySeasonalOverride): static
     {

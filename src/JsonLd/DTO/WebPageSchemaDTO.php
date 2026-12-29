@@ -11,6 +11,12 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** A simple WebPage schema. Use WebPageJsonLdBuilder for more properties. */
 final readonly class WebPageSchemaDTO implements \JsonSerializable
 {
+    /**
+     * Null leaves the description out.
+     *
+     * @param string $url an absolute HTTP or HTTPS URL
+     * @throws SeoInvalidArgumentException When a text is blank or the URL is not valid.
+     */
     public function __construct(
         public string $name,
         public string $url,

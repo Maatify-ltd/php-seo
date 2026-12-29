@@ -12,7 +12,10 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 final readonly class GenericSchemaDTO implements \JsonSerializable
 {
     /**
+     * Properties named `@context` or `@type` replace the ones that the DTO writes.
+     *
      * @param array<string, mixed> $properties
+     * @throws SeoInvalidArgumentException When the type, a key, or a value at any level is blank, null, or an empty array.
      */
     public function __construct(
         public string $type,

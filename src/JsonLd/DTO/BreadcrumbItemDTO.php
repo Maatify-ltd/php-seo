@@ -12,7 +12,9 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 final readonly class BreadcrumbItemDTO implements \JsonSerializable
 {
     /**
-     * @param string|null $url null omits `item`, which Google allows for the last breadcrumb only
+     * @param string|null $url an absolute HTTP or HTTPS URL. Null omits `item`, which Google allows for the last breadcrumb only.
+     * @param int $position 1 for the first breadcrumb
+     * @throws SeoInvalidArgumentException When the name is blank, the URL is not valid, or the position is below 1.
      */
     public function __construct(
         public string $name,

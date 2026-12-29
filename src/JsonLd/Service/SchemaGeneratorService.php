@@ -6,11 +6,17 @@ namespace Maatify\Seo\JsonLd\Service;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /** Turns a schema object into a JsonLdSchemaDTO, or joins several schemas in one `@graph`. */
 final readonly class SchemaGeneratorService
 {
-    /** Copies the data of a schema object, such as a JSON-LD builder, into a DTO. */
+    /**
+     * Copies the data of a schema object, such as a JSON-LD builder, into a DTO.
+     *
+     * @throws SeoInvalidArgumentException When the object has no data, or its data is not an array.
+     * @throws JsonLdBuildException When a builder contains itself or has more than 512 levels.
+     */
     public function generate(\JsonSerializable $schema): JsonLdSchemaDTO
     {
         $serialized = $schema->jsonSerialize();
@@ -25,9 +31,13 @@ final readonly class SchemaGeneratorService
     }
 
     /**
+     * Joins the schemas in the `@graph` of one schema.
+     *
      * A node keeps its own `@context`, for example custom prefixes, unless it is the plain Schema.org one of the graph.
      *
      * @param list<\JsonSerializable> $schemas
+     * @throws SeoInvalidArgumentException When the list is empty, or a schema has no data.
+     * @throws JsonLdBuildException When a builder contains itself or has more than 512 levels.
      */
     public function generateGraph(array $schemas): JsonLdSchemaDTO
     {

@@ -15,7 +15,10 @@ final readonly class OrganizationSchemaDTO implements \JsonSerializable
     public array $sameAsUrls;
 
     /**
-     * @param array<int, string> $sameAsUrls
+     * The URLs must be absolute HTTP or HTTPS URLs. Null leaves a property out.
+     *
+     * @param array<int, string> $sameAsUrls profile pages of the same organization
+     * @throws SeoInvalidArgumentException When a text is blank or a URL is not valid.
      */
     public function __construct(
         public string $name,

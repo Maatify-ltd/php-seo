@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\Builder\Concerns;
 
 use Maatify\Seo\Common\Service\JsonDepth;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
@@ -14,10 +15,13 @@ trait HasPostNormalization
     use HasTypedValueNormalization;
 
     /**
-     * Text becomes a post with that text. Answers, comments, authors, media, statistics, and shared content inside a post get their types too.
+     * Text becomes a post that holds it in `$stringKey`. Answers, comments, authors, media, statistics, and shared content inside a post
+     * get their types too.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value
      * @return array<string, mixed>|list<mixed>|JsonLdBuilderInterface
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     private function normalizePosts(string|array|JsonLdBuilderInterface $value, string $type, string $stringKey = 'text'): array|JsonLdBuilderInterface
     {

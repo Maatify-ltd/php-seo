@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds a SoftwareApplication, with its operating system, price, and rating. */
@@ -31,7 +32,10 @@ final class SoftwareApplicationJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('applicationCategory', $applicationCategory);
     }
-    /** @param string|array<int, string> $operatingSystem */
+    /**
+     * @param string|array<int, string> $operatingSystem
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setOperatingSystem(string|array $operatingSystem): static
     {
         return $this->set('operatingSystem', $this->requireTexts($operatingSystem, 'operatingSystem'));
@@ -42,24 +46,42 @@ final class SoftwareApplicationJsonLdBuilder extends AbstractJsonLdBuilder
     }
     /**
      * Replaces the offers. An empty array removes them.
+     * An offer without a type becomes an `Offer`, or an `AggregateOffer` when it has `lowPrice`, `highPrice`, or `offerCount`. Empty
+     * offers in a list are left out.
      *
      * @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
         return $this->replaceOffers($offers);
     }
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    /**
+     * `AggregateRating` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
+    /**
+     * Text becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAuthor(string|array|JsonLdBuilderInterface $author): static
     {
         return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
@@ -68,13 +90,23 @@ final class SoftwareApplicationJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('downloadUrl', $downloadUrl);
     }
-    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $screenshot */
+    /**
+     * Text stays text. `ImageObject` is the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $screenshot
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setScreenshot(string|array|JsonLdBuilderInterface $screenshot): static
     {
         return $this->set('screenshot', $this->typeNodesAndKeepText($screenshot, 'ImageObject'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review */
+    /**
+     * `Review` is the default type of an array.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setReview(array|JsonLdBuilderInterface $review): static
     {
         return $this->set('review', $this->normalizeTypedValues($review, 'Review'));

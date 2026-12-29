@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /** Builds a Review: the rating and opinion of one author about one item. */
 final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
@@ -33,9 +35,12 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * The bounds are added to rating nodes only. An object with `@value`, `@list`, or `@set` cannot hold them, and the ratings inside it do not get them.
+     * A number or text becomes a `Rating` with that value. `Rating` is also the default type of an array.
+     * A bound replaces the one that a rating has. The bounds are added to rating nodes only: an object with `@value`, `@list`, or `@set`
+     * cannot hold them, and the ratings inside it do not get them. A builder is copied before it gets them.
      *
      * @param int|float|string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $rating
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setReviewRating(int|float|string|array|JsonLdBuilderInterface $rating, ?float $bestRating = null, ?float $worstRating = null): static
     {
@@ -67,7 +72,12 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('reviewRating', is_array($ratings) && array_is_list($ratings) ? array_map($withBounds, $ratings) : $withBounds($ratings));
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
+    /**
+     * Text becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAuthor(string|array|JsonLdBuilderInterface $author): static
     {
         return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
@@ -83,12 +93,18 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('reviewBody', $reviewBody);
     }
 
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDatePublished(string $datePublished): static
     {
         return $this->set('datePublished', $datePublished);
     }
 
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
@@ -96,10 +112,12 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * A list is written as one `ItemList` with a `ListItem` for each statement, as Google expects.
-     * A list that already holds an `ItemList` is kept. A list inside `@set` or `@list` is written the same way when a
-     * statement in it has no type.
+     * A list that already holds an `ItemList` is kept. A list inside `@set` or `@list` is written the same way when a node in it has no
+     * type. With only text, it stays as given.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $positiveNotes
+     * @throws SeoInvalidArgumentException When a list with an `ItemList` also holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a builder in the list contains itself or has more than 512 levels.
      */
     public function setPositiveNotes(array|JsonLdBuilderInterface $positiveNotes): static
     {
@@ -110,6 +128,8 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
      * Takes the same values as `setPositiveNotes()`.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $negativeNotes
+     * @throws SeoInvalidArgumentException When a list with an `ItemList` also holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a builder in the list contains itself or has more than 512 levels.
      */
     public function setNegativeNotes(array|JsonLdBuilderInterface $negativeNotes): static
     {
@@ -170,6 +190,10 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         return $container;
     }
 
+    /**
+     * Turns one statement into a `ListItem` with its position. Text becomes its name, and a node of another type becomes its `item`. A
+     * value that is not a node stays as given.
+     */
     private function normalizeStatement(mixed $statement, int $position): mixed
     {
         if (is_string($statement)) {

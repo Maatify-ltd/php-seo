@@ -10,7 +10,10 @@ use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 /** Converts `spatie/schema-org` objects to schema DTOs. That package is optional. */
 final class SpatieSchemaAdapter
 {
-    /** Tells whether the object can be read as a schema. */
+    /**
+     * Tells whether the object can be read as a schema, by calling its toArray(), jsonSerialize(), or toScript(). The class does not
+     * matter. Another exception that the object throws is not caught.
+     */
     public function supports(object $schema): bool
     {
         try {
@@ -28,8 +31,11 @@ final class SpatieSchemaAdapter
     }
 
     /**
+     * Converts each object, in the same order. The keys are not kept.
+     *
      * @param array<mixed> $schemas
      * @return list<JsonLdSchemaDTO>
+     * @throws SeoInvalidArgumentException When an entry is not an object, or cannot be read as a schema.
      */
     public function toJsonLdSchemaDTOs(array $schemas): array
     {
@@ -46,7 +52,12 @@ final class SpatieSchemaAdapter
         return $dtoList;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Reads the schema from toArray(), then jsonSerialize(), then toScript(). The first one that gives a schema is used.
+     *
+     * @return array<string, mixed>
+     * @throws SeoInvalidArgumentException When none of them gives a schema.
+     */
     private function extractSchemaArray(object $schema): array
     {
         if (method_exists($schema, 'toArray')) {
@@ -73,7 +84,11 @@ final class SpatieSchemaAdapter
         throw SeoInvalidArgumentException::invalidSchemaEntry('schema');
     }
 
-    /** @return array<string, mixed>|null */
+    /**
+     * Returns null for a value that is not one schema: another type, an empty array, a list, or an array with a number as a key.
+     *
+     * @return array<string, mixed>|null
+     */
     private function normalizeSchemaArray(mixed $schema): ?array
     {
         if (!is_array($schema) || $schema === [] || array_is_list($schema)) {
@@ -90,7 +105,11 @@ final class SpatieSchemaAdapter
         return $schema;
     }
 
-    /** @return array<string, mixed>|null */
+    /**
+     * Reads the schema from a `<script>` tag. Returns null for text without one valid schema.
+     *
+     * @return array<string, mixed>|null
+     */
     private function schemaArrayFromScript(mixed $script): ?array
     {
         if (!is_string($script) || trim($script) === '') {
@@ -111,6 +130,7 @@ final class SpatieSchemaAdapter
         return $this->normalizeSchemaArray($decoded);
     }
 
+    /** Returns the text of the first JSON-LD script, or the whole text when it is already a JSON object. Returns null when there is none. */
     private function extractJsonFromScript(string $script): ?string
     {
         $trimmed = trim($script);

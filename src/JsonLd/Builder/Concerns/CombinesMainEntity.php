@@ -12,7 +12,10 @@ trait CombinesMainEntity
     /** @var array<string, mixed> */
     private array $addedMainEntities = [];
 
-    /** Setting `mainEntity` keeps the entities that other setters of the page added. */
+    /**
+     * Setting `mainEntity` replaces only its own value, and keeps the entities that other setters of the page added. Null removes the
+     * own value; without an added entity, an empty list stays.
+     */
     public function set(string $key, mixed $value): static
     {
         if ($key !== 'mainEntity') {

@@ -18,6 +18,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     use HasSchemaOrgEnumValues;
     use HasTypedValueNormalization;
 
+    /** True after setOffers() or addOffer(). The scalar offer setters then throw, until `offers` is removed. */
     private bool $hasExplicitOffers = false;
 
     /** True while `offers` holds the offer that setPrice() and the other scalar setters created. */
@@ -67,7 +68,10 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('color', $color);
     }
 
-    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $size text such as `XL`, or a `SizeSpecification` */
+    /**
+     * @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $size text such as `XL`, or a `SizeSpecification`
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setSize(string|array|JsonLdBuilderInterface $size): static
     {
         return $this->set('size', $this->typeNodesAndKeepText($size, 'SizeSpecification'));
@@ -83,7 +87,12 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('pattern', $pattern);
     }
 
-    /** @param string|array<int|string, mixed>|JsonLdBuilderInterface $productGroup */
+    /**
+     * Text becomes a `ProductGroup` with that `productGroupID`. `ProductGroup` is also the default type of an array.
+     *
+     * @param string|array<int|string, mixed>|JsonLdBuilderInterface $productGroup
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setIsVariantOf(string|array|JsonLdBuilderInterface $productGroup): static
     {
         /** @var string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $productGroup */
@@ -95,13 +104,21 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('inProductGroupWithID', $productGroupID);
     }
 
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $brand the name, or a Brand or Organization */
+    /**
+     * Text becomes a `Brand` with that name. `Brand` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $brand the name, or a Brand or Organization
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setBrand(string|array|JsonLdBuilderInterface $brand): static
     {
         return $this->set('brand', $this->normalizeTypedValues(is_string($brand) ? ['@type' => 'Brand', 'name' => $brand] : $brand, 'Brand'));
     }
 
-    /** @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes */
+    /**
+     * @param string|array<string, mixed>|list<string|array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $image URLs, or `ImageObject` nodes
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $this->typeNodesAndKeepText($image, 'ImageObject'));
@@ -112,6 +129,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
      * category. A list can hold both.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $category
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setCategory(string|array|JsonLdBuilderInterface $category): static
     {
@@ -123,6 +141,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
      * In place of the two ages, it also accepts `suggestedAge` with `minValue` and `maxValue`.
      *
      * @param array<string, mixed>|JsonLdBuilderInterface $audience
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setAudience(array|JsonLdBuilderInterface $audience): static
     {
@@ -131,8 +150,10 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * Google requires `issuedBy` and `name`, and reads at most 10 certifications.
+     * `Certification` is the default type of an array.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $certification
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setHasCertification(array|JsonLdBuilderInterface $certification): static
     {
@@ -148,8 +169,10 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * Links a 3D model, the only `subjectOf` value that Google documents for a product, at most one per product.
      * Another type needs its own `@type`.
+     * `3DModel` is the default type of an array.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $subjectOf text, also inside a list, is the URL of a `.gltf` or `.glb` file
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setSubjectOf(string|array|JsonLdBuilderInterface $subjectOf): static
     {
@@ -166,28 +189,44 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
+    /**
+     * Sets the currency of the offer.
+     *
+     * @throws JsonLdBuildException After setOffers() or addOffer(), or when `offers` does not hold one offer array.
+     */
     public function setCurrency(string $currency): static
     {
         return $this->setOfferField('priceCurrency', $currency);
     }
 
-    /** The same as setCurrency(), with the name that OfferJsonLdBuilder uses. */
+    /**
+     * The same as setCurrency(), with the name that OfferJsonLdBuilder uses.
+     *
+     * @throws JsonLdBuildException After setOffers() or addOffer(), or when `offers` does not hold one offer array.
+     */
     public function setPriceCurrency(string $currency): static
     {
         return $this->setCurrency($currency);
     }
 
-    /** Stores the price as text. A float keeps at most six decimals, so pass a text such as `19.99` for an exact price. */
+    /**
+     * Stores the price of the offer as text. A float keeps at most six decimals, so pass a text such as `19.99` for an exact price.
+     * A text is not checked.
+     *
+     * @throws SeoInvalidArgumentException When the price is INF or NAN.
+     * @throws JsonLdBuildException After setOffers() or addOffer(), or when `offers` does not hold one offer array.
+     */
     public function setPrice(int|float|string $price): static
     {
         return $this->setOfferField('price', SchemaLiteral::priceText($price, 'price'));
     }
 
     /**
-     * Writes the `https://schema.org/` URL of the value.
+     * Writes the `https://schema.org/` URL of the value into the offer.
      *
      * @param string|ItemAvailabilityEnum $schemaAvailability an enum case, or its Schema.org name or URL
-     * @throws SeoInvalidArgumentException When the value is not one of the enum. Use set() for a value outside Schema.org.
+     * @throws SeoInvalidArgumentException When the value is not one of the enum. For a value outside Schema.org, use set() of OfferJsonLdBuilder.
+     * @throws JsonLdBuildException After setOffers() or addOffer(), or when `offers` does not hold one offer array.
      */
     public function setAvailability(string|ItemAvailabilityEnum $schemaAvailability): static
     {
@@ -195,31 +234,46 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * Writes the `https://schema.org/` URL of the value.
+     * Writes the `https://schema.org/` URL of the value into the offer.
      *
      * @param string|OfferItemConditionEnum $schemaCondition an enum case, or its Schema.org name or URL
-     * @throws SeoInvalidArgumentException When the value is not one of the enum. Use set() for a value outside Schema.org.
+     * @throws SeoInvalidArgumentException When the value is not one of the enum. For a value outside Schema.org, use set() of OfferJsonLdBuilder.
+     * @throws JsonLdBuildException After setOffers() or addOffer(), or when `offers` does not hold one offer array.
      */
     public function setCondition(string|OfferItemConditionEnum $schemaCondition): static
     {
         return $this->setOfferField('itemCondition', self::schemaOrgEnumValue($schemaCondition, OfferItemConditionEnum::class, 'itemCondition'));
     }
 
-    /** The same as setCondition(), with the name that OfferJsonLdBuilder uses. */
+    /**
+     * The same as setCondition(), with the name that OfferJsonLdBuilder uses.
+     *
+     * @throws SeoInvalidArgumentException When the value is not one of the enum.
+     * @throws JsonLdBuildException After setOffers() or addOffer(), or when `offers` does not hold one offer array.
+     */
     public function setItemCondition(string|OfferItemConditionEnum $schemaCondition): static
     {
         return $this->setCondition($schemaCondition);
     }
 
+    /**
+     * Sets the URL of the offer, not of the product.
+     *
+     * @throws JsonLdBuildException After setOffers() or addOffer(), or when `offers` does not hold one offer array.
+     */
     public function setOfferUrl(string $url): static
     {
         return $this->setOfferField('url', $url);
     }
 
     /**
-     * Replaces the offers. An empty array removes them.
+     * Replaces the offers. An empty array removes them. Pass the offers as arguments or as one list.
+     * An offer without a type becomes an `Offer`, or an `AggregateOffer` when it has `lowPrice`, `highPrice`, or `offerCount`. Empty
+     * offers in a list are left out.
+     * After you set offers, setPrice() and the other offer setters throw, until you remove them.
      *
      * @param array<int|string, mixed>|JsonLdBuilderInterface ...$offers
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setOffers(array|JsonLdBuilderInterface ...$offers): static
     {
@@ -297,6 +351,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
      *
      * @param float|string|array<string, mixed>|JsonLdBuilderInterface $ratingValue the average as a number or its text, such as `4.5`
      * @param int|null $reviewCount required with an average, and not used with an AggregateRating
+     * @throws SeoInvalidArgumentException When the average is a text that is not a number with a dot, or has no review count, or when a list holds null, a boolean, or an unsupported object.
      */
     public function setAggregateRating(float|string|array|JsonLdBuilderInterface $ratingValue, ?int $reviewCount = null): static
     {
@@ -316,8 +371,10 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * Replaces the reviews. addReview() adds one review from its author, rating, and text.
+     * `Review` is the default type of an array.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     public function setReview(array|JsonLdBuilderInterface $review): static
     {
@@ -341,6 +398,11 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
+    /**
+     * Writes a field into the implicit offer, and creates that offer when there is none. A single offer array from set() is changed in place.
+     *
+     * @throws JsonLdBuildException After setOffers() or addOffer(), or when `offers` does not hold one offer array.
+     */
     private function setOfferField(string $key, mixed $value): static
     {
         if ($this->hasExplicitOffers) {

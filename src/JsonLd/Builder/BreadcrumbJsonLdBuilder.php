@@ -25,7 +25,8 @@ final class BreadcrumbJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * Adds a breadcrumb: first its name, then its URL. The `addItem()` of ItemListJsonLdBuilder takes the item first.
      *
-     * @param string|null $url null omits `item`, which Google allows for the last breadcrumb only
+     * @param string|null $url null omits `item`, which Google allows for the last breadcrumb only. Another text is not checked as a URL.
+     * @throws SeoInvalidArgumentException When the name or URL is blank, or the breadcrumb before this one has no URL.
      */
     public function addItem(string $name, ?string $url = null): static
     {
@@ -57,13 +58,21 @@ final class BreadcrumbJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('itemListElement', $items);
     }
 
+    /**
+     * The same as addItem().
+     *
+     * @throws SeoInvalidArgumentException When the name or URL is blank, or the breadcrumb before this one has no URL.
+     */
     public function addBreadcrumb(string $name, ?string $url = null): static
     {
         return $this->addItem($name, $url);
     }
 
     /**
+     * Adds breadcrumbs after the ones that are there. The items before an invalid one stay added.
+     *
      * @param array<mixed> $items a list of `['name' => string, 'url' => string|null]`
+     * @throws SeoInvalidArgumentException When an item has no name, has a blank URL, or follows a breadcrumb without a URL.
      */
     public function addItems(array $items): static
     {

@@ -19,7 +19,10 @@ final readonly class BreadcrumbListDTO implements \IteratorAggregate, \JsonSeria
     private array $items;
 
     /**
-     * @param array<mixed> $items
+     * Keeps the given order. The last breadcrumb is the one with the highest position, and only it may omit its URL.
+     *
+     * @param array<mixed> $items BreadcrumbItemDTO objects
+     * @throws SeoInvalidArgumentException When there are no items, an item is not a BreadcrumbItemDTO, a position is used twice, or another breadcrumb has no URL.
      */
     public function __construct(array $items)
     {

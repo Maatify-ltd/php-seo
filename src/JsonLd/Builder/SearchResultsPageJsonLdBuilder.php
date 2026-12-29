@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\CombinesMainEntity;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
@@ -33,35 +34,63 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $website */
+    /**
+     * Text becomes a `WebSite` with that URL. `WebSite` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $website
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setIsPartOf(string|array|JsonLdBuilderInterface $website): static
     {
         return $this->set('isPartOf', $this->normalizeTypedValues($website, 'WebSite', 'url'));
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $breadcrumb */
+    /**
+     * Text becomes a `BreadcrumbList` with that `@id`. `BreadcrumbList` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $breadcrumb
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setBreadcrumb(string|array|JsonLdBuilderInterface $breadcrumb): static
     {
         return $this->set('breadcrumb', $this->normalizeTypedValues($breadcrumb, 'BreadcrumbList', '@id'));
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $image */
+    /**
+     * Text becomes an `ImageObject` with that URL. `ImageObject` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $image
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setPrimaryImageOfPage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('primaryImageOfPage', $this->normalizeTypedValues($image, 'ImageObject', 'url'));
     }
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDatePublished(string $datePublished): static
     {
         return $this->set('datePublished', $datePublished);
     }
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDateModified(string $dateModified): static
     {
         return $this->set('dateModified', $dateModified);
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $about */
+    /**
+     * Text becomes a `Thing` with that name. `Thing` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $about
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setAbout(string|array|JsonLdBuilderInterface $about): static
     {
         return $this->set('about', $this->normalizeTypedValues($about, 'Thing'));
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $mainEntity */
+    /**
+     * Replaces only the entities that this method set. Those of setQuery(), setItemListElement(), and addResult() stay.
+     * Text becomes a `Thing` with that name. `Thing` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $mainEntity
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setMainEntity(string|array|JsonLdBuilderInterface $mainEntity): static
     {
         return $this->set('mainEntity', $this->normalizeTypedValues($mainEntity, 'Thing'));
@@ -74,9 +103,11 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * Adds an `ItemList` with these results to the page's `mainEntity`. A second call replaces it.
+     * Adds an `ItemList` with these results to the page's `mainEntity`, numbered from 1. A second call replaces it.
+     * A `ListItem` is not wrapped again, but its position is overwritten.
      *
      * @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $items a list, or one node
+     * @throws SeoInvalidArgumentException When an item is not text, an array, or a builder.
      */
     public function setItemListElement(array $items): static
     {
@@ -90,6 +121,7 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * Adds a result to the `ItemList` in the page's `mainEntity`: first its URL or node, then its name.
+     * A `ListItem` is not wrapped again. It gets the next position, and keeps its own name.
      *
      * @param string|array<string, mixed>|JsonLdBuilderInterface $item
      */

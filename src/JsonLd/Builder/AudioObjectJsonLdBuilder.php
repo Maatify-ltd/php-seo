@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 /** Builds an AudioObject: an audio file. */
@@ -35,10 +36,12 @@ final class AudioObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('embedUrl', $embedUrl);
     }
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setUploadDate(string $uploadDate): static
     {
         return $this->set('uploadDate', $uploadDate);
     }
+    /** A duration in ISO 8601 format, such as `PT3M20S`. The text is not checked. */
     public function setDuration(string $duration): static
     {
         return $this->set('duration', $duration);
@@ -51,12 +54,22 @@ final class AudioObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('encodingFormat', $encodingFormat);
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator */
+    /**
+     * Text becomes a `Person` with that name. `Person` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setCreator(string|array|JsonLdBuilderInterface $creator): static
     {
         return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
     }
-    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    /**
+     * Text becomes an `Organization` with that name. `Organization` is also the default type of an array.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     */
     public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));

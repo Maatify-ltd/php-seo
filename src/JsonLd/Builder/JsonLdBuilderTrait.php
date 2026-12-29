@@ -43,8 +43,10 @@ trait JsonLdBuilderTrait
     }
 
     /**
+     * Returns the properties with every nested builder as an array, without the `@context` of the nested builder. Other objects stay as given.
+     *
      * @return array<string, mixed>
-     * @throws JsonLdBuildException When a builder or array contains itself, or an array has more levels than json_encode() writes by default.
+     * @throws JsonLdBuildException When a builder or array contains itself, or the array of one builder has more than 512 levels. toJson() also checks the levels of the whole result.
      */
     public function toArray(): array
     {
@@ -75,12 +77,14 @@ trait JsonLdBuilderTrait
     }
 
     /**
-     * Refuses a value that no property of text can hold. A number, an enum case, a node, a schema object, and a builder stay as given.
+     * Refuses a list with a value that no property of text can hold. A number, an enum case, a node, a schema object, and a builder stay
+     * as given. An array with a string key is one node, so its properties are not checked.
      *
      * @internal
      * @template T of string|array<array-key, mixed>
      * @param T $value
      * @return T
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
     protected function requireTexts(string|array $value, string $property): string|array
     {
@@ -95,7 +99,12 @@ trait JsonLdBuilderTrait
         return $value;
     }
 
-    /** Turns the builders inside a value into arrays, without the `@context` of a nested builder. Throws JsonLdBuildException when a value contains itself or has more than 512 levels. */
+    /**
+     * Turns the builders inside a value into arrays, without the `@context` of a nested builder. Other objects stay as given.
+     * The depth of a plain array is not checked here, so check it first, as toArray() does.
+     *
+     * @throws JsonLdBuildException When a builder contains itself, or its output has more than 512 levels.
+     */
     protected function resolveNode(mixed $node): mixed
     {
         if ($node instanceof JsonLdBuilderInterface) {
