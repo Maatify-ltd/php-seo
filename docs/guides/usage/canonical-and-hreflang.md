@@ -55,6 +55,9 @@ with the same name in the path or the base URL, and `null` removes it. The name
 `size` includes `size[]` and `size[0]`, but `filter[color]` does not include
 `filter[brand]`.
 `preserveQueryParams()` also filters the query of the path and the base URL.
+To change one value at a time, use `setBaseUrl()` for the start of the URL and `addQueryParam()` for one parameter.
+`removeQueryParam()` and `clearQueryParams()` forget parameters that you set. They leave those of the path and the base URL; to
+remove one of those, add it with `null`.
 `HreflangLinkBuilder` exposes normalized `HreflangLinkDTO` objects, and
 `HreflangLinkRenderer` renders them. `GoogleCanonicalValidator` and
 `GoogleHreflangClusterValidator` return their results separately from `SeoMetaValidator`. The

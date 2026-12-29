@@ -41,6 +41,7 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | `OpenGraphBuilder`, `TwitterCardBuilder`, and `SocialPreviewBuilder` wrote a tag for a blank value | They leave it out, and an image without a URL with all its tags | Change a test that compares the output |
 | A schema without `@context` was written as it is by `FluentSeoBuilder` and `extraSchemas` | It gets the one of Schema.org | Change a test that compares the output |
 | `setPlayerWidth()` and `setPlayerHeight()` accepted 0 and negative numbers | They throw | Pass the real size |
+| `MetaRobotsBuilder` wrote `none` or `all` beside an index or follow rule, such as `none, noindex`, and a text such as `noindex, nofollow` or `NONE` given to `add()` as one new rule | `add()` splits the text at commas, ignores the case of known rules and empty text, and writes no conflicting rules. `add('none')->noIndex()` gives `noindex, nofollow`. The `robots` list of the presets follows the same rules | Change a test that compares the exact text |
 
 ## Page presets
 
@@ -83,6 +84,8 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | `setItemReviewed('Mug')` of a review wrote a text | It writes a `Thing` with this name | Change code that reads the text |
 | A list with string keys, such as `['first' => 'Mix']` for `setRecipeInstructions()`, was read as a list | It is read as one node | Use `array_values()` |
 | `null`, a boolean, or an object such as `stdClass` in a list of nodes or images was written, or gave a PHP `TypeError` | It throws. Text, arrays, builders, `JsonSerializable` objects, and backed enums still work | Filter the list first |
+| `SpatieSchemaAdapter::toScript()` decoded HTML character references, so `&amp;` became `&` | The text stays as written | Pass plain text, such as `&`, not `&amp;` |
+| An array without an `@type` for an image, screenshot, how-to cost, dataset license, author, publisher, offer, variant, or brand was written without one | It gets the usual `@type`, and a text answer of an FAQ question becomes an `Answer` | Change a test that compares the output |
 | `JsonLdScriptRenderer` wrote nothing for a value that is no schema, such as an `stdClass` object, text, or `false` | It throws | Pass a builder, a schema DTO, or an array, and `null` for a schema that a page does not have |
 | `setPostalAddress()` wrote blank parts, and an address with only a type when it had no part | It leaves out blank parts, and removes the address when it has no part | Nothing, unless a test compares the output |
 | A breadcrumb with a blank name or URL, or two items of `BreadcrumbListDTO` with the same position, was written | It throws | Pass a name and a full URL, and give each item its own position. The last URL may be `null` |
@@ -154,6 +157,8 @@ found:
 | `mailto:`, `ftp:`, and other URLs were accepted | Only absolute HTTP and HTTPS URLs are accepted | Remove the other URLs |
 | The `loc` of a page or sitemap file with a fragment, such as `/shoes#size`, was written | It throws | List the page once, without the fragment |
 | A `Sitemap` URL of robots.txt with a fragment was written | It throws | Remove the part from `#` on |
+| A character that a URL may not hold, such as `[` in `?f[]=1`, was written as it is | It is percent-encoded. Unicode spaces and invisible characters at the ends of a URL are removed | Change a test that compares the exact XML or text |
+| Video keys such as `rating`, `platforms`, `tags`, or `uploader` in a raw array were ignored | They are written, and a wrong value throws | Check their values, or remove the keys |
 | `priority` was rounded to one decimal | It is written as given | Round it yourself if you need to |
 | Image and news elements had another order, such as `image:title` before `image:caption` | They follow the order of Google's schemas | Change a test that compares the exact XML |
 | A `crawlDelay` of `INF` or `NAN` was written | It throws | Use a number |
