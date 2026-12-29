@@ -19,7 +19,7 @@ This guide lists the changes that most applications meet. The
 6. Compare the head of these pages before and after the upgrade.
 
 The database tables have the same columns and indexes, but three columns now
-compare text exactly, so step 3 is needed also for empty tables.
+compare case and accents too, so step 3 is needed also for empty tables.
 
 ## Page head
 
@@ -34,7 +34,6 @@ compare text exactly, so step 3 is needed also for empty tables.
 | A hreflang code such as `arabic` or `english language` was written | It throws, also for `en-x-pirate` and for `en_US.UTF-8`. `ar_EG` still becomes `ar-EG` | Pass a language code, such as `ar` |
 | `CanonicalUrlBuilder` without a path removed the slash at the end of the base URL, so `https://example.com/en/` gave `https://example.com/en`, and it put a path after the query of the base URL | It keeps the slash, and puts the path before the query | Compare your canonical URLs, also those of presets with `canonicalBaseUrl` |
 | `SocialImage` accepted a width or height below 1 | It throws `SeoInvalidArgumentException` | Pass the real size |
-| `SeoMetaValidator` did not check whether Yandex and Seznam follow the rules in `crawlerRobots` | It reports `yandex_robots_conflict` and `seznambot_rule_unsupported` as warnings, which lower the score | See [what they follow](usage/regional-search-engines.md) |
 | `title()` and `robots()` accepted a text of spaces only, and the page had no such tag, or a blank one for non-breaking spaces | They throw | Pass a real title. Do not call `robots()` to get the default |
 | The JSON of `MetaTagsDTO` had 13 keys, and the JSON of a page payload or preset had no language links | `MetaTagsDTO` has twelve more keys, such as `open_graph_site_name`. The payload and preset have `hreflang_links` | Change code that compares or stores the whole JSON |
 | A schema that JSON cannot represent threw `JsonException` | It throws `JsonLdBuildException` | Catch `JsonLdBuildException` or `SeoExceptionInterface` |
@@ -104,13 +103,14 @@ compare text exactly, so step 3 is needed also for empty tables.
 | An import wrote the soft-deleted rows of an export as active records | It counts them as skipped | Remove your own filter |
 | A missing service threw `SeoConflictException` with status 409 | It throws `SeoConfigurationException` with status 500 | Change code that catches it |
 | Any PDO error mode was accepted | The PDO repositories need `PDO::ERRMODE_EXCEPTION` | Remove another error mode from the connection |
-| The tables compared entity IDs and slugs without case and accents, so `aB3` and `Ab3` shared one record | New tables compare the exact text | Run the [table change](#change-the-tables), and write slugs in lower case if your URLs ignore the case |
+| The tables compared entity IDs and slugs without case and accents, so `aB3` and `Ab3` shared one record | New tables compare case and accents too | Run the [table change](#change-the-tables), and write slugs in lower case if your URLs ignore the case |
 | A blank URL from `generateEntityUrl()` gave a redirect to an empty address | The decision has no `targetUrl` | Answer `404` when `targetUrl` is `null` |
 | A target URL of a redirect such as `/new`, from `generateEntityUrl()`, was returned | `RedirectManagerService` throws `SeoInvalidArgumentException`, as `MetaGeneratorService` does | Return the full URL |
 | The commands and the import accepted an entity type, ID, or slug of only non-breaking spaces | The commands throw, and the import reports an error | Pass a real value |
 | `GenerateMetaTagsCommand` accepted an empty slug | It throws, as `RenderSeoPageCommand` does | Pass `null` for a page without a slug, such as the home page |
 | `ResolveRedirectCommand` threw for a blank slug or path | It finds no redirect | Remove your own check |
 | A connection with `PDO::CASE_UPPER` was accepted, and records were empty | The PDO repositories throw `SeoConfigurationException` | Remove this setting from the connection |
+| A connection with `PDO::NULL_TO_STRING` was accepted, and every record looked deleted | The PDO repositories throw `SeoConfigurationException` | Remove this setting from the connection |
 | `SeoMetadataExporter` accepted rows that the import refuses, and any key | It converts an integer ID, and throws for another wrong value or an unknown key | Pass only the columns of the table |
 | `HostUrlGeneratorInterface` had `generateHomeUrl()` | The method is gone, and so are `HostEntityProviderInterface` and `HostSearchContextInterface` | Remove `implements` of the two interfaces. Your generator may keep its method |
 | Every broken constraint gave `SeoCodeAlreadyExistsException` | Only a duplicate does. Other errors are a `PDOException` | Handle `PDOException` where you handle other database errors |
@@ -152,6 +152,8 @@ found:
 | Image and news elements had another order, such as `image:title` before `image:caption` | They follow the order of Google's schemas | Change a test that compares the exact XML |
 | A `crawlDelay` of `INF` or `NAN` was written | It throws | Use a number |
 | A space in a robots.txt path was written as it is | It is written as `%20` | Change a test that compares the exact text |
+| A video with a `duration` above 28800 seconds or a `description` above 2,048 characters was written | It throws | Shorten the description, and leave the duration out |
+| A news language with a country, such as `en-US`, was written | It throws | Use `en`. Only `zh-cn` and `zh-tw` have a country |
 | A robots.txt path such as `admin` was written | It throws, because no crawler matches it | Write `/admin` |
 
 ## Validation
@@ -164,6 +166,7 @@ found:
 | An SVG sharing image, a very small one, or an unknown `twitter:card` had no issue | Each one is a warning, and the score is lower | Use a JPG or PNG image of 1200 x 630 pixels, and a known card |
 | `index` or `follow` in the `googlebot` tag, beside `noindex` or `nofollow` in the general tag, had no issue | It gives the warning `googlebot_rule_without_effect` | Remove the rule from the general tag, or from the `googlebot` tag |
 | A raw space in a path of robots.txt had no issue | It is the error `robots_rfc9309_path_space_unencoded` | Write `%20` |
+| `max-snippet:abc`, `og:locale` as `ar-EG`, and blank JSON-LD text, such as an empty `name`, had no issue | Each one is a warning. An empty price or currency is an error | Correct the value, or leave it out |
 | A JSON-LD schema without `@context` had no issue | It is an error, and a context that is not Schema.org is a warning | Add `'@context' => 'https://schema.org'`. The builders and presets write it |
 | A Unix timestamp as a JSON-LD date had no issue outside an offer | It is an error | Use `date(DATE_ATOM, $timestamp)` |
 | A nested JSON-LD node without `@type` was an error | It is a warning, because Google shows some without it. A page can now be valid with one | Add the type. It is still an error for a schema of its own, and for a node in a property that is known to hold only text, such as `price` |

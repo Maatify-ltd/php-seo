@@ -259,6 +259,8 @@ stack4AssertSame('common profile exposes scope components without parse_url sema
 ], $components);
 
 $acceptedCommonUrls = [
+    'https://@example.com/path',
+    'https://example.com:/path',
     'https://example.com/path',
     'http://example.com/',
     'https://example.com/مسار',
@@ -286,11 +288,9 @@ $rejectedCommonUrls = [
     '/path',
     'https:///path',
     'https://',
-    'https://@example.com/path',
     'https://user@/path',
     'https://a@b@example.com/path',
     'https://:443/path',
-    'https://example.com:/path',
     'https://example.com:-1/path',
     'https://example.com:+80/path',
     'https://example.com:abc/path',
@@ -337,6 +337,7 @@ foreach ($rejectedPathAndQueryUrls as $candidate) {
     stack4AssertDiagnostic('rejected path/query Index target: ' . $candidate, $indexResult, 'sitemap_loc_invalid_uri_iri', 'error', 'sitemap', null, 'sitemap_index_entry', 0, null);
 }
 $acceptedPortUrls = [
+    'https://example.com:/path',
     'https://example.com:0/path',
     'https://example.com:80/path',
     'https://example.com:443/path',
@@ -347,7 +348,6 @@ foreach ($acceptedPortUrls as $candidate) {
     stack4AssertTrue('accepted explicit port: ' . $candidate, AbsoluteAuthorityUrlLexicalProfile::accepts($candidate, false));
 }
 $rejectedPortUrls = [
-    'https://example.com:/path',
     'https://example.com:-1/path',
     'https://example.com:+80/path',
     'https://example.com:abc/path',
@@ -894,6 +894,8 @@ foreach ([
     }
 }
 $videoAcceptedFieldValues = [
+    'https://@example.com/path',
+    'https://example.com:/path',
     'https://example.com/path',
     'http://example.com/',
     'ftp://example.com/path',
@@ -938,10 +940,8 @@ foreach ($videoInvalidCodes as $field => $invalidCode) {
 $videoRejectedFieldValues = [
     'relative/path',
     'https://',
-    'https://@example.com/path',
     'https://user@/path',
     'https://a@b@example.com/path',
-    'https://example.com:/path',
     'https://example.com:-1/path',
     'https://example.com:+80/path',
     'https://example.com:abc/path',
@@ -1061,6 +1061,16 @@ $equalMediaVideo = $videos->validate(
     ]),
 );
 stack4AssertSame('content and player equality produce separate diagnostics', 2, count(array_filter(stack4Diagnostics($equalMediaVideo), static fn(array $diagnostic): bool => $diagnostic['code'] === 'google_video_media_loc_equals_parent_loc')));
+foreach (['HTTPS://EXAMPLE.com:443/page' => 2, 'https://example.com/%70age' => 2, 'https://example.com/Page' => 0, 'https://example.com/page?x=1' => 0] as $contentLoc => $expectedCount) {
+    $sameMediaVideo = $videos->validate(stack4UrlDocument([stack4Url('https://example.com/page', ['videos' => [new SitemapVideoValidationInputDTO(
+        thumbnailLoc: 'https://cdn.example.com/thumb.jpg',
+        title: 'Title',
+        description: 'Description',
+        contentLoc: $contentLoc,
+        playerLoc: $contentLoc,
+    )]])]));
+    stack4AssertSame('the media URL is compared by its meaning: ' . $contentLoc, $expectedCount, count(array_keys(stack4Codes($sameMediaVideo), 'google_video_media_loc_equals_parent_loc', true)));
+}
 $invalidEqualMedia = $videos->validate(stack4UrlDocument([stack4Url('https://example.com/page', ['videos' => [new SitemapVideoValidationInputDTO(
     thumbnailLoc: 'https://cdn.example.com/thumb.jpg',
     title: 'Title',

@@ -105,6 +105,7 @@ not check the size and type of the images of `openGraphTags()` or the other imag
 | --- | --- |
 | `og_image_svg`, `twitter_image_svg` | An SVG file, which sharing apps may not show |
 | `og_image_too_small` | An Open Graph image whose given width is under 300 pixels, or whose given height is under 200 |
+| `invalid_og_locale` | A locale that is not a language and a country, such as `ar-EG` in place of `ar_EG` |
 | `invalid_twitter_card` | A card other than `summary`, `summary_large_image`, `app`, or `player` |
 
 An Open Graph image without alt text gives `missing_og_image_alt` / info. Give the

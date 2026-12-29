@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Sitemap\DTO;
 
 use Maatify\Seo\Common\Service\BlankText;
+use Maatify\Seo\Common\Service\CharacterCounter;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 
@@ -81,6 +82,9 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
         if (BlankText::isBlank($normalizedDescription)) {
             throw SeoInvalidArgumentException::emptyField('description');
         }
+        if (CharacterCounter::count($normalizedDescription) > 2048) {
+            throw SeoInvalidArgumentException::invalidValue('description', 'must be at most 2,048 characters.');
+        }
 
         $normalizedContentLoc = self::nullableUrl($contentLoc);
         if ($normalizedContentLoc !== null) {
@@ -96,8 +100,8 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
             throw SeoInvalidArgumentException::missingVideoUrl();
         }
 
-        if ($duration !== null && $duration <= 0) {
-            throw SeoInvalidArgumentException::invalidValue('duration', 'must be greater than 0.');
+        if ($duration !== null && ($duration < 1 || $duration > 28800)) {
+            throw SeoInvalidArgumentException::invalidValue('duration', 'must be from 1 to 28800 seconds, which is 8 hours.');
         }
 
         $normalizedPublicationDate = self::nullableNonEmptyString($publicationDate);

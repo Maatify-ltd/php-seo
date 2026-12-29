@@ -155,7 +155,7 @@ The mapper returns this selected serialization for that exact request:
 }
 ```
 
-The request DTO carries `inspectionUrl`, `siteUrl`, and optional `languageCode`.
+`SearchConsoleInspectionCriteria` carries `inspectionUrl`, `siteUrl`, and optional `languageCode`.
 The service percent-encodes non-ASCII characters in `inspectionUrl`, whose host
 must be ASCII (Punycode). It sends `siteUrl` as given, because it must match the
 property as Search Console defines it. Google does not document which form of a

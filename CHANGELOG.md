@@ -91,7 +91,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - Guides for [Pinterest](docs/guides/usage/pinterest.md) and for [Yandex, Seznam, and Baidu](docs/guides/usage/regional-search-engines.md), with an example.
 - More product tags for Pinterest in `OpenGraphBuilder`: `setProductRating()`, `addProductColor()`, `setProductShippingCountries()`, `setProductRelatedUrls()`, `setProductReferencedUrls()`, `setProductExpirationTime()`, and `useSalePriceForPinterest()`, which writes the reduced price where Pinterest reads the price of today. The product presets read them from the new key `pinterest`.
 - `SeoPersistenceException` with the code `SeoErrorCode::INVALID_STORED_VALUE` (6001). The repositories throw it for a row with a missing or wrong value, and for a new row without a valid ID.
-- Every DTO implements `JsonSerializable`. The JSON of `IndexNowRequestDTO` leaves out the key, also in the address of the key file.
+- Every DTO implements `JsonSerializable`. The JSON of `IndexNowRequestDTO` leaves out the key, also in the address of the key file and in the pages.
 - The package is tested on PHP 8.6.
 - `AdminRedirectListService` and `AdminSeoOverrideListService` list the records of an admin page with filters, search, order, and pages. `SeoBindings` creates the services. See the [guide](docs/guides/usage/redirects-and-admin.md#list-the-records).
 
@@ -102,11 +102,12 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - **Breaking:** The license is the [Maatify Proprietary License](LICENSE) of Maatify Ltd., no longer MIT. It is free of charge, but you need a [written authorization](README.md#license) before use. `v1.0.0-rc.1`, `v1.0.0-rc.2`, and every earlier commit whose `LICENSE` file has the MIT License stay under the MIT License.
 - The support address, also for private security reports, is now `support@maatify.dev`. `composer.json` names the security policy.
 - The repository moved to `https://github.com/Maatify-ltd/php-seo`. The Composer package is still `maatify/php-seo`, and old links redirect to the new address.
-- **Breaking:** The tables now compare entity IDs and redirect slugs exactly (`utf8mb4_bin`). IDs such as `aB3xK9` and `Ab3Xk9` shared one record before, so one page got the title of another. Run the `ALTER TABLE` statements in the [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md#change-the-tables).
+- **Breaking:** The tables now compare entity IDs and redirect slugs with case and accents (`utf8mb4_bin`). IDs such as `aB3xK9` and `Ab3Xk9` shared one record before, so one page got the title of another. Run the `ALTER TABLE` statements in the [upgrade guide](docs/guides/UPGRADE_FROM_RC2.md#change-the-tables).
 - **Breaking:** `RedirectManagerService` throws for a target URL that is not an absolute HTTP or HTTPS URL, as `MetaGeneratorService` does. The commands and the import refuse an entity type, ID, or slug of only non-breaking spaces. `GenerateMetaTagsCommand` also refuses an empty slug, as `RenderSeoPageCommand` does; pass `null` for a page without one.
 - **Breaking:** `ResolveRedirectCommand` accepts a blank slug or path, because a visitor can request one. A value that is blank, not UTF-8, or too long finds no redirect.
 - **Breaking:** `SeoMetadataExporter` throws for a row that `SeoMetadataImporter` would refuse, and for an unknown key. The error lists the wrong rows with their `id`. It converts an integer entity ID to text, and a language ID or status in text to an integer.
 - **Breaking:** The PDO repositories throw `SeoConfigurationException` for a connection with `PDO::CASE_UPPER`. Records were empty before.
+- **Breaking:** The PDO repositories throw `SeoConfigurationException` for a connection with `PDO::NULL_TO_STRING`. Every record looked deleted before.
 - **Breaking:** Hreflang links now throw `SeoInvalidArgumentException` for text that is no language tag, such as `arabic`, as sitemaps do. It was written to the page.
 - **Breaking:** `CanonicalUrlBuilder::preserveQueryParams()` and the `allowedQueryParams` option now also filter the query inside the path and the base URL, so tracking parameters there are removed. A parameter that you set replaces one with the same name in the path or the base URL, and `null` removes it. `size` includes `size[]` and `size[0]`.
 - **Breaking:** List page presets, such as `categoryListing()`, now throw when the items hold a page option such as `canonicalUrl`. The option was read as an item, so the page had no canonical. `authorPage()`, `offerLanding()`, and `contactPage()` throw for the same mistake when they get no options.
@@ -259,6 +260,12 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - **Breaking:** `WebPageSchemaDTO`, `BreadcrumbItemDTO`, `WebsiteSchemaDTO`, and `OrganizationSchemaDTO` throw for a URL that is not an absolute HTTP or HTTPS URL. `TwitterCardBuilder` throws for a player width or height below 1.
 - `FluentSeoBuilder::robots()` also takes a `MetaRobotsBuilder`, and `ProductJsonLdBuilder::setAggregateRating()` an average as text.
 - The presets, `SocialDefaultsDTO`, `CanonicalUrlBuilder`, and the Pinterest methods of `OpenGraphBuilder` remove the spaces around a URL, as the other builders do. The presets and `FluentSeoBuilder::schemas()` accept a list with gaps in its keys, such as one of `array_filter()`.
+- **Breaking:** `SeoMetaValidator` reports `robots_invalid_value` for `max-snippet`, `max-video-preview`, or `max-image-preview` without a valid value, `robots_unknown_directive` for a plain rule with a value, such as `noindex:yes`, `invalid_og_locale` for a locale such as `ar-EG`, and `json_ld_blank_value` for blank text in JSON-LD. They are warnings, which lower the score. An empty price or `priceCurrency` is now `json_ld_invalid_property` / error.
+- **Breaking:** `SitemapVideoDTO` throws for a `duration` above 28800 seconds or a `description` above 2,048 characters, and `SitemapNewsDTO` for a language other than two or three letters, `zh-cn`, or `zh-tw`. It writes the language in lowercase.
+- `GoogleHreflangClusterValidator` and `GoogleRobotsTxtValidator` accept every URL that the builders write, such as one with `?f[]=1`. They reported it as not fully qualified. The sitemap checks still ask for the encoded form, and all three accept an empty port and empty user information, which RFC 3986 allows.
+- `GoogleHreflangClusterValidator` reports a tag with a variant or an extended language, such as `ca-ES-valencia`, as `hreflang_tag_unsupported_by_google`, not `hreflang_tag_invalid_syntax`.
+- `GoogleVideoSitemapValidator` finds a video URL that equals the page URL in another form, such as `HTTPS://EXAMPLE.com:443/page`.
+- JSON-LD validation refuses a time after `24:00:00`, such as `T24:30:00Z`.
 
 ### Removed
 

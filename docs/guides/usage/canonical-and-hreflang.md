@@ -60,8 +60,8 @@ with the same name in the path or the base URL, and `null` removes it. The name
 hreflang profile checks its defined lexical, URL, self-reference, reciprocity,
 and alternate-set boundaries; it does not establish ISO registry membership.
 Syntactically valid tags with a three-letter language, such as `fil`, or a numeric
-region, such as `es-419`, give `hreflang_tag_unsupported_by_google`, because
-Google supports only two-letter codes. The reserved regions `EU`, `UN`, and `UK`
+region, such as `es-419`, or a variant, such as `ca-ES-valencia`, give `hreflang_tag_unsupported_by_google`, because
+Google reads only a two-letter language with an optional script and a two-letter region. The reserved regions `EU`, `UN`, and `UK`
 give `hreflang_region_ignored_by_google`; the United Kingdom is `GB`. The builder
 still generates all of these tags. It writes `ar_EG` as `ar-EG`, and throws for other text, such as `arabic`.
 Sitemaps accept the same codes. Google does not read the special forms `en-x-pirate`, `de-DE-u-co-phonebk`, and `i-klingon`, so they

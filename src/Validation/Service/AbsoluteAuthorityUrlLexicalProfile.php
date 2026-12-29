@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Validation\Service;
 
 /**
- * Checks the form of an absolute URL with a host, and splits it into its parts.
+ * Checks the form of an absolute URL with a host by RFC 3986 and RFC 3987, and splits it into its parts.
  *
  * @internal
  */
@@ -159,7 +159,7 @@ final class AbsoluteAuthorityUrlLexicalProfile
         if ($atPosition !== false) {
             $userinfo = substr($authority, 0, $atPosition);
             $authority = substr($authority, $atPosition + 1);
-            if ($userinfo === '' || !self::acceptsUserinfo($userinfo)) {
+            if (!self::acceptsUserinfo($userinfo)) {
                 return false;
             }
         }
@@ -207,9 +207,10 @@ final class AbsoluteAuthorityUrlLexicalProfile
         return self::acceptsPort(substr($suffix, 1));
     }
 
+    /** RFC 3986 section 3.2.3 allows an empty port too. */
     private static function acceptsPort(string $port): bool
     {
-        return preg_match('/\A[0-9]+\z/', $port) === 1 && (int) $port <= 65535;
+        return preg_match('/\A[0-9]*\z/', $port) === 1 && (int) $port <= 65535;
     }
 
     private static function acceptsUserinfo(string $userinfo): bool

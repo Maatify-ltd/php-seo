@@ -66,14 +66,14 @@ Services, builders, and renderers return values for the host to use. The host de
 
 ## Persistence contract
 
-The host supplies a configured **PDO**. It must use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0, and must not use `PDO::CASE_UPPER`; the repositories throw SeoConfigurationException otherwise. The package ships concrete **PdoRedirectRepository** and **PdoSeoOverrideRepository** implementations in **Maatify\Seo\Redirect\Repository\Pdo** and **Maatify\Seo\SeoOverride\Repository\Pdo**, together with package-owned SQL assets:
+The host supplies a configured **PDO**. It must use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0, and must not use `PDO::CASE_UPPER` or `PDO::NULL_TO_STRING`; the repositories throw SeoConfigurationException otherwise. The package ships concrete **PdoRedirectRepository** and **PdoSeoOverrideRepository** implementations in **Maatify\Seo\Redirect\Repository\Pdo** and **Maatify\Seo\SeoOverride\Repository\Pdo**, together with package-owned SQL assets:
 
 | Schema asset | Package-owned table |
 | --- | --- |
 | [schema/maa_seo_redirects.sql](schema/maa_seo_redirects.sql) | maa_seo_redirects |
 | [schema/maa_seo_overrides.sql](schema/maa_seo_overrides.sql) | maa_seo_overrides |
 
-These schemas use MySQL semantics, InnoDB, utf8mb4, and utf8mb4_unicode_ci; entity IDs and requested slugs use utf8mb4_bin, so they compare exactly. The repositories operate on these package-owned tables; they do not require Host foreign keys or Host-table joins. Host data remains Host-owned, and the Host does not need to implement a parallel ORM persistence layer. The package uses deleted_at for soft-delete state where applicable; command services expose soft-delete and explicit hard-delete operations.
+These schemas use MySQL semantics, InnoDB, utf8mb4, and utf8mb4_unicode_ci; entity IDs and requested slugs use utf8mb4_bin, so case and accents count, but spaces at the end do not: `42` and `42 ` are one ID. The repositories operate on these package-owned tables; they do not require Host foreign keys or Host-table joins. Host data remains Host-owned, and the Host does not need to implement a parallel ORM persistence layer. The package uses deleted_at for soft-delete state where applicable; command services expose soft-delete and explicit hard-delete operations.
 
 ### Field roles
 

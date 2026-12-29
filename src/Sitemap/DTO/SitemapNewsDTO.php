@@ -34,9 +34,12 @@ final readonly class SitemapNewsDTO implements \JsonSerializable
             throw SeoInvalidArgumentException::emptyField('publicationName');
         }
 
-        $normalizedPublicationLanguage = trim($publicationLanguage);
+        $normalizedPublicationLanguage = strtolower(trim($publicationLanguage));
         if (BlankText::isBlank($normalizedPublicationLanguage)) {
             throw SeoInvalidArgumentException::emptyField('publicationLanguage');
+        }
+        if (preg_match('/\A(?:[a-z]{2,3}|zh-cn|zh-tw)\z/', $normalizedPublicationLanguage) !== 1) {
+            throw SeoInvalidArgumentException::invalidValue('publicationLanguage', 'must be a language code of two or three letters without a country, such as en, or zh-cn or zh-tw.');
         }
 
         $normalizedPublicationDate = trim($publicationDate);

@@ -249,6 +249,7 @@ foreach ($normalizationCases as $raw => $expected) {
 $validTagCases = [
     'en', 'EN', 'en-US', 'EN-us', 'zh-Hant', 'zh-Hans-US', 'es-419', 'x-default', 'X-DEFAULT',
     'zz-ZZ', 'qaa-Latn-001',
+    'en-USA', 'zh-Hant-US-extra', 'ca-ES-valencia', 'de-1996', 'zh-cmn-Hans-CN',
 ];
 foreach ($validTagCases as $tag) {
     $pageUrl = 'https://example.com/tag/' . strtolower(str_replace(['-', '_'], '-', $tag));
@@ -259,7 +260,7 @@ foreach ($validTagCases as $tag) {
     stack6AssertFalse($tag . ' has no noncanonical-case diagnostic', in_array('hreflang_noncanonical_case', stack6Codes($result), true));
 }
 
-$invalidTagCases = ['', ' ', 'e', 'engl', 'en_', 'en_US', 'en-', '-en', 'en-USA', 'zh-Hant-US-extra', null];
+$invalidTagCases = ['', ' ', 'e', 'engl', 'en_', 'en_US', 'en-', '-en', 'en-x-pirate', 'zh-US-Hant', null];
 foreach ($invalidTagCases as $tag) {
     $pageUrl = 'https://example.com/invalid-tag';
     $result = $hreflangValidator->validate(stack6Cluster([
@@ -274,6 +275,12 @@ foreach ($invalidTagCases as $tag) {
 
 // 5. Hreflang URL validation delegates to the common absolute-authority profile.
 $acceptedUrlCases = [
+    'https://example.com/%ZZ',
+    'https://example.com/%',
+    'https://@example.com/path',
+    'https://example.com:/path',
+    'https://example.com/a\\b',
+    'https://example.com/s?f[]=1&g={a|b}^`"<>',
     'https://example.com/en/',
     'https://example.com/العربية/',
     'https://مثال.com/en/',
@@ -308,12 +315,8 @@ $rejectedUrlCases = [
     'https:///en/',
     'https://',
     'https://example.com/a b',
-    'https://example.com/%ZZ',
-    'https://example.com/%',
-    'https://@example.com/path',
     'https://user@/path',
     'https://a@b@example.com/path',
-    'https://example.com:/path',
     'https://example.com:-1/path',
     'https://example.com:+80/path',
     'https://example.com:abc/path',
@@ -321,7 +324,6 @@ $rejectedUrlCases = [
     'https://[::1/path',
     'https://[]/path',
     'https://[::1]text/path',
-    'https://example.com/a\\b',
 ];
 foreach ($rejectedUrlCases as $url) {
     $pageUrl = 'https://example.com/url-matrix';

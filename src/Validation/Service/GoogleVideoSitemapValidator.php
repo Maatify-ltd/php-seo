@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Validation\Service;
 
 use Maatify\Seo\Common\Service\CharacterCounter;
+use Maatify\Seo\Common\Service\HttpUrlNormalizer;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 use Maatify\Seo\Validation\DTO\SitemapUrlValidationInputDTO;
@@ -191,7 +192,7 @@ final class GoogleVideoSitemapValidator
             );
         }
 
-        if ($contentUsable && $video->contentLoc === $this->nonEmptyValue($parent->loc)) {
+        if ($contentUsable && self::isSameUrl($video->contentLoc, $parent->loc)) {
             $diagnostics[] = SitemapValidationSupport::diagnostic(
                 'google_video_media_loc_equals_parent_loc',
                 'warning',
@@ -203,7 +204,7 @@ final class GoogleVideoSitemapValidator
             );
         }
 
-        if ($playerUsable && $video->playerLoc === $this->nonEmptyValue($parent->loc)) {
+        if ($playerUsable && self::isSameUrl($video->playerLoc, $parent->loc)) {
             $diagnostics[] = SitemapValidationSupport::diagnostic(
                 'google_video_media_loc_equals_parent_loc',
                 'warning',
@@ -317,8 +318,8 @@ final class GoogleVideoSitemapValidator
         return $value !== null && strncasecmp($value, 'data:', 5) === 0;
     }
 
-    private function nonEmptyValue(?string $value): ?string
+    private static function isSameUrl(?string $url, ?string $pageUrl): bool
     {
-        return SitemapValidationSupport::isMissing($value) ? null : $value;
+        return $url !== null && $pageUrl !== null && HttpUrlNormalizer::normalize($url) === HttpUrlNormalizer::normalize($pageUrl);
     }
 }

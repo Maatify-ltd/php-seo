@@ -154,6 +154,14 @@ assertSameValue10E(
 
 assertThrowsSeoException10E('empty news publicationName throws module exception', static fn() => new SitemapNewsDTO(' ', 'en', '2026-07-01', 'Title'));
 assertThrowsSeoException10E('empty news publicationLanguage throws module exception', static fn() => new SitemapNewsDTO('Example Daily', ' ', '2026-07-01', 'Title'));
+foreach (['en-US', 'english', 'en_US', 'zh-hk', "en\n-us"] as $language) {
+    assertThrowsSeoException10E("news publicationLanguage {$language} throws", static fn() => new SitemapNewsDTO('Example Daily', $language, '2026-07-01', 'Title'));
+}
+foreach ([' EN ' => 'en', 'fil' => 'fil', 'zh-CN' => 'zh-cn', 'zh-tw' => 'zh-tw'] as $language => $expected) {
+    if ((new SitemapNewsDTO('Example Daily', $language, '2026-07-01', 'Title'))->publicationLanguage !== $expected) {
+        throw new RuntimeException("Unexpected publication language for {$language}");
+    }
+}
 assertThrowsSeoException10E('empty news publicationDate throws module exception', static fn() => new SitemapNewsDTO('Example Daily', 'en', ' ', 'Title'));
 assertThrowsSeoException10E('empty news title throws module exception', static fn() => new SitemapNewsDTO('Example Daily', 'en', '2026-07-01', ' '));
 assertThrowsSeoException10E('non-list news throws module exception', static fn() => $renderer->renderUrlEntry([

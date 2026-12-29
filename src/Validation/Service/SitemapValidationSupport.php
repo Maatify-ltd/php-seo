@@ -6,6 +6,7 @@ namespace Maatify\Seo\Validation\Service;
 
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlNormalizer;
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
@@ -50,6 +51,15 @@ final class SitemapValidationSupport
     public static function isMissing(?string $value): bool
     {
         return $value === null || BlankText::isBlank($value);
+    }
+
+    /**
+     * Whether a URL names its host. Unlike isAbsoluteUrl(), it accepts a character that RFC 3986 wants encoded, such as the
+     * `[` of `?f[]=1`, because the hreflang and robots.txt builders write it as given, and search engines encode it.
+     */
+    public static function isFullyQualifiedUrl(string $value): bool
+    {
+        return self::isAbsoluteUrl($value, true) || HttpUrlValidator::isValid($value);
     }
 
     public static function isAbsoluteUrl(?string $value, bool $fragmentAllowed): bool
