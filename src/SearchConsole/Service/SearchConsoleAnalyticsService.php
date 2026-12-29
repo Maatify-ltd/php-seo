@@ -31,6 +31,7 @@ final readonly class SearchConsoleAnalyticsService
      */
     public function query(SearchConsoleAnalyticsCriteria $request): SearchConsoleAnalyticsResultDTO
     {
+        $request = $this->trimmedRequest($request);
         $this->validateRequest($request);
 
         $response = $this->transport->query($request);
@@ -39,6 +40,26 @@ final readonly class SearchConsoleAnalyticsService
         }
 
         return $this->responseMapper->map($response->decodedBody, $request->dimensions);
+    }
+
+    /** The transport gets the property that was validated, without the spaces around it. An unchanged request is passed as is. */
+    private function trimmedRequest(SearchConsoleAnalyticsCriteria $request): SearchConsoleAnalyticsCriteria
+    {
+        $siteUrl = BlankText::trimUrl($request->siteUrl);
+
+        return $siteUrl === $request->siteUrl ? $request : new SearchConsoleAnalyticsCriteria(
+            siteUrl: $siteUrl,
+            startDate: $request->startDate,
+            endDate: $request->endDate,
+            dimensions: $request->dimensions,
+            filters: $request->filters,
+            type: $request->type,
+            rowLimit: $request->rowLimit,
+            startRow: $request->startRow,
+            dataState: $request->dataState,
+            aggregationType: $request->aggregationType,
+            scope: $request->scope,
+        );
     }
 
     private function validateRequest(SearchConsoleAnalyticsCriteria $request): void

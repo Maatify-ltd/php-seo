@@ -186,6 +186,18 @@ try {
     analyticsAssertSame('a failed response', [429, true, 'quotaExceeded'], [$exception->httpStatus, $exception->isRetryable(), $exception->getMeta()['provider_reason'] ?? null]);
 }
 
+// The transport gets the property that was validated, without the spaces around it.
+$padded = new AnalyticsTestTransport();
+$values = ['dimensions' => ['query'], 'filters' => [new SearchConsoleAnalyticsFilterCriteria('query', 'a')], 'type' => 'web', 'rowLimit' => 10, 'startRow' => 5, 'dataState' => 'all', 'aggregationType' => 'auto'];
+(new SearchConsoleAnalyticsService($padded))->query(analyticsRequest(['siteUrl' => ' sc-domain:example.com ', ...$values]));
+$expected = analyticsRequest(['siteUrl' => 'sc-domain:example.com', ...$values]);
+analyticsAssertSame('only the property is trimmed', true, $padded->request == $expected);
+
+$clean = analyticsRequest();
+$passed = new AnalyticsTestTransport();
+(new SearchConsoleAnalyticsService($passed))->query($clean);
+analyticsAssertSame('an unchanged request is passed as is', true, $passed->request === $clean);
+
 /**
  * @var array{
  *     provenance: array{source_kind: string, contains_real_secrets: bool},

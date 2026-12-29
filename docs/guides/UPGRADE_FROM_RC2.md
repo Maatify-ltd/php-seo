@@ -160,6 +160,8 @@ found:
 | A `Sitemap` URL of robots.txt with a fragment was written | It throws | Remove the part from `#` on |
 | A sitemap URL was written with a character that a URL may not hold, such as `[` in `?f[]=1` | It is percent-encoded. Unicode spaces and invisible characters at the ends of a sitemap URL, and of other URLs, are removed | Change a test that compares the exact XML or text |
 | Video keys such as `rating`, `platforms`, `tags`, or `uploader` in a raw array were ignored | They are written, and a wrong value throws | Check their values, or remove the keys |
+| The URL of a page with 2,048 characters or more, once encoded, was written | It throws | Shorten the URL, or leave the page out |
+| More than 1,000 images of one page were written | It throws | Keep the 1,000 that matter most |
 | `priority` was rounded to one decimal | It is written as given | Round it yourself if you need to |
 | Image and news elements had another order, such as `image:title` before `image:caption` | They follow the order of Google's schemas | Change a test that compares the exact XML |
 | A `crawlDelay` of `INF` or `NAN` was written | It throws | Use a number |

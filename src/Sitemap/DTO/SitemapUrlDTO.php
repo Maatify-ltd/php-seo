@@ -49,7 +49,7 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
         if (BlankText::isBlank($this->loc)) {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
-        SitemapUrlMapper::toSitemapLoc($this->loc, 'loc');
+        SitemapUrlMapper::toSitemapPageLoc($this->loc, 'loc');
         // An empty date from a form or a database column is a missing one.
         $this->lastmod = $lastmod === null || BlankText::isBlank($lastmod) ? null : $lastmod;
         if ($this->lastmod !== null && !self::isValidLastmod($this->lastmod)) {
@@ -72,6 +72,10 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
         }
 
         $this->alternates = $validAlternates;
+
+        if (count($images) > SitemapUrlMapper::MAX_IMAGES) {
+            throw SeoInvalidArgumentException::invalidValue('images', 'must have at most 1,000 images for one page.');
+        }
 
         $validImages = [];
         foreach ($images as $image) {

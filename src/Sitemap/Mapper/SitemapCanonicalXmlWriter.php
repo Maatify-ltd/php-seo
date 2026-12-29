@@ -260,7 +260,7 @@ final class SitemapCanonicalXmlWriter
     {
         if ($url instanceof SitemapUrlDTO) {
             return [
-                'loc' => SitemapUrlMapper::toSitemapLoc(trim($url->loc)),
+                'loc' => SitemapUrlMapper::toSitemapPageLoc(trim($url->loc)),
                 'lastmod' => $this->nullableNonEmptyString($url->lastmod),
                 'changefreq' => $this->nullableNonEmptyString($url->changefreq),
                 'priority' => $url->priority,
@@ -276,7 +276,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         OptionNames::requireKnown($url, ['loc', 'lastmod', 'changefreq', 'priority', 'alternates', 'images', 'videos', 'news'], 'key');
-        $normalizedLoc = SitemapUrlMapper::toSitemapLoc(trim($this->requiredArrayString($url, 'loc')), 'loc');
+        $normalizedLoc = SitemapUrlMapper::toSitemapPageLoc(trim($this->requiredArrayString($url, 'loc')), 'loc');
 
         $lastmod = $this->nullableArrayString($url, 'lastmod');
         if ($lastmod !== null && !SitemapUrlDTO::isValidLastmod($lastmod)) {
@@ -394,6 +394,10 @@ final class SitemapCanonicalXmlWriter
 
         if (!is_array($url['images']) || !$this->isListArray($url['images'])) {
             throw SeoInvalidArgumentException::invalidValue('images', 'must be a list of associative arrays.');
+        }
+
+        if (count($url['images']) > SitemapUrlMapper::MAX_IMAGES) {
+            throw SeoInvalidArgumentException::invalidValue('images', 'must have at most 1,000 images for one page.');
         }
 
         $normalized = [];

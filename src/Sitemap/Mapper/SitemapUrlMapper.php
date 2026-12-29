@@ -15,6 +15,11 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
  */
 final class SitemapUrlMapper
 {
+    private const PAGE_LOC_LIMIT = 2048;
+
+    /** Google reads at most this many images of one page. */
+    public const MAX_IMAGES = 1000;
+
     /**
      * Returns the URL as the Sitemaps protocol expects it: without spaces at its ends, and with the characters that
      * RFC 3986 does not allow percent-encoded.
@@ -36,6 +41,21 @@ final class SitemapUrlMapper
         $loc = self::toSitemapUrl($url, $field);
         if (str_contains($loc, '#')) {
             throw SeoInvalidArgumentException::invalidUrl($url, 'a sitemap lists whole pages, so leave out the part from # on.', $field);
+        }
+
+        return $loc;
+    }
+
+    /**
+     * Returns the address of a page, which the Sitemaps protocol limits to less than 2,048 characters.
+     *
+     * @throws SeoInvalidArgumentException when toSitemapLoc() rejects the URL, or the encoded URL is too long
+     */
+    public static function toSitemapPageLoc(string $url, ?string $field = null): string
+    {
+        $loc = self::toSitemapLoc($url, $field);
+        if (strlen($loc) >= self::PAGE_LOC_LIMIT) {
+            throw SeoInvalidArgumentException::invalidValue($field ?? 'loc', 'A page URL in a sitemap must have less than 2,048 characters.');
         }
 
         return $loc;

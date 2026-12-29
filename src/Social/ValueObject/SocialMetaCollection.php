@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\ValueObject;
 
+use Maatify\Seo\Common\Service\ListItems;
+
 /** An ordered list of social meta tags. */
 final readonly class SocialMetaCollection
 {
@@ -16,7 +18,8 @@ final readonly class SocialMetaCollection
      */
     public function __construct(array $tags = [])
     {
-        $this->tags = array_map(static fn(SocialMetaTag $tag): SocialMetaTag => $tag, array_values($tags));
+        ListItems::requireInstances($tags, SocialMetaTag::class, 'tags');
+        $this->tags = array_values($tags);
     }
 
     /**

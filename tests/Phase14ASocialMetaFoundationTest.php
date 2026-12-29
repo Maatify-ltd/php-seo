@@ -135,7 +135,7 @@ testPhase14ASocialMetaFoundationTestAssertSameValue([0], array_keys((new SocialM
 try {
     (new ReflectionClass(SocialMetaCollection::class))->newInstance(['bad']);
     throw new RuntimeException('SocialMetaCollection must refuse a text.');
-} catch (TypeError) {
+} catch (\Maatify\Seo\Exception\SeoInvalidArgumentException) {
 }
 
 // 4. SocialMetaRenderOutput tests
