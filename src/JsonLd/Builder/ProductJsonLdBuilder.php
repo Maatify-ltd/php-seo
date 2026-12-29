@@ -349,7 +349,9 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 
         $offer = $this->get('offers');
         $isImplicitOffer = $this->hasImplicitOffer || $offer === null || $offer === [];
-        $offer ??= ['@type' => 'Offer'];
+        if ($offer === null || $offer === []) {
+            $offer = ['@type' => 'Offer'];
+        }
         if (!is_array($offer) || is_int(array_key_first($offer))) {
             throw new JsonLdBuildException("Cannot set the offer field [{$key}], because set() stored offers that are not one offer array.");
         }

@@ -278,6 +278,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 
 ### Fixed
 
+- `setPrice()` and the other offer setters of `ProductJsonLdBuilder` add the `@type` of the offer also after `set('offers', [])`.
 - `SitemapProtocolValidator` no longer reports `sitemap_location_scope_unverified` for a URL of the same site with an empty port, such as `https://example.com:/a`.
 - A blank URL from `HostUrlGeneratorInterface` no longer gives a redirect to an empty address. The decision then has no `targetUrl`.
 - `SeoMetadataImporter::importJson()` reads a file that starts with a byte order mark.

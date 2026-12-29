@@ -409,6 +409,11 @@ assertSameValue13B(
         ->addOffer(['@type' => 'Offer', 'price' => '25.00'])
         ->toArray()['offers'],
 );
+assertSameValue13B(
+    'a legacy setter gives the offer its type also in an empty list',
+    ['@type' => 'Offer', 'price' => '12.00'],
+    (new ProductJsonLdBuilder())->set('offers', [])->setPrice('12.00')->toArray()['offers'],
+);
 assertThrowsJsonLdBuildException13B('addOffer after a legacy setter filled an empty list throws', static function (): void {
     (new ProductJsonLdBuilder())->set('offers', [])->setPrice('12.00')->addOffer(['@type' => 'Offer', 'price' => '25.00']);
 });
