@@ -191,10 +191,6 @@ receive security advisories and critical update notices. Maatify Ltd. uses those
 details to administer licenses and send those notices. See [LICENSE](LICENSE)
 for the terms.
 
-This package requires `maatify/php-persistence`, which has the same terms, so name both packages in your request.
-Code that was published under the MIT License stays under it: `v1.0.0-rc.1`, `v1.0.0-rc.2`, and every commit whose
-`LICENSE` file has the MIT License.
-
 ## 👤 Author
 
 Engineered by **Mohamed Abdulalim** ([@megyptm](https://github.com/megyptm))<br>

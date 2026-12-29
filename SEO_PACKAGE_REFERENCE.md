@@ -8,7 +8,7 @@ This document describes the current repository/package contract for Maatify SEO.
 - PHP: **^8.4**
 - Runtime requirements: **ext-ctype**, **ext-filter**, **ext-json**, **ext-pdo**, **ext-xmlwriter**, **maatify/exceptions ^1.0**, **maatify/php-persistence ^1.0**, and through it **ext-pdo_mysql**
 - Optional integration: **spatie/schema-org**, suggested for adapting Spatie schema objects
-- License: [Maatify Proprietary License](LICENSE), free of charge, with a written authorization from Maatify Ltd. before use. **maatify/php-persistence** has the same terms
+- License: [Maatify Proprietary License](LICENSE), free of charge, with a written authorization from Maatify Ltd. before use
 - PSR-4 namespace prefix `Maatify\Seo\` maps to `src/`
 
 The package is standalone and framework-neutral. It has no Laravel, Symfony, Slim, or PHP-DI dependency. It computes SEO values and returns DTOs, arrays, HTML/XML strings, or typed results. It does not own host controllers, routes, HTTP requests or responses, templates, credentials, or application data.
