@@ -13,7 +13,11 @@ final readonly class SocialAudio
     public string $url;
     public ?string $secureUrl;
 
-    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
+    /**
+     * A blank URL is accepted, and OpenGraphBuilder then writes no tag of this file.
+     *
+     * @throws SeoInvalidArgumentException When another URL is not a valid absolute HTTP or HTTPS URL.
+     */
     public function __construct(
         string $url,
         ?string $secureUrl = null,

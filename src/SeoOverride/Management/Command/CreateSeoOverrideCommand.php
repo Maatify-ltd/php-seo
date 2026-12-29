@@ -11,6 +11,11 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** The data of a new SEO override that an admin enters. */
 final readonly class CreateSeoOverrideCommand
 {
+    /**
+     * A null or blank title or description keeps the page default. AdminSeoOverrideCommandService checks the lengths.
+     *
+     * @throws SeoInvalidArgumentException when the entity type or ID is blank, or the language ID is not from 1 to 4294967295
+     */
     public function __construct(
         public string $entityType,
         public string $entityId,

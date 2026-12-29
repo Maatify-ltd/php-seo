@@ -12,19 +12,20 @@ final readonly class RobotsRuleDTO implements \JsonSerializable
 {
     /**
      * The user agent of a group that says which paths may train generative AI models. It is no crawler, so it blocks no visit.
-     * Microsoft follows it from February 1, 2027, and Google plans to support it in early 2027.
-     * Other companies may follow it too. It comes from a draft of the IETF, which can still change.
+     * It comes from a draft of the IETF, which can still change, and each company decides whether to follow it.
      */
     public const AI_TRAINING = '__usage_ai-training';
 
     /**
      * @param string $userAgent crawler name or `*`, without `#`
-     * @param list<string> $allow
-     * @param list<string> $disallow An empty string is the RFC 9309 empty pattern, which restricts nothing.
-     * @param int|float|null $crawlDelay
-     * @param list<string> $comments
+     * @param list<string> $allow paths that start with `/` or `*`
+     * @param list<string> $disallow The same kind of paths. An empty string is the RFC 9309 empty pattern, which restricts nothing.
+     * @param int|float|null $crawlDelay the value of `Crawl-delay`, from 0 up; null writes no such line
+     * @param list<string> $comments lines before the group, without the `#` at the start
      * @param list<string> $additionalUserAgents other crawlers that follow the same rule
-     * @param string|null $requestRate How often Seznam may visit: pages, `/`, and a time in `s`, `m`, `h`, or `d`, such as `1/30s`. It can have hours in UTC, such as `1/30s 1800-1900`.
+     * @param string|null $requestRate How often Seznam may visit: pages, `/`, and a time in `s`, `m`, `h`, or `d`, such as `1/30s`. It can have
+     *   hours in UTC, such as `1/30s 1800-1900`.
+     * @throws SeoInvalidArgumentException when a value breaks these rules, or a text holds a control character, such as a line break
      */
     public function __construct(
         public string $userAgent,

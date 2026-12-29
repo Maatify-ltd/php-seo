@@ -20,6 +20,8 @@ use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
 final class OpenGraphValidationSupport
 {
     /**
+     * The issue codes of SeoMetaValidator that build() repeats as diagnostics, with their field and rule source.
+     *
      * @var array<string, array{field: string, origin: string, profile: string}>
      */
     private const LEGACY_CLASSIFICATIONS = [
@@ -33,7 +35,8 @@ final class OpenGraphValidationSupport
     ];
 
     /**
-     * Build the one shared companion implementation for the legacy/meta OGP path.
+     * Returns the issues of $legacy together with the Open Graph diagnostics. The issues in LEGACY_CLASSIFICATIONS are repeated
+     * as diagnostics, one for each code. The Open Graph checks run only when isActive() is true. $context is not used.
      *
      * @param array<string, mixed>|object $meta
      */
@@ -161,6 +164,8 @@ final class OpenGraphValidationSupport
     }
 
     /**
+     * False when the page has no og:url, because that is another problem.
+     *
      * @internal
      * @param array<string, mixed>|object $meta
      */
@@ -172,6 +177,8 @@ final class OpenGraphValidationSupport
     }
 
     /**
+     * Whether one of the images has an invalid URL. False when there is no image.
+     *
      * @internal
      * @param array<string, mixed>|object $meta
      */
@@ -232,6 +239,9 @@ final class OpenGraphValidationSupport
     }
 
     /**
+     * Reads a value from the nested Open Graph data, or, when there is none, from the flat fields of the page, where `url` and
+     * `type` do not belong to Open Graph.
+     *
      * @param array<string, mixed>|object $meta
      * @param list<string> $names
      */
@@ -317,6 +327,9 @@ final class OpenGraphValidationSupport
     }
 
     /**
+     * Returns the value of the first name that exists. In an array, a name with null counts as existing, so the names after it
+     * are not read.
+     *
      * @param array<mixed, mixed>|object $source
      * @param list<string> $names
      */
@@ -342,6 +355,7 @@ final class OpenGraphValidationSupport
         return $stringValue === null || $stringValue === '';
     }
 
+    /** Returns the trimmed text of a string or number, an empty text for a blank one, and null for any other value. */
     private static function stringValue(mixed $value): ?string
     {
         if ($value === null) {

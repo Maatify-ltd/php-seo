@@ -26,6 +26,15 @@ final readonly class SeoDiagnosticTargetDTO implements \JsonSerializable
         'hreflang_link',
     ];
 
+    /**
+     * The indexes start at 0 and the line starts at 1. Each scope takes its own numbers:
+     * - `robots_rule` needs only $line.
+     * - `sitemap_url`, `sitemap_index_entry`, and `hreflang_page` need only $entryIndex.
+     * - `sitemap_image`, `sitemap_video`, `sitemap_news`, and `hreflang_link` need $entryIndex and $itemIndex.
+     * - `robots_document`, `robots_meta`, `sitemap_document`, `meta`, and `canonical` take none of them.
+     *
+     * @throws SeoInvalidArgumentException When the scope is unknown, a number is too low, or the numbers do not fit the scope.
+     */
     public function __construct(
         public string $scope,
         public ?int $entryIndex = null,

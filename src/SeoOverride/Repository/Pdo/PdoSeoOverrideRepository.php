@@ -24,7 +24,10 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
         PdoSettings::requireSupported($pdo);
     }
 
-    /** Takes the row of a soft-deleted override with the same identity, and keeps its ID. */
+    /**
+     * Takes the row of a soft-deleted override with the same identity. It keeps the ID, and replaces the values and the
+     * creation time.
+     */
     public function create(CreateSeoOverrideCommand $command): int
     {
         try {
@@ -156,11 +159,11 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
     }
 
     /**
-     * The admin list uses it too.
+     * Turns a row of the table into a DTO. The admin list uses it too.
      *
      * @internal
-     *
      * @param array<string, mixed> $row
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException when a column is missing or holds a wrong value
      */
     public static function fromRow(array $row): SeoOverrideDTO
     {

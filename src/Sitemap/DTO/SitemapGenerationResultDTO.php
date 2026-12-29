@@ -9,6 +9,10 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** Generated sitemap XML, with its number of entries and its type. */
 final readonly class SitemapGenerationResultDTO implements \JsonSerializable
 {
+    /**
+     * @param string $type `urlset` or `sitemapindex`
+     * @throws SeoInvalidArgumentException when the XML is blank, $entryCount is below 1, or the type is another one
+     */
     public function __construct(
         public string $xml,
         public int $entryCount,

@@ -8,12 +8,23 @@ use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\FieldLength;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
-/** The data of a new redirect. Status 410 means that the page is gone and has no target. */
+/**
+ * The data of a new redirect. Status 410 means that the page is gone, and it needs no target. A target that you pass with it is
+ * stored but not used.
+ */
 final readonly class CreateRedirectCommand
 {
     /** Without spaces at its ends, because RedirectManagerService looks for the slug without them. */
     public string $requestedSlug;
 
+    /**
+     * The target may be null only for status 410.
+     *
+     * @param int $httpStatus 301, 302, 307, or 410
+     * @throws SeoInvalidArgumentException when a required value is blank, the language ID is not from 1 to 4294967295, the
+     *   status is not accepted, or a text is not valid UTF-8 or too long: 50 characters for a type, 255 for the slug, and 36
+     *   for the target ID
+     */
     public function __construct(
         public string $entityType,
         public int $languageId,

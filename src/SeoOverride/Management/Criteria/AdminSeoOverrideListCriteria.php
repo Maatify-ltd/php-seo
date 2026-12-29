@@ -8,11 +8,11 @@ namespace Maatify\Seo\SeoOverride\Management\Criteria;
 final readonly class AdminSeoOverrideListCriteria
 {
     /**
-     * @param ?string $search a part of the title or the description, in upper or lower case
-     * @param int $page from 1; a number above the last page gives the first page
-     * @param ?int $perPage at most 200; null is 50
+     * @param ?string $search a part of the title or the description, in upper or lower case; an empty text leaves the filter out
+     * @param int $page from 1; a lower number, or one above the last page, gives the first page
+     * @param ?int $perPage from 1 to 200; a number outside gives the nearest limit, and null gives 50
      * @param ?string $sortBy `id`, `created_at`, `updated_at`, `entity_id`; another value gives `id`
-     * @param ?string $sortDirection `ASC` or `DESC`; another value gives `DESC`
+     * @param ?string $sortDirection `ASC` or `DESC`, in upper or lower case; another value gives `DESC`
      */
     public function __construct(
         public ?string $entityType = null,

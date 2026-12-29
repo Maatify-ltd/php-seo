@@ -32,6 +32,9 @@ final readonly class BingWebmasterReportService
      * The top search queries. Bing updates them every week.
      *
      * @return list<BingWebmasterSearchStatsDTO>
+     * @throws BingWebmasterInvalidRequestException Before the request, when $siteUrl is not an absolute HTTP or HTTPS URL.
+     * @throws BingWebmasterTransportException When the status of the response is not 2xx.
+     * @throws \Maatify\Seo\BingWebmaster\Exception\BingWebmasterMalformedResponseException When the response has another shape.
      */
     public function queries(string $siteUrl): array
     {
@@ -42,6 +45,9 @@ final readonly class BingWebmasterReportService
      * The top pages. Bing updates them every week.
      *
      * @return list<BingWebmasterSearchStatsDTO>
+     * @throws BingWebmasterInvalidRequestException Before the request, when $siteUrl is not an absolute HTTP or HTTPS URL.
+     * @throws BingWebmasterTransportException When the status of the response is not 2xx.
+     * @throws \Maatify\Seo\BingWebmaster\Exception\BingWebmasterMalformedResponseException When the response has another shape.
      */
     public function pages(string $siteUrl): array
     {
@@ -52,6 +58,9 @@ final readonly class BingWebmasterReportService
      * The clicks and impressions of the whole site, also from chat, news, images, and videos. Bing updates them every day.
      *
      * @return list<BingWebmasterTrafficStatsDTO>
+     * @throws BingWebmasterInvalidRequestException Before the request, when $siteUrl is not an absolute HTTP or HTTPS URL.
+     * @throws BingWebmasterTransportException When the status of the response is not 2xx.
+     * @throws \Maatify\Seo\BingWebmaster\Exception\BingWebmasterMalformedResponseException When the response has another shape.
      */
     public function traffic(string $siteUrl): array
     {
@@ -62,6 +71,9 @@ final readonly class BingWebmasterReportService
      * What the crawler found in the last six months. Bing updates it every day.
      *
      * @return list<BingWebmasterCrawlStatsDTO>
+     * @throws BingWebmasterInvalidRequestException Before the request, when $siteUrl is not an absolute HTTP or HTTPS URL.
+     * @throws BingWebmasterTransportException When the status of the response is not 2xx.
+     * @throws \Maatify\Seo\BingWebmaster\Exception\BingWebmasterMalformedResponseException When the response has another shape.
      */
     public function crawlStats(string $siteUrl): array
     {
@@ -72,6 +84,9 @@ final readonly class BingWebmasterReportService
      * The pages with a problem. A page can stay in the list for a few days after you fix it.
      *
      * @return list<BingWebmasterCrawlIssueDTO>
+     * @throws BingWebmasterInvalidRequestException Before the request, when $siteUrl is not an absolute HTTP or HTTPS URL.
+     * @throws BingWebmasterTransportException When the status of the response is not 2xx.
+     * @throws \Maatify\Seo\BingWebmaster\Exception\BingWebmasterMalformedResponseException When the response has another shape.
      */
     public function crawlIssues(string $siteUrl): array
     {

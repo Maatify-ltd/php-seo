@@ -19,6 +19,13 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
     public ?string $relatedLegacyCode;
     public SeoDiagnosticTargetDTO $target;
 
+    /**
+     * Accepts only a code of this package, with the severity, field, origin, profile, evidence state, and target scope that
+     * belong to it. $origin, $profile, and $target have defaults, but are required. The validators create these objects for
+     * you.
+     *
+     * @throws SeoInvalidArgumentException When the code or message is empty, the code is unknown, or a value does not belong to the code.
+     */
     public function __construct(
         string $code,
         string $severity,
@@ -181,8 +188,10 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
     }
 
     /**
-     * This private registry mirrors the Audit's complete machine-contract table.
-     * It is deliberately not exposed as a public extension or lookup API.
+     * The fixed values of each diagnostic code. The constructor rejects a diagnostic that does not match them.
+     *
+     * A null `fields` means that the field must be null. A code with `states` needs an evidence state, and the state sets the
+     * severity, so its `severity` is null. `same_as_code` means that relatedLegacyCode must repeat the code.
      *
      * @return array<string, array{severity: string|null, origin: string, profile: string, fields: list<string>|null, states: array<string, string>|null, targetScopes: list<string>, relatedLegacyCode: string|null}>
      */

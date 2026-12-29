@@ -26,6 +26,10 @@ final class SitemapValidationSupport
         return new SeoCompanionValidationResultDTO(diagnostics: $diagnostics);
     }
 
+    /**
+     * Builds a diagnostic. A code that starts with `sitemap_` gets sitemaps.org as its rule source, and any other code gets
+     * Google. An evidence state always gives the origin `provider`.
+     */
     public static function diagnostic(
         string $code,
         string $severity,
@@ -75,6 +79,7 @@ final class SitemapValidationSupport
         return $value === null ? null : AbsoluteAuthorityUrlLexicalProfile::components($value, $fragmentAllowed);
     }
 
+    /** Accepts YYYY-MM-DD, or a full date and time with a time zone. Fractions of a second are allowed. */
     public static function isSitemapLastmod(string $value): bool
     {
         if (preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $value) === 1) {
@@ -107,11 +112,13 @@ final class SitemapValidationSupport
             && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0));
     }
 
+    /** Accepts YYYY-MM-DD, or a full date and time with a time zone, without fractions of a second. */
     public static function isVideoPublicationDate(string $value): bool
     {
         return self::isSitemapDate($value, false);
     }
 
+    /** Accepts YYYY-MM-DD, or a date and time with a time zone. The seconds and their fractions are optional. */
     public static function isNewsPublicationDate(string $value): bool
     {
         return self::isSitemapDate($value, true);
@@ -119,6 +126,9 @@ final class SitemapValidationSupport
 
     /**
      * Compares a news publication date with the caller's `google_news.reference_time`.
+     *
+     * Returns `within_window`, `outside_window`, or `unknown`, which is the result without a reference time or a valid date,
+     * and for a date in the future.
      *
      * A date without a time is outside the two-day window only when that is true in every time zone.
      */
@@ -146,7 +156,11 @@ final class SitemapValidationSupport
         return preg_match('/\A[a-z]{2,3}\z/', $value) === 1 || in_array($value, ['zh-cn', 'zh-tw'], true);
     }
 
-    /** @param array{scheme: string, host: string, port: int|null, path: string} $candidate */
+    /**
+     * Whether the scheme, host, and port are the same. A missing port equals the default port of HTTP or HTTPS.
+     *
+     * @param array{scheme: string, host: string, port: int|null, path: string} $candidate
+     */
     public static function isSameAuthority(
         array $candidate,
         SitemapValidationLocationDTO $location,
@@ -156,7 +170,11 @@ final class SitemapValidationSupport
             && self::effectivePort($candidate['scheme'], $candidate['port']) === self::effectivePort($location->scheme, $location->port);
     }
 
-    /** @param array{scheme: string, host: string, port: int|null, path: string} $candidate */
+    /**
+     * Whether a URL is on the same site as the sitemap file, and in its directory or below it.
+     *
+     * @param array{scheme: string, host: string, port: int|null, path: string} $candidate
+     */
     public static function isWithinUrlScope(
         array $candidate,
         SitemapValidationLocationDTO $location,
@@ -170,6 +188,7 @@ final class SitemapValidationSupport
         return str_starts_with(HttpUrlNormalizer::path($candidate['path']), substr($locationPath, 0, (int) strrpos($locationPath, '/') + 1));
     }
 
+    /** Returns the state that the caller gave for this entry, or `unknown`. */
     public static function crossSubmissionState(?SeoValidationContextDTO $context, int $entryIndex): string
     {
         $evidence = $context?->evidence['sitemaps.cross_submission_authority'] ?? null;
@@ -179,6 +198,7 @@ final class SitemapValidationSupport
             : 'unknown';
     }
 
+    /** Returns the state that the caller gave for this entry, or for one item of it, or `unknown`. */
     public static function indexedEvidence(
         ?SeoValidationContextDTO $context,
         string $key,
@@ -200,6 +220,7 @@ final class SitemapValidationSupport
             : 'unknown';
     }
 
+    /** Returns the one state that the caller gave for this key, or `unknown`. */
     public static function scalarEvidence(?SeoValidationContextDTO $context, string $key): string
     {
         $evidence = $context?->evidence[$key] ?? null;

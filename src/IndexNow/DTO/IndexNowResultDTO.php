@@ -7,7 +7,10 @@ namespace Maatify\Seo\IndexNow\DTO;
 /** An accepted submission. It does not mean that a search engine has read or indexed the pages. */
 final readonly class IndexNowResultDTO implements \JsonSerializable
 {
-    /** @param bool $isKeyPending whether the search engine has yet to read your key file, which is usual for the first submission */
+    /**
+     * @param int $urlCount the URLs that were sent; a repeated URL counts once
+     * @param bool $isKeyPending whether the search engine has yet to read your key file, which is usual for the first submission
+     */
     public function __construct(
         public int $httpStatus,
         public int $urlCount,

@@ -19,6 +19,13 @@ final readonly class SitemapNewsDTO implements \JsonSerializable
     public ?string $keywords;
     public ?string $stockTickers;
 
+    /**
+     * Removes the spaces around the values. A blank optional value becomes null.
+     *
+     * @param string $publicationLanguage two or three letters without a country, such as `en`, or `zh-cn` or `zh-tw`
+     * @param string $publicationDate `YYYY-MM-DD`, or a full date and time with a time zone. The format is not checked here.
+     * @throws SeoInvalidArgumentException when a required value is blank, or the language has another form
+     */
     public function __construct(
         string $publicationName,
         string $publicationLanguage,

@@ -14,7 +14,11 @@ final readonly class SocialVideo
     public string $url;
     public ?string $secureUrl;
 
-    /** @throws SeoInvalidArgumentException When a URL is not a valid absolute HTTP or HTTPS URL, or the width or height is below 1. */
+    /**
+     * The width and height are in pixels. A blank URL is accepted, and OpenGraphBuilder then writes no tag of this video.
+     *
+     * @throws SeoInvalidArgumentException When another URL is not a valid absolute HTTP or HTTPS URL, or the width or height is below 1.
+     */
     public function __construct(
         string $url,
         ?string $secureUrl = null,

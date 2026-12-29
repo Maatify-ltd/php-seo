@@ -8,6 +8,8 @@ namespace Maatify\Seo\SearchConsole\DTO;
 final readonly class SearchConsoleIndexStatusResultDTO implements \JsonSerializable
 {
     /**
+     * A value is null when Google does not send it.
+     *
      * @param list<string> $sitemap Sitemaps that list the URL, as far as Google knows
      * @param list<string> $referringUrls pages that link to the URL, as far as Google knows
      */

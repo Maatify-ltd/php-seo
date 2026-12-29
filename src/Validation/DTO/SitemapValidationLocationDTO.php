@@ -9,6 +9,11 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** The address of a sitemap file. The validator compares the listed pages with it. */
 final readonly class SitemapValidationLocationDTO implements \JsonSerializable
 {
+    /**
+     * @param ?int $port null means the default port of the scheme
+     * @param string $path the path of the sitemap file itself, such as `/shop/sitemap.xml`
+     * @throws SeoInvalidArgumentException When the scheme or host is empty, the port is not positive, or the path does not start with `/`.
+     */
     public function __construct(
         public string $scheme,
         public string $host,

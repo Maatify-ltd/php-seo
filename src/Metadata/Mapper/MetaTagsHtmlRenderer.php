@@ -7,9 +7,13 @@ namespace Maatify\Seo\Metadata\Mapper;
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 
-/** Renders the title, description, canonical, robots, favicon, and site verification tags. A blank value gives no tag. */
+/**
+ * Renders the title, description, canonical, robots, favicon, and site verification tags, and the robots tags of single crawlers.
+ * A blank value gives no tag.
+ */
 final readonly class MetaTagsHtmlRenderer
 {
+    /** Returns the tags with escaped values, one on each line, or an empty string when there are none. */
     public function render(MetaTagsDTO $metaTags): string
     {
         $tags = [];

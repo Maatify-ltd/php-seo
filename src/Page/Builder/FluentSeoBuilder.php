@@ -15,6 +15,7 @@ use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\JsonLd\Adapter\Spatie\SpatieSchemaAdapter;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoHeadHtmlDTO;
 use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
@@ -174,7 +175,11 @@ final class FluentSeoBuilder
         return $this;
     }
 
-    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
+    /**
+     * By default, null uses the canonical URL of the page, and an empty string leaves the tag out.
+     *
+     * @throws SeoInvalidArgumentException When another value is not a valid absolute HTTP or HTTPS URL.
+     */
     public function openGraphUrl(?string $url): self
     {
         $this->openGraphUrl = HttpUrlValidator::requireValidOrBlank($url, 'openGraphUrl');
@@ -184,8 +189,9 @@ final class FluentSeoBuilder
 
     /**
      * Sets the sharing image. With its width and height in pixels, Facebook can show it on the first share.
+     * Null and an empty string give no image, and its size and text are then left out too.
      *
-     * @throws SeoInvalidArgumentException When the image is not a valid absolute HTTP or HTTPS URL, or a size is not positive.
+     * @throws SeoInvalidArgumentException When another value is not a valid absolute HTTP or HTTPS URL, or a size is below 1.
      */
     public function openGraphImage(?string $image, ?int $width = null, ?int $height = null): self
     {
@@ -222,7 +228,11 @@ final class FluentSeoBuilder
         return $this;
     }
 
-    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
+    /**
+     * By default, null uses the Open Graph image, and an empty string leaves the tag out.
+     *
+     * @throws SeoInvalidArgumentException When another value is not a valid absolute HTTP or HTTPS URL.
+     */
     public function twitterImage(?string $image): self
     {
         $this->twitterImage = HttpUrlValidator::requireValidOrBlank($image, 'twitterImage');
@@ -312,6 +322,7 @@ final class FluentSeoBuilder
      * A second token for the same name is added, because each owner of a site has their own.
      *
      * @param string $token only the `content` value of the tag that the search engine gives you
+     * @throws SeoInvalidArgumentException when a value is blank, or holds "<", ">", or a double quote, as a whole tag does
      */
     public function siteVerification(string $name, string $token): self
     {
@@ -335,6 +346,8 @@ final class FluentSeoBuilder
     /**
      * Adds one language version of the page, such as `ar-EG`, or `x-default` for visitors of any other language.
      * A second URL for the same code replaces the first. Google expects the page itself among its versions.
+     *
+     * @throws SeoInvalidArgumentException when the code is not a language code or `x-default`, or the URL is not an absolute HTTP or HTTPS URL
      */
     public function hreflang(string $hreflang, string $url): self
     {
@@ -344,7 +357,12 @@ final class FluentSeoBuilder
         return $this;
     }
 
-    /** @param array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $links such as `['ar' => 'https://…']` */
+    /**
+     * Adds several language versions. A code that an earlier call added gets the new URL. When this array has a code twice, its first URL stays.
+     *
+     * @param array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $links such as `['ar' => 'https://…']`
+     * @throws SeoInvalidArgumentException with the position of the wrong link
+     */
     public function hreflangLinks(array $links): self
     {
         foreach ((new HreflangLinkBuilder())->addMany($links)->all() as $link) {
@@ -370,6 +388,7 @@ final class FluentSeoBuilder
      * A schema without `@context` gets the one of Schema.org.
      *
      * @param array<string, mixed>|JsonLdSchemaDTO|JsonLdBuilderInterface $schema
+     * @throws SeoInvalidArgumentException when the schema is an empty array or a list
      */
     public function schema(JsonLdSchemaDTO|JsonLdBuilderInterface|array $schema): self
     {
@@ -378,7 +397,11 @@ final class FluentSeoBuilder
         return $this;
     }
 
-    /** Adds a schema object of the optional `spatie/schema-org` package. */
+    /**
+     * Adds a schema object of the optional `spatie/schema-org` package.
+     *
+     * @throws SeoInvalidArgumentException when the object cannot be read as a schema
+     */
     public function spatieSchema(object $schema, ?SpatieSchemaAdapter $adapter = null): self
     {
         $this->schemas[] = ($adapter ?? new SpatieSchemaAdapter())->toJsonLdSchemaDTO($schema);
@@ -390,6 +413,7 @@ final class FluentSeoBuilder
      * Adds several schemas. For one schema, use schema().
      *
      * @param array<mixed> $schemas a list of the values that schema() accepts
+     * @throws SeoInvalidArgumentException when the array has string keys, or an entry is not a schema
      */
     public function schemas(array $schemas): self
     {
@@ -413,7 +437,11 @@ final class FluentSeoBuilder
         return $this;
     }
 
-    /** Returns the values of the page as a DTO, with the social defaults filled in. */
+    /**
+     * Returns the values of the page as a DTO, with the social defaults filled in, unless you called withoutSocialDefaults().
+     *
+     * @throws SeoInvalidArgumentException when the page has no title
+     */
     public function buildMetaTags(): MetaTagsDTO
     {
         $title = $this->requiredTitle();
@@ -473,19 +501,33 @@ final class FluentSeoBuilder
         );
     }
 
-    /** Returns the metadata, the schemas, and the hreflang links of the page together, without HTML. */
+    /**
+     * Returns the metadata, the schemas, and the hreflang links of the page together, without HTML.
+     *
+     * @throws SeoInvalidArgumentException when the page has no title
+     */
     public function buildPayload(): SeoPagePayloadDTO
     {
         return new SeoPagePayloadDTO($this->buildMetaTags(), $this->schemas, hreflangLinks: array_values($this->hreflangLinks));
     }
 
-    /** Returns the whole head as one string. It is already escaped, so print it as it is. */
+    /**
+     * Returns the whole head as one string. It is already escaped, so print it as it is.
+     *
+     * @throws SeoInvalidArgumentException when the page has no title
+     * @throws JsonLdBuildException when a schema holds a value that JSON cannot represent
+     */
     public function render(SeoHeadHtmlRenderer $renderer = new SeoHeadHtmlRenderer()): string
     {
         return $renderer->renderPayload($this->buildPayload());
     }
 
-    /** Returns each section of the head on its own, for a template that prints them in different places. */
+    /**
+     * Returns each section of the head on its own, for a template that prints them in different places.
+     *
+     * @throws SeoInvalidArgumentException when the page has no title
+     * @throws JsonLdBuildException when a schema holds a value that JSON cannot represent
+     */
     public function renderDto(SeoHeadHtmlRenderer $renderer = new SeoHeadHtmlRenderer()): SeoHeadHtmlDTO
     {
         return $renderer->renderPayloadDto($this->buildPayload());

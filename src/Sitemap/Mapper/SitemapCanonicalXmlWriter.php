@@ -23,12 +23,17 @@ use XMLWriter;
  */
 final class SitemapCanonicalXmlWriter
 {
-    /** The limits of one file in the Sitemaps protocol, for a URL set and for an index. */
+    /** The most entries of one file in the Sitemaps protocol, for a URL set and for an index. */
     private const MAX_ENTRIES = 50000;
+    /** The largest file in the protocol, 50 MB before compression. */
     private const MAX_BYTES = 52428800;
 
     /**
+     * Writes a sitemap from SitemapUrlDTO objects, or arrays with the names of its properties as keys.
+     * An empty list gives an empty `urlset`, so the caller must refuse it.
+     *
      * @param array<mixed> $urls
+     * @throws SeoInvalidArgumentException with the position of the wrong entry, or for a file above the limits
      */
     public function renderUrlSet(array $urls): string
     {
@@ -81,6 +86,11 @@ final class SitemapCanonicalXmlWriter
         return false;
     }
 
+    /**
+     * Writes one `<url>` as its own document, with the namespaces that it needs. It takes the same entry as renderUrlSet().
+     *
+     * @throws SeoInvalidArgumentException when the entry has another type, an unknown key, or a wrong value
+     */
     public function renderUrlEntry(mixed $url): string
     {
         $writer = $this->createWriter();
@@ -91,7 +101,11 @@ final class SitemapCanonicalXmlWriter
     }
 
     /**
+     * Writes a sitemap index from arrays with `loc` and `lastmod`.
+     * An empty list gives an empty `sitemapindex`, so the caller must refuse it.
+     *
      * @param array<mixed> $entries
+     * @throws SeoInvalidArgumentException with the position of the wrong entry, or for a file above the limits
      */
     public function renderIndex(array $entries): string
     {
@@ -107,13 +121,21 @@ final class SitemapCanonicalXmlWriter
         return $this->renderNormalizedIndex($normalized);
     }
 
+    /**
+     * Writes one `<sitemap>` as its own document. It takes only an array with `loc` and `lastmod`.
+     *
+     * @throws SeoInvalidArgumentException when the entry has another type, an unknown key, or a wrong value
+     */
     public function renderIndexEntry(mixed $entry): string
     {
         return $this->renderNormalizedIndexEntry($this->normalizeIndexEntry($entry));
     }
 
     /**
+     * Does the same as renderIndex(), but from DTOs.
+     *
      * @param list<SitemapIndexEntryDTO> $entries
+     * @throws SeoInvalidArgumentException with the position of the wrong entry, or for a file above the limits
      */
     public function renderSharedIndex(array $entries): string
     {
@@ -204,6 +226,9 @@ final class SitemapCanonicalXmlWriter
     }
 
     /**
+     * Reads an optional `lastmod`. Null or a blank text is a missing value, and another value must be a date that SitemapUrlDTO::isValidLastmod()
+     * accepts.
+     *
      * @param array<mixed> $sitemap
      */
     private function nullableIndexArrayString(array $sitemap, string $field): ?string
@@ -605,6 +630,8 @@ final class SitemapCanonicalXmlWriter
     }
 
     /**
+     * Reads a text that must not be blank. A number or boolean is taken as text.
+     *
      * @param array<mixed> $values
      */
     private function requiredArrayString(array $values, string $field): string
@@ -621,6 +648,8 @@ final class SitemapCanonicalXmlWriter
     }
 
     /**
+     * Reads an optional text. A number or boolean is taken as text, and null or a blank text is a missing value.
+     *
      * @param array<mixed> $url
      */
     private function nullableArrayString(array $url, string $field): ?string
@@ -637,6 +666,8 @@ final class SitemapCanonicalXmlWriter
     }
 
     /**
+     * Reads an optional number, also one written as text. Null and an empty string are a missing value.
+     *
      * @param array<mixed> $url
      */
     private function nullableArrayFloat(array $url, string $field): ?float
@@ -657,6 +688,8 @@ final class SitemapCanonicalXmlWriter
     }
 
     /**
+     * Reads an optional whole number, also one written as text. Null and an empty string are a missing value.
+     *
      * @param array<mixed> $url
      */
     private function nullableArrayInt(array $url, string $field): ?int
@@ -714,6 +747,8 @@ final class SitemapCanonicalXmlWriter
 
     /**
      * @param array{loc: string, lastmod: ?string, changefreq: ?string, priority: ?float, alternates: list<array{hreflang: string, url: string}>, images: list<array{loc: string, title: ?string, caption: ?string, geoLocation: ?string, license: ?string}>, videos: list<SitemapVideoDTO>, news: list<array{publicationName: string, publicationLanguage: string, publicationDate: string, title: string, access: ?string, genres: ?string, keywords: ?string, stockTickers: ?string}>} $url
+     * @param bool $declareAlternateNamespace true for a `<url>` without a `urlset`, which then declares the namespaces of its alternates, images,
+     *   videos, and news itself
      */
     private function writeUrlEntry(XMLWriter $writer, array $url, bool $declareAlternateNamespace): void
     {

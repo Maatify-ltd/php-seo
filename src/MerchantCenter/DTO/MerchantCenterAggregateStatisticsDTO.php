@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\MerchantCenter\DTO;
 
-/** The product counts of one aggregate status. Google sends them as strings, and they stay strings. */
+/**
+ * The product counts of one aggregate status. Google sends them as strings, and they stay strings. A count that Google leaves
+ * out is '0'.
+ */
 final readonly class MerchantCenterAggregateStatisticsDTO implements \JsonSerializable
 {
     public function __construct(

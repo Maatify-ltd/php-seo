@@ -224,6 +224,9 @@ final class GoogleHreflangClusterValidator
     }
 
     /**
+     * Whether each missing link is on the page but invalid. Such a link already has its own diagnostic, so the difference is
+     * not reported again.
+     *
      * @param array<string, array{tag: string, url: string}> $baseline
      * @param array<string, array{tag: string, url: string}> $current
      * @param list<array{tag: ?string, url: ?string}> $invalidBaseline

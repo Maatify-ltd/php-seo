@@ -8,6 +8,8 @@ namespace Maatify\Seo\SearchConsole\DTO;
 final readonly class SearchConsoleRichResultItemDTO implements \JsonSerializable
 {
     /**
+     * A value is null when Google does not send it.
+     *
      * @param list<SearchConsoleRichResultIssueDTO> $issues
      */
     public function __construct(

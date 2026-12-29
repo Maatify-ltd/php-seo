@@ -19,8 +19,10 @@ final readonly class SeoPagePayloadDTO implements \JsonSerializable
     public array $hreflangLinks;
 
     /**
-     * @param array<mixed> $schemas
-     * @param array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $hreflangLinks the language versions of the page, such as `['ar' => 'https://…']`
+     * @param array<mixed> $schemas only JsonLdSchemaDTO objects
+     * @param array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $hreflangLinks the language versions of the page, such
+     *   as `['ar' => 'https://…']`
+     * @throws SeoInvalidArgumentException when a schema has another type, $sitemapXml is blank, or a hreflang link is wrong
      */
     public function __construct(
         public MetaTagsDTO $metaTags,

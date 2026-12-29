@@ -13,7 +13,10 @@ final readonly class SeoOverrideQueryService
 {
     public function __construct(private SeoOverrideRepositoryInterface $repository) {}
 
-    /** Finds a soft-deleted override too. Throws SeoNotFoundException when there is none. */
+    /**
+     * Finds a soft-deleted override too. Throws SeoNotFoundException when there is none, and SeoPersistenceException when a
+     * stored row has a missing or wrong value.
+     */
     public function getById(int $id): SeoOverrideDTO
     {
         $override = $this->repository->findById($id);
@@ -23,7 +26,10 @@ final readonly class SeoOverrideQueryService
         return $override;
     }
 
-    /** Finds the override of one entity in one language. Throws SeoNotFoundException when there is no active one. */
+    /**
+     * Finds the override of one entity in one language. Throws SeoNotFoundException when there is no active one, and
+     * SeoPersistenceException when a stored row has a missing or wrong value.
+     */
     public function getActiveForEntity(string $entityType, string $entityId, int $languageId): SeoOverrideDTO
     {
         $override = $this->repository->findActiveForEntity($entityType, $entityId, $languageId);
@@ -36,6 +42,7 @@ final readonly class SeoOverrideQueryService
     /**
      * Returns the overrides of one entity, the newest ID first. There is at most one for each language.
      * Null for the language gives every language. Soft-deleted overrides come only with $includeDeleted.
+     * Throws SeoPersistenceException when a stored row has a missing or wrong value.
      *
      * @return list<SeoOverrideDTO>
      */

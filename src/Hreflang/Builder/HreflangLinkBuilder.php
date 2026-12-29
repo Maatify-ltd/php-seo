@@ -15,7 +15,12 @@ final class HreflangLinkBuilder
     /** @var array<string, HreflangLinkDTO> */
     private array $links = [];
 
-    /** Adds the URL of one language. A language that exists already keeps its first URL. To change it, use replace(). */
+    /**
+     * Adds the URL of one language. A language that exists already keeps its first URL, and the new one is not checked.
+     * To change it, use replace().
+     *
+     * @throws SeoInvalidArgumentException when the code is not a language code or `x-default`, or the URL is not an absolute HTTP or HTTPS URL
+     */
     public function add(string $hreflang, string $url): self
     {
         $normalizedHreflang = HreflangLinkDTO::normalizeHreflang($hreflang);
@@ -33,6 +38,9 @@ final class HreflangLinkBuilder
     }
 
     /**
+     * Adds several languages with the rules of add(). Each entry is a URL with its code as the key, an array with `hreflang` and `url`, or a
+     * HreflangLinkDTO.
+     *
      * @param array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $links
      * @param string $field the name of the list in an error
      * @throws SeoInvalidArgumentException with the position of the wrong link
@@ -79,13 +87,21 @@ final class HreflangLinkBuilder
         $this->add($link['hreflang'], $link['url']);
     }
 
-    /** Sets the page for users whose language has no version. */
+    /**
+     * Sets the page for users whose language has no version.
+     *
+     * @throws SeoInvalidArgumentException when the URL is not an absolute HTTP or HTTPS URL
+     */
     public function xDefault(string $url): self
     {
         return $this->replace('x-default', $url);
     }
 
-    /** Sets the URL of a language, also when it exists already. */
+    /**
+     * Sets the URL of a language, also when it exists already.
+     *
+     * @throws SeoInvalidArgumentException when the code is not a language code or `x-default`, or the URL is not an absolute HTTP or HTTPS URL
+     */
     public function replace(string $hreflang, string $url): self
     {
         $link = new HreflangLinkDTO($hreflang, $url);

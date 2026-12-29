@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Factory;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\Enum\ItemAvailabilityEnum;
@@ -14,8 +15,11 @@ use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 final class EcommerceSeoPresetFactory
 {
     /**
+     * Does the same as SeoPagePresetFactory::product(), which lists the keys of $product.
+     *
      * @param array<string, mixed> $product
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is missing or wrong
      */
     public static function productDetail(string $title, ?string $description, array $product, array $options = []): SeoPagePresetOutputDTO
     {
@@ -25,8 +29,11 @@ final class EcommerceSeoPresetFactory
     }
 
     /**
+     * Does the same as SeoPagePresetFactory::category(), which describes the items.
+     *
      * @param list<array<string, mixed>|string> $items
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is wrong
      */
     public static function categoryListing(string $title, ?string $description = null, array $items = [], array $options = []): SeoPagePresetOutputDTO
     {
@@ -34,13 +41,14 @@ final class EcommerceSeoPresetFactory
     }
 
     /**
-     * @param list<array<string, mixed>|string> $items
+     * Builds a page of search results. It is `noindex, follow`, unless $options has `robots`, because search engines should not index such pages.
+     *
+     * @param list<array<string, mixed>|string> $items the same items as in SeoPagePresetFactory::category()
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is wrong
      */
     public static function searchResults(string $title, ?string $description = null, array $items = [], array $options = []): SeoPagePresetOutputDTO
     {
-        // Search result pages should not be indexed by default. A caller may
-        // intentionally override this by passing an explicit robots option.
         if (!array_key_exists('robots', $options)) {
             $options['robots'] = ['noindex', 'follow'];
         }
@@ -49,8 +57,11 @@ final class EcommerceSeoPresetFactory
     }
 
     /**
+     * Does the same as SeoPagePresetFactory::category(), which describes the items.
+     *
      * @param list<array<string, mixed>|string> $items
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is wrong
      */
     public static function brandPage(string $title, ?string $description = null, array $items = [], array $options = []): SeoPagePresetOutputDTO
     {
@@ -58,8 +69,14 @@ final class EcommerceSeoPresetFactory
     }
 
     /**
+     * Builds a page about one offer, with a WebPage and an Offer schema.
+     *
+     * $offer can have `price`, `currency`, `availability`, `condition`, and `seller` (a name, or an array of Schema.org properties). Any other key
+     * is ignored.
+     *
      * @param array<string, mixed> $offer
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is wrong, or $offer holds an option such as `canonicalUrl` and $options is empty
      */
     public static function offerLanding(string $title, ?string $description, array $offer = [], array $options = []): SeoPagePresetOutputDTO
     {

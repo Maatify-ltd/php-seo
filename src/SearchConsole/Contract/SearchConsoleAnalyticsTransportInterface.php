@@ -10,6 +10,9 @@ use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
 /** Sends the Search Analytics request. Your application implements it with its HTTP client and OAuth token. */
 interface SearchConsoleAnalyticsTransportInterface
 {
-    /** Posts `toRequestBody()` for the property, and returns the HTTP status and the decoded JSON body, also for an error status. */
+    /**
+     * Posts `toRequestBody()` as JSON to `sites/{siteUrl}/searchAnalytics/query`, with `siteUrl` percent-encoded. Returns the
+     * HTTP status and the decoded JSON body, also for an error status.
+     */
     public function query(SearchConsoleAnalyticsCriteria $request): SearchConsoleTransportResponseDTO;
 }

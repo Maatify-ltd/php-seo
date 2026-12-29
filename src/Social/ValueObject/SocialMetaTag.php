@@ -40,6 +40,7 @@ final readonly class SocialMetaTag
         ];
     }
 
+    /** Returns the tag with escaped values, so print it as it is. */
     public function toHtml(): string
     {
         return '<meta ' . $this->escape($this->attribute) . '="' . $this->escape($this->name) . '" content="' . $this->escape($this->content) . '">';

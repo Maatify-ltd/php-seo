@@ -12,12 +12,14 @@ use Maatify\Seo\Validation\DTO\SeoValidationReportDTO;
 final class SeoValidationBatchReportBuilder
 {
     /**
-     * Builds one report for each page, in the same order, and the totals.
+     * Builds one report for each page, in the same order, and the totals. $items is a list with at least one page, and each
+     * item needs `meta`.
      *
      * @param array<int, array{meta?: array<string, mixed>|object, context?: array<string, mixed>}> $items
      * @param array<string, mixed> $validationOptions the options of SeoMetaValidator::validate()
      * @param array<string, mixed> $scoreOptions the options of SeoValidationScoreCalculator::score()
      * @param array<string, mixed> $sharedContext your own data for every report. The context of an item replaces equal keys.
+     * @throws SeoInvalidArgumentException When $items is empty or not a list, an item has no valid meta or context, or an option is not valid.
      */
     public static function build(
         array $items,

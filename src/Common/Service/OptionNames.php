@@ -13,6 +13,7 @@ final class OptionNames
      * @param array<array-key, mixed> $options
      * @param list<string> $known
      * @param string $word what the message calls a name
+     * @throws SeoInvalidArgumentException for the first key that is not in $known
      */
     public static function requireKnown(array $options, array $known, string $word = 'option'): void
     {

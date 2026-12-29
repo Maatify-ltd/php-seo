@@ -39,6 +39,7 @@ final class TwitterCardBuilder
 
     public function __construct() {}
 
+    /** @param string $card `summary`, `summary_large_image`, `player`, or `app`; it is not checked */
     public function setCard(string $card): static
     {
         $this->card = $card;
@@ -46,6 +47,7 @@ final class TwitterCardBuilder
         return $this;
     }
 
+    /** @param string $site the account of the site, such as `@example` */
     public function setSite(string $site): static
     {
         $this->site = $site;
@@ -53,6 +55,7 @@ final class TwitterCardBuilder
         return $this;
     }
 
+    /** @param string $creator the account of the author, such as `@example` */
     public function setCreator(string $creator): static
     {
         $this->creator = $creator;
@@ -74,7 +77,11 @@ final class TwitterCardBuilder
         return $this;
     }
 
-    /** Sets the image. Its alt text is used too, unless you call setImageAlt(). */
+    /**
+     * Sets the image. Its alt text is used too, unless you call setImageAlt().
+     *
+     * @throws SeoInvalidArgumentException When a URL text is not blank and not a valid absolute HTTP or HTTPS URL.
+     */
     public function setImage(string|SocialImage $image): static
     {
         $this->image = $this->normalizeImage($image);
@@ -95,7 +102,11 @@ final class TwitterCardBuilder
         return $this;
     }
 
-    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
+    /**
+     * Sets the URL of the player. A blank text leaves out the tag and the size of the player.
+     *
+     * @throws SeoInvalidArgumentException When another value is not a valid absolute HTTP or HTTPS URL.
+     */
     public function setPlayer(string $player): static
     {
         $this->player = HttpUrlValidator::requireValidOrBlank($player, 'twitter:player');
@@ -135,6 +146,10 @@ final class TwitterCardBuilder
         return $this;
     }
 
+    /**
+     * @param string $url the link that opens the page in the app, such as `example://product/5`; it is not checked, because it can have its own
+     *   scheme
+     */
     public function setAppUrlIphone(string $url): static
     {
         $this->appUrlIphone = $url;
@@ -156,6 +171,10 @@ final class TwitterCardBuilder
         return $this;
     }
 
+    /**
+     * @param string $url the link that opens the page in the app, such as `example://product/5`; it is not checked, because it can have its own
+     *   scheme
+     */
     public function setAppUrlIpad(string $url): static
     {
         $this->appUrlIpad = $url;
@@ -177,6 +196,10 @@ final class TwitterCardBuilder
         return $this;
     }
 
+    /**
+     * @param string $url the link that opens the page in the app, such as `example://product/5`; it is not checked, because it can have its own
+     *   scheme
+     */
     public function setAppUrlGoogleplay(string $url): static
     {
         $this->appUrlGoogleplay = $url;
@@ -184,6 +207,10 @@ final class TwitterCardBuilder
         return $this;
     }
 
+    /**
+     * Returns the tags of the values that you set. A blank value gives no tag, and the size of the player needs setPlayer().
+     * An alt text without setImage() stays, because X shows the Open Graph image of a page that has no image of its own for X.
+     */
     public function toCollection(): SocialMetaCollection
     {
         $tags = [];
@@ -199,7 +226,6 @@ final class TwitterCardBuilder
             $tags[] = new SocialMetaTag('twitter:image', $this->image->getUrl(), 'name');
         }
 
-        // Without an image of its own, X shows the Open Graph image, so a text that you set alone stays.
         if ($hasImage || $this->image === null) {
             $this->addTagWhenPresent($tags, 'twitter:image:alt', $this->imageAlt);
         }
@@ -240,6 +266,7 @@ final class TwitterCardBuilder
         return $this->toCollection()->toArray();
     }
 
+    /** Returns the tags with escaped values, so print them as they are. */
     public function toHtml(string $separator = "\n"): string
     {
         return $this->toCollection()->toHtml($separator);

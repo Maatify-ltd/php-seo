@@ -14,7 +14,11 @@ final readonly class SocialImage
     private string $url;
     private ?string $secureUrl;
 
-    /** @throws SeoInvalidArgumentException When a URL is not a valid absolute HTTP or HTTPS URL, or the width or height is below 1. */
+    /**
+     * The width and height are in pixels. A blank URL is accepted, and the builders then write no tag of this image.
+     *
+     * @throws SeoInvalidArgumentException When another URL is not a valid absolute HTTP or HTTPS URL, or the width or height is below 1.
+     */
     public function __construct(
         string $url,
         ?string $secureUrl = null,

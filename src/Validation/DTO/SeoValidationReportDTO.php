@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\DTO;
 
-/** The validity, score, grade, and issues of one page. */
+/**
+ * The validity, score, grade, and issues of one page.
+ *
+ * isValid means that there is no error. isHealthy means that the score reached the minimum, so with some options a page with an
+ * error is still healthy. The status in $summary is `pass`, `warning`, or `fail`, and $context is your own data.
+ */
 final readonly class SeoValidationReportDTO implements \JsonSerializable
 {
     /**

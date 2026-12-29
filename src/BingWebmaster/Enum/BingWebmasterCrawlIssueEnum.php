@@ -17,7 +17,11 @@ enum BingWebmasterCrawlIssueEnum: int
     case DnsErrors = 128;
     case TimeOutErrors = 256;
 
-    /** @return list<self> */
+    /**
+     * Splits the number of Bing into its problems. A flag that the package does not know is left out.
+     *
+     * @return list<self>
+     */
     public static function fromFlags(int $flags): array
     {
         return array_values(array_filter(self::cases(), static fn(self $issue): bool => ($flags & $issue->value) !== 0));

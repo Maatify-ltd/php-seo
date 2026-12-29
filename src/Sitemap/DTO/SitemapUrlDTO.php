@@ -26,10 +26,15 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
     public array $news;
 
     /**
-     * @param array<mixed> $alternates
-     * @param array<mixed> $images
-     * @param array<mixed> $videos
-     * @param array<mixed> $news
+     * @param string $loc the absolute URL of the page, with an ASCII host and without a part from `#` on
+     * @param string|null $lastmod a date that isValidLastmod() accepts. A blank text means null.
+     * @param string|null $changefreq one of allowedChangefreqValues(); a blank text is refused
+     * @param float|null $priority from 0.0 to 1.0
+     * @param array<mixed> $alternates only SitemapAlternateUrlDTO objects
+     * @param array<mixed> $images only SitemapImageDTO objects
+     * @param array<mixed> $videos only SitemapVideoDTO objects
+     * @param array<mixed> $news only SitemapNewsDTO objects
+     * @throws SeoInvalidArgumentException when a value breaks these rules
      */
     public function __construct(
         public string $loc,
@@ -102,6 +107,11 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
         $this->news = $validNews;
     }
 
+    /**
+     * Whether a date is `YYYY-MM-DD`, or a full date and time with seconds and a time zone, such as `2026-01-31T09:00:00+02:00`, and exists in the
+     * calendar.
+     * The spaces around it are ignored. A shorter form, such as `2026-01`, is not accepted.
+     */
     public static function isValidLastmod(string $lastmod): bool
     {
         $value = trim($lastmod);
@@ -162,6 +172,8 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
     }
 
     /**
+     * Returns the values without the spaces around them. The `loc` and `lastmod` properties keep theirs.
+     *
      * @return array{loc: string, lastmod: ?string, changefreq: ?string, priority: ?float, alternates: list<array{hreflang: string, url: string}>, images: list<array{loc: string, title: ?string, caption: ?string, geoLocation: ?string, license: ?string}>, videos: list<array{thumbnailLoc: string, title: string, description: string, contentLoc: ?string, playerLoc: ?string, duration: ?int, publicationDate: ?string, expirationDate: ?string, rating: ?float, viewCount: ?int, familyFriendly: ?bool, countries: list<string>, countryRelationship: string, platforms: list<string>, platformRelationship: string, requiresSubscription: ?bool, uploader: ?string, uploaderInfo: ?string, live: ?bool, tags: list<string>}>, news: list<array{publicationName: string, publicationLanguage: string, publicationDate: string, title: string, access: ?string, genres: ?string, keywords: ?string, stockTickers: ?string}>}
      */
     public function jsonSerialize(): array

@@ -29,7 +29,9 @@ final readonly class IndexNowService
     ) {}
 
     /**
-     * @param array<mixed> $urls pages of one host, at most 10,000
+     * Sends the pages in one request, and does not repeat it. The URLs are percent-encoded, and a repeated one is sent once.
+     *
+     * @param array<mixed> $urls from 1 to 10,000 pages of one host, as absolute HTTP or HTTPS URLs without a user name or password
      * @param string $key 8 to 128 letters, digits, or hyphens, also saved in the text file `{key}.txt` at the root of the site
      * @param ?string $keyLocation the URL of the key file when it is elsewhere; it covers only the pages in its folder
      *
@@ -76,6 +78,7 @@ final readonly class IndexNowService
         return new IndexNowResultDTO($httpStatus, count($request->urls), $httpStatus === 202);
     }
 
+    /** Trims and percent-encodes a URL. A URL with a user name or password is refused, because the search engine would get them. */
     private function encodedUrl(
         #[\SensitiveParameter]
         mixed $url,

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\DTO;
 
-/** The score and grade of a validation result, with the reason for each deduction. */
+/**
+ * The score from 0 to 100 and the grade from A to F of a validation result, with one deduction for each issue. A deduction can
+ * have 0 points.
+ */
 final readonly class SeoValidationScoreDTO implements \JsonSerializable
 {
     /**

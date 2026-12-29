@@ -18,10 +18,13 @@ final class PageMetadataReader
     private const NO_TITLE = "\u{200B}";
 
     /**
-     * Returns any other array or object as it is, except its social builders and images, which become arrays.
+     * Returns the meta tag values and schemas of a builder, payload, or preset result as one array. Any other array or object
+     * is returned as it is, except its social builders and images, which become arrays. A builder without a title gives an
+     * empty title.
      *
      * @param array<string, mixed>|object $meta
      * @return array<string, mixed>|object
+     * @throws SeoInvalidArgumentException When $meta is a SeoHeadHtmlDTO.
      */
     public static function read(array|object $meta): array|object
     {

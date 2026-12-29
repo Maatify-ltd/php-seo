@@ -15,6 +15,8 @@ use Maatify\Seo\BingWebmaster\Exception\BingWebmasterMalformedResponseException;
 final class BingWebmasterResponseMapper
 {
     /**
+     * Reads the response of GetQueryStats or GetPageStats. Bing writes the URL of the page in the field `Query` too.
+     *
      * @param array<string, mixed> $decodedBody
      * @return list<BingWebmasterSearchStatsDTO>
      * @throws BingWebmasterMalformedResponseException When a required value is missing or has another type.

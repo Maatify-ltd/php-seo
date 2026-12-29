@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Page\Factory;
 
 use Maatify\Seo\Common\Service\BlankText;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\ProfilePageJsonLdBuilder;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
@@ -13,8 +14,11 @@ use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 final class ContentSeoPresetFactory
 {
     /**
+     * Does the same as SeoPagePresetFactory::article(), which lists the keys, with the type `Article`. A `type` key in the data replaces it.
+     *
      * @param array<string, mixed> $article
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is missing or wrong
      */
     public static function article(string $title, ?string $description, array $article, array $options = []): SeoPagePresetOutputDTO
     {
@@ -22,8 +26,11 @@ final class ContentSeoPresetFactory
     }
 
     /**
+     * Does the same as SeoPagePresetFactory::article(), which lists the keys, with the type `BlogPosting`. A `type` key in the data replaces it.
+     *
      * @param array<string, mixed> $post
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is missing or wrong
      */
     public static function blogPost(string $title, ?string $description, array $post, array $options = []): SeoPagePresetOutputDTO
     {
@@ -31,8 +38,11 @@ final class ContentSeoPresetFactory
     }
 
     /**
+     * Does the same as SeoPagePresetFactory::article(), which lists the keys, with the type `NewsArticle`. A `type` key in the data replaces it.
+     *
      * @param array<string, mixed> $news
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is missing or wrong
      */
     public static function newsArticle(string $title, ?string $description, array $news, array $options = []): SeoPagePresetOutputDTO
     {
@@ -69,8 +79,11 @@ final class ContentSeoPresetFactory
     }
 
     /**
+     * Does the same as SeoPagePresetFactory::category(), which describes the items.
+     *
      * @param list<array<string, mixed>|string> $items
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is wrong
      */
     public static function tagPage(string $title, ?string $description = null, array $items = [], array $options = []): SeoPagePresetOutputDTO
     {

@@ -18,8 +18,13 @@ final readonly class RenderSeoPageCommand
     public array $hreflangLinks;
 
     /**
-     * @param array<mixed> $schemas
-     * @param array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $hreflangLinks the language versions of the page, such as `['ar' => 'https://…']`
+     * @param string|null $canonicalUrl Null uses the URL generator of MetaGeneratorService, which also checks the URL. This constructor refuses only
+     *   a blank text.
+     * @param array<mixed> $schemas JsonSerializable objects, such as a JsonLdSchemaDTO or a JSON-LD builder; an array is refused
+     * @param array<int|string, HreflangLinkDTO|array{hreflang?: mixed, url?: mixed}|string> $hreflangLinks the language versions of the page, such
+     *   as `['ar' => 'https://…']`
+     * @throws SeoInvalidArgumentException when a text other than the description is blank, $languageId is below 1, or a schema or hreflang link is
+     *   wrong
      */
     public function __construct(
         public string $entityType,

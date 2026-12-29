@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Mapper;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\Hreflang\Mapper\HreflangLinkRenderer;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Metadata\Mapper\MetaTagsHtmlRenderer;
@@ -28,8 +30,10 @@ final readonly class SeoHeadHtmlRenderer
     /**
      * Returns the whole head as one string.
      *
-     * @param array<mixed> $schemas
+     * @param array<mixed> $schemas builders, schema DTOs, or schema arrays
      * @param list<HreflangLinkDTO> $hreflangLinks
+     * @throws SeoInvalidArgumentException when an entry of $schemas is not a schema, or one of $hreflangLinks is not a HreflangLinkDTO
+     * @throws JsonLdBuildException when a schema holds a value that JSON cannot represent
      */
     public function render(MetaTagsDTO $metaTags, array $schemas = [], array $hreflangLinks = []): string
     {
@@ -39,8 +43,10 @@ final readonly class SeoHeadHtmlRenderer
     /**
      * Returns each section of the head on its own, and all of them together in `fullHtml`.
      *
-     * @param array<mixed> $schemas
+     * @param array<mixed> $schemas builders, schema DTOs, or schema arrays
      * @param list<HreflangLinkDTO> $hreflangLinks
+     * @throws SeoInvalidArgumentException when an entry of $schemas is not a schema, or one of $hreflangLinks is not a HreflangLinkDTO
+     * @throws JsonLdBuildException when a schema holds a value that JSON cannot represent
      */
     public function renderDto(MetaTagsDTO $metaTags, array $schemas = [], array $hreflangLinks = []): SeoHeadHtmlDTO
     {
@@ -63,13 +69,23 @@ final readonly class SeoHeadHtmlRenderer
         );
     }
 
-    /** Renders the result of SeoPageRenderService as one string. */
+    /**
+     * Renders a payload of SeoPageRenderService or FluentSeoBuilder as one string.
+     * Its redirect decision and sitemap XML are not part of the head, so they are left out.
+     *
+     * @throws JsonLdBuildException when a schema holds a value that JSON cannot represent
+     */
     public function renderPayload(SeoPagePayloadDTO $payload): string
     {
         return $this->render($payload->metaTags, array_values($payload->schemas), $payload->hreflangLinks);
     }
 
-    /** Renders the result of SeoPageRenderService as separate sections. */
+    /**
+     * Renders a payload of SeoPageRenderService or FluentSeoBuilder as separate sections.
+     * Its redirect decision and sitemap XML are not part of the head, so they are left out.
+     *
+     * @throws JsonLdBuildException when a schema holds a value that JSON cannot represent
+     */
     public function renderPayloadDto(SeoPagePayloadDTO $payload): SeoHeadHtmlDTO
     {
         return $this->renderDto($payload->metaTags, array_values($payload->schemas), $payload->hreflangLinks);

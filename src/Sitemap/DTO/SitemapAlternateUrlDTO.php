@@ -12,6 +12,12 @@ use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 /** A language version of a sitemap page: its hreflang code and URL. */
 final readonly class SitemapAlternateUrlDTO implements \JsonSerializable
 {
+    /**
+     * The properties keep the values as given. jsonSerialize() and the XML have the clean form, such as `en-US` for `EN_us`.
+     *
+     * @throws SeoInvalidArgumentException when the code is not a language code or `x-default`, or the URL is not an absolute HTTP or HTTPS URL with
+     *   an ASCII host
+     */
     public function __construct(
         public string $hreflang,
         public string $url,
@@ -29,6 +35,8 @@ final readonly class SitemapAlternateUrlDTO implements \JsonSerializable
     }
 
     /**
+     * Returns the code in its usual form and the URL without the spaces around it. The properties keep both as given.
+     *
      * @return array{hreflang: string, url: string}
      */
     public function jsonSerialize(): array

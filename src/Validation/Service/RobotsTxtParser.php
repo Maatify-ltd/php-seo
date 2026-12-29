@@ -11,7 +11,7 @@ namespace Maatify\Seo\Validation\Service;
  */
 final class RobotsTxtParser
 {
-    /** A file with more problems than this gets one more diagnostic that says so, instead of the rest of them. */
+    /** After this number of line problems, a validator stops at the next line and adds one diagnostic that says so. */
     public const MAX_LINE_DIAGNOSTICS = 1000;
 
     /**

@@ -6,7 +6,12 @@ namespace Maatify\Seo\Social\Factory;
 
 use Maatify\Seo\Social\ValueObject\SocialImage;
 
-/** Creates social images from a URL, with the size and alt text that you pass. */
+/**
+ * Creates social images from a URL, with the size and alt text that you pass. The file is not read, so its type and size are not checked.
+ *
+ * Every method throws SeoInvalidArgumentException for a URL that is not blank and not an absolute HTTP or HTTPS URL,
+ * and for a width or height below 1.
+ */
 final class SocialImageFactory
 {
     private function __construct() {}
@@ -21,11 +26,13 @@ final class SocialImageFactory
         return new SocialImage($url, alt: $alt);
     }
 
+    /** Creates an image with a URL and an optional alt text. It does not check the size that the network needs. */
     public static function openGraph(string $url, ?string $alt = null): SocialImage
     {
         return new SocialImage($url, alt: $alt);
     }
 
+    /** Creates an image with a URL and an optional alt text. It does not check the size that the network needs. */
     public static function twitterLargeImage(string $url, ?string $alt = null): SocialImage
     {
         return new SocialImage($url, alt: $alt);

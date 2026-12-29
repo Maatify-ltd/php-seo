@@ -7,6 +7,11 @@ namespace Maatify\Seo\MerchantCenter\DTO;
 /** An issue that affects several products of the account, with the number of products. */
 final readonly class MerchantCenterAggregateIssueDTO implements \JsonSerializable
 {
+    /**
+     * A value is null when Google does not send it.
+     *
+     * @param ?string $productCount as text, as Google sends it
+     */
     public function __construct(
         public ?string $code,
         public ?string $severity,

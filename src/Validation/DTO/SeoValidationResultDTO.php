@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\DTO;
 
-/** The issues that SeoMetaValidator found. */
+/**
+ * The issues that SeoMetaValidator found, all together and by severity. isValid is true when there is no error, also when there
+ * are warnings.
+ */
 final readonly class SeoValidationResultDTO implements \JsonSerializable
 {
     public bool $isValid;

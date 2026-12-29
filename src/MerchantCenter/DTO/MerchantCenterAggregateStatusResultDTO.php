@@ -8,6 +8,8 @@ namespace Maatify\Seo\MerchantCenter\DTO;
 final readonly class MerchantCenterAggregateStatusResultDTO implements \JsonSerializable
 {
     /**
+     * A value is null when Google does not send it.
+     *
      * @param list<MerchantCenterAggregateIssueDTO> $itemLevelIssues
      */
     public function __construct(

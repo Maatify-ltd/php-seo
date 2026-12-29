@@ -18,6 +18,10 @@ use Maatify\Seo\Redirect\DTO\RedirectDTO;
 /** Decides whether a requested slug redirects, and records new redirects. */
 final readonly class RedirectManagerService
 {
+    /**
+     * resolve() needs only the query service. The methods that record a redirect need $redirectCommandService. Without
+     * $urlGenerator, a decision has the target entity but no target URL.
+     */
     public function __construct(
         private RedirectQueryService $redirectQueryService,
         private ?RedirectCommandService $redirectCommandService = null,
@@ -25,10 +29,11 @@ final readonly class RedirectManagerService
     ) {}
 
     /**
-     * Finds the redirect of the current request. The path wins, and the slug is tried when the path has no redirect.
-     * Your application sends the status and the URL of the decision.
+     * Finds the redirect of the current request. The path wins, and the slug is tried when the path has no redirect. Your
+     * application sends the status and the URL of the decision.
      *
      * @throws SeoInvalidArgumentException When your URL generator returns a text that is not an absolute HTTP or HTTPS URL.
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException When a stored row has a missing or wrong value.
      */
     public function resolve(ResolveRedirectCommand $command): RedirectDecisionDTO
     {
@@ -48,7 +53,13 @@ final readonly class RedirectManagerService
             : RedirectDecisionDTO::permanent($redirect, $targetUrl);
     }
 
-    /** Saves a 301 to the page of an entity, and returns its ID. Needs a RedirectCommandService in the constructor. Throws SeoCodeAlreadyExistsException when an active redirect has the same entity type, language, and slug. */
+    /**
+     * Saves a 301 to the page of an entity, and returns its ID.
+     *
+     * @throws SeoConfigurationException When the constructor got no RedirectCommandService.
+     * @throws SeoInvalidArgumentException When a value is blank, too long, or not accepted.
+     * @throws \Maatify\Seo\Exception\SeoCodeAlreadyExistsException When an active redirect has the same entity type, language, and slug.
+     */
     public function recordPermanentRedirect(
         string $entityType,
         int $languageId,
@@ -71,10 +82,12 @@ final readonly class RedirectManagerService
     }
 
     /**
-     * Saves a temporary redirect to the page of an entity, and returns its ID. Needs a RedirectCommandService in the constructor.
-     * Throws SeoCodeAlreadyExistsException when an active redirect has the same entity type, language, and slug.
+     * Saves a temporary redirect to the page of an entity, and returns its ID.
      *
      * @param int $httpStatus 302, or 307 when the client must repeat the request with the same method.
+     * @throws SeoConfigurationException When the constructor got no RedirectCommandService.
+     * @throws SeoInvalidArgumentException When a value is blank, too long, or not accepted.
+     * @throws \Maatify\Seo\Exception\SeoCodeAlreadyExistsException When an active redirect has the same entity type, language, and slug.
      */
     public function recordTemporaryRedirect(
         string $entityType,
@@ -101,7 +114,13 @@ final readonly class RedirectManagerService
         ));
     }
 
-    /** Saves status 410 for a page that is gone and has no replacement. Needs a RedirectCommandService in the constructor. Throws SeoCodeAlreadyExistsException when an active redirect has the same entity type, language, and slug. */
+    /**
+     * Saves status 410 for a page that is gone and has no replacement, and returns its ID.
+     *
+     * @throws SeoConfigurationException When the constructor got no RedirectCommandService.
+     * @throws SeoInvalidArgumentException When a value is blank, too long, or not accepted.
+     * @throws \Maatify\Seo\Exception\SeoCodeAlreadyExistsException When an active redirect has the same entity type, language, and slug.
+     */
     public function recordGoneRedirect(string $entityType, int $languageId, string $requestedSlug): int
     {
         if ($this->redirectCommandService === null) {
@@ -118,6 +137,10 @@ final readonly class RedirectManagerService
         ));
     }
 
+    /**
+     * Looks for the path first, and then for the slug. A value that no record can have is left out: a blank one, one that is
+     * not UTF-8, or one with more than 255 characters.
+     */
     private function findRedirect(ResolveRedirectCommand $command): ?RedirectDTO
     {
         // The values come from a visitor. No record has a blank slug, one that is not UTF-8, or one with more characters.

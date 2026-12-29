@@ -28,10 +28,15 @@ final readonly class PdoPageReader
     }
 
     /**
+     * Reads one page and both counts, in separate queries. $table and the keys of $filters go into the SQL as they are, so they
+     * must not come from a request. A wrong page gives the first one, a missing page size gives 50, the limit is 200, an
+     * unknown sort gives the ID, and an unknown direction gives DESC.
+     *
      * @template T of object
      *
      * @param non-empty-list<non-empty-string> $sorts the columns that a request can sort by
      * @param array<string, string|int> $filters SQL conditions, each with the value of its one placeholder, which is `:filter`
+     * @param bool $includeDeleted whether soft-deleted rows are counted and returned
      * @param callable(array<string, mixed>): T $mapper
      *
      * @return PageDTO<T>

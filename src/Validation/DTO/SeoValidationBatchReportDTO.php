@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\DTO;
 
-/** The totals and the single reports of several validated pages. */
+/**
+ * The totals and the single reports of several validated pages.
+ *
+ * isValid means that no page has an error. isHealthy means that every page is healthy and no page has a warning, so it can be
+ * false when healthyCount equals totalCount. averageScore is not rounded. The status in $summary is `pass`, `warning`, or
+ * `fail`.
+ */
 final readonly class SeoValidationBatchReportDTO implements \JsonSerializable
 {
     /**

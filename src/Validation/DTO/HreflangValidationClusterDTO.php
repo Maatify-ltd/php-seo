@@ -10,7 +10,8 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 final readonly class HreflangValidationClusterDTO implements \JsonSerializable
 {
     /**
-     * @param list<HreflangValidationPageDTO> $pages
+     * @param list<HreflangValidationPageDTO> $pages each page once. The links of the first page are compared with those of the others.
+     * @throws SeoInvalidArgumentException When $pages is not a list of HreflangValidationPageDTO, or two pages have the same URL.
      */
     public function __construct(
         public array $pages,

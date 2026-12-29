@@ -13,6 +13,7 @@ final readonly class SitemapUrlValidationInputDTO implements \JsonSerializable
      * @param list<SitemapImageValidationInputDTO> $images
      * @param list<SitemapVideoValidationInputDTO> $videos
      * @param list<SitemapNewsValidationInputDTO> $news
+     * @throws SeoInvalidArgumentException When images, videos, or news is not a list of its own DTO.
      */
     public function __construct(
         public ?string $loc = null,

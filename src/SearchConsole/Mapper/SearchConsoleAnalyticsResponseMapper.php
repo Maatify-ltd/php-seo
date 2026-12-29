@@ -12,6 +12,8 @@ use Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException;
 final class SearchConsoleAnalyticsResponseMapper
 {
     /**
+     * A response without `rows` is a report without rows. A response with `error` throws.
+     *
      * @param array<string, mixed> $decodedProviderResponse
      * @param list<string> $dimensions the dimensions of the request, in the same order
      * @throws SearchConsoleMalformedResponseException When a required value is missing or has another type.
@@ -48,7 +50,11 @@ final class SearchConsoleAnalyticsResponseMapper
         );
     }
 
-    /** @param list<string> $dimensions */
+    /**
+     * Google can leave out a number that is zero, so missing clicks, impressions, and ctr are 0. A missing position stays null.
+     *
+     * @param list<string> $dimensions
+     */
     private function mapRow(mixed $row, array $dimensions, string $path): SearchConsoleAnalyticsRowDTO
     {
         if (!is_array($row) || ($row !== [] && array_is_list($row))) {

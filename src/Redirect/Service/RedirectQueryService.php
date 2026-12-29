@@ -13,7 +13,10 @@ final readonly class RedirectQueryService
 {
     public function __construct(private RedirectRepositoryInterface $repository) {}
 
-    /** Finds a soft-deleted redirect too. Throws SeoNotFoundException when there is none. */
+    /**
+     * Finds a soft-deleted redirect too. Throws SeoNotFoundException when there is none, and SeoPersistenceException when a
+     * stored row has a missing or wrong value.
+     */
     public function getById(int $id): RedirectDTO
     {
         $redirect = $this->repository->findById($id);
@@ -25,7 +28,10 @@ final readonly class RedirectQueryService
         return $redirect;
     }
 
-    /** Finds the slug without spaces at its ends, as CreateRedirectCommand stores it. */
+    /**
+     * Finds the slug without spaces at its ends, as CreateRedirectCommand stores it. Throws SeoNotFoundException when no active
+     * redirect has it, and SeoPersistenceException when a stored row has a missing or wrong value.
+     */
     public function getActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): RedirectDTO
     {
         $requestedSlug = trim($requestedSlug);

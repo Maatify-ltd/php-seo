@@ -14,7 +14,12 @@ final readonly class AdminRedirectListService
 {
     public function __construct(private AdminRedirectListRepositoryInterface $repository) {}
 
-    /** @return PageDTO<AdminRedirectDTO> */
+    /**
+     * Returns one page of redirects. Without criteria, it has the 50 newest active ones. Throws SeoPersistenceException when a
+     * stored row has a missing or wrong value.
+     *
+     * @return PageDTO<AdminRedirectDTO>
+     */
     public function list(AdminRedirectListCriteria $criteria = new AdminRedirectListCriteria()): PageDTO
     {
         return $this->repository->list($criteria);

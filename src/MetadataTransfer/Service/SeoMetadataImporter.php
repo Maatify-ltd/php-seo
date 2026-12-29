@@ -18,6 +18,7 @@ use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
 /** Validates an export and creates its records. A dry run validates and counts without writing. */
 final class SeoMetadataImporter
 {
+    /** Without a repository, the records of its kind are counted as skipped. validate() and a dry run need none. */
     public function __construct(
         private ?SeoOverrideRepositoryInterface $seoOverrideRepository = null,
         private ?RedirectRepositoryInterface $redirectRepository = null,
@@ -44,10 +45,11 @@ final class SeoMetadataImporter
      * Creates the records of an export. Nothing is written when a row has a wrong form. After that check, a row that fails,
      * such as a duplicate, is reported in the errors, and the other rows are still written.
      *
-     * Any other error, such as a lost connection, stops the import and reaches you. The rows before it stay written, unless
-     * you run the import in a transaction and roll it back.
+     * Any other error, such as a lost connection, stops the import and reaches you. The rows before it stay written, unless you
+     * run the import in a transaction and roll it back.
      *
-     * A row with a `deleted_at` value is counted as skipped, so a deleted record does not come back.
+     * A row with a `deleted_at` value is counted as skipped, so a deleted record does not come back. Every row of a kind that
+     * has no repository in the constructor is also skipped, without an error. A dry run needs no repository.
      *
      * @param array<string, mixed> $payload
      */
@@ -119,7 +121,9 @@ final class SeoMetadataImporter
     }
 
     /**
-     * Returns the problems in the form of an export, or an empty list. It does not look for duplicates in the database.
+     * Returns the problems in the form of an export, or an empty list. It does not check the limits of a value, the status and
+     * target of a redirect, or duplicates in the database. importArray() with $dryRun also checks everything except the
+     * duplicates.
      *
      * @param array<string, mixed> $payload
      * @return list<string>
@@ -172,6 +176,8 @@ final class SeoMetadataImporter
     }
 
     /**
+     * Leaves out the entries with an integer key, which no field of an export has.
+     *
      * @param array<array-key, mixed> $row
      * @return array<string, mixed>
      */

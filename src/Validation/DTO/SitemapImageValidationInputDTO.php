@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\DTO;
 
-/** A sitemap image to check. It may hold invalid values, so that the validators can report them. */
+/** A sitemap image to check. It may hold an invalid URL, so that the validators can report it. Only loc is checked. */
 final readonly class SitemapImageValidationInputDTO implements \JsonSerializable
 {
     public function __construct(

@@ -8,7 +8,10 @@ namespace Maatify\Seo\SearchConsole\Criteria;
 final readonly class SearchConsoleAnalyticsCriteria
 {
     /**
-     * A null value is not sent, so Google uses its own default.
+     * A null value or an empty list is not sent, so Google uses its own default.
+     *
+     * @param string $siteUrl the property as Search Console names it: a URL with a slash at its end, `sc-domain:example.com`,
+     *   or a creator profile, which starts with `sc-creator-profile:`
      *
      * @param string $startDate the first day, as `YYYY-MM-DD` in the time zone of California
      * @param string $endDate the last day, which is included

@@ -13,11 +13,16 @@ use Maatify\Seo\Preview\Service\PreviewInput;
 /** Builds the data of a social share preview for your admin page. */
 final class SocialPreviewFactory
 {
+    /** Does the same as fromMetaTags() with the metadata of a page preset. */
     public static function fromPreset(SeoPagePresetOutputDTO $preset, ?string $siteName = null): SocialPreviewDTO
     {
         return self::fromMetaTags($preset->metaTags, $siteName);
     }
 
+    /**
+     * Uses the Open Graph values, then the Twitter values, then those of the page.
+     * Null or a blank text for the site name uses the one of the metadata.
+     */
     public static function fromMetaTags(MetaTagsDTO $metaTags, ?string $siteName = null): SocialPreviewDTO
     {
         return self::fromArray(['site_name' => $siteName] + $metaTags->jsonSerialize());
@@ -27,8 +32,9 @@ final class SocialPreviewFactory
      * Reads `title`, `description`, `image_url`, `url`, `type`, `site_name`, and `twitter_card`.
      *
      * The option names of the page presets work too: `imageUrl`, `canonicalUrl`, `openGraphType`, `siteName`, and `twitterCard`.
-     * So do the keys of a serialized MetaTagsDTO. Its Open Graph values, then its Twitter values, come before the title,
-     * description, and canonical URL of the page. A blank value is skipped.
+     * So do the keys of a serialized MetaTagsDTO. Its Open Graph values, then its Twitter values, come before the title, description, and canonical
+     * URL of the page.
+     * A blank value is skipped when another key has a filled one, and a value that is not a string is ignored. A missing type is `website`.
      *
      * @param array<string, mixed> $input
      */

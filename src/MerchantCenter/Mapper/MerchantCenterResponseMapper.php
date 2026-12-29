@@ -17,6 +17,8 @@ use Maatify\Seo\MerchantCenter\Exception\MerchantCenterMalformedResponseExceptio
 final class MerchantCenterResponseMapper
 {
     /**
+     * A response without `productStatus` gives empty lists and null dates.
+     *
      * @param array<string, mixed> $decodedProviderResponse
      * @throws MerchantCenterMalformedResponseException When a required value is missing or has another type.
      */
@@ -266,12 +268,15 @@ final class MerchantCenterResponseMapper
         return $object;
     }
 
+    /** An empty JSON object decodes to an empty array, like an empty list. */
     private function isObjectArray(mixed $value): bool
     {
         return is_array($value) && ($value === [] || !array_is_list($value));
     }
 
     /**
+     * Returns an empty list for a missing field. A null value throws.
+     *
      * @param array<string, mixed> $parent
      * @return list<mixed>
      */

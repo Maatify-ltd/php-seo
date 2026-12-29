@@ -20,6 +20,7 @@ final class CanonicalUrlBuilder
     /** @var list<string>|null */
     private ?array $allowedKeys = null;
 
+    /** @param string|null $baseUrl the start of the URL, as in setBaseUrl(). Without it, build() returns only the path and its query. */
     public function __construct(?string $baseUrl = null)
     {
         $this->baseUrl = $baseUrl;
@@ -133,6 +134,10 @@ final class CanonicalUrlBuilder
         return BlankText::isBlank($url) ? '' : HttpUrlEncoder::toLinkHeaderTarget($url) . '; rel="canonical"';
     }
 
+    /**
+     * Joins the base URL and the path, without the parameters that were set. The queries of the base URL and of the path stay.
+     * The path goes before the query and fragment of the base URL, and a fragment of the path wins.
+     */
     private function buildUrlWithoutQueryString(): string
     {
         $path = BlankText::trimUrl($this->path);
@@ -146,7 +151,6 @@ final class CanonicalUrlBuilder
             return $baseUrl;
         }
 
-        // The path goes before the query and fragment of the base URL. A fragment of the path wins.
         [$base, $fragment] = explode('#', $baseUrl, 2) + [1 => ''];
         [$base, $query] = explode('?', $base, 2) + [1 => ''];
         $url = self::withQuery(rtrim($base, '/') . '/' . ltrim($path, '/'), $query);

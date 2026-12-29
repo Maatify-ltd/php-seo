@@ -11,6 +11,11 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** The title and description of one entity in one language. A null or blank value keeps the page default. */
 final readonly class CreateSeoOverrideCommand
 {
+    /**
+     * @throws SeoInvalidArgumentException when the entity type or ID is blank, the language ID is not from 1 to 4294967295, or
+     *   a text is not valid UTF-8 or too long: 50 characters for the type, 36 for the ID, 255 for the title, and 65535 bytes
+     *   for the description
+     */
     public function __construct(
         public string $entityType,
         public string $entityId,

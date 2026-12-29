@@ -30,7 +30,33 @@ final readonly class SeoValidationContextDTO implements \JsonSerializable
         'robots_meta.unavailable_after_recognizability' => ['shape' => 'scalar', 'states' => ['recognized', 'unrecognized', 'unknown']],
     ];
 
-    /** @param array<string|int, mixed>|null $evidence */
+    /**
+     * Takes the evidence by name. Null, or a state that you leave out, means `unknown`. A name that is not listed here is
+     * ignored, so check its spelling. The indexes start at 0. Every state can also be `unknown`.
+     *
+     * One state:
+     * - `google_sitemap.host_verification`: verified_host, unverified_host
+     * - `robots_meta.unavailable_after_recognizability`: recognized, unrecognized
+     *
+     * A map from entry index to state:
+     * - `google_sitemap.lastmod_accuracy`: accurate, inaccurate
+     * - `sitemaps.cross_submission_authority`: authorized, unauthorized
+     *
+     * A map from entry index to a map from item index to state:
+     * - `google_image.cross_domain_verification`: verified, unverified
+     * - `google_image.crawlability`: accessible, inaccessible
+     * - `google_video.relevance`: relevant, irrelevant
+     * - `google_video.title_host_page_match` and `google_video.description_host_page_match`: matches, differs
+     * - `google_news.original_publication`: original, not_original
+     * - `google_news.publication_name_match`: matched, mismatched
+     * - `google_news.freshness`: within_window, outside_window
+     * - `google_news.title_content_conformance`: conforming, nonconforming
+     *
+     * `google_news.reference_time` is a date and time with a time zone.
+     *
+     * @param array<string|int, mixed>|null $evidence
+     * @throws SeoInvalidArgumentException When a listed name has a wrong shape, index, state, or time.
+     */
     public function __construct(
         public ?array $evidence = null,
     ) {

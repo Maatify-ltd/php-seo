@@ -15,7 +15,10 @@ use Maatify\Seo\Validation\DTO\SitemapVideoValidationInputDTO;
 /** Checks the videos of a sitemap against Google's rules. */
 final class GoogleVideoSitemapValidator
 {
-    /** Returns the problems of the videos. A sitemap index has none. */
+    /**
+     * Returns the problems of the videos, and notes about the relevance, title, and description of each video, with the
+     * evidence that you pass in $context. So a correct video also has diagnostics. A sitemap index has none.
+     */
     public function validate(
         SitemapValidationDocumentDTO $document,
         ?SeoValidationContextDTO $context = null,
@@ -284,7 +287,12 @@ final class GoogleVideoSitemapValidator
         }
     }
 
-    /** @param list<\Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO> $diagnostics */
+    /**
+     * Reports an invalid URL, and returns whether the URL is usable. A missing value and a data URL return false without a
+     * diagnostic here, because validateVideo() reports them.
+     *
+     * @param list<\Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO> $diagnostics
+     */
     private function validateMediaLocation(
         ?string $value,
         string $field,

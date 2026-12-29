@@ -71,6 +71,7 @@ final class SeoValidationPreset
      * Returns a preset by its name: `minimal`, `standard`, or `strict`.
      *
      * @return array{validationOptions: array<string, bool|int>, scoreOptions: array{errorPenalty: int, warningPenalty: int, infoPenalty: int, healthyMinimumScore: int}}
+     * @throws SeoInvalidArgumentException When there is no preset with this name.
      */
     public static function for(string $preset): array
     {

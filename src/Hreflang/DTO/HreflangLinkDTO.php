@@ -16,6 +16,11 @@ final readonly class HreflangLinkDTO implements \JsonSerializable
     public string $hreflang;
     public string $url;
 
+    /**
+     * Writes the code in its usual form, and removes the spaces around the URL.
+     *
+     * @throws SeoInvalidArgumentException when the code is not a language code or `x-default`, or the URL is not an absolute HTTP or HTTPS URL
+     */
     public function __construct(string $hreflang, string $url)
     {
         $normalizedHreflang = self::normalizeHreflang($hreflang);
@@ -41,6 +46,10 @@ final readonly class HreflangLinkDTO implements \JsonSerializable
         $this->url = $normalizedUrl;
     }
 
+    /**
+     * Writes a code in its usual form, such as `en-US` for `EN_us`. It does not check the code.
+     * A text that is empty or holds only separators gives an empty string.
+     */
     public static function normalizeHreflang(string $hreflang): string
     {
         return HreflangTagNormalizer::normalize($hreflang);

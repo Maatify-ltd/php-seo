@@ -14,7 +14,11 @@ use Maatify\Seo\SearchConsole\Exception\SearchConsoleInvalidRequestException;
  */
 final class SearchConsoleProperty
 {
-    /** @throws SearchConsoleInvalidRequestException */
+    /**
+     * Accepts an absolute HTTP or HTTPS URL with a slash at its end, or `sc-domain:` and an ASCII host.
+     *
+     * @throws SearchConsoleInvalidRequestException when the property has another form
+     */
     public static function validate(string $siteUrl): void
     {
         if ($siteUrl === '') {

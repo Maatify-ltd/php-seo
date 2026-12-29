@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Page\Service;
 
 use Maatify\Seo\Exception\SeoConfigurationException;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\DTO\BreadcrumbSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
@@ -21,6 +22,10 @@ use Maatify\Seo\Sitemap\Service\SitemapGeneratorService;
 /** Composes one page: its metadata with the saved override, and its schemas in one graph. It returns data, not HTML. */
 final readonly class SeoPageRenderService
 {
+    /**
+     * @param RedirectManagerService|null $redirectManagerService needed only by renderWithRedirectDecision()
+     * @param SitemapGeneratorService|null $sitemapGeneratorService needed only by generateUrlSitemap() and generateSitemapIndex()
+     */
     public function __construct(
         private MetaGeneratorService $metaGeneratorService,
         private SchemaGeneratorService $schemaGeneratorService,
@@ -28,7 +33,12 @@ final readonly class SeoPageRenderService
         private ?SitemapGeneratorService $sitemapGeneratorService = null,
     ) {}
 
-    /** Builds the meta tags and schemas of a page. An active SEO override replaces the default title and description. */
+    /**
+     * Builds the meta tags and schemas of a page. An active SEO override replaces the default title and description.
+     * The schemas and the breadcrumbs become one JSON-LD graph.
+     *
+     * @throws SeoInvalidArgumentException when the canonical URL of the command or of the URL generator is not valid
+     */
     public function render(RenderSeoPageCommand $command): SeoPagePayloadDTO
     {
         return new SeoPagePayloadDTO(
@@ -41,6 +51,10 @@ final readonly class SeoPageRenderService
     /**
      * Does the same as render(), and also looks for a redirect of the request. Your application sends the redirect.
      * Needs a RedirectManagerService in the constructor.
+     *
+     * @throws SeoConfigurationException when the constructor got no RedirectManagerService
+     * @throws SeoInvalidArgumentException when the canonical URL of the command or of the URL generator is not valid, or the URL generator gives a
+     *   wrong redirect target
      */
     public function renderWithRedirectDecision(
         RenderSeoPageCommand $command,
@@ -59,6 +73,9 @@ final readonly class SeoPageRenderService
      * Builds a sitemap from SitemapUrlDTO objects. Needs a SitemapGeneratorService in the constructor.
      *
      * @param array<mixed> $urls
+     * @throws SeoConfigurationException when the constructor got no SitemapGeneratorService
+     * @throws SeoInvalidArgumentException when the list is empty, an entry has another type or a wrong value, or the file breaks a limit of the
+     *   protocol
      */
     public function generateUrlSitemap(array $urls): SitemapGenerationResultDTO
     {
@@ -69,13 +86,20 @@ final readonly class SeoPageRenderService
      * Builds a sitemap index from SitemapIndexEntryDTO objects. Needs a SitemapGeneratorService in the constructor.
      *
      * @param array<mixed> $entries
+     * @throws SeoConfigurationException when the constructor got no SitemapGeneratorService
+     * @throws SeoInvalidArgumentException when the list is empty, an entry has another type or a wrong value, or the file breaks a limit of the
+     *   protocol
      */
     public function generateSitemapIndex(array $entries): SitemapGenerationResultDTO
     {
         return $this->requireSitemapGenerator()->generateSitemapIndex($entries);
     }
 
-    /** Does the same as render(), and carries a sitemap that you built before in the same payload. */
+    /**
+     * Does the same as render(), and carries a sitemap that you built before in the same payload.
+     *
+     * @throws SeoInvalidArgumentException when $sitemapXml is blank, or the canonical URL of the command or of the URL generator is not valid
+     */
     public function withSitemapXml(RenderSeoPageCommand $command, string $sitemapXml): SeoPagePayloadDTO
     {
         return new SeoPagePayloadDTO(

@@ -15,9 +15,13 @@ use PDO;
 final class PdoSettings
 {
     /**
-     * In the other error modes a failed statement only returns false, so a repository would report success or an empty
-     * result. With column names in upper case, it would not find the values of a row. With NULL read as an empty text,
-     * every record would look deleted.
+     * Requires PDO::ERRMODE_EXCEPTION, and refuses PDO::CASE_UPPER and PDO::NULL_TO_STRING.
+     *
+     * In the other error modes a failed statement only returns false, so a repository would report success or an empty result.
+     * With column names in upper case, it would not find the values of a row. With NULL read as an empty text, every record
+     * would look deleted.
+     *
+     * @throws SeoConfigurationException when the connection has another setting
      */
     public static function requireSupported(PDO $pdo): void
     {

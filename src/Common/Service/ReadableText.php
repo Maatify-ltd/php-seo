@@ -11,7 +11,11 @@ namespace Maatify\Seo\Common\Service;
  */
 final class ReadableText
 {
-    /** Returns a value for a message, cut to $maxLength bytes. A value that is not UTF-8 is percent-encoded, because it would break a JSON report. */
+    /**
+     * Returns a value for a message. A value longer than $maxLength bytes is cut there, or before a character that the cut
+     * would split, and gets an ellipsis. In a value that is not UTF-8, the bytes that are not printable ASCII are
+     * percent-encoded, because they would break a JSON report.
+     */
     public static function from(string $value, int $maxLength = PHP_INT_MAX): string
     {
         $end = '';

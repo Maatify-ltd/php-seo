@@ -186,6 +186,8 @@ final class SearchConsoleResponseMapper
     }
 
     /**
+     * Returns an empty list for a missing field. A null value throws.
+     *
      * @param array<string, mixed> $parent
      * @return list<mixed>
      */

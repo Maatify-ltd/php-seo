@@ -12,6 +12,9 @@ namespace Maatify\Seo\Validation\Service;
 final class AbsoluteAuthorityUrlLexicalProfile
 {
     /**
+     * Returns null when accepts() is false. The host keeps the brackets of an IPv6 address, the port is null when the URL has
+     * none or an empty one, and the path has no query or fragment.
+     *
      * @return array{scheme: string, host: string, port: int|null, path: string}|null
      */
     public static function components(string $value, bool $fragmentAllowed): ?array
@@ -79,6 +82,10 @@ final class AbsoluteAuthorityUrlLexicalProfile
         ];
     }
 
+    /**
+     * Whether the text is an absolute URL with a host. It accepts any scheme and characters outside ASCII, but no space,
+     * backslash, or wrong percent-encoding. $fragmentAllowed says whether the URL may have a `#` part.
+     */
     public static function accepts(string $value, bool $fragmentAllowed): bool
     {
         if (preg_match('//u', $value) !== 1) {

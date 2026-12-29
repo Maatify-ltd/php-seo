@@ -50,10 +50,20 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
  * - `hreflang` (array of URLs by language code, such as `['ar' => 'https://example.com/ar']`), the page itself included
  * - `breadcrumbs` (list of arrays with `name` and the full `url`)
  * - `extraSchemas` (list of arrays, JsonLdSchemaDTO objects, or JSON-LD builders)
+ *
+ * Leave out an option that has no value. Null throws, except for `crawlerRobots`, `hreflang`, `alternateLocales`, `imageWidth`, `imageHeight`,
+ * and a part of the canonical URL that the page does not use, such as `canonicalPath` beside `canonicalUrl`. An empty string always throws.
+ * `canonicalUrl` cannot be used with `canonicalBaseUrl`, `canonicalPath`, `queryParams`, or `allowedQueryParams`, unless these are null or an
+ * empty array.
  */
 final class SeoPagePresetFactory
 {
-    /** @param array<string, mixed> $options */
+    /**
+     * Builds a page of any other kind, with a WebPage schema.
+     *
+     * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when the title is blank, or an option is unknown or wrong
+     */
     public static function generic(string $title, ?string $description = null, array $options = []): SeoPagePresetOutputDTO
     {
         self::assertTitle($title);
@@ -65,8 +75,18 @@ final class SeoPagePresetFactory
     }
 
     /**
+     * Builds a product page with a Product schema and the `product:*` tags.
+     *
+     * $product needs `name`. It can have `sku`, `retailerItemId`, `itemGroupId`, `gtin`, `mpn`, `brand`, `category`, `googleProductCategory`,
+     * `gender`, `isbn`, `customLabels`, `facebookCondition`, `price`, `currency`, `salePrice`, `salePriceStart`, `salePriceEnd`, `availability`,
+     * `condition`, `image`, `aggregateRating`, and `pinterest`. Any other key is ignored.
+     * An `image` is a URL, an array with `url` and an optional `alt`, or a list of them.
+     * Leave out `sku`, `brand`, `category`, `price`, `currency`, `availability`, `condition`, and `image` when they have no value, because null
+     * throws. For the other optional keys, null means no value.
+     *
      * @param array<string, mixed> $product
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is missing or wrong
      */
     public static function product(string $title, ?string $description, array $product, array $options = []): SeoPagePresetOutputDTO
     {
@@ -175,8 +195,12 @@ final class SeoPagePresetFactory
     }
 
     /**
-     * @param list<array<string, mixed>|string> $items
+     * Builds a list page with an ItemList schema.
+     *
+     * @param list<array<string, mixed>|string> $items the full URL of each item, or an array with `url` (or `item`) and an optional `name`
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when the title is blank, a URL is not an absolute HTTP or HTTPS URL, $items holds an option such as
+     *   `robots`, or an option is wrong
      */
     public static function category(string $title, ?string $description = null, array $items = [], array $options = []): SeoPagePresetOutputDTO
     {
@@ -216,8 +240,14 @@ final class SeoPagePresetFactory
     }
 
     /**
+     * Builds an article page with its schema and the `article:*` tags.
+     *
+     * $article needs `author`, a name, and `datePublished`, an ISO 8601 date. It can have `type` (`Article`, which is the default, `BlogPosting`, or
+     * `NewsArticle`), `publisher`, `dateModified`, `image`, and `section`. Any other key is ignored.
+     *
      * @param array<string, mixed> $article
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is missing or wrong
      */
     public static function article(string $title, ?string $description, array $article, array $options = []): SeoPagePresetOutputDTO
     {
@@ -279,7 +309,12 @@ final class SeoPagePresetFactory
         );
     }
 
-    /** @param array<string, mixed> $options */
+    /**
+     * Builds the home page, with a WebSite schema. Its name is the `siteName` option, or the title without one.
+     *
+     * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when the title is blank, or an option is unknown or wrong
+     */
     public static function home(string $title, ?string $description = null, array $options = []): SeoPagePresetOutputDTO
     {
         self::assertTitle($title);
@@ -308,8 +343,11 @@ final class SeoPagePresetFactory
     }
 
     /**
+     * Does the same as generic(), with a BreadcrumbList schema. $breadcrumbs replaces the `breadcrumbs` option.
+     *
      * @param list<array{name: string, url: string|null}> $breadcrumbs a null url omits `item`, for the last breadcrumb only
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when the title is blank, or a breadcrumb or an option is wrong
      */
     public static function breadcrumb(string $title, ?string $description, array $breadcrumbs, array $options = []): SeoPagePresetOutputDTO
     {
@@ -589,7 +627,12 @@ final class SeoPagePresetFactory
         return [$social, $more];
     }
 
-    /** @param array<string, mixed> $product */
+    /**
+     * Adds the tags of a product. The tags have their own words, so a Schema.org value without one, such as `InStoreOnly`, is left out.
+     * A `gtin` or `isbn` that the tags do not accept is left out too. The JSON-LD still has the `gtin`.
+     *
+     * @param array<string, mixed> $product
+     */
     private static function addProductTags(OpenGraphBuilder $openGraph, array $product): void
     {
         $setters = [
@@ -605,7 +648,6 @@ final class SeoPagePresetFactory
             }
         }
 
-        // The tags have their own words, and a Schema.org value without one is left out.
         $availability = isset($product['availability'])
             ? ItemAvailabilityEnum::from(DomainSeoPresetFactoryHelper::expectSchemaOrgEnum($product['availability'], ItemAvailabilityEnum::class, 'product.availability'))
             : null;
@@ -648,7 +690,6 @@ final class SeoPagePresetFactory
             }
         }
 
-        // The tag accepts only a real barcode number, but the JSON-LD keeps the value as it is.
         if (isset($product['gtin']) && is_string($product['gtin']) && ProductCode::isGtin($product['gtin'])) {
             $openGraph->setProductGtin($product['gtin']);
         }

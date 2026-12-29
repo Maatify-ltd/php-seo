@@ -49,8 +49,10 @@ final class StoredValue
     }
 
     /**
+     * Reads a text that cannot be NULL. An integer is returned as text.
+     *
      * @param array<string, mixed> $row
-     * @throws SeoPersistenceException
+     * @throws SeoPersistenceException when the column is missing, NULL, or holds a wrong value
      */
     public static function text(array $row, string $column, string $table): string
     {
@@ -58,7 +60,8 @@ final class StoredValue
     }
 
     /**
-     * Returns null for a stored NULL. A column that the row does not have throws.
+     * Returns null for a stored NULL, and an integer as text. A column that the row does not have, or a value of another type,
+     * throws.
      *
      * @param array<string, mixed> $row
      * @throws SeoPersistenceException

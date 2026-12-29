@@ -9,7 +9,11 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** @internal Checks a value against its column in schema/. */
 final class FieldLength
 {
-    /** The language columns are INT UNSIGNED. */
+    /**
+     * Requires an ID from 1 to 4294967295, because the language columns are INT UNSIGNED.
+     *
+     * @throws SeoInvalidArgumentException when the value does not fit
+     */
     public static function requireLanguageId(int $id, string $field): void
     {
         if ($id < 1) {
@@ -29,7 +33,11 @@ final class FieldLength
         }
     }
 
-    /** MySQL counts a VARCHAR column in characters. */
+    /**
+     * Requires valid UTF-8 text of at most $limit characters, as MySQL counts a VARCHAR column. Null passes.
+     *
+     * @throws SeoInvalidArgumentException when the value does not fit
+     */
     public static function requireAtMost(?string $value, int $limit, string $field): void
     {
         if ($value === null) {
@@ -43,7 +51,11 @@ final class FieldLength
         }
     }
 
-    /** MySQL counts a TEXT column in bytes. */
+    /**
+     * Requires valid UTF-8 text of at most 65535 bytes, as MySQL counts a TEXT column. Null passes.
+     *
+     * @throws SeoInvalidArgumentException when the value does not fit
+     */
     public static function requireFitsText(?string $value, string $field): void
     {
         self::requireUtf8($value, $field);

@@ -37,13 +37,22 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
     public array $tags;
 
     /**
-     * @param string $expirationDate the date after which Google Search no longer shows the video
+     * Needs $contentLoc, the URL of the video file, or $playerLoc, the URL of its player. A blank optional text becomes null.
+     *
+     * @param string $description at most 2,048 characters
+     * @param int|null $duration seconds, from 1 to 28800, which is 8 hours
+     * @param string|null $publicationDate `YYYY-MM-DD`, or a full date and time with a time zone, without a fraction of a second
+     * @param string|null $expirationDate in the same format, the date after which Google Search no longer shows the video
+     * @param float|null $rating from 0.0 to 5.0
+     * @param int|null $viewCount from 0 up
      * @param array<mixed> $countries ISO 3166 two-letter codes, used with $countryRelationship as `restriction`
      * @param string $countryRelationship `allow` or `deny` for $countries
      * @param array<mixed> $platforms `web`, `mobile`, or `tv`, used with $platformRelationship as `platform`
      * @param string $platformRelationship `allow` or `deny` for $platforms
-     * @param string $uploaderInfo a page about the uploader, on the same domain as the parent URL
+     * @param string|null $uploader at most 255 characters
+     * @param string|null $uploaderInfo a page about the uploader, on the same domain as the parent URL, which is not checked; it needs $uploader
      * @param array<mixed> $tags at most 32 strings
+     * @throws SeoInvalidArgumentException when a value breaks these rules, or a URL is not an absolute HTTP or HTTPS URL with an ASCII host
      */
     public function __construct(
         string $thumbnailLoc,
@@ -238,6 +247,7 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
         return trim($value);
     }
 
+    /** Accepts the same dates as `lastmod`, but without a fraction of a second. */
     private static function isValidPublicationDate(string $value): bool
     {
         return preg_match('/\.\d+(?:Z|[+-]\d{2}:\d{2})\z/', $value) !== 1
