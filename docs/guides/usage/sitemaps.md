@@ -107,8 +107,9 @@ The two-entry URL set above gives:
 >
 > The optional `access`, `genres`, `keywords`, and `stockTickers` fields are not in Google's current [news sitemap reference](https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap). They are still rendered when you supply them.
 >
-> Google reads at most 1,000 news items in one file, and only articles of the last two days. The renderer does not check this;
-> `GoogleNewsSitemapValidator` of the [protocol and provider checks](protocol-and-provider-checks.md) does.
+> Google reads at most 1,000 news items in one file, and only articles of the last two days. The renderer does not check this.
+> `GoogleNewsSitemapValidator` of the [protocol and provider checks](protocol-and-provider-checks.md) checks the number, and also the age when
+> you pass the current time as `google_news.reference_time`.
 
 > **Image fields:** `SitemapImageDTO` also accepts and writes `title`, `caption`, `geoLocation`, and `license`. Google no longer uses them, so give `loc` only.
 

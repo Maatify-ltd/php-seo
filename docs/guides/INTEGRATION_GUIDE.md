@@ -416,7 +416,8 @@ validation exception family; malformed responses and transport errors use its
 system-error family. A transport exception may expose the provider response
 code through its `httpStatus` property, while the shared application
 `getHttpStatus()` remains the package's system-error status. Its `isRetryable()`
-is `true` for a provider 429 or 503 only; the Host still decides whether and when
+is `true` for a provider 429 or 503 only, and for Bing also for its error codes 4
+and 5 (too many requests); the Host still decides whether and when
 to retry. For a non-2xx response, `getMeta()` holds `provider_http_status` and,
 when the response has them, `provider_status` (such as `RESOURCE_EXHAUSTED`) and
 `provider_reason` (such as `rateLimitExceeded`). The reason comes from Merchant
