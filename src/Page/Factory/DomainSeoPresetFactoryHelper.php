@@ -7,6 +7,7 @@ namespace Maatify\Seo\Page\Factory;
 use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Common\Service\ImageSize;
+use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\Common\Service\ListKeys;
 use Maatify\Seo\Common\Service\OptionNames;
 use Maatify\Seo\Common\Service\SchemaLiteral;
@@ -92,8 +93,10 @@ final class DomainSeoPresetFactoryHelper
     public static function withoutNullRecords(array $data, string ...$keys): array
     {
         foreach ($keys as $key) {
-            if (array_key_exists($key, $data)) {
-                $data[$key] = self::recordWithoutNull($data[$key]);
+            $record = $data[$key] ?? null;
+            // The schema builder refuses a record that is too deep or contains itself.
+            if (is_array($record) && !array_is_list($record) && !JsonDepth::isTooDeep($record)) {
+                $data[$key] = self::recordWithoutNull($record);
             }
         }
 
@@ -102,13 +105,16 @@ final class DomainSeoPresetFactoryHelper
 
     private static function recordWithoutNull(mixed $value): mixed
     {
-        if (!is_array($value) || array_is_list($value)) {
+        if (!is_array($value)) {
             return $value;
         }
 
         $record = array_filter(array_map(self::recordWithoutNull(...), $value), static fn(mixed $item): bool => $item !== null);
+        if (count($record) < count($value) && array_diff_key($record, ['@type' => true]) === []) {
+            return null;
+        }
 
-        return count($record) < count($value) && array_diff_key($record, ['@type' => true]) === [] ? null : $record;
+        return array_is_list($value) ? array_values($record) : $record;
     }
 
     /** Removes the gaps from the keys of a list, such as one of array_filter(). Another value stays as given. */

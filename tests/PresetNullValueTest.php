@@ -6,6 +6,7 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoErrorCode;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Page\Factory\ContentSeoPresetFactory;
 use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
@@ -119,6 +120,20 @@ foreach ($records as [$name, $key, $values, $nulls]) {
     foreach ([$nulls, ['@type' => 'Thing'] + $nulls] as $empty) {
         presetNullAssert("{$name} without any part of {$key}", json_encode(presetNullPage($name, [$key => $empty], []), JSON_THROW_ON_ERROR) === json_encode(presetNullPage($name, [], []), JSON_THROW_ON_ERROR));
     }
+}
+
+// Null leaves a list inside a record too, and a list or record of which nothing is left.
+$publisher = ['name' => 'Example', 'sameAs' => ['https://example.com/a', null], 'contactPoint' => [['telephone' => '1', 'email' => null], ['email' => null]], 'award' => [null]];
+$expected = ['name' => 'Example', 'sameAs' => ['https://example.com/a'], 'contactPoint' => [['telephone' => '1']]];
+presetNullAssert('null in a list of a record', json_encode(presetNullPage('article', ['publisher' => $publisher], []), JSON_THROW_ON_ERROR) === json_encode(presetNullPage('article', ['publisher' => $expected], []), JSON_THROW_ON_ERROR));
+
+// A record that contains itself gives the exception of the package, not an endless loop.
+$loop = ['name' => 'Example'];
+$loop['parent'] = &$loop;
+try {
+    presetNullPage('article', ['publisher' => $loop], []);
+    presetNullAssert('a record that contains itself throws', false);
+} catch (JsonLdBuildException) {
 }
 
 // An empty address does not replace the address, telephone, or email that a business needs.
