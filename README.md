@@ -155,7 +155,7 @@ Every exception of the package implements `Maatify\Seo\Exception\SeoExceptionInt
 ## Limits
 
 - Validation of JSON-LD is scoped. It does not establish complete Schema.org validation or Google Rich Results or Merchant eligibility.
-- Sitemap generation checks the form of each value. The rules of Google for images, videos, and news are [separate checks](docs/guides/usage/protocol-and-provider-checks.md).
+- Sitemap generation checks each value, and some limits of Google, such as the length of a video. The other rules of Google for images, videos, and news are [separate checks](docs/guides/usage/protocol-and-provider-checks.md).
 - The Twitter Card tags were not checked against the documentation of X.
 
 ## Documentation
