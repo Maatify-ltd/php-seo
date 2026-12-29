@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\BlankText;
 use Maatify\Seo\Common\Service\SchemaLiteral;
 use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
 
@@ -120,6 +121,8 @@ final class JsonLdSemanticValidator
      */
     private static function validateLiterals(array $node, string $field, array &$issues): void
     {
+        // The property checks of the node may have reported a field.
+        $reported = array_fill_keys(array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->field ?? '', $issues), true);
         foreach ($node as $property => $value) {
             $name = $property;
             if (is_array($value) && ($container = self::containerKeyword($value)) !== null) {
@@ -136,16 +139,16 @@ final class JsonLdSemanticValidator
                 }
 
                 if (in_array($property, self::DATE_PROPERTIES, true) && (is_int($item) || is_float($item) || is_bool($item)) && !self::isYear($item)) {
-                    // The property checks of an offer may have reported it.
-                    if (array_filter($issues, static fn(SeoValidationIssueDTO $issue): bool => $issue->field === $itemField) === []) {
+                    if (!isset($reported[$itemField])) {
                         self::invalidProperty($issues, $itemField, 'A date should be text in the ISO 8601 format, such as 2026-01-31, not a number or a boolean. For a Unix timestamp, use date(DATE_ATOM, $timestamp).');
                     }
                     continue;
                 }
 
                 $text = is_string($item) || is_int($item) || is_float($item) ? trim((string) $item) : '';
+                $text = BlankText::isBlank($text) ? '' : $text;
                 if ($text === '' && !(is_string($item) && in_array($property, [...self::PRICE_PROPERTIES, 'priceCurrency'], true))) {
-                    if (is_string($item) && !str_starts_with((string) $name, '@') && array_filter($issues, static fn(SeoValidationIssueDTO $issue): bool => $issue->field === $itemField) === []) {
+                    if (is_string($item) && !str_starts_with((string) $name, '@') && !isset($reported[$itemField])) {
                         $issues[] = new SeoValidationIssueDTO('json_ld_blank_value', 'warning', 'The value is blank, so the property says nothing. Leave the property out, or give it a value.', $itemField);
                     }
                     continue;

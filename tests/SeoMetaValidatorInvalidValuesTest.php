@@ -120,6 +120,7 @@ invalidValuesAssert('a scale from zero', [], ['jsonLd' => ['@type' => 'Rating', 
 foreach ([
     'max-snippet:abc' => ['robots_invalid_value robots'],
     'max-snippet' => ['robots_invalid_value robots'],
+    'max-snippet:abc, max-snippet:abc' => ['robots_invalid_value robots'],
     'noindex, max-image-preview: huge, max-video-preview:1.5' => ['robots_invalid_value robots', 'robots_invalid_value robots'],
     'noindex:yes' => ['robots_unknown_directive robots'],
     'index, MAX-SNIPPET : -1, max-image-preview:Large, max-video-preview:0' => [],
@@ -136,6 +137,9 @@ invalidValuesAssert('blank values', [
     'json_ld_invalid_property jsonLd.offers.price',
     'json_ld_invalid_property jsonLd.offers.priceCurrency',
 ], ['jsonLd' => ['@type' => 'Product', 'name' => '', 'color' => ['red', ' '], 'offers' => ['@type' => 'Offer', 'price' => '', 'priceCurrency' => '']]]);
+foreach (['', ' ', "\u{A0}", "\u{A0}\n"] as $blank) {
+    invalidValuesAssert('blank name ' . json_encode($blank), ['json_ld_blank_value jsonLd.name'], ['jsonLd' => ['@type' => 'Product', 'name' => $blank]]);
+}
 invalidValuesAssert('a blank headline', ['json_ld_blank_value jsonLd.headline'], ['jsonLd' => ['@type' => 'Article', '@id' => '', 'headline' => '', 'datePublished' => null]]);
 invalidValuesAssert('a blank URL is reported once', ['json_ld_invalid_property jsonLd.url'], ['jsonLd' => ['@type' => 'Product', 'name' => 'Mug', 'url' => '']]);
 

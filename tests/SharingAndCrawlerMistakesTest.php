@@ -114,6 +114,7 @@ foreach (['ar-EG', 'ar', 'AR_EG', 'ar_eg', 'en_US.UTF-8'] as $value) {
 }
 mistakesAssertSame('locale of a builder', [...$locale, ...$locale], mistakesCodes(['title' => 'Blue cotton shirt', 'description' => str_repeat('A clear description. ', 4), 'openGraph' => (new OpenGraphBuilder())
     ->setTitle('T')->setDescription('D')->addImage('https://example.com/a.jpg')->setLocale('ar-EG')->setAlternateLocales(['en_US', 'fr-FR'])]));
+mistakesAssertSame('locale in a list of tags', $locale, mistakesCodes(['title' => 'Blue cotton shirt', 'description' => str_repeat('A clear description. ', 4), 'openGraphTitle' => 'T', 'openGraphDescription' => 'D', 'openGraphImage' => 'https://example.com/a.jpg', 'openGraphTags' => [['property' => 'og:locale', 'content' => 'ar-EG']]]));
 mistakesAssertSame('other locale of a preset', $locale, mistakesCodes(SeoPagePresetFactory::article('Blue cotton shirt', str_repeat('A clear description. ', 4), ['headline' => 'Blue cotton shirt', 'author' => 'Sara', 'datePublished' => '2026-01-31'], ['imageUrl' => 'https://example.com/a.jpg', 'locale' => 'ar_EG', 'alternateLocales' => ['en_US', 'fr-FR']])));
 mistakesAssertSame('unknown card', ['warning invalid_twitter_card twitter.card'], mistakesCodes($good()->twitterCard('summary_big')));
 

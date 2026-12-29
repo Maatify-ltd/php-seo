@@ -1061,12 +1061,13 @@ $equalMediaVideo = $videos->validate(
     ]),
 );
 stack4AssertSame('content and player equality produce separate diagnostics', 2, count(array_filter(stack4Diagnostics($equalMediaVideo), static fn(array $diagnostic): bool => $diagnostic['code'] === 'google_video_media_loc_equals_parent_loc')));
-foreach (['HTTPS://EXAMPLE.com:443/page' => 1, 'https://example.com/%70age' => 1, 'https://example.com/Page' => 0, 'https://example.com/page?x=1' => 0] as $contentLoc => $expectedCount) {
+foreach (['HTTPS://EXAMPLE.com:443/page' => 2, 'https://example.com/%70age' => 2, 'https://example.com/Page' => 0, 'https://example.com/page?x=1' => 0] as $contentLoc => $expectedCount) {
     $sameMediaVideo = $videos->validate(stack4UrlDocument([stack4Url('https://example.com/page', ['videos' => [new SitemapVideoValidationInputDTO(
         thumbnailLoc: 'https://cdn.example.com/thumb.jpg',
         title: 'Title',
         description: 'Description',
         contentLoc: $contentLoc,
+        playerLoc: $contentLoc,
     )]])]));
     stack4AssertSame('the media URL is compared by its meaning: ' . $contentLoc, $expectedCount, count(array_keys(stack4Codes($sameMediaVideo), 'google_video_media_loc_equals_parent_loc', true)));
 }

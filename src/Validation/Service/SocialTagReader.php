@@ -67,10 +67,10 @@ final class SocialTagReader
         return $images;
     }
 
-    /** @return list<mixed> the values of `og:locale:alternate` in a list of tags */
-    public static function alternateLocales(mixed $tags): array
+    /** @return list<mixed> the values of `og:locale` and `og:locale:alternate` in a list of tags */
+    public static function locales(mixed $tags): array
     {
-        return array_column(array_filter(self::tags($tags) ?? [], static fn(array $tag): bool => $tag[0] === 'og:locale:alternate'), 1);
+        return array_column(array_filter(self::tags($tags) ?? [], static fn(array $tag): bool => in_array($tag[0], ['og:locale', 'og:locale:alternate'], true)), 1);
     }
 
     private static function readValue(mixed $value, string $network): mixed

@@ -37,7 +37,7 @@ final class GoogleHreflangClusterValidator
 
             foreach ($page->links as $linkIndex => $link) {
                 $tagValid = HreflangTagNormalizer::isValidSyntax($link->hreflang);
-                $urlValid = $link->url !== null && SitemapValidationSupport::isFullyQualifiedUrl($link->url, true);
+                $urlValid = $link->url !== null && SitemapValidationSupport::isFullyQualifiedUrl($link->url);
 
                 if (!$tagValid) {
                     $diagnostics[] = $this->diagnostic(

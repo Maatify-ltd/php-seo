@@ -311,7 +311,7 @@ final class SeoMetaValidator
         $locales = [
             self::value($source, ['og:locale', 'locale', 'openGraphLocale', 'open_graph_locale']),
             ...(is_array($alternates) ? array_values($alternates) : [$alternates]),
-            ...SocialTagReader::alternateLocales(self::value($meta, ['openGraphTags', 'open_graph_tags'])),
+            ...SocialTagReader::locales(self::value($meta, ['openGraphTags', 'open_graph_tags'])),
         ];
         foreach (array_unique(array_filter($locales, static fn(mixed $locale): bool => is_string($locale) && !BlankText::isBlank($locale))) as $locale) {
             if (preg_match('/\A[a-z]{2,3}_[A-Z]{2}\z/', trim($locale)) !== 1) {

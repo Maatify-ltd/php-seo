@@ -52,7 +52,7 @@ final class HreflangTagNormalizer
         return implode('-', $parts);
     }
 
-    /** The language, extended language, script, region, and variant parts of RFC 5646, in this order. */
+    /** The language, extended language, script, region, and variant parts of RFC 5646, in this order. An extension or a private part, such as `en-x-pirate`, is refused, as in the builder. */
     public static function isValidSyntax(?string $value): bool
     {
         if ($value === null) {
