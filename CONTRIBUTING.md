@@ -26,6 +26,8 @@ This package and `maatify/php-persistence`, which Composer installs, are proprie
 
 By submitting a contribution, you grant Maatify Ltd. a perpetual, worldwide, non-exclusive, royalty-free, and irrevocable license to use, copy, modify, distribute, sublicense, and relicense your contribution, and you confirm that you have the right to grant it. Contributing does not give you a license to use the software; you still need the free license described in [LICENSE](LICENSE).
 
+Maatify Ltd. authorizes you to copy, modify, and create derivative works of this software only as needed to prepare and submit a contribution to this repository.
+
 Use PHP 8.4 or newer with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`, Composer 2, Bash, `curl`, `tar`, `rsync`, and `sha256sum` or `shasum`. The runtime Composer requirements are also listed in [composer.json](composer.json). `maatify/php-persistence` needs `ext-pdo_mysql`. The tests also need `ext-dom`, `ext-pdo_sqlite`, and `ext-simplexml`.
 
 ## Local Verification
