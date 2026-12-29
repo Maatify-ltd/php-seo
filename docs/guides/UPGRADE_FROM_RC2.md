@@ -65,6 +65,7 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | A list page left out an item `name` of a wrong type, and wrote a blank one | It throws | Leave the `name` out, or pass a text |
 | A `salePrice` that is equal to the `price` after rounding to six decimals was written | It throws | Leave the `salePrice` out |
 | The options in the place of the author, offer, or contact of a page were ignored | It throws when there are no options and the data holds an option such as `canonicalUrl` or `robots` | Pass the options as the last argument |
+| An `address` of a business with only `null` parts was written, and counted as contact data | It counts as missing. A business that also has no telephone, email, or canonical URL throws | Pass a real address, `telephone`, `email`, or `canonicalUrl` |
 | The options in the place of the items of a list page, such as `categoryListing($title, $text, ['canonicalUrl' => $url])`, were read as items | It throws | Pass the items third and the options fourth |
 | `allowedQueryParams` did not filter a query inside `canonicalPath` or `canonicalBaseUrl` | It filters it too | Add each name that you want to keep |
 | `authorPage()` checked the `name` of the author and did not write it | It adds a `ProfilePage` schema | Remove your own `ProfilePage` from `extraSchemas` |
