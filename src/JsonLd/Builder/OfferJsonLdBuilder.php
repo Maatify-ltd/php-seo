@@ -56,11 +56,13 @@ final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setValidFrom(string $validFrom): static
     {
         return $this->set('validFrom', $validFrom);
     }
 
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setPriceValidUntil(string $priceValidUntil): static
     {
         return $this->set('priceValidUntil', $priceValidUntil);
@@ -121,6 +123,7 @@ final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('priceSpecification', $this->normalizeTypedValues($priceSpecification, 'UnitPriceSpecification'));
     }
 
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setValidThrough(string $validThrough): static
     {
         return $this->set('validThrough', $validThrough);

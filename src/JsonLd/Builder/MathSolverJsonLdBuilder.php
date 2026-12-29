@@ -76,6 +76,7 @@ final class MathSolverJsonLdBuilder extends AbstractJsonLdBuilder
      * @param string $targetUrlTemplate the URL with the parameter in braces, such as `https://example.com/solve?q={math_expression_string}`
      * @param string|array<int, string>|null $eduQuestionType the problem types that the page solves, such as `Polynomial Equation`
      * @param string $expressionParameter the name inside the braces. It is not checked.
+     * @throws SeoInvalidArgumentException When the list of problem types holds null, a boolean, or an unsupported object.
      */
     public function addSolveMathAction(string $targetUrlTemplate, string|array|null $eduQuestionType = null, string $expressionParameter = 'math_expression_string'): static
     {

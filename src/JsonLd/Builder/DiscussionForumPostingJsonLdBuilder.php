@@ -58,11 +58,13 @@ final class DiscussionForumPostingJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
 
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDatePublished(string $datePublished): static
     {
         return $this->set('datePublished', $datePublished);
     }
 
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDateModified(string $dateModified): static
     {
         return $this->set('dateModified', $dateModified);
@@ -97,6 +99,7 @@ final class DiscussionForumPostingJsonLdBuilder extends AbstractJsonLdBuilder
      * It does not change a part that is a builder, so set the types inside that builder yourself.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $comment
+     * @throws SeoInvalidArgumentException When a list, also one inside a node, holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setComment(string|array|JsonLdBuilderInterface $comment): static
@@ -108,7 +111,7 @@ final class DiscussionForumPostingJsonLdBuilder extends AbstractJsonLdBuilder
      * Adds one reply after the ones that are there. Text becomes a comment with that text. Adds the missing types as setComment() does.
      *
      * @param string|array<string, mixed>|JsonLdBuilderInterface $comment
-     *
+     * @throws SeoInvalidArgumentException When a list, also one inside a node, holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function addComment(string|array|JsonLdBuilderInterface $comment): static
@@ -133,6 +136,8 @@ final class DiscussionForumPostingJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
+     * Text becomes a `WebPage` with that URL. `WebPage` is also the default type of an array.
+     *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $isPartOf The forum or group, as a URL or a node.
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
@@ -142,6 +147,8 @@ final class DiscussionForumPostingJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
+     * Text becomes a `WebPage` with that URL. `WebPage` is also the default type of an array.
+     *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $sharedContent A shared link as a URL, or a node of another type.
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */

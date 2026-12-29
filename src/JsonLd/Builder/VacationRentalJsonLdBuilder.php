@@ -127,6 +127,7 @@ final class VacationRentalJsonLdBuilder extends AbstractJsonLdBuilder
      * Sets the home itself: its guests, beds, rooms, size, and amenities. Adds the missing types of the home and of the nodes inside it.
      *
      * @param array<string, mixed>|JsonLdBuilderInterface $containsPlace
+     * @throws SeoInvalidArgumentException When a list, also one inside a node, holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setContainsPlace(array|JsonLdBuilderInterface $containsPlace): static
@@ -149,6 +150,7 @@ final class VacationRentalJsonLdBuilder extends AbstractJsonLdBuilder
      * Adds the missing types of each review, its rating, and its author. An author that is text stays text.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review
+     * @throws SeoInvalidArgumentException When a list, also one inside a node, holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setReview(array|JsonLdBuilderInterface $review): static
@@ -160,6 +162,7 @@ final class VacationRentalJsonLdBuilder extends AbstractJsonLdBuilder
      * Adds a review next to those that are already there. Adds the missing types as setReview() does.
      *
      * @param array<string, mixed>|JsonLdBuilderInterface $review
+     * @throws SeoInvalidArgumentException When a list, also one inside a node, holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function addReview(array|JsonLdBuilderInterface $review): static

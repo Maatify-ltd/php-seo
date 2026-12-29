@@ -15,7 +15,7 @@ final readonly class JsonLdScriptRenderer
     /**
      * @param mixed $schemas a builder, a schema DTO, a schema array, or a list of them
      * @throws SeoInvalidArgumentException when a value is not a schema. Null and an empty array write nothing.
-     * @throws JsonLdBuildException when a schema holds a value that JSON cannot represent, such as text that is not valid UTF-8
+     * @throws JsonLdBuildException when a schema contains itself, has too many levels, or holds a value that JSON cannot represent, such as text that is not valid UTF-8
      */
     public function render(mixed $schemas): string
     {

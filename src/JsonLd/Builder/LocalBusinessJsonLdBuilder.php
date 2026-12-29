@@ -80,6 +80,8 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
+     * Opening hours in the Schema.org format, such as `Mo-Fr 09:00-17:00`. The text is not checked.
+     *
      * @param array<int, string> $openingHours
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
@@ -88,6 +90,7 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('openingHours', $this->requireTexts($openingHours, 'openingHours'));
     }
 
+    /** Opening hours in the Schema.org format, such as `Mo-Fr 09:00-17:00`. The text is not checked. */
     public function addOpeningHours(string $openingHours): static
     {
         return $this->appendValue('openingHours', $openingHours);

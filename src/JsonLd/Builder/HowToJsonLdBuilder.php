@@ -97,9 +97,8 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * Replaces the steps. `HowToStep` is the default type of an array, and text stays text.
      *
-     * @param array<string, mixed>|array<int, array<string, mixed>|JsonLdBuilderInterface> $steps a list, or one node
-     * @throws SeoInvalidArgumentException When an item is not text, an array, or a builder.
-     *
+     * @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $steps a list, or one node
+     * @throws SeoInvalidArgumentException When an item is not text, an array, or a builder, or a list inside an item holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setSteps(array $steps): static

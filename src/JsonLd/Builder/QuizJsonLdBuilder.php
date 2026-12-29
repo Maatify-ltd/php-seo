@@ -38,6 +38,7 @@ final class QuizJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * The concept that the quiz is about. Text is its name.
+     * `Thing` is the default type of an array.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $about
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
@@ -78,6 +79,7 @@ final class QuizJsonLdBuilder extends AbstractJsonLdBuilder
      * Google needs `eduQuestionType` with the value `Flashcard` in each question. addFlashcard() writes it.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasPart
+     * @throws SeoInvalidArgumentException When a list, also one inside a node, holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setHasPart(array|JsonLdBuilderInterface $hasPart): static

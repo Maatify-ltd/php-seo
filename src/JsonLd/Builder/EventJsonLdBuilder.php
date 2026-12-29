@@ -32,10 +32,12 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setStartDate(string $startDate): static
     {
         return $this->set('startDate', $startDate);
     }
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setEndDate(string $endDate): static
     {
         return $this->set('endDate', $endDate);

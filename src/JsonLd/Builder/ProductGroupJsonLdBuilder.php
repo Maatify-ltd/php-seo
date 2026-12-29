@@ -53,6 +53,8 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
+     * The properties that differ between the variants, as Schema.org URLs such as `https://schema.org/color`. The text is not checked.
+     *
      * @param array<int, string> $properties
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
@@ -120,6 +122,7 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
     }
 
+    /** Google supports only `https://schema.org/SexualContentConsideration`. */
     public function setHasAdultConsideration(string $hasAdultConsideration): static
     {
         return $this->set('hasAdultConsideration', $hasAdultConsideration);

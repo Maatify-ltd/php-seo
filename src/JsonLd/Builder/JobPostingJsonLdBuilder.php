@@ -28,10 +28,12 @@ final class JobPostingJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDatePosted(string $datePosted): static
     {
         return $this->set('datePosted', $datePosted);
     }
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setValidThrough(string $validThrough): static
     {
         return $this->set('validThrough', $validThrough);

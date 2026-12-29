@@ -46,12 +46,13 @@ final class MemberProgramJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * Sets the tiers of the program. Adds the missing type of each tier.
+     * Sets the tiers of the program. Adds the missing types of each tier and of its `membershipPointsEarned`.
      *
      * A `hasTierRequirement` that is not text needs its own `@type`: `CreditCard`, `MonetaryAmount` for a minimum of
      * spending, or `UnitPriceSpecification` for a fee.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasTiers
+     * @throws SeoInvalidArgumentException When a list, also one inside a node, holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setHasTiers(array|JsonLdBuilderInterface $hasTiers): static

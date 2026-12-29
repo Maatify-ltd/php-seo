@@ -52,10 +52,12 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDatePublished(string $datePublished): static
     {
         return $this->set('datePublished', $datePublished);
     }
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDateModified(string $dateModified): static
     {
         return $this->set('dateModified', $dateModified);
@@ -128,6 +130,7 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('spatialCoverage', $this->normalizeTypedValues($spatialCoverage, 'Place'));
     }
+    /** A date, or a period in ISO 8601 format, such as `2020-01-01/2020-12-31`. The text is not checked. */
     public function setTemporalCoverage(string $temporalCoverage): static
     {
         return $this->set('temporalCoverage', $temporalCoverage);

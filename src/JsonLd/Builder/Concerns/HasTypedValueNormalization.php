@@ -22,6 +22,7 @@ trait HasTypedValueNormalization
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value
      * @return array<string, mixed>|list<mixed>|JsonLdBuilderInterface
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a `@list` or `@set` value contains itself or has more than 512 levels.
      */
     protected function normalizeTypedValues(string|array|JsonLdBuilderInterface $value, string $type, string $stringKey = 'name'): array|JsonLdBuilderInterface
     {
@@ -53,6 +54,7 @@ trait HasTypedValueNormalization
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value
      * @return string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a `@list` or `@set` value contains itself or has more than 512 levels.
      */
     protected function typeNodesAndKeepText(string|array|JsonLdBuilderInterface $value, string $type): string|array|JsonLdBuilderInterface
     {
@@ -84,6 +86,7 @@ trait HasTypedValueNormalization
      * @param array<array-key, mixed>|JsonLdBuilderInterface $offers
      * @return string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a `@list` or `@set` value contains itself or has more than 512 levels.
      */
     protected function typeOffers(array|JsonLdBuilderInterface $offers): string|array|JsonLdBuilderInterface
     {
@@ -100,6 +103,8 @@ trait HasTypedValueNormalization
      * Replaces the offers. An empty array removes them.
      *
      * @param array<array-key, mixed>|JsonLdBuilderInterface $offers
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a `@list` or `@set` value contains itself or has more than 512 levels.
      */
     protected function replaceOffers(array|JsonLdBuilderInterface $offers): static
     {
@@ -113,6 +118,8 @@ trait HasTypedValueNormalization
      *
      * @param array<array-key, mixed>|JsonLdBuilderInterface $offer
      * @return list<mixed>
+     * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a `@list` or `@set` value contains itself or has more than 512 levels.
      */
     protected function offersToAdd(array|JsonLdBuilderInterface $offer): array
     {
@@ -140,6 +147,7 @@ trait HasTypedValueNormalization
      *
      * @param string|array<string, mixed>|JsonLdBuilderInterface $value
      * @return array<string, mixed>|JsonLdBuilderInterface
+     * @throws JsonLdBuildException When a `@list` or `@set` value contains itself or has more than 512 levels.
      */
     protected function normalizeTypedValue(string|array|JsonLdBuilderInterface $value, string $type, string $stringKey): array|JsonLdBuilderInterface
     {
@@ -305,6 +313,7 @@ trait HasTypedValueNormalization
      *
      * @param array<string, mixed>|JsonLdBuilderInterface $value
      * @return array<string, mixed>|JsonLdBuilderInterface
+     * @throws JsonLdBuildException When a `@list` or `@set` value contains itself or has more than 512 levels.
      */
     protected function defaultTypedValue(array|JsonLdBuilderInterface $value, string $type): array|JsonLdBuilderInterface
     {

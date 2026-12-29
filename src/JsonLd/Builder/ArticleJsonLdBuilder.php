@@ -50,7 +50,7 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * For a type that has no `as...()` method here, use `set('@type', ...)`.
      *
-     * @throws SeoInvalidArgumentException
+     * @throws SeoInvalidArgumentException When the type has no `as...()` method here.
      */
     public function setType(string $type): static
     {
@@ -132,11 +132,13 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
 
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDatePublished(string $datePublished): static
     {
         return $this->set('datePublished', $datePublished);
     }
 
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDateModified(string $dateModified): static
     {
         return $this->set('dateModified', $dateModified);
@@ -175,6 +177,7 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * Sets the parts of the page, such as each paid section with its `isAccessibleForFree` and `cssSelector`.
+     * `WebPageElement` is the default type of an array.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasPart
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
@@ -188,6 +191,7 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
      * Sets the parts that a voice assistant can read aloud, as CSS selectors such as `.headline`. Each text becomes a
      * `SpeakableSpecification`, which is also the default type of an array.
      * Google offers this feature as a beta, for English content in the United States.
+     * For XPath, pass an array with `xpath`.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $speakable
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.

@@ -66,7 +66,7 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * For a type that has no `as...()` method here, use `set('@type', ...)`.
      *
-     * @throws SeoInvalidArgumentException
+     * @throws SeoInvalidArgumentException When the type has no `as...()` method here.
      */
     public function setType(string $type): static
     {
@@ -192,6 +192,7 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('telephone', $telephone);
     }
 
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setFoundingDate(string $foundingDate): static
     {
         return $this->set('foundingDate', $foundingDate);
@@ -199,6 +200,7 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * For a range, pass `minValue` and `maxValue`.
+     * A number becomes a `QuantitativeValue`, which is also the default type of an array.
      *
      * @param int|array<string, mixed>|JsonLdBuilderInterface $numberOfEmployees
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.

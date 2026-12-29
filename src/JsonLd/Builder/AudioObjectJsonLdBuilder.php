@@ -36,6 +36,7 @@ final class AudioObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('embedUrl', $embedUrl);
     }
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setUploadDate(string $uploadDate): static
     {
         return $this->set('uploadDate', $uploadDate);

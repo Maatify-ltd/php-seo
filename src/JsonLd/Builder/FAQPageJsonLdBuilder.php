@@ -38,6 +38,7 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
      * becomes an `Answer` with that text.
      *
      * @param array<string, mixed>|JsonLdBuilderInterface $question
+     * @throws SeoInvalidArgumentException When a list of answers holds null, a boolean, or an unsupported object.
      */
     public function addQuestionArray(array|JsonLdBuilderInterface $question): static
     {
@@ -49,7 +50,7 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
      * Adds the missing types of each question and its answers. An answer that is text becomes an `Answer` with that text.
      *
      * @param array<string, mixed>|array<int, array<string, mixed>|JsonLdBuilderInterface> $questions a list, or one node
-     * @throws SeoInvalidArgumentException When an item is not text, an array, or a builder.
+     * @throws SeoInvalidArgumentException When an item is not text, an array, or a builder, or a list inside an item holds null, a boolean, or an unsupported object.
      */
     public function setMainEntity(array $questions): static
     {

@@ -47,6 +47,7 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDatePublished(string $datePublished): static
     {
         return $this->set('datePublished', $datePublished);
@@ -98,8 +99,7 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
      * Replaces the instructions. A text in the list becomes a `HowToStep` with that text. `HowToStep` is also the default type of an array.
      *
      * @param array<string, mixed>|array<int, string|array<string, mixed>|JsonLdBuilderInterface> $instructions a list, or one node
-     * @throws SeoInvalidArgumentException When an item is not text, an array, or a builder.
-     *
+     * @throws SeoInvalidArgumentException When an item is not text, an array, or a builder, or a list inside an item holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setRecipeInstructions(array $instructions): static
@@ -110,7 +110,7 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
      * Adds one instruction. Text becomes a `HowToStep` with that text. `HowToStep` is also the default type of an array.
      *
      * @param string|array<string, mixed>|JsonLdBuilderInterface $instruction
-     *
+     * @throws SeoInvalidArgumentException When a list in the step holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function addRecipeInstruction(string|array|JsonLdBuilderInterface $instruction): static

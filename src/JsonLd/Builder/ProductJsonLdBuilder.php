@@ -105,6 +105,8 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
+     * Text becomes a `Brand` with that name. `Brand` is also the default type of an array.
+     *
      * @param string|array<string, mixed>|JsonLdBuilderInterface $brand the name, or a Brand or Organization
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
      */
@@ -148,6 +150,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * Google requires `issuedBy` and `name`, and reads at most 10 certifications.
+     * `Certification` is the default type of an array.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $certification
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
@@ -166,6 +169,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * Links a 3D model, the only `subjectOf` value that Google documents for a product, at most one per product.
      * Another type needs its own `@type`.
+     * `3DModel` is the default type of an array.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $subjectOf text, also inside a list, is the URL of a `.gltf` or `.glb` file
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
@@ -207,6 +211,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * Stores the price of the offer as text. A float keeps at most six decimals, so pass a text such as `19.99` for an exact price.
+     * A text is not checked.
      *
      * @throws SeoInvalidArgumentException When the price is INF or NAN.
      * @throws JsonLdBuildException After setOffers() or addOffer(), or when `offers` does not hold one offer array.
@@ -340,7 +345,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
      *
      * @param float|string|array<string, mixed>|JsonLdBuilderInterface $ratingValue the average as a number or its text, such as `4.5`
      * @param int|null $reviewCount required with an average, and not used with an AggregateRating
-     * @throws SeoInvalidArgumentException When the average is a text that is not a number with a dot, or has no review count.
+     * @throws SeoInvalidArgumentException When the average is a text that is not a number with a dot, or has no review count, or when a list holds null, a boolean, or an unsupported object.
      */
     public function setAggregateRating(float|string|array|JsonLdBuilderInterface $ratingValue, ?int $reviewCount = null): static
     {
@@ -360,6 +365,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * Replaces the reviews. addReview() adds one review from its author, rating, and text.
+     * `Review` is the default type of an array.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.

@@ -65,6 +65,7 @@ final class QAPageJsonLdBuilder extends AbstractJsonLdBuilder
      * It does not change a part that is a builder, so set the types inside that builder yourself.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $question
+     * @throws SeoInvalidArgumentException When a list, also one inside a node, holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setMainEntity(array|JsonLdBuilderInterface $question): static

@@ -22,6 +22,7 @@ final class EmployerAggregateRatingJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * The company that is rated. Text is its name.
+     * `Organization` is the default type of an array.
      *
      * @param string|array<string, mixed>|JsonLdBuilderInterface $itemReviewed
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.

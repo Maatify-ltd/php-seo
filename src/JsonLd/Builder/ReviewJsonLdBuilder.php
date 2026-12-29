@@ -6,6 +6,7 @@ namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /** Builds a Review: the rating and opinion of one author about one item. */
 final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
@@ -92,6 +93,7 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('reviewBody', $reviewBody);
     }
 
+    /** A date, or a date and time, in ISO 8601 format, such as `2026-01-31` or `2026-01-31T09:00:00+02:00`. The text is not checked. */
     public function setDatePublished(string $datePublished): static
     {
         return $this->set('datePublished', $datePublished);
@@ -114,6 +116,8 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
      * type. With only text, it stays as given.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $positiveNotes
+     * @throws SeoInvalidArgumentException When a list with an `ItemList` also holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a builder in the list contains itself or has more than 512 levels.
      */
     public function setPositiveNotes(array|JsonLdBuilderInterface $positiveNotes): static
     {
@@ -124,6 +128,8 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
      * Takes the same values as `setPositiveNotes()`.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $negativeNotes
+     * @throws SeoInvalidArgumentException When a list with an `ItemList` also holds null, a boolean, or an unsupported object.
+     * @throws JsonLdBuildException When a builder in the list contains itself or has more than 512 levels.
      */
     public function setNegativeNotes(array|JsonLdBuilderInterface $negativeNotes): static
     {

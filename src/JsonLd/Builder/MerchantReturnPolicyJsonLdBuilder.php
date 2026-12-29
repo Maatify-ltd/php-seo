@@ -116,6 +116,7 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * A number is a percentage of the price. A node is a fixed amount.
+     * `MonetaryAmount` is the default type of an array.
      *
      * @param int|float|array<string, mixed>|JsonLdBuilderInterface $restockingFee
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
@@ -228,6 +229,7 @@ final class MerchantReturnPolicyJsonLdBuilder extends AbstractJsonLdBuilder
      * Sets the different policies of special periods, such as a holiday sale. Adds the missing types of each policy and its amounts.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $returnPolicySeasonalOverride
+     * @throws SeoInvalidArgumentException When a list, also one inside a node, holds null, a boolean, or an unsupported object.
      * @throws JsonLdBuildException When a value contains itself or has more than 512 levels.
      */
     public function setReturnPolicySeasonalOverride(array|JsonLdBuilderInterface $returnPolicySeasonalOverride): static
