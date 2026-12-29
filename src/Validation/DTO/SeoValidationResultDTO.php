@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Validation\DTO;
 
 use Maatify\Seo\Common\Service\ListItems;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /**
  * The issues that SeoMetaValidator found, all together and by severity. isValid is true when there is no error, also when there
@@ -26,6 +27,7 @@ final readonly class SeoValidationResultDTO implements \JsonSerializable
 
     /**
      * @param list<SeoValidationIssueDTO> $issues
+     * @throws SeoInvalidArgumentException when an issue has another type
      */
     public function __construct(
         public array $issues = [],

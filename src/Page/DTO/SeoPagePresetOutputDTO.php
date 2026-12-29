@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Page\DTO;
 
 use Maatify\Seo\Common\Service\ListItems;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
@@ -16,6 +17,7 @@ final readonly class SeoPagePresetOutputDTO implements \JsonSerializable
      * @param list<array{name: string, content: string, attribute: string}> $socialTags
      * @param list<JsonLdSchemaDTO> $schemas
      * @param list<HreflangLinkDTO> $hreflangLinks
+     * @throws SeoInvalidArgumentException when a tag, a schema, or an hreflang link has another type
      */
     public function __construct(
         public MetaTagsDTO $metaTags,

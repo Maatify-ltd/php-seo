@@ -26,12 +26,12 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
     public array $news;
 
     /**
-     * @param string $loc the absolute URL of the page, with an ASCII host and without a part from `#` on
+     * @param string $loc the absolute URL of the page, with an ASCII host and without a part from `#` on, shorter than 2,048 characters once encoded
      * @param string|null $lastmod a date that isValidLastmod() accepts. A blank text means null.
      * @param string|null $changefreq one of allowedChangefreqValues(); a blank text is refused
      * @param float|null $priority from 0.0 to 1.0
      * @param array<mixed> $alternates only SitemapAlternateUrlDTO objects
-     * @param array<mixed> $images only SitemapImageDTO objects
+     * @param array<mixed> $images only SitemapImageDTO objects, at most 1,000
      * @param array<mixed> $videos only SitemapVideoDTO objects
      * @param array<mixed> $news only SitemapNewsDTO objects
      * @throws SeoInvalidArgumentException when a value breaks these rules

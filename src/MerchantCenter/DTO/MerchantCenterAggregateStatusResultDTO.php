@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\MerchantCenter\DTO;
 
 use Maatify\Seo\Common\Service\ListItems;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** The product counts and issues for one reporting context and country. */
 final readonly class MerchantCenterAggregateStatusResultDTO implements \JsonSerializable
@@ -13,6 +14,7 @@ final readonly class MerchantCenterAggregateStatusResultDTO implements \JsonSeri
      * A value is null when Google does not send it.
      *
      * @param list<MerchantCenterAggregateIssueDTO> $itemLevelIssues
+     * @throws SeoInvalidArgumentException when an issue has another type
      */
     public function __construct(
         public string $name,

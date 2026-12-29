@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\MerchantCenter\DTO;
 
 use Maatify\Seo\Common\Service\ListItems;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** The status and issues of one product, as Google reports them. It gives no overall verdict. */
 final readonly class MerchantCenterProductStatusResultDTO implements \JsonSerializable
@@ -16,6 +17,7 @@ final readonly class MerchantCenterProductStatusResultDTO implements \JsonSerial
      * @param list<MerchantCenterDestinationStatusDTO> $destinationStatuses
      * @param list<MerchantCenterItemIssueDTO> $itemLevelIssues
      * @param ?string $base64EncodedName the product name in the encoded form that product requests also accept
+     * @throws SeoInvalidArgumentException when a status or an issue has another type
      */
     public function __construct(
         public string $productName,

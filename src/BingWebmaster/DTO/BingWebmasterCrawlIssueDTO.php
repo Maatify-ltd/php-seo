@@ -6,6 +6,7 @@ namespace Maatify\Seo\BingWebmaster\DTO;
 
 use Maatify\Seo\BingWebmaster\Enum\BingWebmasterCrawlIssueEnum;
 use Maatify\Seo\Common\Service\ListItems;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** One page that Bing had a problem with. */
 final readonly class BingWebmasterCrawlIssueDTO implements \JsonSerializable
@@ -14,6 +15,7 @@ final readonly class BingWebmasterCrawlIssueDTO implements \JsonSerializable
      * @param int $httpStatus the status that the page returned to Bing
      * @param list<BingWebmasterCrawlIssueEnum> $issues every problem that the package knows
      * @param int $issueFlags the number that Bing sent, which also holds a problem that the package does not know
+     * @throws SeoInvalidArgumentException when an issue has another type
      */
     public function __construct(
         public string $url,

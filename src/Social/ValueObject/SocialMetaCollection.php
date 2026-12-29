@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Social\ValueObject;
 
 use Maatify\Seo\Common\Service\ListItems;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** An ordered list of social meta tags. */
 final readonly class SocialMetaCollection
@@ -14,7 +15,7 @@ final readonly class SocialMetaCollection
 
     /**
      * @param array<array-key, SocialMetaTag> $tags in the order of the output. The keys are not used.
-     * @throws \TypeError when an entry has another type
+     * @throws SeoInvalidArgumentException when an entry has another type
      */
     public function __construct(array $tags = [])
     {

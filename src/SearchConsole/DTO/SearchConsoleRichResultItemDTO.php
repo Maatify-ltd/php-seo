@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\SearchConsole\DTO;
 
 use Maatify\Seo\Common\Service\ListItems;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** One rich result item, with its name and issues. */
 final readonly class SearchConsoleRichResultItemDTO implements \JsonSerializable
@@ -13,6 +14,7 @@ final readonly class SearchConsoleRichResultItemDTO implements \JsonSerializable
      * A value is null when Google does not send it.
      *
      * @param list<SearchConsoleRichResultIssueDTO> $issues
+     * @throws SeoInvalidArgumentException when an issue has another type
      */
     public function __construct(
         public ?string $name,
