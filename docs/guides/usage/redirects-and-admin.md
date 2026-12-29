@@ -4,7 +4,7 @@
 
 To create the tables and the services of this page, see [Set up the database services](service-setup.md).
 
-The package's Admin types are domain operations and data helpers, not an Admin application. `AdminRedirectCommandService` and `AdminRedirectQueryService` create, update, retrieve, list, and delete redirect records; `AdminSeoOverrideCommandService` and `AdminSeoOverrideQueryService` provide corresponding override operations. Redirect decisions and configured status values are domain data for the Host to apply to its HTTP response. Redirect records are independent of slug lifecycle; the Host decides when a route change should create a redirect.
+The package's Admin types are domain operations and data helpers, not an Admin application. `AdminRedirectCommandService` creates, updates, and deletes redirect records, `AdminRedirectQueryService` reads one, and `AdminRedirectListService` lists them; `AdminSeoOverrideCommandService`, `AdminSeoOverrideQueryService`, and `AdminSeoOverrideListService` do the same for overrides. Redirect decisions and configured status values are domain data for the Host to apply to its HTTP response. Redirect records are independent of slug lifecycle; the Host decides when a route change should create a redirect.
 
 `SerpPreviewFactory` and `SocialPreviewFactory` can consume a preset or `MetaTagsDTO` and return preview DTOs with missing-field warnings. `SeoMetadataExporter` serializes override and redirect data; `SeoMetadataImporter` validates JSON/array payloads and supports dry runs. The sections below show their input beside the output.
 
@@ -14,7 +14,7 @@ The Host owns Admin UI, routes, controllers, authentication, permissions, and wo
 
 ## Admin CRUD calls and returned values
 
-The Admin services accept Admin command DTOs and return identifiers, `void`, Admin DTOs, or lists of Admin DTOs. Their repository wiring is shown in [Admin-domain integration](../INTEGRATION_GUIDE.md#74-admin-domain-integration); the calls below use those `Admin*Service` APIs directly.
+The Admin services accept Admin command DTOs and return identifiers, `void`, Admin DTOs, or, from the list services, a [page of Admin DTOs](#list-the-records). Their repository wiring is shown in [Admin-domain integration](../INTEGRATION_GUIDE.md#74-admin-domain-integration); the calls below use those `Admin*Service` APIs directly.
 
 ```php
 use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;
@@ -52,7 +52,7 @@ $adminRedirectCommands->hardDelete($redirectId); // void; physical deletion
 
 Google treats `307` like `302`, and `308` like `301` ([HTTP status codes](https://developers.google.com/crawling/docs/troubleshooting/http-status-codes)). The package rejects `303`, `308`, and every other status with `SeoInvalidArgumentException`. `RedirectManagerService` has `recordPermanentRedirect()`, `recordTemporaryRedirect()`, and `recordGoneRedirect()`.
 
-The serialized `AdminRedirectDTO` after the update has this shape; the runnable example assigns ID `2` because its in-memory repository already created one redirect:
+The serialized `AdminRedirectDTO` after the update has this shape. The ID and the dates come from your repository:
 
 ```json
 {
@@ -81,7 +81,7 @@ The dates of a record, such as `created_at`, are the text that its repository re
 repository in memory with an ISO 8601 text. The PDO repositories return the MySQL `DATETIME`, such as
 `2026-09-08 12:00:00`, in the time zone of the database connection and without naming it.
 
-An SEO override follows the same rules. [`redirect-management.php`](../../../examples/redirect-management.php) runs these calls with a repository in memory, without a database.
+An SEO override follows the same rules. [`redirect-management.php`](../../../examples/redirect-management.php) creates, updates, and resolves other redirects with a repository in memory, without a database.
 
 For SEO overrides, `AdminSeoOverrideCommandService::create(SeoOverride\Management\Command\CreateSeoOverrideCommand)` returns an integer ID, `AdminSeoOverrideQueryService::getActiveForEntity()` returns `AdminSeoOverrideDTO`, and `update(SeoOverride\Management\Command\UpdateSeoOverrideCommand)` returns `void`; query again to observe the updated fields:
 
@@ -122,7 +122,7 @@ The updated Admin DTO is:
 }
 ```
 
-`isDeleted` is derived from `deletedAt !== null`. `MetaGeneratorService` does not consume this Admin DTO: it later queries the active stored row through `SeoOverrideQueryService` and combines it with Host-supplied metadata. The [`seo-override-meta-generation.php`](../../../examples/seo-override-meta-generation.php) example runs Admin create/query/update and then shows the Shared metadata-generation result.
+`isDeleted` is derived from `deletedAt !== null`. `MetaGeneratorService` does not consume this Admin DTO: it later queries the active stored row through `SeoOverrideQueryService` and combines it with Host-supplied metadata. The [`seo-override-meta-generation.php`](../../../examples/seo-override-meta-generation.php) example runs Admin create/query/update and then shows the generated metadata.
 
 ## Limits of the stored records
 
@@ -200,7 +200,7 @@ echo json_encode($decision, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 `requestedPath` is optional. When you give both, the manager first looks for a redirect that is stored under the path, and
 then for one that is stored under the slug, so your records may use either form.
 
-The lookup compares the exact text, so save and look up a value in the same form:
+The lookup compares case and accents too, so save and look up a value in the same form:
 
 - Decode it once, as most routers do: `/كوب`, not `/%D9%83%D9%88%D8%A8`. An encoded slash is then a normal one, so `/a%2Fb` is `/a/b`.
 - Leave out the query and the fragment.
@@ -465,7 +465,7 @@ $json = $exporter->toJson($exporter->export($overrides, $redirects));
 ```
 
 The import reports a wrong or duplicate row in its result and continues. A database error, such as a lost connection, stops it and reaches
-you. The rows before the error stay written, so run the import in a transaction when you need all rows or none.
+you. The rows before the error stay written, so when you need all rows or none, run the import in a transaction, and roll back also when the result has failures.
 
 An export keeps the `deleted_at` of its rows. The import counts a row that has
 one as `skipped`, so a deleted record does not come back.

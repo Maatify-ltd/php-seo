@@ -36,8 +36,13 @@ final readonly class IndexNowService
      * @throws IndexNowInvalidRequestException when a value is wrong, so nothing was sent
      * @throws IndexNowTransportException when the search engine did not accept the request
      */
-    public function submit(array $urls, string $key, ?string $keyLocation = null): IndexNowResultDTO
-    {
+    public function submit(
+        array $urls,
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $keyLocation = null,
+    ): IndexNowResultDTO {
         if ($urls === [] || count($urls) > self::MAX_URLS) {
             throw IndexNowInvalidRequestException::forField('urls', 'from 1 to 10000 URLs are required');
         }
@@ -58,7 +63,7 @@ final readonly class IndexNowService
                 throw IndexNowInvalidRequestException::forField('urls.' . $index, "a page of the host {$host} is required");
             }
             if (!str_starts_with($this->path($url), $folder)) {
-                throw IndexNowInvalidRequestException::forField('urls.' . $index, "a page in the folder {$folder} of the key file is required");
+                throw IndexNowInvalidRequestException::forField('urls.' . $index, 'a page in the folder of the key file is required');
             }
         }
 
@@ -71,8 +76,11 @@ final readonly class IndexNowService
         return new IndexNowResultDTO($httpStatus, count($request->urls), $httpStatus === 202);
     }
 
-    private function encodedUrl(mixed $url, string $field): string
-    {
+    private function encodedUrl(
+        #[\SensitiveParameter]
+        mixed $url,
+        string $field,
+    ): string {
         if (!is_string($url)) {
             throw IndexNowInvalidRequestException::forField($field, 'an absolute HTTP or HTTPS URL is required');
         }

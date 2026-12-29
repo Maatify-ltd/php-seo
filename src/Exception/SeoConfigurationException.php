@@ -31,6 +31,11 @@ final class SeoConfigurationException extends SystemMaatifyException implements 
         return new self('The PDO connection must not use PDO::CASE_UPPER for PDO::ATTR_CASE.', SeoErrorCode::INVALID_CONFIGURATION);
     }
 
+    public static function pdoNullsAsText(): self
+    {
+        return new self('The PDO connection must not use PDO::NULL_TO_STRING for PDO::ATTR_ORACLE_NULLS.', SeoErrorCode::INVALID_CONFIGURATION);
+    }
+
     protected function defaultErrorCode(): ErrorCodeInterface
     {
         return ErrorCodeEnum::MAATIFY_ERROR;
