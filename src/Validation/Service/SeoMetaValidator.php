@@ -198,6 +198,11 @@ final class SeoMetaValidator
             $message = $crawler === null ? "Google does not document the robots directive [{$directive}]" : "The package does not know the directive [{$directive}] in the {$crawler} tag";
             $issues[] = self::issue('robots_unknown_directive', 'warning', $message . '. Check its spelling.', $field);
         }
+        foreach (array_unique($directives) as $directive) {
+            if (GoogleRobotsMetaValidator::isLimitWithValidValue($directive) === false) {
+                $issues[] = self::issue('robots_invalid_value', 'warning', "The robots directive [{$directive}] has no valid value. Write a number such as max-snippet:50 or max-video-preview:-1, and none, standard, or large for max-image-preview.", $field);
+            }
+        }
     }
 
     /**
@@ -255,8 +260,9 @@ final class SeoMetaValidator
     /** @return list<string> */
     private static function unknownRobotsDirectives(mixed $robots, ?string $crawler): array
     {
-        $known = [...GoogleRobotsMetaValidator::KNOWN_RULES, ...GoogleRobotsMetaValidator::UNUSED_RULES, 'max-snippet', 'max-video-preview', 'max-image-preview', ...(self::CRAWLER_RULES[strtolower($crawler ?? '')] ?? [])];
-        $isKnown = static fn(string $directive): bool => in_array(rtrim(explode(':', strtolower($directive), 2)[0]), $known, true)
+        $known = [...GoogleRobotsMetaValidator::KNOWN_RULES, ...GoogleRobotsMetaValidator::UNUSED_RULES, ...(self::CRAWLER_RULES[strtolower($crawler ?? '')] ?? [])];
+        $isKnown = static fn(string $directive): bool => in_array(strtolower($directive), $known, true)
+            || GoogleRobotsMetaValidator::isLimitWithValidValue($directive) !== null
             || in_array(strtolower($directive), GoogleRobotsMetaValidator::BING_RULES, true);
         $unknown = [];
         foreach (is_array($robots) ? $robots : [$robots] as $entry) {
@@ -299,6 +305,18 @@ final class SeoMetaValidator
         }
         if (OpenGraphValidationSupport::hasSmallImage($meta)) {
             $issues[] = self::issue('og_image_too_small', 'warning', 'An og:image is smaller than 300 x 200 pixels, so an app may not show it. An image of 1200 x 630 pixels is recommended.', 'og:image');
+        }
+        $source = is_array($og) || is_object($og) ? $og : $meta;
+        $alternates = self::value($source, ['og:locale:alternate', 'alternateLocales']);
+        $locales = [
+            self::value($source, ['og:locale', 'locale', 'openGraphLocale', 'open_graph_locale']),
+            ...(is_array($alternates) ? array_values($alternates) : [$alternates]),
+            ...SocialTagReader::locales(self::value($meta, ['openGraphTags', 'open_graph_tags'])),
+        ];
+        foreach (array_unique(array_filter($locales, static fn(mixed $locale): bool => is_string($locale) && !BlankText::isBlank($locale))) as $locale) {
+            if (preg_match('/\A[a-z]{2,3}_[A-Z]{2}\z/', trim($locale)) !== 1) {
+                $issues[] = self::issue('invalid_og_locale', 'warning', 'The Open Graph locale [' . ReadableText::from($locale) . '] should be a language and a country, such as ar_EG.', 'og:locale');
+            }
         }
         if (is_array($og) || is_object($og)) {
             /** @var array<string, mixed>|object $ogSource */

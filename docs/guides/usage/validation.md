@@ -29,8 +29,8 @@ The validator natively covers:
 * **Title:** Presence, minimum length, maximum length, in characters.
 * **Description:** Presence, minimum length, maximum length, in characters.
 * **Canonical:** Presence (optional), and absolute HTTP or HTTPS URL format. Non-ASCII URLs are accepted.
-* **Robots:** Conflicts between `index` and `noindex` or between `follow` and `nofollow`, where `none` means `noindex, nofollow` and `all` means `index, follow`, and directives that Google does not document, such as the typo `noidex`. It checks the tag of each crawler from `crawlerRobots` alone, where it also knows the AI rules of Bing. It reports a rule that [Yandex or Seznam](regional-search-engines.md) may not follow, and `index` or `follow` for `googlebot` that has [no effect](robots.md).
-* **OpenGraph Missing Fields:** Validates `og:title`, `og:description`, and `og:image` are provided when an OpenGraph context is requested, and that `og:url` and `og:image` are absolute HTTP or HTTPS URLs.
+* **Robots:** Conflicts between `index` and `noindex` or between `follow` and `nofollow`, where `none` means `noindex, nofollow` and `all` means `index, follow`, and directives that Google does not document, such as the typo `noidex`. A limit without a valid value, such as `max-snippet:abc`, is `robots_invalid_value` / warning. It checks the tag of each crawler from `crawlerRobots` alone, where it also knows the AI rules of Bing. It reports a rule that [Yandex or Seznam](regional-search-engines.md) may not follow, and `index` or `follow` for `googlebot` that has [no effect](robots.md).
+* **OpenGraph Missing Fields:** Validates `og:title`, `og:description`, and `og:image` are provided when an OpenGraph context is requested, and that `og:url` and `og:image` are absolute HTTP or HTTPS URLs. A locale that is not a language and a country, such as `ar-EG` in place of `ar_EG`, is `invalid_og_locale` / warning.
   The `openGraph` value can be an `OpenGraphBuilder`, and `twitter` a `TwitterCardBuilder`. Both also accept a `SocialMetaCollection`,
   a `SocialMetaRenderOutput`, a `SocialPreviewBuilder`, and a list of tags with `name` or `property` and `content`, as `toArray()` of the builders returns.
 * **Twitter Missing Fields:** Validates `card`, `title`, and `description` are provided when a Twitter context is requested, and that the image is an absolute HTTP or HTTPS URL.
@@ -50,7 +50,8 @@ The validator natively covers:
   `datePublished`, `startDate`, and `priceValidUntil` are text in the ISO 8601 format, or a year. In a rating,
   checks that `ratingValue` is inside its scale, which is 1 to 5 by default. A `contentRating`
   is a label such as `PG-13`, and a `certificationRating` a class such as `A+`, so they are not
-  checked, and neither is a value inside `@value`.
+  checked, and neither is a value inside `@value`. An empty price or currency is an error, and another
+  blank text, such as an empty `name`, is `json_ld_blank_value` / warning.
 
 A score of 100 means that these checks found nothing. It does not prove that the page is
 complete or that Google will show a rich result. For example, the validator does not know

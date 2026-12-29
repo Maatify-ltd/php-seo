@@ -67,6 +67,12 @@ final class SocialTagReader
         return $images;
     }
 
+    /** @return list<mixed> the values of `og:locale` and `og:locale:alternate` in a list of tags */
+    public static function locales(mixed $tags): array
+    {
+        return array_column(array_filter(self::tags($tags) ?? [], static fn(array $tag): bool => in_array($tag[0], ['og:locale', 'og:locale:alternate'], true)), 1);
+    }
+
     private static function readValue(mixed $value, string $network): mixed
     {
         if ($value instanceof SocialImage) {
@@ -80,7 +86,9 @@ final class SocialTagReader
 
         $values = [];
         foreach ($tags as [$name, $content]) {
-            if (preg_match('/\A(?:og|twitter):image(?::|\z)/', $name) !== 1) {
+            if ($name === 'og:locale:alternate') {
+                $values[$name] = [...(is_array($values[$name] ?? null) ? $values[$name] : []), $content];
+            } elseif (preg_match('/\A(?:og|twitter):image(?::|\z)/', $name) !== 1) {
                 $values[$name] ??= $content;
             }
         }

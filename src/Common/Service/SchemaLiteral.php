@@ -63,7 +63,7 @@ final class SchemaLiteral
     /** An ISO 8601 date or date with a time, in the extended or the basic form. */
     public static function isDate(string $value): bool
     {
-        if (preg_match('/\A(\d{4})(?:-?(\d{2})(?:-?(\d{2})(?:T([01]\d|2[0-4])(?::?[0-5]\d(?::?[0-6]\d(?:[.,]\d+)?)?)?(?:Z|[+-](?:0\d|1[0-4])(?::?[0-5]\d)?)?)?)?)?\z/', $value, $parts) !== 1) {
+        if (preg_match('/\A(\d{4})(?:-?(\d{2})(?:-?(\d{2})(?:T(?:(?:[01]\d|2[0-3])(?::?[0-5]\d(?::?[0-6]\d(?:[.,]\d+)?)?)?|24(?::?00(?::?00(?:[.,]0+)?)?)?)(?:Z|[+-](?:0\d|1[0-4])(?::?[0-5]\d)?)?)?)?)?\z/', $value, $parts) !== 1) {
             return false;
         }
 

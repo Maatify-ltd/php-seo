@@ -8,6 +8,8 @@ use Maatify\Seo\Common\Service\ReadableText;
 use Maatify\Seo\Exception\SeoErrorCode;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
+use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
 use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
 use Maatify\Seo\Robots\Mapper\RobotsTxtRenderer;
@@ -30,10 +32,10 @@ function mistakesAssertSame(string $label, mixed $expected, mixed $actual): void
 }
 
 /**
- * @param array<string, mixed>|FluentSeoBuilder $meta
+ * @param array<string, mixed>|FluentSeoBuilder|SeoPagePresetOutputDTO $meta
  * @return list<string>
  */
-function mistakesCodes(array|FluentSeoBuilder $meta): array
+function mistakesCodes(array|FluentSeoBuilder|SeoPagePresetOutputDTO $meta): array
 {
     $codes = [];
     foreach (SeoMetaValidator::validate($meta)->issues as $issue) {
@@ -103,6 +105,17 @@ foreach (['summary', 'summary_large_image', 'app', 'player', ''] as $card) {
 }
 mistakesAssertSame('card that is not UTF-8', true, is_string(json_encode(SeoMetaValidator::validate($good()->twitterCard("a\xFF")))));
 mistakesAssertSame('size without an image', ['warning missing_og_image og:image'], mistakesCodes(['title' => 'Blue cotton shirt', 'description' => str_repeat('A clear description. ', 4), 'openGraphTitle' => 'T', 'openGraphDescription' => 'D', 'openGraphImageWidth' => 10]));
+foreach (['ar_EG', 'fil_PH', ' en_US ', '', null] as $locale) {
+    mistakesAssertSame('locale ' . var_export($locale, true), [], mistakesCodes($good()->locale($locale)));
+}
+$locale = ['warning invalid_og_locale og:locale'];
+foreach (['ar-EG', 'ar', 'AR_EG', 'ar_eg', 'en_US.UTF-8'] as $value) {
+    mistakesAssertSame("locale {$value}", $locale, mistakesCodes($good()->locale($value)));
+}
+mistakesAssertSame('locale of a builder', [...$locale, ...$locale], mistakesCodes(['title' => 'Blue cotton shirt', 'description' => str_repeat('A clear description. ', 4), 'openGraph' => (new OpenGraphBuilder())
+    ->setTitle('T')->setDescription('D')->addImage('https://example.com/a.jpg')->setLocale('ar-EG')->setAlternateLocales(['en_US', 'fr-FR'])]));
+mistakesAssertSame('locale in a list of tags', $locale, mistakesCodes(['title' => 'Blue cotton shirt', 'description' => str_repeat('A clear description. ', 4), 'openGraphTitle' => 'T', 'openGraphDescription' => 'D', 'openGraphImage' => 'https://example.com/a.jpg', 'openGraphTags' => [['property' => 'og:locale', 'content' => 'ar-EG']]]));
+mistakesAssertSame('other locale of a preset', $locale, mistakesCodes(SeoPagePresetFactory::article('Blue cotton shirt', str_repeat('A clear description. ', 4), ['headline' => 'Blue cotton shirt', 'author' => 'Sara', 'datePublished' => '2026-01-31'], ['imageUrl' => 'https://example.com/a.jpg', 'locale' => 'ar_EG', 'alternateLocales' => ['en_US', 'fr-FR']])));
 mistakesAssertSame('unknown card', ['warning invalid_twitter_card twitter.card'], mistakesCodes($good()->twitterCard('summary_big')));
 
 $text = ['title' => 'Blue cotton shirt', 'description' => str_repeat('A clear description. ', 4)];

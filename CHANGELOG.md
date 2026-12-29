@@ -253,6 +253,12 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - **Breaking:** `SocialImage` cannot change after it is created. Its constructor takes `secureUrl`, `type`, `width`, `height`, and `alt`, and the setters are removed.
 - **Breaking:** `SocialMetaCollection` cannot change after it is created. Its constructor takes the list of tags, and `add()` and `addTag()` are removed.
 - **Breaking:** `setPrice()`, `setLowPrice()`, `setHighPrice()`, and the page presets write every price as text, such as `"price":"19.99"`. A float keeps at most six decimals, and `INF` and `NAN` throw `SeoInvalidArgumentException`. A sale price and a price are compared digit by digit. An offer that you write as an array stays as given.
+- **Breaking:** `SeoMetaValidator` reports `robots_invalid_value` for `max-snippet`, `max-video-preview`, or `max-image-preview` without a valid value, `robots_unknown_directive` for a plain rule with a value, such as `noindex:yes`, `invalid_og_locale` for a locale such as `ar-EG`, and `json_ld_blank_value` for blank text in JSON-LD. They are warnings, which lower the score. An empty price or `priceCurrency` is now `json_ld_invalid_property` / error.
+- **Breaking:** `SitemapVideoDTO` throws for a `duration` above 28800 seconds or a `description` above 2,048 characters, and `SitemapNewsDTO` for a language other than two or three letters, `zh-cn`, or `zh-tw`. It writes the language in lowercase.
+- `GoogleHreflangClusterValidator` and `GoogleRobotsTxtValidator` accept every URL that the builders write, such as one with `?f[]=1`. They reported it as not fully qualified. The sitemap checks still ask for the encoded form, and all three accept an empty port and empty user information, which RFC 3986 allows.
+- `GoogleHreflangClusterValidator` reports a tag with a variant or an extended language, such as `ca-ES-valencia`, as `hreflang_tag_unsupported_by_google`, not `hreflang_tag_invalid_syntax`.
+- `GoogleVideoSitemapValidator` finds a video URL that equals the page URL in another form, such as `HTTPS://EXAMPLE.com:443/page`.
+- JSON-LD validation refuses a time after `24:00:00`, such as `T24:30:00Z`.
 
 ### Removed
 
