@@ -320,21 +320,7 @@ final class SitemapCanonicalXmlWriter
      */
     private function normalizeDtoNews(array $news): array
     {
-        $normalized = [];
-        foreach ($news as $newsEntry) {
-            $normalized[] = $this->normalizeNewsValues(
-                $newsEntry->publicationName,
-                $newsEntry->publicationLanguage,
-                $newsEntry->publicationDate,
-                $newsEntry->title,
-                $newsEntry->access,
-                $newsEntry->genres,
-                $newsEntry->keywords,
-                $newsEntry->stockTickers,
-            );
-        }
-
-        return $normalized;
+        return array_map(static fn(SitemapNewsDTO $entry): array => $entry->jsonSerialize(), $news);
     }
 
     /**
@@ -482,7 +468,7 @@ final class SitemapCanonicalXmlWriter
                 }
 
                 OptionNames::requireKnown($newsEntry, ['publicationName', 'publicationLanguage', 'publicationDate', 'title', 'access', 'genres', 'keywords', 'stockTickers'], 'key');
-                $normalized[] = $this->normalizeNewsValues(
+                $normalized[] = (new SitemapNewsDTO(
                     $this->requiredArrayString($newsEntry, 'publicationName'),
                     $this->requiredArrayString($newsEntry, 'publicationLanguage'),
                     $this->requiredArrayString($newsEntry, 'publicationDate'),
@@ -491,7 +477,7 @@ final class SitemapCanonicalXmlWriter
                     $this->nullableArrayString($newsEntry, 'genres'),
                     $this->nullableArrayString($newsEntry, 'keywords'),
                     $this->nullableArrayString($newsEntry, 'stockTickers'),
-                );
+                ))->jsonSerialize();
             } catch (SeoInvalidArgumentException $exception) {
                 throw SeoInvalidArgumentException::inEntry("news[{$index}]", $exception);
             }
@@ -551,48 +537,6 @@ final class SitemapCanonicalXmlWriter
             'caption' => $this->nullableNonEmptyString($caption),
             'geoLocation' => $this->nullableNonEmptyString($geoLocation),
             'license' => $license,
-        ];
-    }
-
-    /**
-     * @return array{publicationName: string, publicationLanguage: string, publicationDate: string, title: string, access: ?string, genres: ?string, keywords: ?string, stockTickers: ?string}
-     */
-    private function normalizeNewsValues(
-        string $publicationName,
-        string $publicationLanguage,
-        string $publicationDate,
-        string $title,
-        ?string $access,
-        ?string $genres,
-        ?string $keywords,
-        ?string $stockTickers,
-    ): array {
-        $publicationName = trim($publicationName);
-        if (BlankText::isBlank($publicationName)) {
-            throw SeoInvalidArgumentException::emptyField('publicationName');
-        }
-        $publicationLanguage = trim($publicationLanguage);
-        if (BlankText::isBlank($publicationLanguage)) {
-            throw SeoInvalidArgumentException::emptyField('publicationLanguage');
-        }
-        $publicationDate = trim($publicationDate);
-        if (BlankText::isBlank($publicationDate)) {
-            throw SeoInvalidArgumentException::emptyField('publicationDate');
-        }
-        $title = trim($title);
-        if (BlankText::isBlank($title)) {
-            throw SeoInvalidArgumentException::emptyField('title');
-        }
-
-        return [
-            'publicationName' => $publicationName,
-            'publicationLanguage' => $publicationLanguage,
-            'publicationDate' => $publicationDate,
-            'title' => $title,
-            'access' => $this->nullableNonEmptyString($access),
-            'genres' => $this->nullableNonEmptyString($genres),
-            'keywords' => $this->nullableNonEmptyString($keywords),
-            'stockTickers' => $this->nullableNonEmptyString($stockTickers),
         ];
     }
 

@@ -97,10 +97,19 @@ assertSameValue13OProductGroup(
 
 $emptyVariants = new ProductGroupJsonLdBuilder();
 $emptyVariantsBefore = $emptyVariants->toArray();
+$emptyVariants->addVariant([]);
+assertSameValue13OProductGroup('addVariant with an empty array adds nothing', $emptyVariantsBefore, $emptyVariants->toArray());
+$emptyVariants->addVariant([['sku' => 'TS-LIST-1'], ['sku' => 'TS-LIST-2']]);
+assertSameValue13OProductGroup('addVariant adds each variant of a list', [
+    ['sku' => 'TS-LIST-1', '@type' => 'Product'],
+    ['sku' => 'TS-LIST-2', '@type' => 'Product'],
+], array_slice((array) $emptyVariants->toArray()['hasVariant'], -2));
 $emptyVariants->setHasVariant();
-assertSameValue13OProductGroup('setHasVariant with no arguments is a no-op', $emptyVariantsBefore, $emptyVariants->toArray());
+assertSameValue13OProductGroup('setHasVariant with no arguments removes the variants', false, $emptyVariants->has('hasVariant'));
+$emptyVariants->addVariant([['sku' => 'TS-LIST-1']]);
+assertSameValue13OProductGroup('addVariant writes a list of one as one node', ['sku' => 'TS-LIST-1', '@type' => 'Product'], $emptyVariants->toArray()['hasVariant']);
 $emptyVariants->setHasVariant([]);
-assertSameValue13OProductGroup('setHasVariant with an empty list is a no-op', $emptyVariantsBefore, $emptyVariants->toArray());
+assertSameValue13OProductGroup('setHasVariant with an empty list removes the variants', false, $emptyVariants->has('hasVariant'));
 
 assertSameValue13OProductGroup(
     'setHasVariant stores a single raw variant as an object',

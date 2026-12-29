@@ -256,6 +256,9 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 - **Breaking:** `OpenGraphBuilder`, `TwitterCardBuilder`, and `SocialPreviewBuilder` write no tag for a blank value, and none for an image, video, or audio without a URL.
 - **Breaking:** `FluentSeoBuilder` and the `extraSchemas` option add the `@context` of Schema.org to a schema without one.
 - **Breaking:** `setOffers([])` removes the offers in every builder. `addOffer()` adds each offer of a list, and nothing for an empty array.
+- **Breaking:** `ProductJsonLdBuilder::addOffer()` throws `JsonLdBuildException` after `setPrice()` or another setter that writes into the offer. It replaced that offer without an error.
+- **Breaking:** `ProductGroupJsonLdBuilder::setHasVariant([])` removes the variants, as `setOffers([])` does. `addVariant()` adds each variant of a list, and nothing for an empty array.
+- **Breaking:** A raw news array of a sitemap follows the rules of `SitemapNewsDTO`, so a `publicationLanguage` such as `en-US` throws, and `EN` is written as `en`.
 - **Breaking:** The presets throw for `canonicalBaseUrl`, `canonicalPath`, `queryParams`, or `allowedQueryParams` beside `canonicalUrl`, for the last two without a base URL or path, and for a `bestRating` or `worstRating` that is not a number.
 - **Breaking:** `WebPageSchemaDTO`, `BreadcrumbItemDTO`, `WebsiteSchemaDTO`, and `OrganizationSchemaDTO` throw for a URL that is not an absolute HTTP or HTTPS URL. `TwitterCardBuilder` throws for a player width or height below 1.
 - `FluentSeoBuilder::robots()` also takes a `MetaRobotsBuilder`, and `ProductJsonLdBuilder::setAggregateRating()` an average as text.
@@ -275,6 +278,7 @@ An entry with **Breaking** can need a change in your code. The [upgrade guide](d
 
 ### Fixed
 
+- `SitemapProtocolValidator` no longer reports `sitemap_location_scope_unverified` for a URL of the same site with an empty port, such as `https://example.com:/a`.
 - A blank URL from `HostUrlGeneratorInterface` no longer gives a redirect to an empty address. The decision then has no `targetUrl`.
 - `SeoMetadataImporter::importJson()` reads a file that starts with a byte order mark.
 - **Breaking:** `RobotsTxtRenderer` now writes a space in a path as `%20`. Crawlers compare the encoded URL, so a rule with a raw space blocked nothing.

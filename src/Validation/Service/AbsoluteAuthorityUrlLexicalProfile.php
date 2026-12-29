@@ -52,13 +52,13 @@ final class AbsoluteAuthorityUrlLexicalProfile
             $host = substr($authority, 0, $closingBracket + 1);
             $portSuffix = substr($authority, $closingBracket + 1);
             if ($portSuffix !== '') {
-                $port = (int) substr($portSuffix, 1);
+                $port = self::port(substr($portSuffix, 1));
             }
         } else {
             $colonPosition = strpos($authority, ':');
             if ($colonPosition !== false) {
                 $host = substr($authority, 0, $colonPosition);
-                $port = (int) substr($authority, $colonPosition + 1);
+                $port = self::port(substr($authority, $colonPosition + 1));
             }
         }
 
@@ -262,5 +262,11 @@ final class AbsoluteAuthorityUrlLexicalProfile
     private static function matchesAsciiAndPercent(string $value, string $asciiCharacterClass): bool
     {
         return preg_match('#%(?![0-9A-Fa-f]{2})|[^' . $asciiCharacterClass . '%]#', $value) === 0;
+    }
+
+    /** An empty port, as in `https://example.com:/a`, means the default port of the scheme (RFC 3986, section 3.2.3). */
+    private static function port(string $digits): ?int
+    {
+        return $digits === '' ? null : (int) $digits;
     }
 }
