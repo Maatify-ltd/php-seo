@@ -16,7 +16,8 @@ final class PdoSettings
 {
     /**
      * In the other error modes a failed statement only returns false, so a repository would report success or an empty
-     * result. With column names in upper case, it would not find the values of a row.
+     * result. With column names in upper case, it would not find the values of a row. With NULL read as an empty text,
+     * every record would look deleted.
      */
     public static function requireSupported(PDO $pdo): void
     {
@@ -25,6 +26,9 @@ final class PdoSettings
         }
         if ($pdo->getAttribute(PDO::ATTR_CASE) === PDO::CASE_UPPER) {
             throw SeoConfigurationException::pdoUpperCaseColumns();
+        }
+        if ($pdo->getAttribute(PDO::ATTR_ORACLE_NULLS) === PDO::NULL_TO_STRING) {
+            throw SeoConfigurationException::pdoNullsAsText();
         }
     }
 }

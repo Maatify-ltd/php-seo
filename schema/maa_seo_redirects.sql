@@ -5,7 +5,7 @@
 -- Soft Delete Policy: deleted_at DATETIME NULL COMMENT 'NULL = active, NOT NULL = soft-deleted.'
 -- FK Policy: No foreign keys to host tables (language_id, target_entity_id).
 -- Uniqueness Policy: Unique across (entity_type, language_id, requested_slug). create() takes the row of a soft-deleted record.
--- Collation Policy: IDs and slugs compare byte by byte (utf8mb4_bin), so `aB3` and `Ab3` are two values.
+-- Collation Policy: IDs and slugs compare byte by byte (utf8mb4_bin), so `aB3` and `Ab3` are two values. Spaces at the end do not count.
 -- Lifecycle Policy: Redirects are kept to handle legacy URLs. May be purged if
 --                   the target entity is permanently deleted or replaced.
 -- -----------------------------------------------------------------------------

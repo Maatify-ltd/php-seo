@@ -358,7 +358,8 @@ dry-run `SeoMetadataImporter::importArray($payload, true)` validates and counts
 importable rows without writing them, and applies the same row rules as the
 import, such as the accepted redirect status codes; a non-dry-run import requires the
 relevant repositories. Rows without a repository and rows with a `deleted_at` value are counted as skipped, while
-repository failures are returned in the result's failure count and errors.
+wrong and duplicate rows are in the result's failure count and errors. A database
+error stops the import and reaches you, so run it in a transaction when you need all rows or none.
 Executed output is available in the [Redirect example](../../examples/redirect-management.php) and
 [override example](../../examples/seo-override-meta-generation.php),
 [preview example](../../examples/admin-previews.php), and
@@ -368,7 +369,7 @@ Executed output is available in the [Redirect example](../../examples/redirect-m
 
 For Search Console, compose `SearchConsoleInspectionService` with
 `SearchConsoleResponseMapper` and a Host implementation of
-`SearchConsoleTransportInterface`. The package validates request DTOs, invokes
+`SearchConsoleTransportInterface`. The package validates request criteria, invokes
 the transport, and returns mapped provider evidence in typed result DTOs. The
 Host supplies HTTP and OAuth handling, credentials, and decoded transport
 responses. Search Console results remain separate from generic SEO validation,
@@ -416,7 +417,7 @@ show sample payloads and mapped package DTOs without making network calls.
 
 ## 8. Error Handling
 
-The package returns validation diagnostics for content findings such as missing or short metadata. Invalid command/configuration values throw `SeoInvalidArgumentException`; missing query results throw `SeoNotFoundException`; an integrity conflict from a PDO create is reported as `SeoCodeAlreadyExistsException`. Those outcomes are different: ordinary SEO warnings do not become exceptions. The package does not send an HTTP response.
+The package returns validation diagnostics for content findings such as missing or short metadata. Invalid command/configuration values throw `SeoInvalidArgumentException`; missing query results throw `SeoNotFoundException`; a duplicate record in a PDO create is reported as `SeoCodeAlreadyExistsException`, and every other database error reaches you as `PDOException`. Those outcomes are different: ordinary SEO warnings do not become exceptions. The package does not send an HTTP response.
 
 For example, a Host can catch a missing redirect separately and choose its own API/UI outcome:
 

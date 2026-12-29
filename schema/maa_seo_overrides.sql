@@ -5,7 +5,7 @@
 -- Soft Delete Policy: deleted_at DATETIME NULL COMMENT 'NULL = active, NOT NULL = soft-deleted.'
 -- FK Policy: No foreign keys to host tables (entity_id, language_id).
 -- Uniqueness Policy: Unique across (entity_type, entity_id, language_id). create() takes the row of a soft-deleted record.
--- Collation Policy: IDs compare byte by byte (utf8mb4_bin), so `aB3` and `Ab3` are two values.
+-- Collation Policy: IDs compare byte by byte (utf8mb4_bin), so `aB3` and `Ab3` are two values. Spaces at the end do not count.
 -- -----------------------------------------------------------------------------
 
 CREATE TABLE `maa_seo_overrides` (

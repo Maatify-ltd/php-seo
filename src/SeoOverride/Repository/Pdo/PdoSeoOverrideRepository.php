@@ -18,7 +18,7 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
 {
     private const TABLE = 'maa_seo_overrides';
 
-    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER */
+    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION, or uses PDO::CASE_UPPER or PDO::NULL_TO_STRING */
     public function __construct(private PDO $pdo)
     {
         PdoSettings::requireSupported($pdo);
