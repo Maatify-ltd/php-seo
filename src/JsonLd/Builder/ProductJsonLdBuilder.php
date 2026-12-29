@@ -250,7 +250,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
      *
      * @param array<int|string, mixed>|JsonLdBuilderInterface $offer
      * @throws SeoInvalidArgumentException When a list holds null, a boolean, or an unsupported object.
-     * @throws JsonLdBuildException After setPrice() or another setter that writes into the offer. setOffers() replaces that offer.
+     * @throws JsonLdBuildException When setPrice() or another offer setter created the offer. setOffers() replaces that offer.
      */
     public function addOffer(array|JsonLdBuilderInterface $offer): static
     {
