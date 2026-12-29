@@ -57,8 +57,8 @@ echo (new OpenGraphBuilder())
 A product preset writes the same tags from `brand`, `availability`, `price`, `salePrice`, `salePriceStart`, and `salePriceEnd`.
 The last five tags are only for Pinterest. The others are also for a [Facebook catalog](facebook.md).
 
-**A sale:** Pinterest reads the price of today from `product:price:amount`, but Facebook wants the price without the discount there, and the
-package writes that one. So a Pin may show the old price during a sale. The JSON-LD of a product preset has the reduced price, but Pinterest does
+**A sale:** Pinterest reads the price of today from `product:price:amount`. Facebook does not say which price it expects there during a sale, and
+this package writes the full price, for the reason in the [Facebook guide](facebook.md#fill-a-product-catalog). So a Pin may show the old price during a sale. The JSON-LD of a product preset has the reduced price, but Pinterest does
 not say which one it prefers. If you need the reduced price on Pinterest and do not use a Facebook catalog, call `useSalePriceForPinterest()`, or pass
 `'useSalePrice' => true` in the `pinterest` key below, while the sale runs. The package then writes the reduced price there, and the old one stays
 in `og:price:standard_amount`.
@@ -134,7 +134,8 @@ the page. A person can still copy an image.
 ## The crawler
 
 [`Pinterestbot`](https://help.pinterest.com/en/business/article/pinterestbot) follows `Allow`, `Disallow`, and `Crawl-delay` in
-[robots.txt](robots.md#robotstxt). It counts a `Crawl-delay` above 1 second as 1.
+[robots.txt](robots.md#robotstxt). It counts a `Crawl-delay` above 1 second as 1. Pinterest reads robots.txt only
+from the main domain, not from a subdomain.
 
 ## Check the result
 

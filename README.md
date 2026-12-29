@@ -39,7 +39,7 @@ There is no stable release yet, so the command needs a version. This page descri
 composer require maatify/php-seo:dev-main
 ```
 
-The latest published pre-release is `v1.0.0-rc.2`:
+The latest published pre-release is `v1.0.0-rc.2`. It has the MIT License, so it needs no authorization. The proprietary license applies to `main` and to later versions:
 
 ```bash
 composer require maatify/php-seo:1.0.0-rc.2
@@ -150,13 +150,13 @@ Every exception of the package implements `Maatify\Seo\Exception\SeoExceptionInt
 - **HTTP:** your application owns routes, responses, and the place of the output in its templates.
 - **URLs and slugs:** the Host owns entity URLs and the full slug lifecycle: generation, normalization, uniqueness, current values, history, and old-slug lookup. SEO does not require a Slug library; it can receive an optional Host-provided slug only as an input to `HostUrlGeneratorInterface`.
 - **Database:** The host supplies PDO and connection configuration; the package ships concrete PDO repositories and its own schemas.
-- **Google requests:** your application sends them and keeps the OAuth credentials. The package only maps the responses.
+- **Requests to Google, Bing, and IndexNow:** your application sends them and keeps the credentials and keys. The package checks the request and maps the response.
 
 ## Limits
 
 - Validation of JSON-LD is scoped. It does not establish complete Schema.org validation or Google Rich Results or Merchant eligibility.
-- Sitemap generation checks its base/strict DTO fields; provider/profile validation boundaries remain separate from it.
-- Twitter Card tags are compatibility output; Twitter/X provider conformance was not source-verified.
+- Sitemap generation checks each value, and some limits of Google, such as the length of a video. The other rules of Google for images, videos, and news are [separate checks](docs/guides/usage/protocol-and-provider-checks.md).
+- The Twitter Card tags were not checked against the documentation of X.
 
 ## Documentation
 
@@ -174,6 +174,7 @@ The repository configures these verification gates:
 
 - Standalone test matrix on PHP 8.4, 8.5, and 8.6.
 - PHPStan level max over `src`, `tests`, `examples`, `consumer-harness`, and `scripts`.
+- PHP syntax check of all PHP files, and formatting and whitespace checks of the changes.
 - Strict Composer validation, platform requirement checks, compatible dependency resolution, Composer security and abandoned-package audit, and lowest dependencies on PHP 8.4.
 - Real MySQL persistence Integration, including PHP 8.4/current dependencies, PHP 8.6/current dependencies, and PHP 8.4/lowest dependencies.
 - Consumer Verification Harness on PHP 8.4 and PHP 8.6.

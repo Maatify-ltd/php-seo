@@ -12,7 +12,7 @@ final readonly class RobotsRuleDTO implements \JsonSerializable
 {
     /**
      * The user agent of a group that says which paths may train generative AI models. It is no crawler, so it blocks no visit.
-     * It comes from a draft of the IETF, which can still change, and each company decides whether to follow it.
+     * It comes from an Internet-Draft, which is not yet a standard of the IETF and can still change, and each company decides whether to follow it.
      */
     public const AI_TRAINING = '__usage_ai-training';
 

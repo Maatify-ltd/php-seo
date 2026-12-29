@@ -77,6 +77,16 @@ publishes, and a `pageSize` from 1 to 2147483647, the largest `int32`. Another
 value throws `MerchantCenterInvalidRequestException` before the transport is
 called.
 
+A response that is not 2xx throws `MerchantCenterTransportException`, whose
+`isRetryable()` is `true` for 429 and 503. A response with a wrong shape throws
+`MerchantCenterMalformedResponseException`. See the
+[integration guide](../INTEGRATION_GUIDE.md) and
+[`provider-failure-handling.php`](../../../examples/provider-failure-handling.php).
+
+`filter` accepts only `reportingContext` and `country`, such as
+`reportingContext = "SHOPPING_ADS" AND country = "US"`. Without `pageSize`,
+Google returns 25 rows.
+
 The transport puts the product name in the URL as it is. If a part of the
 product ID, such as the offer ID, contains `/`, `%`, or `~`, Google requires the
 last segment in unpadded base64url. The service also refuses a name or parent

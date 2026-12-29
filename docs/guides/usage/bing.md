@@ -88,9 +88,9 @@ User-agent: __usage_ai-training
 Disallow: /
 ```
 
-This group blocks no crawler. For Microsoft, the rule of a page wins over it. It follows a draft of the IETF, and Microsoft says that the
-syntax can still change. It is not only for Microsoft: Google plans to support it in early 2027, and Anthropic (Claude) has started to follow
-a signal from the same work. For ChatGPT, Claude, and others, see [AI crawlers](ai-crawlers.md).
+This group blocks no crawler. For Microsoft, the rule of a page wins over it. It follows an Internet-Draft, which is not yet a standard of the IETF, and
+Microsoft says that the syntax can still change. It is not only for Microsoft: Google plans to support it in early 2027, and Anthropic (Claude) has started to follow
+the same draft. For ChatGPT, Claude, and others, see [AI crawlers](ai-crawlers.md).
 
 ### If you use `noarchive` or `nocache`
 
@@ -109,7 +109,7 @@ When Microsoft finds one of the new rules on a site, it ignores `noarchive` and 
 Bing and [Google](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag#data-nosnippet-attr) do not show a part with
 `data-nosnippet` in their results. Bing also
 [keeps it out of AI answers](https://blogs.bing.com/webmaster/2025/10/Bing-Introduces-Support-for-the-data-nosnippet-HTML-Attribute/),
-and still uses it for the ranking. Write it in your template, because the package does not write the body of a page:
+and still uses it for the ranking. For Google, put it on a `span`, `div`, or `section`. Write it in your template, because the package does not write the body of a page:
 
 ```html
 <div data-nosnippet>Only for subscribers</div>
@@ -144,6 +144,7 @@ schema as attributes in the HTML. This package does not write it. If Merchant Ce
 |---|---|
 | `bingbot` | The results of Bing and Copilot. Do not block it |
 | `adidxbot` | Quality checks of Bing ads |
+| `BingPreview` | Page snapshots for Bing |
 | `MicrosoftPreview` | Page previews in Microsoft products |
 | `BingVideoPreview` | Video previews in Bing |
 

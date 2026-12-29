@@ -5,7 +5,7 @@
 
 ## Scope
 
-This policy applies to participation in the Maatify SEO repository and project spaces, including pull requests, issues, discussions, and project-related events or communications.
+This policy applies to participation in the Maatify SEO repository and project spaces, including pull requests, issues, and project-related events or communications.
 
 ## Expected Conduct
 
@@ -23,4 +23,4 @@ Project maintainers are responsible for interpreting and enforcing this policy. 
 
 Report conduct concerns privately to **support@maatify.dev**. Include the relevant project location, a description of what happened, and any context that can help the maintainers review it. Reports will be handled as discreetly as practical.
 
-Security vulnerabilities must also be reported privately to that address; do not post them in public project spaces. See [SECURITY.md](SECURITY.md).
+Security vulnerabilities must also be reported privately; do not post them in public project spaces. See [SECURITY.md](SECURITY.md) for how to report them.

@@ -138,7 +138,7 @@ brand, availability, condition, price, and `retailerItemId`. The other keys are 
 | `gender` | `female`, `male`, or `unisex` |
 | `isbn` | The number of a book. Its tag is written only for a correct number of 13 digits, with or without dashes and spaces |
 | `facebookCondition` | A more exact word than `condition`: `new`, `refurbished`, `used`, `used_like_new`, `used_good`, `used_fair`, `open_box_new`, or `cpo`, a certified used vehicle. The JSON-LD still uses `condition`, so pass both |
-| `customLabels` | A list of at most five texts for your ads, such as `Summer sale`. The first one is `product:custom_label_0`. Visitors can read them in the page, so do not write internal notes |
+| `customLabels` | A list of at most five texts for your ads, each of at most 100 characters, such as `Summer sale`. A longer text throws `SeoInvalidArgumentException`. The first one is `product:custom_label_0`. Visitors can read them in the page, so do not write internal notes |
 
 Each image can also be an array with its text for people who cannot see it, such as
 `['url' => 'https://example.com/shirts/blue.jpg', 'alt' => 'A folded blue shirt']`.
@@ -147,6 +147,9 @@ These keys are for the product page presets, not for `offerLanding()` or the ite
 
 Facebook does not say which price `product:price:amount` has during a sale. This package keeps the full price there, because the
 reference describes a sale price as lower than the full price.
+
+Facebook cuts a tag value after 500 bytes, which is about 250 Arabic letters. It reads no JSON-LD from a page with more than 120,000 bytes
+of it. The package does not check either limit.
 
 Without the presets, use `OpenGraphBuilder`: `setProductSalePrice()`, `setProductItemGroupId()`, `setProductGtin()`,
 `setProductCategory()`, `setProductMfrPartNo()`, `setProductGender()`, `setProductIsbn()`, and `setProductCustomLabels()` beside the methods in [Social metadata](social-metadata.md). Facebook can also read a product from its JSON-LD. There

@@ -66,7 +66,7 @@ Changes to public API, compatibility, persistence semantics, package identity, o
 
 ## Security Reports
 
-Do not report vulnerabilities in a public GitHub issue. Send them privately to **support@maatify.dev**. See [SECURITY.md](SECURITY.md) for the reporting policy.
+Do not report vulnerabilities in a public GitHub issue. Send them privately to **support@maatify.dev** or through GitHub. See [SECURITY.md](SECURITY.md) for the link and the reporting policy.
 
 ## Lock-File Policy
 

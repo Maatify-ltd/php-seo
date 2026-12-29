@@ -286,10 +286,10 @@ $readme = stack8Read('README.md');
 stack8AssertContains('README links to the canonical Package Reference', $readme, '](SEO_PACKAGE_REFERENCE.md)');
 stack8AssertContains('README records package-owned PDO persistence', $readme, 'The host supplies PDO and connection configuration; the package ships concrete PDO repositories and its own schemas');
 stack8AssertNotContains('README does not require Host ORM repository implementations', $readme, 'allowing the host application to use Doctrine, Eloquent, or native PDO');
-stack8AssertContains('README records base and strict sitemap scope', $readme, 'base/strict DTO fields');
-stack8AssertContains('README separates sitemap provider profiles', $readme, 'provider/profile validation boundaries');
+stack8AssertContains('README records the scope of the sitemap checks', $readme, 'Sitemap generation checks each value, and some limits of Google');
+stack8AssertContains('README separates sitemap provider profiles', $readme, 'are [separate checks](docs/guides/usage/protocol-and-provider-checks.md)');
 stack8AssertNotContains('README does not imply provider strict compliance', $readme, 'strict URL/date/frequency/priority validation.');
-stack8AssertContains('README records Twitter/X audit boundary', $readme, 'Twitter/X provider conformance was not source-verified');
+stack8AssertContains('README records Twitter/X audit boundary', $readme, 'The Twitter Card tags were not checked against the documentation of X.');
 
 $structuredDocPaths = [
     'docs/SEO/library/STRUCTURED_DATA_ARCHITECTURE.md',
@@ -588,7 +588,7 @@ stack8AssertContains('current docs record the provider capability-matrix boundar
 stack8AssertContains('current docs record the date-stamped provider boundary', $currentStructuredDocs, 'date-stamped contract');
 stack8AssertContains('current docs separate Google required and recommended properties', $currentStructuredDocs, 'Google required/recommended');
 stack8AssertContains('current docs separate Merchant eligibility', $currentStructuredDocs, 'Merchant eligibility');
-stack8AssertContains('current docs preserve the Twitter/X compatibility boundary', $readme, 'Twitter/X provider conformance was not source-verified');
+stack8AssertContains('current docs preserve the Twitter/X compatibility boundary', $readme, 'The Twitter Card tags were not checked against the documentation of X.');
 
 $reference = $structuredDocContents['SEO_PACKAGE_REFERENCE.md'];
 foreach ([

@@ -27,11 +27,12 @@ implemented and are not future work.
 
 ## 3. Large Sitemap Memory / Streaming Strategy
 
-**Current gap:** `SitemapGeneratorService` accepts complete arrays and builds
-complete XML strings in memory. It has no streaming API for very large datasets.
+**Current gap:** `SitemapGeneratorService` accepts complete arrays and returns
+the complete XML of one file as a string. It has no streaming API. One file
+holds at most 50,000 entries.
 
 **Future scope:** Evaluate and design a memory-efficient generation strategy,
-potentially using streaming or `XMLWriter` output.
+potentially by writing the XML to a stream.
 
 The current in-memory API remains valid. Any future strategy must preserve
 framework neutrality; streaming is not implemented.

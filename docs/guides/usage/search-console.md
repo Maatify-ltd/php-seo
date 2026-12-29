@@ -163,6 +163,7 @@ non-ASCII `siteUrl` its API accepts, and the package has not tested it.
 Google requires `inspectionUrl` to be under the property, so the service rejects
 a URL outside it: a URL-prefix property covers one protocol, host, port, and
 path prefix, and a domain property covers all its subdomains and protocols. A
+URL-prefix `siteUrl` must end with `/`, as in `https://example.com/`. A
 URL-prefix `siteUrl` with a non-ASCII host is not checked, because the package
 cannot compare that host with the Punycode form of `inspectionUrl`. A non-ASCII
 `sc-domain:` property is rejected; give its Punycode form. Google does not say
@@ -173,9 +174,13 @@ different hosts, and rejects it.
 `languageCode` must have the shape of a BCP 47 tag, such as `en-US`; the service
 does not check that Google supports the language.
 The Host transport returns `httpStatus` plus a decoded body. The service
-validates the request, invokes the transport once, and maps the body. Invalid
-requests, malformed required response shape, and non-2xx transport responses
-have distinct package exception types. The Host chooses retry/backoff policy,
+validates the request, invokes the transport once, and maps the body. An invalid
+request throws `SearchConsoleInvalidRequestException`, a wrong response shape
+`SearchConsoleMalformedResponseException`, and a non-2xx response
+`SearchConsoleTransportException`, whose `isRetryable()` is `true` for 429 and
+503. See the
+[integration guide](../INTEGRATION_GUIDE.md) and
+[`provider-failure-handling.php`](../../../examples/provider-failure-handling.php). The Host chooses retry/backoff policy,
 maps package exceptions into its own application behavior, and never treats a
 provider HTTP code as an application HTTP status automatically.
 
@@ -244,9 +249,10 @@ foreach ($report->rows as $row) {
 - **Groups:** each name in `dimensions` is a key in `$row->keys`. Without dimensions, one row holds the totals.
 - **Bad responses:** let the transport throw when it cannot read a response, as above. An empty body would look like a report without rows.
 - **Filters:** pass a list of `SearchConsoleAnalyticsFilterCriteria`, such as `new SearchConsoleAnalyticsFilterCriteria('page', '/blog/', 'contains')`. A row must match all of them. The `filterLists` of Google are not supported.
+- **Other results:** `type` is `web` (the default), `image`, `video`, `news`, `discover`, `googleNews`, or `webMultimodal`. `scope: 'generativeAi'` asks for the generative AI results. `aggregationType` is `auto`, `byPage`, `byProperty`, or `byNewsShowcasePanel`. `siteUrl` can also be a domain property, such as `sc-domain:example.com`, or a creator profile that starts with `sc-creator-profile:`.
 - **Long reports:** Google returns at most 25,000 rows in one response. Raise `startRow` by `rowLimit` until a response has no rows. Google does not promise to return every row.
 - **Fresh data:** with `dataState: 'all'`, the newest numbers can still change. Google gives the first such day in `firstIncompleteDate` only when `date` is one of the dimensions, and the first such hour in `firstIncompleteHour` only with `dataState: 'hourly_all'` and the `hour` dimension. Without them, `null` does not mean that the numbers are final.
-- **No position:** `position` is `null` where Google does not report it, such as in Discover.
+- **No position:** `position` is `null` where Google does not report it: in Discover, in Google News (`googleNews`), and with `scope: 'generativeAi'`.
 
 The service checks the property, the dates, the limits, and that no name is empty. Google checks the rest, such as which
 dimensions and types go together, and answers a wrong combination with status 400, which becomes a

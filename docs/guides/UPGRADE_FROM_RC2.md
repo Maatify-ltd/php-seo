@@ -5,7 +5,7 @@ This guide lists the changes that most applications meet. The
 
 ## Steps
 
-1. Install PHP 8.4 or later, and then the new version. PHP needs the `ctype`,
+1. Install PHP 8.4 or later, and then the [new version](../../README.md#installation). PHP needs the `ctype`,
    `filter`, and `pdo_mysql` extensions; the first two are on by default. The new
    version is proprietary. The [license](../../README.md#license) is free of charge, but
    ask for it before you use the new version.
@@ -28,7 +28,7 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | `FluentSeoBuilder` wrote only the Open Graph and Twitter values that you set | It fills the missing ones from the title, description, and canonical URL | Pass an empty string to leave out one tag, or call `withoutSocialDefaults()` to keep the old output |
 | A page could print `SocialPreviewBuilder::toHtml()` beside `FluentSeoBuilder::render()` | Both write the Open Graph and Twitter tags, so the page has them twice | Set the values on `FluentSeoBuilder` and print only it, or call `withoutSocialDefaults()` and set no sharing value on it |
 | `canonical('/about')` was written in the page | It throws, because a canonical URL must be absolute | Pass an absolute URL, or join the base URL and the path with `CanonicalUrlBuilder` |
-| `openGraphImage('/a.jpg')`, `openGraphUrl('/about')`, and `twitterImage('/a.jpg')` were written in the page. `OpenGraphBuilder`, `TwitterCardBuilder`, and `SocialImage` did the same | They throw `SeoInvalidArgumentException`, because apps need a full URL. A blank value still leaves out the tag of `FluentSeoBuilder` | Pass an absolute HTTP or HTTPS URL |
+| `openGraphImage('/a.jpg')`, `openGraphUrl('/about')`, `twitterImage('/a.jpg')`, `setVideo('/a.mp4')`, `setAudio('/a.mp3')`, and `setPlayer('/p')` were written in the page. `OpenGraphBuilder`, `TwitterCardBuilder`, and `SocialImage` did the same | They throw `SeoInvalidArgumentException`, because apps need a full URL. A blank value still leaves out the tag of `FluentSeoBuilder` | Pass an absolute HTTP or HTTPS URL |
 | `MetaGeneratorService` wrote a `canonicalUrl` such as `/about`, and any text from `HostUrlGeneratorInterface` | It throws `SeoInvalidArgumentException` for a URL that is not an absolute HTTP or HTTPS URL. It removes spaces around the URL of the generator, and a blank one gives `null` | Return the full URL from `generateEntityUrl()`, and encode the slug with `rawurlencode()` |
 | `CanonicalUrlBuilder::preserveQueryParams()` did not filter the query of the path and the base URL, and a parameter that you set could be there twice | It filters them, and your value replaces the other one | Add each name that you want to keep |
 | A hreflang code such as `arabic` or `english language` was written | It throws, also for `en-x-pirate` and for `en_US.UTF-8`. `ar_EG` still becomes `ar-EG` | Pass a language code, such as `ar` |
@@ -49,6 +49,7 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | A product preset wrote only the `imageUrl` option as `og:image`, and not the images of the product | It writes all of them, each once, with the sharing image first | Usually nothing. For one shared image, pass only one in the `image` key, which also leaves the others out of the `Product` schema |
 | A product page had no `og:brand`, `og:availability`, `og:price:standard_amount`, `og:price:start_date`, `og:price:end_date`, `og:rating`, `og:rating_scale`, `og:rating_count`, `og:isbn`, `og:upc`, or `og:ean` | It has them for Pinterest, when the data is there. `OpenGraphBuilder` writes them too, but the rating only after `setProductRating()` | Remove these tags from your template if you write them there |
 | An unknown option, such as `canonical`, was ignored | It throws and lists the options | Use the correct name, such as `canonicalUrl` |
+| An availability or condition such as `in stock`, or an unknown article type, was accepted, and `InStock` was written as it is | It throws for an unknown value, and writes the full URL, such as `https://schema.org/InStock` | Use a Schema.org name, such as `InStock` or `NewCondition`, and `Article`, `BlogPosting`, or `NewsArticle` |
 | A price such as `19,99 $`, a wrong currency or date, or a relative image URL was written | It throws | Pass `19.99`, `EUR`, an ISO 8601 date, and an absolute URL |
 | A relative `canonicalUrl`, or a `canonicalPath` without `canonicalBaseUrl`, was written | It throws | Pass the full `canonicalUrl`, or both `canonicalBaseUrl` and `canonicalPath` |
 | Every page had `twitter:card` `summary_large_image` | A page without an image has `summary` | Set the `twitterCard` option to keep the large card |
@@ -81,9 +82,10 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | The contact page and search page builders wrote `contactPoint`, `itemListElement`, and `query` | They write these values under `mainEntity` | Change code that reads the old keys |
 | `setItemReviewed('Mug')` of a review wrote a text | It writes a `Thing` with this name | Change code that reads the text |
 | A list with string keys, such as `['first' => 'Mix']` for `setRecipeInstructions()`, was read as a list | It is read as one node | Use `array_values()` |
-| `null`, a boolean, or an object such as `stdClass` in a list of nodes or images was written | It throws. Text, arrays, builders, `JsonSerializable` objects, and backed enums still work | Filter the list first |
+| `null`, a boolean, or an object such as `stdClass` in a list of nodes or images was written, or gave a PHP `TypeError` | It throws. Text, arrays, builders, `JsonSerializable` objects, and backed enums still work | Filter the list first |
 | `JsonLdScriptRenderer` wrote nothing for a value that is no schema, such as an `stdClass` object, text, or `false` | It throws | Pass a builder, a schema DTO, or an array, and `null` for a schema that a page does not have |
 | `setPostalAddress()` wrote blank parts, and an address with only a type when it had no part | It leaves out blank parts, and removes the address when it has no part | Nothing, unless a test compares the output |
+| A breadcrumb with a blank name or URL, or two items of `BreadcrumbListDTO` with the same position, was written | It throws | Pass a name and a full URL, and give each item its own position. The last URL may be `null` |
 | `BreadcrumbItemDTO::$url` was always a string | It can be `null` for the last item | Handle `null` |
 | `setPrice(19.99)`, `setLowPrice()`, `setHighPrice()`, and the presets wrote a number for a number | They write a text, such as `"19.99"`. A float keeps at most six decimals | Change code that reads the price as a number, and pass prices as text |
 | `setOffers([])` of a product or an `AggregateOffer` kept the old offers, and of the other types wrote `"offers":[]` | It removes the offers | Do not call it when you want to keep them |
@@ -107,7 +109,7 @@ compare case and accents too, so step 3 is needed also for empty tables.
 | A missing service threw `SeoConflictException` with status 409 | It throws `SeoConfigurationException` with status 500 | Change code that catches it |
 | Any PDO error mode was accepted | The PDO repositories need `PDO::ERRMODE_EXCEPTION` | Remove another error mode from the connection |
 | The tables compared entity IDs and slugs without case and accents, so `aB3` and `Ab3` shared one record | New tables compare case and accents too | Run the [table change](#change-the-tables), and write slugs in lower case if your URLs ignore the case |
-| A blank URL from `generateEntityUrl()` gave a redirect to an empty address | The decision has no `targetUrl` | Answer `404` when `targetUrl` is `null` |
+| A blank URL from `generateEntityUrl()` gave a redirect to an empty address | The decision has no `targetUrl` | When `shouldRedirect` is `true` and `targetUrl` is `null`, send no `Location` header: answer `410` when `httpStatus` is `410`, and `404` otherwise. See [Send a redirect](usage/service-setup.md#6-send-a-redirect) |
 | A target URL of a redirect such as `/new`, from `generateEntityUrl()`, was returned | `RedirectManagerService` throws `SeoInvalidArgumentException`, as `MetaGeneratorService` does | Return the full URL |
 | The commands and the import accepted an entity type, ID, or slug of only non-breaking spaces | The commands throw, and the import reports an error | Pass a real value |
 | `GenerateMetaTagsCommand` accepted an empty slug | It throws, as `RenderSeoPageCommand` does | Pass `null` for a page without a slug, such as the home page |
@@ -148,6 +150,7 @@ found:
 | A sitemap file with no entry was written | It throws | Skip the file |
 | A sitemap file with more than 50,000 entries or 52,428,800 bytes was written | It throws | [Split the URLs](usage/sitemaps.md#more-than-50000-urls) |
 | An unknown array key, such as `lastMod`, was ignored | It throws and lists the keys | Use the correct name, such as `lastmod` |
+| A text that is not valid UTF-8, or that has a control character, was written and made the file unreadable | It throws and names the entry | Clean the text first |
 | `mailto:`, `ftp:`, and other URLs were accepted | Only absolute HTTP and HTTPS URLs are accepted | Remove the other URLs |
 | The `loc` of a page or sitemap file with a fragment, such as `/shoes#size`, was written | It throws | List the page once, without the fragment |
 | A `Sitemap` URL of robots.txt with a fragment was written | It throws | Remove the part from `#` on |
@@ -157,6 +160,8 @@ found:
 | A space in a robots.txt path was written as it is | It is written as `%20` | Change a test that compares the exact text |
 | A video with a `duration` above 28800 seconds or a `description` above 2,048 characters was written | It throws | Shorten the description, and leave the duration out |
 | A news language with a country, such as `en-US`, was written | It throws | Use `en`. Only `zh-cn` and `zh-tw` have a country |
+| A robots.txt rule without paths also got the rules of the next group | It has an empty `Disallow:`, so its crawler may read everything | Give the rule its own paths, or name several crawlers with `additionalUserAgents` |
+| The JSON of `RobotsRuleDTO` and `RobotsTxtDTO` had names such as `userAgent` | It has names such as `user_agent` | Change code that reads or stores this JSON |
 | A robots.txt path such as `admin` was written | It throws, because no crawler matches it | Write `/admin` |
 
 ## Validation
@@ -177,6 +182,12 @@ found:
 
 The validators of Google, hreflang, and robots rules also report more problems
 than before. The [changelog](../../CHANGELOG.md) names the new codes.
+
+## Error codes
+
+| Before | Now | What to do |
+| --- | --- | --- |
+| A wrong value or URL often had the code `SeoErrorCode::INVALID_EMPTY_FIELD` (1001) | It has `INVALID_VALUE` (1005) or `INVALID_URL` (1004) | Change code that compares `getCode()` |
 
 ## Google transports
 
