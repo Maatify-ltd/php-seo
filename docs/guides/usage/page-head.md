@@ -54,6 +54,8 @@ around the URL, and throws `SeoInvalidArgumentException` for a path such as
 `/about`. Use `CanonicalUrlBuilder` to join a base URL and a path. The page
 presets follow the same rule.
 
+The title is required: `render()` without one, or `title()` with only spaces, throws `SeoInvalidArgumentException`.
+
 You do not need to repeat the social values. A value that you do not set comes
 from the page:
 
@@ -70,6 +72,9 @@ from the page:
 `null` means the default. An empty string leaves out one tag. To write only the
 values that you set, for example when `SocialPreviewBuilder` writes these tags,
 call `withoutSocialDefaults()`.
+
+The methods have the names of the tags: `openGraphTitle()`, `openGraphDescription()`, `openGraphUrl()`, `openGraphType()`,
+`openGraphImage()`, `twitterTitle()`, `twitterDescription()`, `twitterImage()`, `twitterImageAlt()`, and `twitterCard()`.
 
 These values have no default, so set them when you need them:
 
@@ -356,7 +361,7 @@ $renderer = new SeoHeadHtmlRenderer();
 $dto = $renderer->renderDto($metaTags, $schemas);
 
 // The DTO provides access to specific sections:
-echo $dto->metaHtml;         // Outputs <title>, <meta name="description">, <link rel="canonical">, <meta name="robots">
+echo $dto->metaHtml;         // Outputs the title, description, canonical, robots, hreflang, site icon, and ownership tags
 echo $dto->openGraphHtml;    // Outputs the rendered Open Graph section
 echo $dto->twitterCardHtml;  // Outputs the rendered Twitter compatibility section
 echo $dto->jsonLdHtml;       // Outputs the rendered JSON-LD script section

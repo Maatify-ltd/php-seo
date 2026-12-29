@@ -22,10 +22,9 @@ Scalar methods like `setPrice()` and `setCurrency()` on `ProductJsonLdBuilder` m
 -   **`addOffer(array|JsonLdBuilderInterface $offer)`**
 
 **The State Contract:**
--   `setOffers()` with no arguments is a no-op and does NOT trigger explicit state.
--   `setOffers([])` (an empty array) is a no-op and does NOT trigger explicit state.
+-   `setOffers()` without arguments and `setOffers([])` remove all offers, also the one that `setPrice()` made, and end the explicit state. Do not call them when you want to keep the offers.
 -   A non-empty explicit input to `setOffers(...)` activates explicit state and replaces existing legacy offer data.
--   `addOffer(...)` always activates explicit state. It replaces an offer that the scalar methods created, and keeps offers from `setOffers()`, `addOffer()`, or `set('offers', ...)`.
+-   `addOffer(...)` with a non-empty value activates explicit state, and keeps the offers from `setOffers()`, `addOffer()`, or `set('offers', ...)`. An empty array adds nothing. After `setPrice()` or another scalar method created the offer, `addOffer()` throws a `JsonLdBuildException`; use `setOffers()` to replace that offer.
 -   **Strict Boundary:** Once explicit state is activated, calling a legacy scalar offer helper like `setPrice()` will immediately throw a `JsonLdBuildException`. You cannot mix states. The same exception applies after `set('offers', ...)` with a list, a builder, or a string; a single offer array stays editable.
 -   **Reversal:** Calling `remove('offers')` deletes the explicit data and resets explicit state back to `false`.
 

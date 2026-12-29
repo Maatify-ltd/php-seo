@@ -10,7 +10,7 @@ This input is the override-present case in
 [`seo-override-meta-generation.php`](../../../examples/seo-override-meta-generation.php).
 The example configures in-memory override services and a Host URL
 generator before executing it; here those configured services are represented
-by `$overrideCommandService` and `$metaGeneratorService`.
+by `$overrideCommands` and `$metaGenerator`.
 
 ```php
 use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
@@ -23,7 +23,7 @@ $hostProduct = [
     'slug' => 'super-widget-pro',
 ];
 
-$overrideCommandService->create(new CreateSeoOverrideCommand(
+$overrideCommands->create(new CreateSeoOverrideCommand(
     entityType: 'product',
     entityId: '42',
     languageId: 1,
@@ -31,7 +31,7 @@ $overrideCommandService->create(new CreateSeoOverrideCommand(
     metaDescription: 'Manual product description supplied by the SEO override workflow.',
 ));
 
-$metaTags = $metaGeneratorService->generate(new GenerateMetaTagsCommand(
+$metaTags = $metaGenerator->generate(new GenerateMetaTagsCommand(
     entityType: 'product',
     entityId: $hostProduct['id'],
     languageId: 1,
@@ -101,7 +101,7 @@ With no active override, the example keeps `Default Article Title` and
 generator. The executed fallback call uses these exact values:
 
 ```php
-$fallbackMeta = $metaGeneratorService->generate(new GenerateMetaTagsCommand(
+$fallbackMeta = $metaGenerator->generate(new GenerateMetaTagsCommand(
     entityType: 'article',
     entityId: '99',
     languageId: 1,

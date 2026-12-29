@@ -81,6 +81,7 @@ final class EcommerceSeoPresetFactory
     public static function offerLanding(string $title, ?string $description, array $offer = [], array $options = []): SeoPagePresetOutputDTO
     {
         DomainSeoPresetFactoryHelper::refuseOptionsAsData($offer, $options, 'offer');
+        $offer = DomainSeoPresetFactoryHelper::withoutNull($offer);
         $canonical = DomainSeoPresetFactoryHelper::canonicalFromOptions($options);
         $builder = new OfferJsonLdBuilder();
 

@@ -87,8 +87,19 @@ Host frameworks (like Laravel or Slim middleware) can hook the payload to valida
 
 While the SEO library provides a `SeoBindings.php` file mapping interfaces to factories, it **does not require** a specific DI container like PHP-DI or Laravel's container.
 
-- **Host App Registration:** Your host application can take the definitions in `SeoBindings.php` and register them into its own DI container. [`pdo-persistence-wiring.php`](../../examples/pdo-persistence-wiring.php) builds all services from them.
-- **Missing Entries:** A definition throws `SeoConfigurationException` (classification `500`, not safe to show to users) when a dependency is missing or has the wrong type, or when the PDO connection does not use `PDO::ERRMODE_EXCEPTION`.
+- **Host App Registration:** `SeoBindings::all()` returns one factory for each service, with the class or interface name as key, in the order in which they need each other. `shared()`, `admin()`, and `web()` return parts of it, and `admin()` and `web()` need the services of `shared()`. Each factory takes an array of the services that already exist, with the same keys. Put your `PDO` under `PDO::class` and, optionally, your URL generator under `HostUrlGeneratorInterface::class`. [`pdo-persistence-wiring.php`](../../examples/pdo-persistence-wiring.php) runs this code:
+
+  ```php
+  use Maatify\Seo\Contract\HostUrlGeneratorInterface;
+  use Maatify\Seo\Factory\SeoBindings;
+
+  $services = [PDO::class => $pdo, HostUrlGeneratorInterface::class => $urls];
+  foreach (SeoBindings::all() as $id => $factory) {
+      $services[$id] = $factory($services);
+  }
+  ```
+
+- **Missing Entries:** A definition throws `SeoConfigurationException` (classification `500`, not safe to show to users) when a dependency is missing or has the wrong type, or when the PDO connection does not use `PDO::ERRMODE_EXCEPTION`, or uses `PDO::CASE_UPPER` or `PDO::NULL_TO_STRING`.
 - **Plain PHP Constructors:** Every class in the library can be instantiated via plain PHP `new` using standard constructor injection.
 
 ---
@@ -97,7 +108,7 @@ While the SEO library provides a `SeoBindings.php` file mapping interfaces to fa
 
 For the steps from the SQL files to a rendered page and a sent redirect, see [Set up the database services](usage/service-setup.md). This section has the details.
 
-The Host creates and configures PDO from its own configuration, then injects that object into the package repository. The connection must use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0; with another mode the repository constructor throws `SeoConfigurationException`, because a failed statement would otherwise look like a success. The constructor checks the mode once, so do not change it while the repository is in use. The package does not read `.env`, create the Host database connection, own Host configuration, or install/migrate its schema.
+The Host creates and configures PDO from its own configuration, then injects that object into the package repository. The connection must use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0, because a failed statement would otherwise look like a success. It must not use `PDO::CASE_UPPER` or `PDO::NULL_TO_STRING`. Otherwise, the repository constructor throws `SeoConfigurationException`. The constructor checks these settings once, so do not change them while the repository is in use. The package does not read `.env`, create the Host database connection, own Host configuration, or install/migrate its schema.
 
 The Host owns entity URLs and slug generation, normalization, uniqueness, current values, history, and old-slug lookup. SEO does not require a Slug library or persist slug lifecycle data. It accepts a Host-provided slug only as an optional input to its SEO-owned `HostUrlGeneratorInterface`; if the Host uses a separate Slug library, the Host or an adapter connects it to SEO.
 
@@ -158,7 +169,7 @@ Both repositories follow the same rules:
 | `create()` for an active record that exists | Throws `SeoCodeAlreadyExistsException`, with the `PDOException` as its previous exception. Every other database error reaches you as the `PDOException`. |
 | `update()` | Changes an active record only. The repository returns `true` when an active record exists, even if the values are the same, and `false` otherwise. |
 | `softDelete()` | Sets `deleted_at`. The repository returns `false` for a missing or already deleted record. |
-| `hardDelete()` | Removes the row, active or soft-deleted. |
+| `hardDelete()` | Removes the row, active or soft-deleted. The repository returns `false` when there is no row. |
 | `findById()` | Finds soft-deleted records too, and returns `null` when there is none. `getById()` of the query services throws `SeoNotFoundException` instead. |
 | `findByEntity()` of the overrides | Returns the active overrides of one entity, one for each language. Pass `includeDeleted: true` for all of them. |
 
@@ -209,7 +220,7 @@ for the exact trimming, fallback, exception, and output rules.
 ```php
 use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
 
-$metaTags = $metaGeneratorService->generate(new GenerateMetaTagsCommand(
+$metaTags = $metaGenerator->generate(new GenerateMetaTagsCommand(
     entityType: 'product',
     entityId: (string) $product->id,
     languageId: $languageId,
@@ -251,21 +262,25 @@ $headHtml = $preset->html;
 
 Other factories cover generic, content, and local-business page compositions.
 The preset result exposes `metaTags`, `canonicalUrl`, `robots`, `socialTags`,
-`socialHtml`, `schemas`, and `html` for Host use.
+`socialHtml`, `schemas`, `html`, and `hreflangLinks` for Host use.
 See the executed [preset example](../../examples/seo-page-presets.php) for the
 serialized fields and the [page-render example](../../examples/seo-page-render.php)
 for `SeoPagePayloadDTO` plus rendered head output.
 
 When a Host instead wants the service orchestration path, it passes a
 `RenderSeoPageCommand` to `SeoPageRenderService::render()`. The command carries
-Host identifiers/defaults plus optional breadcrumbs.
+Host identifiers and defaults, plus optional schemas, breadcrumbs, hreflang links, and
+`social` values.
 `RenderSeoPageCommand::$schemas` accepts values that implement
 `JsonSerializable`. The JSON-LD builders of the package implement it, so you can
 pass them directly, next to schema DTOs. The returned
 `SeoPagePayloadDTO` carries metadata and generated schema DTOs;
-`SeoHeadHtmlRenderer::renderPayload()` can produce the head HTML. Optional
-redirect resolution returns a `RedirectDecisionDTO` for the Host to apply. It
-remains the Host's responsibility to map that domain decision to an HTTP response.
+`SeoHeadHtmlRenderer::renderPayload()` can produce the head HTML.
+
+`renderWithRedirectDecision($command, $requestedSlug, $requestedPath)` does the same, and also puts a
+`RedirectDecisionDTO` in `redirectDecision` of the payload. It needs a `RedirectManagerService` in the constructor.
+The Host turns that decision into an HTTP response. `withSitemapXml($command, $sitemapXml)` carries a sitemap that you
+built before. `generateUrlSitemap()` and `generateSitemapIndex()` need a `SitemapGeneratorService`.
 
 ```php
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
@@ -360,14 +375,15 @@ dry-run `SeoMetadataImporter::importArray($payload, true)` validates and counts
 importable rows without writing them, and applies the same row rules as the
 import, such as the accepted redirect status codes; a non-dry-run import requires the
 relevant repositories. Rows without a repository and rows with a `deleted_at` value are counted as skipped, while
-wrong and duplicate rows are in the result's failure count and errors. A database
+wrong and duplicate rows are in the result's failure count and errors. A row with a wrong form, such as a missing slug, stops the import before
+it writes anything. A dry run does not find duplicates. A database
 error stops the import and reaches you, so when you need all rows or none, run it in a transaction, and roll back also when the result has failures.
 Executed output is available in the [Redirect example](../../examples/redirect-management.php) and
 [override example](../../examples/seo-override-meta-generation.php),
 [preview example](../../examples/admin-previews.php), and
 [import/export example](../../examples/import-export.php).
 
-### 7.5 Search Console and Merchant Center
+### 7.5 Search Console, Merchant Center, IndexNow, and Bing Webmaster
 
 For Search Console, compose `SearchConsoleInspectionService` with
 `SearchConsoleResponseMapper` and a Host implementation of
@@ -394,8 +410,8 @@ responses, pagination using the returned page token, and scheduling. The
 package maps provider evidence; it does not synthesize a separate overall
 eligibility verdict or automatically remediate provider issues.
 
-Both provider families distinguish invalid request input from malformed
-responses and transport failures. Invalid requests use the package's safe
+All provider families distinguish invalid request input from malformed
+responses and transport failures. IndexNow has no exception for a malformed response. Invalid requests use the package's safe
 validation exception family; malformed responses and transport errors use its
 system-error family. A transport exception may expose the provider response
 code through its `httpStatus` property, while the shared application
@@ -467,9 +483,9 @@ The interface `SeoExceptionInterface` only extends `Throwable`, so catch a class
 `getHttpStatus()` is the class of the error: `404` for not found, `400` for a wrong argument, and `409` for a conflict. It is a suggestion, and your application
 chooses the real response. Log internal errors, and do not show their messages to users.
 
-A failed request to Google has two statuses:
+A failed request to a provider has two statuses:
 
-| Exception | `getHttpStatus()` | Google's status |
+| Exception | `getHttpStatus()` | Provider's status |
 | --- | --- | --- |
 | invalid request, thrown before the call | `400` | none |
 | malformed response | `500` | none |

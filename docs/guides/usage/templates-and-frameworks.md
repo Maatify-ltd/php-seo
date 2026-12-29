@@ -127,7 +127,7 @@ class ProductController extends Controller
 In Blade, print the string with `{!! !!}`:
 
 ```blade
-{{-- product.blade.php --}}
+{{-- resources/views/products/show.blade.php --}}
 <!DOCTYPE html>
 <html>
 <head>
@@ -146,7 +146,7 @@ To put the tags in different places of a layout, pass `$builder->renderDto()` to
 ```blade
 {{-- layout.blade.php --}}
 <head>
-    {{-- Core Meta (Title, Description, Canonical) --}}
+    {{-- Title, description, canonical, robots, hreflang, site icon, and ownership tags --}}
     {!! $seo->metaHtml !!}
 
     {{-- Social Tags --}}

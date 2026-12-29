@@ -85,7 +85,7 @@ foreach (['', null] as $empty) {
     presetTypeAssertError('an empty item URL', SeoErrorCode::INVALID_EMPTY_FIELD, 'Field [items[0].url] must not be empty.', static fn() => SeoPagePresetFactory::category('Mugs', null, [['url' => $empty]]));
 }
 
-foreach (['offer.seller' => presetTypeOffer(['seller' => []]), 'service.areaServed' => $service([]), 'business.address' => $address(null)] as $field => $callback) {
+foreach (['offer.seller' => presetTypeOffer(['seller' => []]), 'service.areaServed' => $service([]), 'business.address' => $address([])] as $field => $callback) {
     presetTypeAssertError('an empty ' . $field, SeoErrorCode::INVALID_EMPTY_FIELD, "Field [{$field}] must not be empty.", $callback);
 }
 

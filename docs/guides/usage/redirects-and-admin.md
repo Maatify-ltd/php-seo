@@ -89,21 +89,23 @@ For SEO overrides, `AdminSeoOverrideCommandService::create(SeoOverride\Managemen
 use Maatify\Seo\SeoOverride\Management\Command\CreateSeoOverrideCommand as AdminCreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Management\Command\UpdateSeoOverrideCommand as AdminUpdateSeoOverrideCommand;
 
-$overrideId = $adminOverrideCommandService->create(new AdminCreateSeoOverrideCommand(
+$overrideId = $adminOverrideCommands->create(new AdminCreateSeoOverrideCommand(
     entityType: 'product',
     entityId: '42',
     languageId: 1,
     metaTitle: 'Manual Product Title | Example Store',
     metaDescription: 'Manual product description supplied by the SEO override workflow.',
 )); // int
-$override = $adminOverrideQueryService->getActiveForEntity('product', '42', 1); // AdminSeoOverrideDTO
-$adminOverrideCommandService->update(new AdminUpdateSeoOverrideCommand(
+$override = $adminOverrideQueries->getActiveForEntity('product', '42', 1); // AdminSeoOverrideDTO
+$adminOverrideCommands->update(new AdminUpdateSeoOverrideCommand(
     id: $overrideId,
     metaTitle: 'Updated Product Title | Example Store',
     metaDescription: 'Updated product description supplied by the Admin SEO override workflow.',
 )); // void
-$updatedOverride = $adminOverrideQueryService->getById($overrideId);
+$updatedOverride = $adminOverrideQueries->getById($overrideId);
 ```
+
+An update replaces both texts. With `null` or a blank text, the page uses its default again. To change only one, pass the stored text of the other one too.
 
 The updated Admin DTO is:
 
@@ -126,15 +128,17 @@ The updated Admin DTO is:
 
 ## Limits of the stored records
 
-The commands reject a value that does not fit its column, with `SeoInvalidArgumentException`:
+A value that does not fit its column, or a text that is not valid UTF-8, throws `SeoInvalidArgumentException`. The commands of the Admin services
+check the lengths and UTF-8 only when you pass them to the service, so put the service call inside your `try` too:
 
-| Field | Longest value |
+| Field | Limit |
 |---|---|
 | `entityType`, `targetEntityType` | 50 characters |
 | `entityId`, `targetEntityId` | 36 characters, enough for a UUID |
 | `requestedSlug` | 255 characters |
 | `metaTitle` | 255 characters |
 | `metaDescription` | 65,535 bytes |
+| `languageId` | from 1 to 4,294,967,295 |
 
 A redirect points to one of your entities, not to a free URL: your `HostUrlGeneratorInterface` turns the entity into the
 URL. For a target outside your entities, use an entity type of your own, such as `external`, and let your generator look
@@ -187,7 +191,7 @@ echo $page->page, ' of ', $page->totalPages;
 ```php
 use Maatify\Seo\Redirect\Command\ResolveRedirectCommand;
 
-$decision = $redirectManagerService->resolve(new ResolveRedirectCommand(
+$decision = $redirectManager->resolve(new ResolveRedirectCommand(
     entityType: 'product',
     languageId: 1,
     requestedSlug: 'widget-pro',
@@ -236,14 +240,14 @@ The example's in-memory repository assigns id `1` and the fixed
 ```php
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 
-$overrideId = $overrideCommandService->create(new CreateSeoOverrideCommand(
+$overrideId = $overrideCommands->create(new CreateSeoOverrideCommand(
     entityType: 'product',
     entityId: '42',
     languageId: 1,
     metaTitle: 'Manual Product Title | Example Store',
     metaDescription: 'Manual product description supplied by the SEO override workflow.',
 ));
-$activeOverride = $overrideQueryService->getActiveForEntity('product', '42', 1);
+$activeOverride = $overrideQueries->getActiveForEntity('product', '42', 1);
 echo json_encode($activeOverride, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 ```
 
@@ -405,7 +409,8 @@ dry run returns this result:
 }
 ```
 
-A dry run validates and counts but does not persist, so it needs no repository. For writes, supply the
+A dry run validates and counts but does not persist, so it needs no repository. It does not find duplicates, neither in the database nor in the
+file. It also counts the rows of a kind for which you passed no repository, while a real import skips them. For writes, supply the
 package repositories, as the example does with two repositories in memory; the Host still decides when to invoke the import and how
 to expose its result.
 
@@ -421,6 +426,11 @@ the backup misses one:
 ```php
 use Maatify\Seo\Redirect\Management\Criteria\AdminRedirectListCriteria;
 use Maatify\Seo\SeoOverride\Management\Criteria\AdminSeoOverrideListCriteria;
+use Maatify\Seo\SeoOverride\Management\Repository\Pdo\PdoAdminSeoOverrideListRepository;
+use Maatify\Seo\SeoOverride\Management\Service\AdminSeoOverrideListService;
+
+// $redirectList is the service from "List the records", and $exporter is the one from above.
+$overrideList = new AdminSeoOverrideListService(new PdoAdminSeoOverrideListRepository($pdo));
 
 $readAll = static function (callable $list): array {
     $rows = [];
@@ -456,8 +466,9 @@ try {
 $json = $exporter->toJson($exporter->export($overrides, $redirects));
 ```
 
-The import reports a wrong or duplicate row in its result and continues. A database error, such as a lost connection, stops it and reaches
-you. The rows before the error stay written, so when you need all rows or none, run the import in a transaction, and roll back also when the result has failures.
+The import first checks the form of all rows. When a required value is missing or blank, or a value has a wrong type, it writes nothing and
+reports the errors. After that, a row that is refused, for example for a status that is not accepted, a text that is too long, or a duplicate, is
+reported in the result, and the import continues. A database error, such as a lost connection, stops it and reaches you. The rows before the error stay written, so when you need all rows or none, run the import in a transaction, and roll back also when the result has failures.
 
 An export keeps the `deleted_at` of its rows. The import counts a row that has
 one as `skipped`, so a deleted record does not come back.

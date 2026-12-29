@@ -159,7 +159,7 @@ properties. The package does not check them.
 
 ## Linking Child to Parent (Variant Relationship)
 
-If you are rendering the child `Product` schema page, you can declare its relationship back to the parent `ProductGroup` using the `setIsVariantOf()` and `setInProductGroupWithID()` APIs:
+If you are rendering the child `Product` schema page, you can declare its relationship back to the parent `ProductGroup` using `setIsVariantOf()` or `setInProductGroupWithID()`. One of them is enough: `setIsVariantOf('TSHIRT-BASE')` writes the group as an object, and `setInProductGroupWithID('TSHIRT-BASE')` writes only its ID:
 
 ```php
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;

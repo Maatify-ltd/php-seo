@@ -51,10 +51,10 @@ use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
  * - `breadcrumbs` (list of arrays with `name` and the full `url`)
  * - `extraSchemas` (list of arrays, JsonLdSchemaDTO objects, or JSON-LD builders). A builder that contains itself throws JsonLdBuildException.
  *
- * Leave out an option that has no value. Null throws, except for `crawlerRobots`, `hreflang`, `alternateLocales`, `imageWidth`, and `imageHeight`.
- * An empty string always throws.
+ * An option that is null has no value, the same as one that you leave out. Only `robots` throws for null, because the default allows indexing.
+ * An empty string throws.
  * `canonicalUrl` cannot be used with `canonicalBaseUrl`, `canonicalPath`, `queryParams`, or `allowedQueryParams`, unless these are null or an
- * empty array. Without `canonicalBaseUrl` and `canonicalPath`, null is accepted for `queryParams` and `allowedQueryParams` too.
+ * empty array.
  */
 final class SeoPagePresetFactory
 {
@@ -67,6 +67,7 @@ final class SeoPagePresetFactory
     public static function generic(string $title, ?string $description = null, array $options = []): SeoPagePresetOutputDTO
     {
         self::assertTitle($title);
+        $options = DomainSeoPresetFactoryHelper::options($options);
 
         $canonical = self::canonical($options);
         $schemas = [self::webPageSchema($title, $description, $canonical, $options)];
@@ -81,8 +82,7 @@ final class SeoPagePresetFactory
      * `gender`, `isbn`, `customLabels`, `facebookCondition`, `price`, `currency`, `salePrice`, `salePriceStart`, `salePriceEnd`, `availability`,
      * `condition`, `image`, `aggregateRating`, and `pinterest`. Any other key is ignored.
      * An `image` is a URL, an array with `url` and an optional `alt`, or a list of them.
-     * Leave out `sku`, `brand`, `category`, `price`, `currency`, `availability`, `condition`, and `image` when they have no value, because null
-     * throws. For the other optional keys, null means no value.
+     * For an optional key, null means no value.
      * A `salePrice` needs `price` and `currency`, and must be lower than `price`.
      *
      * @param array<string, mixed> $product
@@ -92,6 +92,8 @@ final class SeoPagePresetFactory
     public static function product(string $title, ?string $description, array $product, array $options = []): SeoPagePresetOutputDTO
     {
         self::assertTitle($title);
+        $options = DomainSeoPresetFactoryHelper::options($options);
+        $product = DomainSeoPresetFactoryHelper::withoutNull($product);
 
         $canonical = self::canonical($options);
         $builder = (new ProductJsonLdBuilder())->setName(self::requireString($product, 'name', 'product.name'));
@@ -206,6 +208,7 @@ final class SeoPagePresetFactory
     public static function category(string $title, ?string $description = null, array $items = [], array $options = []): SeoPagePresetOutputDTO
     {
         self::assertTitle($title);
+        $options = DomainSeoPresetFactoryHelper::options($options);
 
         $canonical = self::canonical($options);
         $builder = (new ItemListJsonLdBuilder())->setName($title);
@@ -245,8 +248,8 @@ final class SeoPagePresetFactory
      *
      * $article needs `author`, a name, and `datePublished`, an ISO 8601 date. It can have `type` (`Article`, which is the default, `BlogPosting`, or
      * `NewsArticle`), `publisher`, `dateModified`, `image`, and `section`. Any other key is ignored.
-     * A `publisher` is a name, or an array of Schema.org properties. An `image` is a URL, or a list of URLs. Leave out an optional key that has
-     * no value, because null throws.
+     * A `publisher` is a name, or an array of Schema.org properties. An `image` is a URL, or a list of URLs. For an optional key,
+     * null means no value.
      *
      * @param array<string, mixed> $article
      * @param array<string, mixed> $options
@@ -255,6 +258,8 @@ final class SeoPagePresetFactory
     public static function article(string $title, ?string $description, array $article, array $options = []): SeoPagePresetOutputDTO
     {
         self::assertTitle($title);
+        $options = DomainSeoPresetFactoryHelper::options($options);
+        $article = DomainSeoPresetFactoryHelper::withoutNull($article);
 
         $author = self::requireString($article, 'author', 'article.author');
         $datePublished = DomainSeoPresetFactoryHelper::expectDate($article['datePublished'] ?? null, 'article.datePublished');
@@ -321,6 +326,7 @@ final class SeoPagePresetFactory
     public static function home(string $title, ?string $description = null, array $options = []): SeoPagePresetOutputDTO
     {
         self::assertTitle($title);
+        $options = DomainSeoPresetFactoryHelper::options($options);
 
         $canonical = self::canonical($options);
         $siteName = self::stringOption($options, 'siteName');
@@ -459,8 +465,6 @@ final class SeoPagePresetFactory
     /** @param array<string, mixed> $options */
     private static function canonical(array $options): ?string
     {
-        DomainSeoPresetFactoryHelper::requireKnownOptions($options);
-
         if (array_key_exists('canonicalUrl', $options)) {
             return HttpUrlValidator::requireValidOrBlank(DomainSeoPresetFactoryHelper::expectOption($options['canonicalUrl'], 'canonicalUrl'), 'canonicalUrl');
         }

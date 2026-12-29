@@ -89,7 +89,8 @@ as `lastMod` cannot leave a value out:
 | `news` item | `publicationName`, `publicationLanguage`, `publicationDate`, `title`; optional `access`, `genres`, `keywords`, `stockTickers` |
 | sitemap of an index | `loc`; optional `lastmod` |
 
-The output keeps up to six decimals of a `priority`.
+`changefreq` is `always`, `hourly`, `daily`, `weekly`, `monthly`, `yearly`, or `never`. `priority` is from `0.0` to `1.0`, and the output keeps up
+to six decimals. Another value throws.
 
 The two-entry URL set above gives:
 
@@ -105,15 +106,18 @@ The two-entry URL set above gives:
 > **News Fields Handling:** In `SitemapNewsDTO` and in a raw `news` array, the `publicationDate` is accepted as-is and rendered exactly as provided. The `publicationLanguage` is a language code of two or three letters without a country, such as `en`, or `zh-cn` or `zh-tw`; any other value throws. Required fields are trimmed, and providing empty required values throws a `SeoInvalidArgumentException`. Optional empty strings are normalized to `null` and are entirely omitted from the XML output. `XMLWriter` escapes markup in all text values. Text that is not valid UTF-8, or that contains a character XML 1.0 forbids, throws a `SeoInvalidArgumentException` naming the element; for example, truncating Arabic text with `substr()` can split a character.
 >
 > The optional `access`, `genres`, `keywords`, and `stockTickers` fields are not in Google's current [news sitemap reference](https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap). They are still rendered when you supply them.
+>
+> Google reads at most 1,000 news items in one file, and only articles of the last two days. The renderer does not check this;
+> `GoogleNewsSitemapValidator` of the [protocol and provider checks](protocol-and-provider-checks.md) does.
 
 > **Image fields:** `SitemapImageDTO` also accepts and writes `title`, `caption`, `geoLocation`, and `license`. Google no longer uses them, so give `loc` only.
 
 > **Video limits:** The `duration` is from 1 to 28800 seconds (8 hours), and the `description` has at most 2,048 characters, as [Google requires](https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps). Other values throw. Google's [schema file](https://www.google.com/schemas/sitemap-video/1.1/sitemap-video.xsd) also limits the `title` to 100 characters, which its guide does not mention and the package does not check.
 
-> **Optional video tags:** `SitemapVideoDTO` and raw video arrays also accept `expirationDate`, `rating` (0.0 to 5.0), `viewCount`, `familyFriendly`, `requiresSubscription`, `live`, `uploader` with `uploaderInfo`, and up to 32 `tags`. `countries` with `countryRelationship` renders `video:restriction`, and `platforms` with `platformRelationship` renders `video:platform`; each relationship is `allow` (the default) or `deny`. Google requires `uploaderInfo` to be on the same domain as the page URL, and the package does not check that.
+> **Optional video tags:** `SitemapVideoDTO` and raw video arrays also accept `expirationDate`, `rating` (0.0 to 5.0), `viewCount`, `familyFriendly`, `requiresSubscription`, `live`, `uploader` with `uploaderInfo`, and up to 32 `tags`. `countries` with `countryRelationship` renders `video:restriction`, and `platforms` with `platformRelationship` renders `video:platform`; each relationship is `allow` (the default) or `deny`. `countries` holds two-letter codes such as `EG`, and `platforms` holds `web`, `mobile`, or `tv`. `uploaderInfo` needs `uploader`, which has at most 255 characters. Google requires `uploaderInfo` to be on the same domain as the page URL, and the package does not check that.
 
-> **Dates:** `lastmod` accepts `YYYY-MM-DD`, or a full date and time with a time zone, such as `2026-07-01T10:00:00+02:00`. The offset goes up to `14:00`, and fractions of a second are allowed.
-> The `publicationDate` of a video follows the same rule without fractions. The `publicationDate` of a news item is written as you give it. The [protocol and provider checks](protocol-and-provider-checks.md)
+> **Dates:** `lastmod` accepts `YYYY-MM-DD`, or a full date and time with seconds and a time zone, such as `2026-07-01T10:00:00+02:00`. The offset goes up to `14:00`, and fractions of a second are allowed.
+> The `publicationDate` and `expirationDate` of a video follow the same rule without fractions. The `publicationDate` of a news item is written as you give it. The [protocol and provider checks](protocol-and-provider-checks.md)
 > look for the forms that Google accepts.
 
 > **What search engines read:** [Google](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) and [Bing](https://blogs.bing.com/webmaster/2025/7/Keeping-Content-Discoverable-with-Sitemaps-in-AI-Powered-Search/) ignore `priority` and `changefreq`. They use `lastmod` to visit changed pages sooner, so give the time of the last real change, not the time that you made the file. Bing advises a date with a time.
