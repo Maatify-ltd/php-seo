@@ -417,7 +417,7 @@ foreach ([
     );
     stack8AssertTrue(
         "{$renderGuidePath} passes the builder to RenderSeoPageCommand",
-        preg_match('/\$productSchema = \(new ProductJsonLdBuilder\(\)\).*?schemas: \[\s*\$productSchema,?\s*[\]n]/s', $renderGuide) === 1,
+        preg_match('/new RenderSeoPageCommand\([^;]*?schemas: \[\s*(?:\(new \w+JsonLdBuilder\(\)\)|\$productSchema\b)/s', $renderGuide) === 1,
     );
     stack8AssertNotContains(
         "{$renderGuidePath} does not wrap a builder in a schema DTO",

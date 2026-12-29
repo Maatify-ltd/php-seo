@@ -7,6 +7,8 @@ declare(strict_types=1);
  * repositories. Your application uses PdoRedirectRepository and PdoSeoOverrideRepository instead.
  */
 
+require_once __DIR__ . '/bootstrap.php';
+
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
