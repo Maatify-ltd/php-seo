@@ -34,13 +34,17 @@ final class DomainSeoPresetFactoryHelper
     /** Options whose name can also be a value of an author, an offer, or a contact. */
     private const RECORD_NAMES = ['imageUrl', 'imageAlt', 'imageWidth', 'imageHeight', 'siteName', 'locale', 'twitterSite', 'twitterCreator', 'facebookAppId'];
 
-    /** @param array<string, mixed> $options */
+    /**
+     * Throws for an unknown option, and for one that would have no effect: a part of the canonical URL beside `canonicalUrl`, or `queryParams` and
+     * `allowedQueryParams` without `canonicalBaseUrl` or `canonicalPath`. A part that is null or an empty array counts as missing.
+     *
+     * @param array<string, mixed> $options
+     */
     public static function requireKnownOptions(array $options): void
     {
         OptionNames::requireKnown($options, self::OPTIONS);
 
         // Without these checks, the page would silently get another canonical URL than the caller expects.
-        // An empty value asks for nothing, so code can always pass the key.
         $parts = array_keys(array_intersect_key(array_filter($options, static fn(mixed $value): bool => $value !== null && $value !== []), ['canonicalBaseUrl' => 1, 'canonicalPath' => 1, 'queryParams' => 1, 'allowedQueryParams' => 1]));
         if ($parts !== [] && array_key_exists('canonicalUrl', $options)) {
             throw SeoInvalidArgumentException::invalidValue($parts[0], 'It has no effect beside canonicalUrl. Pass canonicalUrl alone, or canonicalBaseUrl and canonicalPath without it.');
@@ -95,7 +99,11 @@ final class DomainSeoPresetFactoryHelper
         return self::expectString($data[$key], $field);
     }
 
-    /** @param string $accepted what the field accepts, for the message about a value of another type */
+    /**
+     * Returns the text as given. Null and a blank text throw as an empty field.
+     *
+     * @param string $accepted what the field accepts, for the message about a value of another type
+     */
     public static function expectString(mixed $value, string $field, string $accepted = 'a string'): string
     {
         if ($value === null || (is_string($value) && BlankText::isBlank($value))) {
@@ -314,6 +322,9 @@ final class DomainSeoPresetFactoryHelper
     }
 
     /**
+     * Returns an array that has only filled strings as keys. Null, an empty string, and an empty array throw as an empty field, and a list throws
+     * too.
+     *
      * @param string $accepted what the field accepts, for the message about a value of another type
      * @return array<string, mixed>
      */

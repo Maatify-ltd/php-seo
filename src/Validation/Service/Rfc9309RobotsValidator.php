@@ -13,7 +13,11 @@ use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 /** Checks a robots.txt file against RFC 9309, the robots.txt standard. */
 final class Rfc9309RobotsValidator
 {
-    /** Returns the problems of the file. It stops after 1,000 of them and says so in one more diagnostic. */
+    /**
+     * Returns the problems of the file, and a note for each crawler whose own group opens paths that the `*` group blocks. It
+     * stops after 1,000 of them, or when the comparison of the groups takes too long, and says so in one more diagnostic.
+     * $context is not used.
+     */
     public function validate(
         RobotsTxtValidationInputDTO $input,
         ?SeoValidationContextDTO $context = null,

@@ -17,7 +17,12 @@ final readonly class SeoValidationIssueDTO implements \JsonSerializable
     public string $message;
     public ?string $field;
 
-    /** Text of the page can be in the message and field. Bytes that are not UTF-8 are percent-encoded there, because they would break a JSON report. */
+    /**
+     * Text of the page can be in the message and field. When one of them is not valid UTF-8, all its characters outside
+     * printable ASCII are percent-encoded, because they would break a JSON report.
+     *
+     * @throws SeoInvalidArgumentException When the code or message is empty, or the severity is not one of the SEVERITY constants.
+     */
     public function __construct(
         public string $code,
         public string $severity,

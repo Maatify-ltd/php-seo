@@ -10,7 +10,11 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 final readonly class SitemapValidationDocumentDTO implements \JsonSerializable
 {
     /**
-     * @param list<SitemapUrlValidationInputDTO>|list<SitemapIndexEntryValidationInputDTO> $entries
+     * @param string $type `urlset` or `sitemapindex`
+     * @param list<SitemapUrlValidationInputDTO>|list<SitemapIndexEntryValidationInputDTO> $entries the entries of that type
+     * @param ?SitemapValidationLocationDTO $location the address of the file. Null skips the checks of the site and directory.
+     * @param ?int $uncompressedSizeBytes the size of the file before compression. Null skips the size check.
+     * @throws SeoInvalidArgumentException When the type is unknown, an entry does not fit it, or the size is negative.
      */
     public function __construct(
         public string $type,

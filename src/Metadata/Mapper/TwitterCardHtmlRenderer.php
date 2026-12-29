@@ -10,6 +10,7 @@ use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 /** Renders the Twitter Card tags of a MetaTagsDTO. A blank value gives no tag. */
 final readonly class TwitterCardHtmlRenderer
 {
+    /** Returns the tags with escaped values, one on each line, or an empty string when there are none. */
     public function render(MetaTagsDTO $metaTags): string
     {
         $tags = [];

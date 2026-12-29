@@ -118,7 +118,11 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** @throws SeoInvalidArgumentException When the value is not a valid absolute HTTP or HTTPS URL. */
+    /**
+     * Sets the URL of the page. A blank text leaves the tag out.
+     *
+     * @throws SeoInvalidArgumentException When another value is not a valid absolute HTTP or HTTPS URL.
+     */
     public function setUrl(string $url): static
     {
         $this->url = HttpUrlValidator::requireValidOrBlank($url, 'og:url');
@@ -140,7 +144,12 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** @param list<string> $locales other locales the page is available in, such as `fr_FR` */
+    /**
+     * Replaces the earlier list.
+     *
+     * @param list<string> $locales other locales the page is available in, such as `fr_FR`
+     * @throws SeoInvalidArgumentException When an entry is not a string.
+     */
     public function setAlternateLocales(array $locales): static
     {
         $this->alternateLocales = self::textList($locales, 'alternate locales');
@@ -148,6 +157,7 @@ final class OpenGraphBuilder
         return $this;
     }
 
+    /** @param string $determiner the word before the title in a sentence, such as `the`; it is not checked */
     public function setDeterminer(string $determiner): static
     {
         $this->determiner = $determiner;
@@ -155,7 +165,11 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** Replaces every audio file that was set before. */
+    /**
+     * Replaces every audio file that was set before.
+     *
+     * @throws SeoInvalidArgumentException When a URL text is not blank and not a valid absolute HTTP or HTTPS URL.
+     */
     public function setAudio(string|SocialAudio $audio): static
     {
         $this->audio = [];
@@ -163,7 +177,11 @@ final class OpenGraphBuilder
         return $this->addAudio($audio);
     }
 
-    /** Adds one more audio file after the others. */
+    /**
+     * Adds one more audio file after the others.
+     *
+     * @throws SeoInvalidArgumentException When a URL text is not blank and not a valid absolute HTTP or HTTPS URL.
+     */
     public function addAudio(string|SocialAudio $audio): static
     {
         $this->audio[] = is_string($audio) ? new SocialAudio($audio) : $audio;
@@ -171,7 +189,11 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** Replaces every video that was set before. */
+    /**
+     * Replaces every video that was set before.
+     *
+     * @throws SeoInvalidArgumentException When a URL text is not blank and not a valid absolute HTTP or HTTPS URL.
+     */
     public function setVideo(string|SocialVideo $video): static
     {
         $this->videos = [];
@@ -179,7 +201,11 @@ final class OpenGraphBuilder
         return $this->addVideo($video);
     }
 
-    /** Adds one more video after the others. */
+    /**
+     * Adds one more video after the others.
+     *
+     * @throws SeoInvalidArgumentException When a URL text is not blank and not a valid absolute HTTP or HTTPS URL.
+     */
     public function addVideo(string|SocialVideo $video): static
     {
         $this->videos[] = is_string($video) ? new SocialVideo($video) : $video;
@@ -187,7 +213,11 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** Replaces every image that was set before. */
+    /**
+     * Replaces every image that was set before.
+     *
+     * @throws SeoInvalidArgumentException When a URL text is not blank and not a valid absolute HTTP or HTTPS URL.
+     */
     public function setImage(string|SocialImage $image): static
     {
         $this->images = [$this->normalizeImage($image)];
@@ -195,7 +225,11 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** Adds one more image after the others. */
+    /**
+     * Adds one more image after the others.
+     *
+     * @throws SeoInvalidArgumentException When a URL text is not blank and not a valid absolute HTTP or HTTPS URL.
+     */
     public function addImage(string|SocialImage $image): static
     {
         $this->images[] = $this->normalizeImage($image);
@@ -204,7 +238,10 @@ final class OpenGraphBuilder
     }
 
     /**
+     * Replaces every image that was set before.
+     *
      * @param list<string|SocialImage> $images
+     * @throws SeoInvalidArgumentException When an entry has another type, or a URL text is not blank and not a valid absolute HTTP or HTTPS URL.
      */
     public function setImages(array $images): static
     {
@@ -241,7 +278,12 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** @param list<string> $profileUrls URLs of the authors' `profile` pages, not their names */
+    /**
+     * Replaces the earlier list. The URLs are not checked.
+     *
+     * @param list<string> $profileUrls URLs of the authors' `profile` pages, not their names
+     * @throws SeoInvalidArgumentException When an entry is not a string.
+     */
     public function setArticleAuthors(array $profileUrls): static
     {
         $this->articleAuthors = self::textList($profileUrls, 'article authors');
@@ -256,7 +298,12 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** @param list<string> $tags */
+    /**
+     * Replaces the earlier list.
+     *
+     * @param list<string> $tags
+     * @throws SeoInvalidArgumentException When an entry is not a string.
+     */
     public function setArticleTags(array $tags): static
     {
         $this->articleTags = self::textList($tags, 'article tags');
@@ -302,8 +349,9 @@ final class OpenGraphBuilder
     }
 
     /**
-     * Writes the reduced price as `product:sale_price:*`, and its period as `product:sale_price_dates:*`.
-     * setProductPrice() keeps the price without the discount.
+     * Writes the reduced price as `product:sale_price:*`, and its period as `product:sale_price_dates:*`. For Pinterest, it also writes the price of
+     * setProductPrice() as `og:price:standard_amount`, and the period as `og:price:start_date` and `og:price:end_date`.
+     * setProductPrice() keeps the price without the discount. The values are not checked.
      *
      * @param string $amount with a dot and without a symbol, such as `1200.00`
      * @param string $currency the same code as in setProductPrice()
@@ -360,7 +408,7 @@ final class OpenGraphBuilder
     }
 
     /**
-     * @param string $isbn 13 digits, without dashes
+     * @param string $isbn 13 digits that start with 978 or 979, without dashes
      * @throws SeoInvalidArgumentException When it is not such a number, or its last digit does not fit the others.
      */
     public function setProductIsbn(string $isbn): static
@@ -374,7 +422,13 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    /** @param list<string> $labels texts for your ads, such as `Summer sale`, at most five of 100 characters each; visitors can read them in the page */
+    /**
+     * Replaces the earlier labels. Their length is not checked.
+     *
+     * @param list<string> $labels texts for your ads, such as `Summer sale`, at most five, and meant to have at most 100 characters each; visitors
+     *   can read them in the page
+     * @throws SeoInvalidArgumentException When there are more than five, or an entry is not a string.
+     */
     public function setProductCustomLabels(array $labels): static
     {
         $labels = self::textList($labels, 'product custom labels');
@@ -539,6 +593,11 @@ final class OpenGraphBuilder
         return $this;
     }
 
+    /**
+     * Returns the tags of the values that you set. A blank value gives no tag, and an image, video, or audio file with a blank URL gives none at
+     * all.
+     * Some product values are written twice, because Pinterest has its own names, such as `og:brand` beside `product:brand`.
+     */
     public function toCollection(): SocialMetaCollection
     {
         $tags = [];
@@ -565,6 +624,7 @@ final class OpenGraphBuilder
         return $this->toCollection()->toArray();
     }
 
+    /** Returns the tags with escaped values, so print them as they are. */
     public function toHtml(string $separator = "\n"): string
     {
         return $this->toCollection()->toHtml($separator);
@@ -672,7 +732,12 @@ final class OpenGraphBuilder
         }
     }
 
-    /** @param list<SocialMetaTag> $tags */
+    /**
+     * Adds the product tags, and a second time those that Pinterest reads under other names.
+     * With useSalePriceForPinterest() and a sale price, the reduced price takes the place of the normal one.
+     *
+     * @param list<SocialMetaTag> $tags
+     */
     private function addProductTags(array &$tags): void
     {
         $this->addTagWhenPresent($tags, 'product:brand', $this->productBrand);

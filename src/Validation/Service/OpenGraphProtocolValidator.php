@@ -11,8 +11,11 @@ use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 final class OpenGraphProtocolValidator
 {
     /**
-     * @param array<string, mixed>|object $meta
-     * @param array<string, mixed> $options
+     * Does the same as SeoMetaValidator::validateWithCompanion(). $context is not used.
+     *
+     * @param array<string, mixed>|object $meta the same values as for SeoMetaValidator::validate()
+     * @param array<string, mixed> $options the options of SeoMetaValidator::validate()
+     * @throws \Maatify\Seo\Exception\SeoInvalidArgumentException In the same cases as SeoMetaValidator::validate().
      */
     public function validate(
         array|object $meta,

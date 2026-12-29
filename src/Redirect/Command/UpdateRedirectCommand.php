@@ -11,6 +11,13 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** The new target and status of an existing redirect. Its requested slug does not change. */
 final readonly class UpdateRedirectCommand
 {
+    /**
+     * Null for the target is accepted only with status 410, and it removes the stored target.
+     *
+     * @param int $httpStatus 301, 302, 307, or 410
+     * @throws SeoInvalidArgumentException when the ID is below 1, the status is not accepted, a needed target is blank, or a
+     *   target is not valid UTF-8 or too long: 50 characters for the type and 36 for the ID
+     */
     public function __construct(
         public int $id,
         public ?string $targetEntityType,

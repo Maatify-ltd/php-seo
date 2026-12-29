@@ -11,6 +11,10 @@ namespace Maatify\Seo\Hreflang\Mapper;
  */
 final class HreflangTagNormalizer
 {
+    /**
+     * Writes a code in its usual form, such as `en-US` for `EN_us`. It does not check the code.
+     * A text that is empty or holds only separators gives an empty string.
+     */
     public static function normalize(string $value): string
     {
         // `zh_Hant` is the form of ICU and the PHP Locale class.
@@ -52,7 +56,10 @@ final class HreflangTagNormalizer
         return implode('-', $parts);
     }
 
-    /** The language, extended language, script, region, and variant parts of RFC 5646, in this order. An extension or a private part, such as `en-x-pirate`, is refused, as in the builder. */
+    /**
+     * Whether a value is `x-default`, or has only the language, extended language, script, region, and variant parts of RFC 5646, in this order.
+     * An extension or a private part, such as `en-x-pirate`, is refused, as in the builder. Null is not valid.
+     */
     public static function isValidSyntax(?string $value): bool
     {
         if ($value === null) {
@@ -63,6 +70,10 @@ final class HreflangTagNormalizer
             || preg_match('/\A[A-Za-z]{2,3}(?:-[A-Za-z]{3}){0,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*\z/', $value) === 1;
     }
 
+    /**
+     * Whether the DTOs and builders accept a code: `x-default`, or a language of two or three letters with parts of two to eight letters or digits.
+     * It does not check the order of the parts, as isValidSyntax() does.
+     */
     public static function isStrictDomainCompatible(string $value): bool
     {
         $value = strtolower(self::normalize($value));

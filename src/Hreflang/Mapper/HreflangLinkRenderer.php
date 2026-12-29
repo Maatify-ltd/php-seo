@@ -11,7 +11,11 @@ use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 final readonly class HreflangLinkRenderer
 {
     /**
-     * @param HreflangLinkDTO|array<int, HreflangLinkDTO>|array{hreflang: string, url: string} $links
+     * Returns one escaped tag on each line, or an empty string for an empty list.
+     *
+     * @param HreflangLinkDTO|array<int, HreflangLinkDTO>|array{hreflang: string, url: string} $links one link, or a list of HreflangLinkDTO; a list
+     *   of arrays is refused
+     * @throws SeoInvalidArgumentException when an entry has another type, or the values of a single array are not valid
      */
     public function render(HreflangLinkDTO|array $links): string
     {

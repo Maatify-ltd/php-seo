@@ -13,7 +13,13 @@ use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
 /** Checks a news sitemap against Google's rules. */
 final class GoogleNewsSitemapValidator
 {
-    /** Returns the problems of the news entries. A sitemap index has none. Pass the current time in $context to check the age of the articles. */
+    /**
+     * Returns the problems of the news entries, and notes with the evidence that you pass in $context. So a correct entry also
+     * has diagnostics. A sitemap index has none.
+     *
+     * Pass the current time as the evidence `google_news.reference_time` to check the age of the articles. A
+     * `google_news.freshness` state other than `unknown` is used instead of it.
+     */
     public function validate(
         SitemapValidationDocumentDTO $document,
         ?SeoValidationContextDTO $context = null,

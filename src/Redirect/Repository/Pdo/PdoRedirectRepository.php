@@ -25,7 +25,10 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
         PdoSettings::requireSupported($pdo);
     }
 
-    /** Takes the row of a soft-deleted redirect with the same identity, and keeps its ID. */
+    /**
+     * Takes the row of a soft-deleted redirect with the same identity. It keeps the ID, and replaces the values and the
+     * creation time.
+     */
     public function create(CreateRedirectCommand $command): int
     {
         try {
@@ -133,11 +136,11 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
     }
 
     /**
-     * The admin list uses it too.
+     * Turns a row of the table into a DTO. The admin list uses it too.
      *
      * @internal
-     *
      * @param array<string, mixed> $row
+     * @throws SeoPersistenceException when a column is missing or holds a wrong value
      */
     public static function fromRow(array $row): RedirectDTO
     {

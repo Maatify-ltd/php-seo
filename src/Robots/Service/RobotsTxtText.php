@@ -9,6 +9,11 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** @internal Checks the values that become one line of robots.txt. */
 final class RobotsTxtText
 {
+    /**
+     * Returns the value as given.
+     *
+     * @throws SeoInvalidArgumentException when it is not a string, or holds a control character, such as a line break
+     */
     public static function requireLine(mixed $value, string $field): string
     {
         if (!is_string($value)) {

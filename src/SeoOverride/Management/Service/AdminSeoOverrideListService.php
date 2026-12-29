@@ -14,7 +14,12 @@ final readonly class AdminSeoOverrideListService
 {
     public function __construct(private AdminSeoOverrideListRepositoryInterface $repository) {}
 
-    /** @return PageDTO<AdminSeoOverrideDTO> */
+    /**
+     * Returns one page of SEO overrides. Without criteria, it has the 50 newest active ones. Throws SeoPersistenceException
+     * when a stored row has a missing or wrong value.
+     *
+     * @return PageDTO<AdminSeoOverrideDTO>
+     */
     public function list(AdminSeoOverrideListCriteria $criteria = new AdminSeoOverrideListCriteria()): PageDTO
     {
         return $this->repository->list($criteria);

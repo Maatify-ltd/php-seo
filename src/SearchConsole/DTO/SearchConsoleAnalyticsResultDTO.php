@@ -8,6 +8,7 @@ namespace Maatify\Seo\SearchConsole\DTO;
 final readonly class SearchConsoleAnalyticsResultDTO implements \JsonSerializable
 {
     /**
+     * @param string $providerIdentity the source of the data; the package always writes `Google Search Console`
      * @param list<SearchConsoleAnalyticsRowDTO> $rows
      * @param ?string $firstIncompleteDate the first day whose numbers can still change; Google sends it only for `dataState` `all` with the `date` dimension
      * @param ?string $firstIncompleteHour the first hour whose numbers can still change; Google sends it only for `dataState` `hourly_all` with the `hour` dimension

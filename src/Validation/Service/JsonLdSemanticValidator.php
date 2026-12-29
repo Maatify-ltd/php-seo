@@ -72,7 +72,10 @@ final class JsonLdSemanticValidator
     }
 
     /**
+     * Adds the problems of one node to $issues. The nodes inside it are not checked, only that their type fits the property.
+     *
      * @param array<array-key, mixed> $node
+     * @param string $field the path of the node, which starts the field of each issue, such as `jsonLd.offers`
      * @param list<SeoValidationIssueDTO> $issues
      */
     public static function validate(array $node, string $field, array &$issues): void
@@ -114,7 +117,8 @@ final class JsonLdSemanticValidator
     }
 
     /**
-     * A value of another PHP type belongs to the property checks.
+     * Reports, in any node, INF and NAN, blank texts, and prices, currency codes, and dates in a wrong form. A blank value or a
+     * wrong date type that $issues already has for the same field is not reported again.
      *
      * @param array<array-key, mixed> $node
      * @param list<SeoValidationIssueDTO> $issues
@@ -343,6 +347,9 @@ final class JsonLdSemanticValidator
     }
 
     /**
+     * Checks a value, or each value of a list, against the types that the property allows. The type `Identifier` is a name of
+     * this class for text or an integer.
+     *
      * @param list<SeoValidationIssueDTO> $issues
      * @param list<string> $allowedTypes
      */

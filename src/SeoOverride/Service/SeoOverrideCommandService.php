@@ -19,6 +19,7 @@ final readonly class SeoOverrideCommandService
      * Saves an override and returns its ID. The identity of a soft-deleted override is used again, with the same ID.
      *
      * @throws SeoCodeAlreadyExistsException When an active override has the same entity type, entity ID, and language.
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException When the database returns no valid ID for the new row.
      */
     public function create(CreateSeoOverrideCommand $command): int
     {

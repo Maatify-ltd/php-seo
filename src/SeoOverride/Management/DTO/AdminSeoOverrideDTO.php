@@ -9,6 +9,11 @@ use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 /** A stored SEO override for admin pages, with a flag for a soft-deleted record. */
 final readonly class AdminSeoOverrideDTO implements \JsonSerializable
 {
+    /**
+     * @param string $createdAt as the database returns it, `YYYY-MM-DD HH:MM:SS` in the time zone of the connection that wrote it
+     * @param string $updatedAt the same
+     * @param ?string $deletedAt the same, or null for an active record
+     */
     public function __construct(
         public int $id,
         public string $entityType,

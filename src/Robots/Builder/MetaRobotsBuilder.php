@@ -77,8 +77,7 @@ final class MetaRobotsBuilder
     /**
      * Tell search engines not to keep a cached copy of the page.
      *
-     * Google no longer uses this rule. For the AI answers and AI training of Microsoft, `aiGrounding()` and `aiTraining()`
-     * replace it on March 1, 2027.
+     * Google does not use this rule. For the AI answers and AI training of Microsoft, use `aiGrounding()` and `aiTraining()`.
      */
     public function noArchive(): static
     {
@@ -118,7 +117,7 @@ final class MetaRobotsBuilder
     }
 
     /**
-     * Set the maximum snippet length in characters.
+     * Set the maximum snippet length in characters. 0 allows no snippet.
      *
      * @throws SeoInvalidArgumentException When $value is less than -1.
      */
@@ -144,7 +143,7 @@ final class MetaRobotsBuilder
     }
 
     /**
-     * Set the maximum video preview length in seconds.
+     * Set the maximum video preview length in seconds. 0 allows no video preview.
      *
      * @throws SeoInvalidArgumentException When $value is less than -1.
      */
@@ -156,7 +155,8 @@ final class MetaRobotsBuilder
     }
 
     /**
-     * Set an unavailable_after directive using the caller-provided date string.
+     * Tell search engines not to show the page after a date, such as `31-Dec-2026 23:59:59 GMT`.
+     * The date is written as given, without a check, and replaces the one of an earlier call.
      */
     public function unavailableAfter(string $value): static
     {
@@ -199,10 +199,11 @@ final class MetaRobotsBuilder
 
     /**
      * Add an arbitrary directive while preserving uniqueness and known exclusivity rules.
+     * Unlike the methods with a value, such as maxSnippet(), it does not check the value. A blank text adds nothing.
      *
      * `none` means `noindex, nofollow`, and `all` means `index, follow`, so each one replaces those four rules.
-     * Known names are not case-sensitive. A comma separates directives, but all text after `unavailable_after:`
-     * belongs to its date, because a date can contain a comma. Give that directive last or in its own call.
+     * Known names are not case-sensitive. A comma separates directives, but all text after `unavailable_after:` belongs to its date, because a date
+     * can contain a comma. Give that directive last or in its own call.
      */
     public function add(string $directive): static
     {
@@ -285,9 +286,6 @@ final class MetaRobotsBuilder
         return $this;
     }
 
-    /**
-     * Remove all directives.
-     */
     public function clear(): static
     {
         $this->directives = [];
@@ -328,10 +326,9 @@ final class MetaRobotsBuilder
     }
 
     /**
-     * Render an escaped robots meta tag.
+     * Render an escaped robots meta tag. Without directives, the tag has an empty `content`.
      *
      * @param string $name `robots` for all crawlers, or one crawler, such as `googlebot` or `googlebot-news`
-     *
      * @throws SeoInvalidArgumentException when the name holds characters other than letters, digits, "-", and "_"
      */
     public function toHtml(string $name = 'robots'): string

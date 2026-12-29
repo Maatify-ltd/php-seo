@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Social\ValueObject\SocialImage;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
@@ -20,11 +21,13 @@ final class SocialPreviewBuilder
         $this->twitter = new TwitterCardBuilder();
     }
 
+    /** Returns the Open Graph builder of this object, for the tags that have no method here. A change to it is part of the output. */
     public function openGraph(): OpenGraphBuilder
     {
         return $this->openGraph;
     }
 
+    /** Returns the Twitter Card builder of this object, for the tags that have no method here. A change to it is part of the output. */
     public function twitter(): TwitterCardBuilder
     {
         return $this->twitter;
@@ -46,7 +49,11 @@ final class SocialPreviewBuilder
         return $this;
     }
 
-    /** Sets `og:url`. X has no tag for the URL. */
+    /**
+     * Sets `og:url`. X has no tag for the URL.
+     *
+     * @throws SeoInvalidArgumentException When a URL text is not blank and not a valid absolute HTTP or HTTPS URL.
+     */
     public function setUrl(string $url): static
     {
         $this->openGraph->setUrl($url);
@@ -54,7 +61,11 @@ final class SocialPreviewBuilder
         return $this;
     }
 
-    /** Sets the image of both networks, and replaces every Open Graph image that you set before. */
+    /**
+     * Sets the image of both networks, and replaces every Open Graph image that you set before.
+     *
+     * @throws SeoInvalidArgumentException When a URL text is not blank and not a valid absolute HTTP or HTTPS URL.
+     */
     public function setImage(string|SocialImage $image): static
     {
         $this->openGraph->setImage($image);
@@ -77,6 +88,7 @@ final class SocialPreviewBuilder
         return $this;
     }
 
+    /** @param string $card `summary`, `summary_large_image`, `player`, or `app`; it is not checked */
     public function setTwitterCard(string $card): static
     {
         $this->twitter->setCard($card);
@@ -84,6 +96,7 @@ final class SocialPreviewBuilder
         return $this;
     }
 
+    /** @param string $site the account of the site, such as `@example` */
     public function setTwitterSite(string $site): static
     {
         $this->twitter->setSite($site);
@@ -91,6 +104,7 @@ final class SocialPreviewBuilder
         return $this;
     }
 
+    /** @param string $creator the account of the author, such as `@example` */
     public function setTwitterCreator(string $creator): static
     {
         $this->twitter->setCreator($creator);
@@ -116,6 +130,7 @@ final class SocialPreviewBuilder
         return $this->toCollection()->toArray();
     }
 
+    /** Returns the tags with escaped values, so print them as they are. */
     public function toHtml(string $separator = "\n"): string
     {
         return $this->toCollection()->toHtml($separator);

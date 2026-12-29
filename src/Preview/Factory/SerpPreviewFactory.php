@@ -33,7 +33,8 @@ final class SerpPreviewFactory
     }
 
     /**
-     * Reads `title`, `description`, `url` (or `canonical_url` or `canonicalUrl`), and `robots`.
+     * Reads `title`, `description`, `url` (or `canonical_url` or `canonicalUrl`), and `robots`, which is `index,follow` when it is missing.
+     * A value that is not a string is ignored. Nothing throws: a missing title, description, or URL gives a warning in the result.
      *
      * @param array<string, mixed> $input
      */
@@ -48,6 +49,7 @@ final class SerpPreviewFactory
         return new SerpPreviewDTO($title, $description, $url, self::displayUrl($url), $robots, $warnings);
     }
 
+    /** Returns the host and path of a URL, as a preview shows them. A text without a host stays as given, and a missing URL gives null. */
     private static function displayUrl(?string $url): ?string
     {
         if ($url === null || $url === '') {

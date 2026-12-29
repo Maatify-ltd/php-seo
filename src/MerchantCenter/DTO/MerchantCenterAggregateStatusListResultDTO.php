@@ -9,6 +9,7 @@ final readonly class MerchantCenterAggregateStatusListResultDTO implements \Json
 {
     /**
      * @param list<MerchantCenterAggregateStatusResultDTO> $statuses
+     * @param ?string $nextPageToken null on the last page
      */
     public function __construct(
         public array $statuses,

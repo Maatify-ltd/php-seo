@@ -8,7 +8,10 @@ namespace Maatify\Seo\SearchConsole\Criteria;
 final readonly class SearchConsoleAnalyticsCriteria
 {
     /**
-     * A null value is not sent, so Google uses its own default.
+     * A null value or an empty list is not sent, so Google uses its own default.
+     *
+     * @param string $siteUrl the property as Search Console names it: a URL with a slash at its end, `sc-domain:example.com`,
+     *   or a creator profile, which starts with `sc-creator-profile:`
      *
      * @param string $startDate the first day, as `YYYY-MM-DD` in the time zone of California
      * @param string $endDate the last day, which is included
@@ -16,7 +19,7 @@ final readonly class SearchConsoleAnalyticsCriteria
      * @param list<SearchConsoleAnalyticsFilterCriteria> $filters a row must match all of them
      * @param ?string $type `web` (the default of Google), `image`, `video`, `news`, `discover`, `googleNews`, or `webMultimodal`
      * @param ?int $rowLimit from 1 to 25000; the default of Google is 1000
-     * @param ?int $startRow the number of rows to skip, to read the next page of a long report
+     * @param ?int $startRow the number of rows to skip, from 0 to 2147483647, to read the next page of a long report
      * @param ?string $dataState `final` (the default of Google), `all` to include fresh data, or `hourly_all` to group by hour
      * @param ?string $aggregationType `auto` (the default of Google), `byPage`, `byProperty`, or `byNewsShowcasePanel`
      * @param ?string $scope `overall` (the default of Google) or `generativeAi`

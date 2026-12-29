@@ -10,9 +10,10 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 final readonly class RobotsMetaValidationInputDTO implements \JsonSerializable
 {
     /**
-     * @param list<string> $directives
-     * @param ?string $canonicalUrl the canonical URL that the page declares
+     * @param list<string> $directives one rule in each entry, such as `noindex` or `max-snippet:50`, not a list with commas
+     * @param ?string $canonicalUrl the canonical URL that the page declares. Without it or $pageUrl, the two are not compared.
      * @param ?string $pageUrl the URL of the page itself
+     * @throws SeoInvalidArgumentException When $directives is not a list of strings.
      */
     public function __construct(
         public array $directives,

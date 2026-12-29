@@ -30,7 +30,10 @@ final class RobotsGroupComparison
     /** @var array<array-key, array{name: string, line: int, groups: array<int, true>}> each crawler, by its name in lower case */
     private array $crawlers = [];
 
-    /** @var array<int, array<string, array{allow: bool, pattern: string, path: string}>> */
+    /**
+     * @var array<int, array<string, array{allow: bool, pattern: string, path: string}>> the rules by the number of the group,
+     *   then by `+` for Allow or `-` for Disallow and the pattern
+     */
     private array $rules = [];
 
     /** @var array<int, int> the length of all rules of a group */
@@ -40,9 +43,9 @@ final class RobotsGroupComparison
     private bool $groupHasRules = true;
     private int $steps = 0;
 
+    /** Call this and addRule() in the order of the lines. User-agent lines that follow each other share one group. */
     public function addCrawler(string $name, int $line): void
     {
-        // Lines of User-agent that follow each other share one group.
         if ($this->groupHasRules) {
             $this->group++;
             $this->groupHasRules = false;
@@ -53,6 +56,10 @@ final class RobotsGroupComparison
         $this->crawlers[$key]['groups'][$this->group] = true;
     }
 
+    /**
+     * Adds a rule to the group of the last crawlers. A path that is longer than 2,000 bytes, or does not start with `/` or `*`,
+     * is ignored.
+     */
     public function addRule(bool $allow, string $path): void
     {
         $this->groupHasRules = true;
@@ -65,7 +72,12 @@ final class RobotsGroupComparison
         $this->sizes[$this->group] = ($this->sizes[$this->group] ?? 0) + strlen($pattern);
     }
 
-    /** @return list<SeoCompanionDiagnosticDTO> */
+    /**
+     * Returns a note for each crawler that can open blocked paths, at most $limit, and one more diagnostic when the comparison
+     * stopped early.
+     *
+     * @return list<SeoCompanionDiagnosticDTO>
+     */
     public function diagnostics(int $limit): array
     {
         $blocked = $this->pathsOfWildcardGroup();
@@ -118,7 +130,12 @@ final class RobotsGroupComparison
         return $diagnostics;
     }
 
-    /** @return list<array{allow: bool, pattern: string, path: string}> */
+    /**
+     * Returns the Disallow rules of the `*` group, without those that an Allow of the same group opens again, and without a
+     * rule that closes the whole site.
+     *
+     * @return list<array{allow: bool, pattern: string, path: string}>
+     */
     private function pathsOfWildcardGroup(): array
     {
         $rules = $this->rulesOf($this->crawlers['*']['groups'] ?? []);
@@ -264,6 +281,10 @@ final class RobotsGroupComparison
         return str_replace('*', "\x01", str_ends_with($pattern, '$') ? substr($pattern, 0, -1) : $pattern . "\x01");
     }
 
+    /**
+     * Matches a path from its start by RFC 9309: `*` stands for any text, and `$` at the end of the pattern for the end of the
+     * path. It adds its cost to $steps.
+     */
     private function matches(string $pattern, string $path): bool
     {
         $this->steps += 1 + intdiv(strlen($pattern) + strlen($path), str_contains($pattern, '*') ? 10 : 50);

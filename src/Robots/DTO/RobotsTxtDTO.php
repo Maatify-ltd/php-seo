@@ -12,7 +12,7 @@ use Maatify\Seo\Robots\Service\RobotsTxtText;
 /** The content of a robots.txt file: rule groups, sitemap URLs, and comments. */
 final readonly class RobotsTxtDTO implements \JsonSerializable
 {
-    /** Yandex reads a whole Clean-param line of at most 500 characters. */
+    /** The longest rule. Yandex reads a whole line of at most 500 characters, and `Clean-param: ` takes 13 of them. */
     private const MAX_CLEAN_PARAM_LENGTH = 500 - 13;
 
     /** @var list<string> */
@@ -20,9 +20,11 @@ final readonly class RobotsTxtDTO implements \JsonSerializable
 
     /**
      * @param list<RobotsRuleDTO> $rules
-     * @param list<string> $sitemaps
-     * @param list<string> $comments
-     * @param list<string> $cleanParams Query parameters that Yandex ignores, joined with `&`, with an optional start of the path, such as `ref&sort /shop/`. Without a path, the rule is for the whole site.
+     * @param list<string> $sitemaps absolute HTTP or HTTPS URLs without a part from `#` on; the spaces around them are removed
+     * @param list<string> $comments lines at the top of the file, without the `#` at the start
+     * @param list<string> $cleanParams Query parameters that Yandex ignores, joined with `&`, with an optional start of the path, such as
+     *   `ref&sort /shop/`. Without a path, the rule is for the whole site. Each rule has at most 487 characters.
+     * @throws SeoInvalidArgumentException when an entry breaks these rules, or holds a control character, such as a line break
      */
     public function __construct(
         public array $rules = [],

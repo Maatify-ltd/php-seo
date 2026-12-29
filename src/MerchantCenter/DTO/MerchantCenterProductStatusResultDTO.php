@@ -8,6 +8,9 @@ namespace Maatify\Seo\MerchantCenter\DTO;
 final readonly class MerchantCenterProductStatusResultDTO implements \JsonSerializable
 {
     /**
+     * Empty lists do not mean that the product is approved: they are also empty when Google sends no status. A date is null
+     * when Google does not send it.
+     *
      * @param list<MerchantCenterDestinationStatusDTO> $destinationStatuses
      * @param list<MerchantCenterItemIssueDTO> $itemLevelIssues
      * @param ?string $base64EncodedName the product name in the encoded form that product requests also accept

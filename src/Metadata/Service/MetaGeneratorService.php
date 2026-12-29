@@ -16,18 +16,24 @@ use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
 /** Builds the metadata of an entity from your defaults and its saved SEO override. */
 final readonly class MetaGeneratorService
 {
+    /**
+     * @param HostUrlGeneratorInterface|null $urlGenerator gives the canonical URL when a command has none. Without it, such a page gets no canonical
+     *   URL.
+     */
     public function __construct(
         private SeoOverrideQueryService $overrideQueryService,
         private ?HostUrlGeneratorInterface $urlGenerator = null,
     ) {}
 
     /**
-     * Builds host-agnostic meta tags from host-provided defaults.
+     * Builds the metadata of one entity in one language. A filled title or description of its active SEO override replaces the default one.
+     * Without an override, the defaults stay.
      *
-     * Missing SEO overrides are expected for most entities, so the query service's
-     * not-found exception is treated as "no override" and the defaults are used.
+     * The canonical URL is the one of the command, then the one of the URL generator. Without both, it is null.
+     * Without `social` in the command, the result has no Open Graph type, no Twitter card type, and no image.
      *
      * @throws SeoInvalidArgumentException When the canonical URL of the command or of the URL generator is not a valid absolute HTTP or HTTPS URL.
+     * @throws \Maatify\Seo\Exception\SeoPersistenceException When the stored override has a missing or wrong value.
      */
     public function generate(GenerateMetaTagsCommand $command): MetaTagsDTO
     {

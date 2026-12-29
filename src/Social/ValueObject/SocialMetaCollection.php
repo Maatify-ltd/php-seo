@@ -10,10 +10,12 @@ final readonly class SocialMetaCollection
     /** @var list<SocialMetaTag> */
     private array $tags;
 
-    /** @param array<array-key, SocialMetaTag> $tags in the order of the output. The keys are not used. */
+    /**
+     * @param array<array-key, SocialMetaTag> $tags in the order of the output. The keys are not used.
+     * @throws \TypeError when an entry has another type
+     */
     public function __construct(array $tags = [])
     {
-        // PHP throws a TypeError for an entry of another type.
         $this->tags = array_map(static fn(SocialMetaTag $tag): SocialMetaTag => $tag, array_values($tags));
     }
 
@@ -33,6 +35,7 @@ final readonly class SocialMetaCollection
         return array_map(static fn(SocialMetaTag $tag): array => $tag->toArray(), $this->tags);
     }
 
+    /** Returns the tags with escaped values, so print them as they are. */
     public function toHtml(string $separator = "\n"): string
     {
         return implode($separator, array_map(static fn(SocialMetaTag $tag): string => $tag->toHtml(), $this->tags));

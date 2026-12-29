@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\DTO;
 
-/** A sitemap news entry to check. It may hold invalid values, so that the validators can report them. */
+/**
+ * A sitemap news entry to check. It may hold invalid values, so that the validators can report them. The access, genres,
+ * keywords, and stock tickers are not checked.
+ */
 final readonly class SitemapNewsValidationInputDTO implements \JsonSerializable
 {
     public function __construct(

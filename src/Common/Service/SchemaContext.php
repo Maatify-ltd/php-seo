@@ -8,6 +8,8 @@ namespace Maatify\Seo\Common\Service;
 final class SchemaContext
 {
     /**
+     * Puts `https://schema.org` as `@context` first. A schema that has the key stays as given.
+     *
      * @param array<string, mixed> $schema
      * @return array<string, mixed>
      */

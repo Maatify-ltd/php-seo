@@ -16,6 +16,9 @@ use Maatify\Seo\Social\ValueObject\SocialMetaTag;
 final class SocialTagReader
 {
     /**
+     * Returns $meta itself when it has no social builder, image object, or list of tags. Otherwise returns an array of its
+     * values, also for an object.
+     *
      * @param array<string, mixed>|object $meta
      * @return array<string, mixed>|object
      */

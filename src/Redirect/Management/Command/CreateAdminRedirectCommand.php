@@ -11,6 +11,12 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 /** The data of a new redirect that an admin enters. */
 final readonly class CreateAdminRedirectCommand
 {
+    /**
+     * The target may be null only for status 410. AdminRedirectCommandService checks the lengths.
+     *
+     * @param int $httpStatus 301, 302, 307, or 410
+     * @throws SeoInvalidArgumentException when a required value is blank, the language ID is not from 1 to 4294967295, or the status is not accepted
+     */
     public function __construct(public string $entityType, public int $languageId, public string $requestedSlug, public ?string $targetEntityType, public ?string $targetEntityId, public int $httpStatus = 301)
     {
         if (BlankText::isBlank($this->entityType)) {

@@ -22,12 +22,12 @@ final class SeoMetadataExporter
     ];
 
     /**
-     * Puts both kinds of records in one export. Accepts the DTOs of the query services, or arrays with the same keys, such
-     * as rows that you read from the tables. An ID or a number may be an integer or its text.
+     * Puts both kinds of records in one export. Accepts the DTOs of the query services, or arrays with the same keys, such as
+     * rows that you read from the tables. An ID or a number may be an integer or its text.
      *
      * @param list<SeoOverrideDTO|array<string, mixed>> $seoOverrides
      * @param list<RedirectDTO|array<string, mixed>> $redirects
-     * @throws SeoInvalidArgumentException When the importer would refuse a row.
+     * @throws SeoInvalidArgumentException When a row has an unknown key or is not a DTO or an array, or when the importer would refuse it.
      */
     public function export(array $seoOverrides = [], array $redirects = []): SeoMetadataExportDTO
     {
@@ -68,13 +68,23 @@ final class SeoMetadataExporter
         return implode(' ', $described) . ($more > 0 ? " And {$more} more." : '');
     }
 
-    /** @param list<SeoOverrideDTO|array<string, mixed>> $seoOverrides */
+    /**
+     * Does the same as export(), with an empty list of redirects.
+     *
+     * @param list<SeoOverrideDTO|array<string, mixed>> $seoOverrides
+     * @throws SeoInvalidArgumentException When export() refuses a row.
+     */
     public function exportSeoOverrides(array $seoOverrides): SeoMetadataExportDTO
     {
         return $this->export($seoOverrides);
     }
 
-    /** @param list<RedirectDTO|array<string, mixed>> $redirects */
+    /**
+     * Does the same as export(), with an empty list of SEO overrides.
+     *
+     * @param list<RedirectDTO|array<string, mixed>> $redirects
+     * @throws SeoInvalidArgumentException When export() refuses a row.
+     */
     public function exportRedirects(array $redirects): SeoMetadataExportDTO
     {
         return $this->export([], $redirects);
@@ -165,6 +175,9 @@ final class SeoMetadataExporter
     }
 
     /**
+     * Refuses a key that the table does not have. Turns an entity ID into text, and the text of another ID or of a status into
+     * an integer, as the importer needs them.
+     *
      * @param 'seo_overrides'|'redirects' $section
      * @return array<string, mixed>
      */

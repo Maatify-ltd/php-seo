@@ -16,8 +16,14 @@ use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 final class LocalBusinessSeoPresetFactory
 {
     /**
+     * Builds the home page of a business, with a WebSite and a LocalBusiness schema.
+     *
+     * $business needs `name`, and one of `address` (an array), `telephone`, `email`, or a canonical URL in the options. It can have `logo` and
+     * `priceRange`. Any other key is ignored.
+     *
      * @param array<string, mixed> $business
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is missing or wrong
      */
     public static function businessHome(string $title, ?string $description, array $business, array $options = []): SeoPagePresetOutputDTO
     {
@@ -25,8 +31,11 @@ final class LocalBusinessSeoPresetFactory
     }
 
     /**
+     * Builds the page of one location, with a WebPage and a LocalBusiness schema. $business is the same as in businessHome().
+     *
      * @param array<string, mixed> $business
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is missing or wrong
      */
     public static function locationPage(string $title, ?string $description, array $business, array $options = []): SeoPagePresetOutputDTO
     {
@@ -34,9 +43,15 @@ final class LocalBusinessSeoPresetFactory
     }
 
     /**
+     * Builds the page of one service, with a WebPage, a LocalBusiness, and a Service schema.
+     *
+     * $service needs `name`, and can have `serviceType` and `areaServed` (a name, or an array of Schema.org properties). $business is the same as in
+     * businessHome().
+     *
      * @param array<string, mixed> $service
      * @param array<string, mixed> $business
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is missing or wrong
      */
     public static function servicePage(string $title, ?string $description, array $service, array $business, array $options = []): SeoPagePresetOutputDTO
     {
@@ -67,9 +82,14 @@ final class LocalBusinessSeoPresetFactory
     }
 
     /**
+     * Builds a contact page, with a WebPage, a LocalBusiness, and a ContactPage schema.
+     *
+     * $contact can have `contactType`, such as `customer service`. $business is the same as in businessHome().
+     *
      * @param array<string, mixed> $business
      * @param array<string, mixed> $contact
      * @param array<string, mixed> $options
+     * @throws SeoInvalidArgumentException when a value is missing or wrong, or $contact holds an option such as `canonicalUrl` and $options is empty
      */
     public static function contactPage(string $title, ?string $description, array $business, array $contact = [], array $options = []): SeoPagePresetOutputDTO
     {
@@ -96,6 +116,9 @@ final class LocalBusinessSeoPresetFactory
     }
 
     /**
+     * Adds the LocalBusiness schema to the options. It throws when the business has no address, telephone, or email, and the options have no
+     * canonical URL.
+     *
      * @param array<string, mixed> $business
      * @param array<string, mixed> $options
      * @return array<string, mixed>

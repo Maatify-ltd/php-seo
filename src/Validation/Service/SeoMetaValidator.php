@@ -27,10 +27,13 @@ final class SeoMetaValidator
     private const CRAWLER_RULES = ['pinterest' => ['nopin'], 'seznambot' => ['nofeaturedsnippet'], 'yandex' => ['archive']];
 
     /**
-     * Checks the values of one page. The defaults are a title of 10 to 60 characters and a description of 50 to 160.
+     * Checks the values of one page. The defaults are a title of 10 to 60 characters, a description of 50 to 160, and no
+     * required canonical URL.
      *
      * @param array<string, mixed>|object $meta a FluentSeoBuilder, a preset result, a SeoPagePayloadDTO, a MetaTagsDTO, or an array or object with the same values
      * @param array<string, mixed> $options titleMinLength, titleMaxLength, descriptionMinLength, descriptionMaxLength, and requireCanonical
+     * @throws SeoInvalidArgumentException When an option is unknown or has a wrong type, a minimum is negative or above its
+     *   maximum, a maximum is below 1, or $meta is a SeoHeadHtmlDTO, which holds rendered HTML.
      */
     public static function validate(array|object $meta, array $options = []): SeoValidationResultDTO
     {
@@ -96,10 +99,13 @@ final class SeoMetaValidator
     }
 
     /**
-     * Does the same as validate(), and also returns the title, description, and Open Graph findings with their source.
+     * Does the same as validate(), and also returns diagnostics with the rule source for the title and description lengths, and
+     * for Open Graph fields that are missing or have an invalid URL. The other issues are only in `legacy`. $context is not
+     * used.
      *
-     * @param array<string, mixed>|object $meta
-     * @param array<string, mixed> $options
+     * @param array<string, mixed>|object $meta the same values as for validate()
+     * @param array<string, mixed> $options the options of validate()
+     * @throws SeoInvalidArgumentException In the same cases as validate().
      */
     public static function validateWithCompanion(
         array|object $meta,
@@ -140,6 +146,9 @@ final class SeoMetaValidator
     }
 
     /**
+     * Returns the value of the first name that exists. In an array, a name with null counts as existing, so the names after it
+     * are not read.
+     *
      * @param array<array-key, mixed>|object $source
      * @param list<array-key> $names
      */
@@ -156,6 +165,7 @@ final class SeoMetaValidator
         return null;
     }
 
+    /** Returns the trimmed text of a string or number, an empty text for a blank one, and null for any other value. */
     private static function stringValue(mixed $value): ?string
     {
         if ($value === null) {
@@ -799,7 +809,8 @@ final class SeoMetaValidator
     }
 
     /**
-     * Replaces the PHP objects, builders, and schema DTOs in a schema with the arrays that give the same JSON.
+     * Replaces the PHP objects, builders, and schema DTOs in a schema with the arrays that give the same JSON. An empty or
+     * numbered object, and another JsonSerializable object, stay as given.
      *
      * @param array<array-key, mixed> $value
      * @param array<int, array{object, array<array-key, mixed>|null}> $read The objects read so far by id, with their content, so each object is read once. The content of a builder or a schema DTO is the only item of its array. Null content means that the read has not finished.

@@ -7,11 +7,13 @@ namespace Maatify\Seo\MetadataTransfer\DTO;
 /** An export of SEO overrides and redirects, with its schema version and date. */
 final readonly class SeoMetadataExportDTO implements \JsonSerializable
 {
+    /** The version of the export format. The importer accepts only this one. */
     public const SCHEMA_VERSION = '2.0';
 
     /**
-     * @param list<array<string, mixed>> $seoOverrides
-     * @param list<array<string, mixed>> $redirects
+     * @param string $exportedAt an ISO 8601 time; the exporter writes it in UTC
+     * @param list<array<string, mixed>> $seoOverrides rows with the column names of the table as keys
+     * @param list<array<string, mixed>> $redirects rows with the column names of the table as keys
      */
     public function __construct(
         public string $schemaVersion,

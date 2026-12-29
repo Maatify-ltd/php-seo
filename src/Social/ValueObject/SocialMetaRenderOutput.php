@@ -32,6 +32,7 @@ final readonly class SocialMetaRenderOutput
         return $this->collection->toArray();
     }
 
+    /** Returns the tags with escaped values, so print them as they are. */
     public function toHtml(string $separator = "\n"): string
     {
         return $this->collection->toHtml($separator);

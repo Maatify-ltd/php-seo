@@ -4,10 +4,18 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Preview\DTO;
 
-/** The data of a search result preview. It warns when the title, description, or canonical URL is missing. */
+/**
+ * The data of a search result preview. SerpPreviewFactory fills $warnings when the title, description, or canonical URL is missing.
+ * The constructor checks nothing.
+ */
 final readonly class SerpPreviewDTO implements \JsonSerializable
 {
-    /** @param list<string> $warnings */
+    /**
+     * @param string|null $displayUrl the host and path, without the scheme, port, and query
+     * @param list<string> $warnings what is missing, as English texts
+     * @param int|null $score a value of your own, such as a validation score; SerpPreviewFactory leaves it null
+     * @param string|null $status a value of your own; SerpPreviewFactory leaves it null
+     */
     public function __construct(
         public string $title,
         public ?string $description,

@@ -46,6 +46,7 @@ final class HttpUrlNormalizer
         return '/' . implode('/', $segments);
     }
 
+    /** Decodes the characters that need no encoding, writes the other codes in upper case, and encodes non-ASCII characters. */
     private static function percentEncoding(string $value): string
     {
         return (string) preg_replace_callback(

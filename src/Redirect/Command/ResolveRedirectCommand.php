@@ -15,6 +15,10 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
  */
 final readonly class ResolveRedirectCommand
 {
+    /**
+     * @throws SeoInvalidArgumentException when the entity type is blank or the language ID is below 1. Your application chooses
+     *   these two, not the visitor.
+     */
     public function __construct(
         public string $entityType,
         public int $languageId,

@@ -17,6 +17,13 @@ final readonly class SitemapImageDTO implements \JsonSerializable
     public ?string $geoLocation;
     public ?string $license;
 
+    /**
+     * Removes the spaces around the values. A blank optional value becomes null.
+     *
+     * @param string|null $geoLocation the place of the image as text, such as `Cairo, Egypt`
+     * @param string|null $license the URL of the license
+     * @throws SeoInvalidArgumentException when $loc is blank, or a URL is not an absolute HTTP or HTTPS URL with an ASCII host
+     */
     public function __construct(
         string $loc,
         ?string $title = null,

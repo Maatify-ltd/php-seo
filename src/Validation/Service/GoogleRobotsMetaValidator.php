@@ -22,7 +22,11 @@ final class GoogleRobotsMetaValidator
     /** @internal */
     public const BING_RULES = ['ai-training:allow', 'ai-training:disallow', 'ai-grounding:allow', 'ai-grounding:disallowextended', 'ai-grounding:disallow'];
 
-    /** Returns the problems of the directives. It does not throw for a wrong one. */
+    /**
+     * Returns the problems of the directives, and does not throw for a wrong one. A date in unavailable_after always gives a
+     * note, with the evidence that you pass in $context. A noindex page with another canonical URL is reported only when the
+     * input has both URLs, on one host.
+     */
     public function validate(
         RobotsMetaValidationInputDTO $input,
         ?SeoValidationContextDTO $context = null,

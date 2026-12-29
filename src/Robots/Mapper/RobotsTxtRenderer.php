@@ -10,7 +10,10 @@ use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
 /** Renders a RobotsTxtDTO as the text of a robots.txt file. */
 final class RobotsTxtRenderer
 {
-    /** Returns the whole robots.txt file. */
+    /**
+     * Returns the whole robots.txt file: comments, rule groups, Clean-param lines, and sitemaps.
+     * It ends with a line break, also when the DTO is empty.
+     */
     public function render(RobotsTxtDTO $robotsTxt): string
     {
         $lines = [];
@@ -56,7 +59,12 @@ final class RobotsTxtRenderer
         return trim(implode("\n", $lines)) . "\n";
     }
 
-    /** Returns the lines of one group alone. */
+    /**
+     * Returns the lines of one group alone, without a line break at the end.
+     *
+     * A group without paths gets an empty `Disallow:`, which restricts nothing. Without it, crawlers would merge its user agent into the next group.
+     * A space and `#` in a path are percent-encoded.
+     */
     public function renderRule(RobotsRuleDTO $rule): string
     {
         $lines = [];
@@ -88,7 +96,6 @@ final class RobotsTxtRenderer
             $lines[] = $disallow === '' ? 'Disallow:' : 'Disallow: ' . self::encodePath($disallow);
         }
 
-        // Without a rule line, crawlers merge this user agent into the next group.
         if ($rule->allow === [] && $rule->disallow === []) {
             $lines[] = 'Disallow:';
         }

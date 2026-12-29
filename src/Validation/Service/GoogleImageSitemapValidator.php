@@ -12,7 +12,10 @@ use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
 /** Checks the images of a sitemap against Google's rules. */
 final class GoogleImageSitemapValidator
 {
-    /** Returns the problems of the images. A sitemap index has none. */
+    /**
+     * Returns the problems of the images, and two notes for each image: its cross-domain verification and its crawlability,
+     * with the evidence that you pass in $context. So a correct image also has diagnostics. A sitemap index has none.
+     */
     public function validate(
         SitemapValidationDocumentDTO $document,
         ?SeoValidationContextDTO $context = null,

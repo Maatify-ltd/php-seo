@@ -10,7 +10,8 @@ use Maatify\Seo\Common\Service\BlankText;
 final class PreviewInput
 {
     /**
-     * Returns the first of the keys that holds a text, or an empty string when every string is blank.
+     * Returns the value of the first key that holds a filled string. Without one, it returns an empty string when a key holds a blank string, and
+     * null when no key holds a string.
      *
      * @param array<string, mixed> $input
      */

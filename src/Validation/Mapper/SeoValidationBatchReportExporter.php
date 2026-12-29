@@ -59,7 +59,10 @@ final class SeoValidationBatchReportExporter
         ];
     }
 
-    /** Returns a report for people, for example for a CI job. */
+    /**
+     * Returns a report for people, for example for a CI job. It has the totals, and the result, counts, and context of each
+     * page, but not the issues. Use SeoValidationReportExporter::toMarkdown() on a single report for them.
+     */
     public static function toMarkdown(SeoValidationBatchReportDTO $batch): string
     {
         $lines = [

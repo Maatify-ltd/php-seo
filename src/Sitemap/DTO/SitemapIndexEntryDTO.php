@@ -13,6 +13,11 @@ final readonly class SitemapIndexEntryDTO implements \JsonSerializable
 {
     public ?string $lastmod;
 
+    /**
+     * @param string $loc the absolute URL of a sitemap file, with an ASCII host and without a part from `#` on
+     * @param string|null $lastmod `YYYY-MM-DD`, or a full date and time with a time zone. A blank text means null.
+     * @throws SeoInvalidArgumentException when a value breaks these rules
+     */
     public function __construct(
         public string $loc,
         ?string $lastmod = null,
@@ -29,6 +34,8 @@ final readonly class SitemapIndexEntryDTO implements \JsonSerializable
     }
 
     /**
+     * Returns the values without the spaces around them, which the properties keep.
+     *
      * @return array{loc: string, lastmod: ?string}
      */
     public function jsonSerialize(): array

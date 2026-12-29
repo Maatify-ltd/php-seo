@@ -27,7 +27,8 @@ final readonly class SearchConsoleInspectionService
     /**
      * Asks Google, through your transport, about one URL of a property. It sends one request and does not repeat it.
      *
-     * @throws SearchConsoleInvalidRequestException Before the request, when a value is wrong or the URL is outside the property.
+     * @throws SearchConsoleInvalidRequestException Before the request, when a value is wrong or the URL is outside the
+     *   property. The second check does not run for a URL-prefix property with a non-ASCII host.
      * @throws SearchConsoleTransportException When the status of the response is not 2xx.
      * @throws \Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException When the response has another shape.
      */
@@ -105,7 +106,9 @@ final readonly class SearchConsoleInspectionService
     }
 
     /**
-     * A URL-prefix property covers one scheme, host, and port. A domain property covers every scheme and subdomain.
+     * A URL-prefix property covers the URLs that start with it: one scheme, host, port, and folder. A domain property covers
+     * every scheme and subdomain. Returns true for a URL-prefix property with a non-ASCII host, because it cannot be compared
+     * with the Punycode form of the inspected URL.
      */
     private function isUnderProperty(string $inspectionUrl, string $siteUrl): bool
     {

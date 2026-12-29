@@ -7,6 +7,11 @@ namespace Maatify\Seo\SeoOverride\DTO;
 /** A stored SEO override record. */
 final readonly class SeoOverrideDTO implements \JsonSerializable
 {
+    /**
+     * @param string $createdAt as the database returns it, `YYYY-MM-DD HH:MM:SS` in the time zone of the connection that wrote it
+     * @param string $updatedAt the same
+     * @param ?string $deletedAt the same, or null for an active record
+     */
     public function __construct(
         public int $id,
         public string $entityType,

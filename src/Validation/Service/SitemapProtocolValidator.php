@@ -16,9 +16,14 @@ final class SitemapProtocolValidator
 {
     private const MAX_ENTRIES = 50000;
     private const MAX_UNCOMPRESSED_SIZE_BYTES = 52428800;
+    /** The validator counts bytes and not characters, so a URL of this length or longer gets a warning, not an error. */
     private const LOC_MEASURE_BOUNDARY_BYTES = 2048;
 
-    /** Returns the problems of the file, or none for a correct one. It does not throw for a wrong entry. */
+    /**
+     * Returns the problems of the file, or none for a correct one. It does not throw for a wrong entry. The site and directory
+     * are checked only when the document has a location, and the size only when it has one. For a page outside the location,
+     * pass the evidence `sitemaps.cross_submission_authority` in $context.
+     */
     public function validate(
         SitemapValidationDocumentDTO $document,
         ?SeoValidationContextDTO $context = null,

@@ -21,7 +21,14 @@ final readonly class SearchConsoleAnalyticsService
         private SearchConsoleAnalyticsResponseMapper $responseMapper = new SearchConsoleAnalyticsResponseMapper(),
     ) {}
 
-    /** Google checks which dimensions, filters, and types go together, and answers a wrong combination with status 400. */
+    /**
+     * Asks Google, through your transport, for one performance report. It sends one request. Google checks which dimensions,
+     * filters, and types go together, and answers a wrong combination with status 400.
+     *
+     * @throws SearchConsoleInvalidRequestException Before the request, when a value is wrong.
+     * @throws SearchConsoleTransportException When the status of the response is not 2xx.
+     * @throws \Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException When the response has another shape.
+     */
     public function query(SearchConsoleAnalyticsCriteria $request): SearchConsoleAnalyticsResultDTO
     {
         $this->validateRequest($request);

@@ -11,6 +11,7 @@ final readonly class HreflangValidationPageDTO implements \JsonSerializable
 {
     /**
      * @param list<HreflangValidationLinkDTO> $links
+     * @throws SeoInvalidArgumentException When the page URL is empty, or $links is not a list of HreflangValidationLinkDTO.
      */
     public function __construct(
         public string $pageUrl,

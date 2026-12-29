@@ -60,7 +60,10 @@ final class SchemaLiteral
         return preg_match('/\A[A-Z]{3}\z/', $value) === 1;
     }
 
-    /** An ISO 8601 date or date with a time, in the extended or the basic form. */
+    /**
+     * Whether a text is an ISO 8601 date, with or without a time, in the extended or the basic form. A year alone, or a year
+     * and month, is accepted too. The day must exist in the calendar.
+     */
     public static function isDate(string $value): bool
     {
         if (preg_match('/\A(\d{4})(?:-?(\d{2})(?:-?(\d{2})(?:T(?:(?:[01]\d|2[0-3])(?::?[0-5]\d(?::?[0-6]\d(?:[.,]\d+)?)?)?|24(?::?00(?::?00(?:[.,]0+)?)?)?)(?:Z|[+-](?:0\d|1[0-4])(?::?[0-5]\d)?)?)?)?)?\z/', $value, $parts) !== 1) {

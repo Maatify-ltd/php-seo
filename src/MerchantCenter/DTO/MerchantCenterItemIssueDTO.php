@@ -8,6 +8,8 @@ namespace Maatify\Seo\MerchantCenter\DTO;
 final readonly class MerchantCenterItemIssueDTO implements \JsonSerializable
 {
     /**
+     * A value is null when Google does not send it.
+     *
      * @param list<string> $applicableCountries
      */
     public function __construct(
